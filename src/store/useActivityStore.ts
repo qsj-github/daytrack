@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { ActivityRecord, CategoryType } from '../types'
 import { db } from '../lib/db'
+import { calculateStats, createEmptyStats } from '../utils/statsUtils'
 
 interface ActivityState {
   activities: ActivityRecord[];
@@ -21,17 +22,7 @@ export const useActivityStore = create<ActivityState>((set, get) => ({
   activities: [],
   currentActivity: null,
   isLoading: false,
-  stats: {
-    totalMinutes: 0,
-    categoryBreakdown: {
-      study: 0,
-      work: 0,
-      entertainment: 0,
-      exercise: 0,
-      rest: 0,
-      other: 0,
-    },
-  },
+  stats: createEmptyStats(),
 
   fetchActivities: async () => {
     set({ isLoading: true });
@@ -46,26 +37,7 @@ export const useActivityStore = create<ActivityState>((set, get) => ({
         .reverse()
         .toArray();
         
-      // 计算统计数据
-      let totalMinutes = 0;
-      const categoryBreakdown: Record<CategoryType, number> = {
-        study: 0,
-        work: 0,
-        entertainment: 0,
-        exercise: 0,
-        rest: 0,
-        other: 0,
-      };
-
-      records.forEach(record => {
-        if (record.endTime) {
-          const duration = Math.floor((new Date(record.endTime).getTime() - new Date(record.startTime).getTime()) / 60000);
-          totalMinutes += duration;
-          categoryBreakdown[record.category] += duration;
-        }
-      });
-        
-      set({ activities: records, stats: { totalMinutes, categoryBreakdown } });
+      set({ activities: records, stats: calculateStats(records) });
     } finally {
       set({ isLoading: false });
     }
@@ -100,19 +72,10 @@ export const useActivityStore = create<ActivityState>((set, get) => ({
     // 保存到 Dexie DB
     const id = await db.activities.add(completedActivity);
     
-    // 计算新增加的时长
-    const duration = Math.floor((new Date(completedActivity.endTime!).getTime() - new Date(completedActivity.startTime).getTime()) / 60000);
-
     set((state) => ({
       activities: [{ ...completedActivity, id }, ...state.activities],
       currentActivity: null,
-      stats: {
-        totalMinutes: state.stats.totalMinutes + duration,
-        categoryBreakdown: {
-          ...state.stats.categoryBreakdown,
-          [completedActivity.category]: state.stats.categoryBreakdown[completedActivity.category] + duration,
-        }
-      }
+      stats: calculateStats([{ ...completedActivity, id }, ...state.activities]),
     }));
     
     localStorage.removeItem('daytrack_active_task');
