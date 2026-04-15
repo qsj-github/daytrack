@@ -1,0 +1,42 @@
+/* src/components/BlockEditor.css */
+.bn-editor {
+  --bn-colors-editor-background: transparent;
+  --bn-colors-text: #111827;
+  --bn-colors-selection-background: #e0e7ff;
+}
+
+/* 页面链接样式 */
+.page-link {
+  color: #6366f1;
+  background: rgba(99, 102, 241, 0.1);
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.page-link:hover {
+  background: rgba(99, 102, 241, 0.2);
+  text-decoration: underline;
+}
+
+.dark .page-link {
+  color: #818cf8;
+  background: rgba(99, 102, 241, 0.15);
+}
+
+.dark .page-link:hover {
+  background: rgba(99, 102, 241, 0.25);
+}
+
+.dark .bn-editor {
+  --bn-colors-editor-background: transparent;
+  --bn-colors-text: #f9fafb;
+  --bn-colors-menu-background: #1f2937;
+  --bn-colors-menu-text: #f9fafb;
+  --bn-colors-tooltip-background: #1f2937;
+  --bn-colors-tooltip-text: #f9fafb;
+  --bn-colors-hovered-text-background: #374151;
+  --bn-colors-selected-text-background: #374151;
+}

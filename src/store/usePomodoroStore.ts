@@ -1,11 +1,13 @@
 import { create } from 'zustand'
 import { PomodoroStatus, PomodoroSettings } from '../types'
+import { useTaskStore } from './useTaskStore'
 
 interface PomodoroState {
   status: PomodoroStatus;
   timeLeft: number; // 秒
   sessionsCompleted: number;
   settings: PomodoroSettings;
+  currentTaskId: string | null;
   
   // Actions
   startFocus: () => void;
@@ -14,6 +16,7 @@ interface PomodoroState {
   resetTimer: () => void;
   tick: () => void;
   setSettings: (settings: Partial<PomodoroSettings>) => void;
+  setCurrentTask: (taskId: string | null) => void;
 }
 
 const DEFAULT_SETTINGS: PomodoroSettings = {
@@ -28,6 +31,7 @@ export const usePomodoroStore = create<PomodoroState>((set, get) => ({
   timeLeft: DEFAULT_SETTINGS.focusTime * 60,
   sessionsCompleted: 0,
   settings: DEFAULT_SETTINGS,
+  currentTaskId: null,
 
   startFocus: () => set({ 
     status: 'focus', 
@@ -49,13 +53,22 @@ export const usePomodoroStore = create<PomodoroState>((set, get) => ({
     timeLeft: get().settings.focusTime * 60 
   }),
 
+  setCurrentTask: (taskId) => set({ currentTaskId: taskId }),
+
   tick: () => set((state) => {
-    if (state.timeLeft <= 0) {
-      // 只有在专注模式结束时才增加计数
+    if (state.timeLeft <= 1) {
       const isFocusFinished = state.status === 'focus';
+      
+      if (isFocusFinished && state.currentTaskId) {
+        const taskStore = useTaskStore.getState();
+        const focusDuration = state.settings.focusTime * 60;
+        taskStore.addFocusTime(state.currentTaskId, focusDuration).catch(console.error);
+      }
+
       return { 
         timeLeft: 0,
-        sessionsCompleted: isFocusFinished ? state.sessionsCompleted + 1 : state.sessionsCompleted
+        sessionsCompleted: isFocusFinished ? state.sessionsCompleted + 1 : state.sessionsCompleted,
+        currentTaskId: isFocusFinished ? null : state.currentTaskId,
       };
     }
     return { timeLeft: state.timeLeft - 1 };

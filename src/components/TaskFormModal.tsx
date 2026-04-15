@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTaskStore } from '../store/useTaskStore';
 import { usePageStore } from '../store/usePageStore';
-import { X, Trash2, FileText, Link as LinkIcon } from 'lucide-react';
+import { X, Trash2, FileText, Tag as TagIcon } from 'lucide-react';
 import { Task, Page } from '../types';
 import { Link } from 'react-router-dom';
 
@@ -10,8 +10,19 @@ interface TaskFormModalProps {
   onClose: () => void;
 }
 
+// 标签颜色预设
+const TAG_COLORS = [
+  { key: 'blue',   label: '蓝色',   class: 'bg-blue-100 text-blue-700 border-blue-200' },
+  { key: 'green',  label: '绿色',   class: 'bg-green-100 text-green-700 border-green-200' },
+  { key: 'red',    label: '红色',   class: 'bg-red-100 text-red-700 border-red-200' },
+  { key: 'yellow', label: '黄色',   class: 'bg-yellow-100 text-yellow-700 border-yellow-200' },
+  { key: 'purple', label: '紫色',   class: 'bg-purple-100 text-purple-700 border-purple-200' },
+  { key: 'pink',   label: '粉色',   class: 'bg-pink-100 text-pink-700 border-pink-200' },
+  { key: 'gray',   label: '灰色',   class: 'bg-gray-100 text-gray-700 border-gray-200' },
+] as const;
+
 export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
-  const { addTask, updateTask, deleteTask } = useTaskStore();
+  const { addTask, updateTask, deleteTask, tags, fetchTags, createTag, addTagToTask, removeTagFromTask } = useTaskStore();
   const { pages } = usePageStore();
 
   const [title, setTitle] = useState(task?.title || '');
@@ -19,6 +30,13 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
   const [priority, setPriority] = useState<Task['priority']>(task?.priority || 'medium');
   const [dueDate, setDueDate] = useState(task?.dueDate || '');
   const [deleteConfirm, setDeleteConfirm] = useState(false);
+  const [selectedTagIds, setSelectedTagIds] = useState<string[]>(task?.tags || []);
+  const [newTagName, setNewTagName] = useState('');
+  const [newTagColor, setNewTagColor] = useState<string>('blue');
+
+  useEffect(() => {
+    fetchTags();
+  }, [fetchTags]);
 
   useEffect(() => {
     if (task) {
@@ -26,6 +44,13 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
       setStatus(task.status);
       setPriority(task.priority);
       setDueDate(task.dueDate || '');
+      setSelectedTagIds(task.tags || []);
+    } else {
+      setTitle('');
+      setStatus('todo');
+      setPriority('medium');
+      setDueDate('');
+      setSelectedTagIds([]);
     }
   }, [task]);
 
@@ -33,9 +58,24 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
     e.preventDefault();
 
     if (task) {
+      // 编辑模式：先更新任务基础字段
       await updateTask(task.id, { title, status, priority, dueDate: dueDate || null });
+
+      // 同步标签：新增的标签
+      for (const tagId of selectedTagIds) {
+        if (!task.tags.includes(tagId)) {
+          await addTagToTask(task.id, tagId);
+        }
+      }
+      // 移除取消选中的标签
+      for (const tagId of task.tags) {
+        if (!selectedTagIds.includes(tagId)) {
+          await removeTagFromTask(task.id, tagId);
+        }
+      }
     } else {
-      await addTask({ title, status, priority, dueDate: dueDate || null });
+      // 新建模式：创建任务（带上 tags 字段）
+      await addTask({ title, status, priority, dueDate: dueDate || null, tags: selectedTagIds });
     }
 
     onClose();
@@ -59,13 +99,29 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
   }, [deleteConfirm]);
 
   // 筛选出关联该任务的页面
-  const linkedPages: Page[] = task
-    ? pages.filter(p => p.taskId === task.id)
-    : [];
+  const linkedPages: Page[] = task ? pages.filter(p => p.taskId === task.id) : [];
+
+  const handleCreateTag = async () => {
+    if (!newTagName.trim()) return;
+    try {
+      await createTag(newTagName.trim(), newTagColor);
+      setNewTagName('');
+    } catch (err) {
+      console.error('创建标签失败:', err);
+    }
+  };
+
+  const handleToggleTag = (tagId: string) => {
+    if (selectedTagIds.includes(tagId)) {
+      setSelectedTagIds(selectedTagIds.filter(id => id !== tagId));
+    } else {
+      setSelectedTagIds([...selectedTagIds, tagId]);
+    }
+  };
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-gray-900 w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl">
+      <div className="bg-white dark:bg-gray-900 w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">
@@ -145,6 +201,64 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
               onChange={(e) => setDueDate(e.target.value)}
               className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-gray-900 dark:text-gray-100"
             />
+          </div>
+
+          {/* 标签选择 */}
+          <div>
+            <label className="block text-sm font-bold text-gray-400 dark:text-gray-500 mb-1.5 flex items-center gap-2">
+              <TagIcon size={14} />
+              标签
+            </label>
+            {/* 现有标签 */}
+            <div className="flex flex-wrap gap-2 mb-2">
+              {tags.map(tag => {
+                const colorOption = TAG_COLORS.find(c => c.key === tag.color) || TAG_COLORS[6];
+                const isSelected = selectedTagIds.includes(tag.id);
+                return (
+                  <button
+                    key={tag.id}
+                    type="button"
+                    onClick={() => handleToggleTag(tag.id)}
+                    className={`
+                      inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border transition-all
+                      ${isSelected
+                        ? 'ring-2 ring-offset-1 ring-blue-400 ' + colorOption.class
+                        : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'}
+                    `}
+                  >
+                    <TagIcon size={10} />
+                    {tag.name}
+                  </button>
+                );
+              })}
+            </div>
+            {/* 新建标签 */}
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={newTagName}
+                onChange={(e) => setNewTagName(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleCreateTag()}
+                placeholder="新建标签"
+                className="flex-1 px-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+              />
+              <select
+                value={newTagColor}
+                onChange={(e) => setNewTagColor(e.target.value)}
+                className="px-2 py-1.5 text-xs border border-gray-200 rounded-lg bg-white dark:bg-gray-800"
+              >
+                {TAG_COLORS.map(c => (
+                  <option key={c.key} value={c.key}>{c.label}</option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={handleCreateTag}
+                className="px-3 py-1.5 text-xs bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+              >
+                创建
+              </button>
+            </div>
           </div>
 
           {/* 关联页面 */}

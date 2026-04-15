@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Square } from 'lucide-react';
 import { useActivityStore } from '../store/useActivityStore';
 import { CATEGORIES } from '../types';
+import { formatElapsedTime } from '../utils/timeUtils';
 
 export function ActiveTask() {
   const { currentActivity, stopActivity } = useActivityStore();
@@ -25,16 +26,6 @@ export function ActiveTask() {
   const category = CATEGORIES[currentActivity.category];
   const Icon = category.icon;
 
-  const formatTime = (seconds: number) => {
-    const hrs = Math.floor(seconds / 3600);
-    const mins = Math.floor((seconds % 3600) / 60);
-    const secs = seconds % 60;
-    return [hrs, mins, secs]
-      .map(v => v < 10 ? "0" + v : v)
-      .filter((v, i) => v !== "00" || i > 0)
-      .join(":");
-  };
-
   return (
     <div className="bg-primary-600 p-6 rounded-2xl text-white shadow-xl shadow-primary-200 animate-pulse-subtle">
       <div className="flex items-center justify-between mb-4">
@@ -57,7 +48,7 @@ export function ActiveTask() {
           {currentActivity.description || category.label}
         </h3>
         <p className="text-4xl font-mono font-bold tracking-tighter">
-          {formatTime(elapsed)}
+          {formatElapsedTime(elapsed)}
         </p>
       </div>
     </div>
