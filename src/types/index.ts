@@ -1,52 +1,15 @@
-import { LucideIcon, BookOpen, Briefcase, Play, Dumbbell, Coffee, MoreHorizontal } from 'lucide-react';
+// ==================== 用户认证系统 ====================
 
-// 行为分类
-export type CategoryType = 'study' | 'work' | 'entertainment' | 'exercise' | 'rest' | 'other';
+export type UserRole = 'admin' | 'user';
 
-export interface CategoryInfo {
-  type: CategoryType;
-  label: string;
-  icon: LucideIcon;
-  color: string; // Tailwind class
-}
-
-export const CATEGORIES: Record<CategoryType, CategoryInfo> = {
-  study: { type: 'study', label: '学习', icon: BookOpen, color: 'text-blue-600 bg-blue-50' },
-  work: { type: 'work', label: '工作', icon: Briefcase, color: 'text-indigo-600 bg-indigo-50' },
-  entertainment: { type: 'entertainment', label: '娱乐', icon: Play, color: 'text-pink-600 bg-pink-50' },
-  exercise: { type: 'exercise', label: '运动', icon: Dumbbell, color: 'text-green-600 bg-green-50' },
-  rest: { type: 'rest', label: '休息', icon: Coffee, color: 'text-orange-600 bg-orange-50' },
-  other: { type: 'other', label: '其他', icon: MoreHorizontal, color: 'text-gray-600 bg-gray-50' },
-};
-
-// 行为记录接口
-export interface ActivityRecord {
-  id?: number;
-  category: CategoryType;
-  startTime: Date;
-  endTime?: Date;
-  description?: string;
-  tags?: string[];
-}
-
-// 番茄钟状态
-export type PomodoroStatus = 'idle' | 'focus' | 'shortBreak' | 'longBreak';
-
-// 番茄钟配置
-export interface PomodoroSettings {
-  focusTime: number; // 分钟
-  shortBreakTime: number;
-  longBreakTime: number;
-  sessionsUntilLongBreak: number;
-}
-
-// 习惯记录接口
-export interface HabitRecord {
-  id?: number;
-  name: string;
-  targetCount: number; // 每日目标次数/时长
-  completedCount: number;
-  streak: number; // 连续打卡天数
+export interface User {
+  id: string;              // uuid
+  username: string;        // 登录用户名，唯一
+  passwordHash: string;    // SHA-256 哈希
+  role: UserRole;          // 角色
+  nickname: string;        // 显示昵称
+  avatar: string;          // 头像 emoji
+  createdAt: number;
 }
 
 // ==================== 标签系统 ====================
@@ -111,7 +74,115 @@ export interface JournalPage {
   updatedAt: number;
 }
 
-// 页面模板
+// ==================== 学习资料系统 ====================
+
+export type MaterialType = 'article' | 'pdf';
+export type MaterialDifficulty = 'beginner' | 'intermediate' | 'advanced';
+export type MaterialStatus = 'not-started' | 'in-progress' | 'completed';
+
+export interface StudyMaterial {
+  id: string;              // uuid
+  title: string;
+  type: MaterialType;
+  url: string | null;      // article 类型必填
+  pdfData?: ArrayBuffer;
+  tags: string[];          // 标签 ID 数组（复用 tags 表）
+  difficulty: MaterialDifficulty;
+  status: MaterialStatus;
+  learningPathId: string | null;
+  order: number;           // 路径内排序
+  aiNoteId: string | null; // AI 笔记关联 pages.id
+  summary: string;         // AI 摘要
+  mermaidCode: string;     // AI 生成的 Mermaid 脑图代码
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface LearningPath {
+  id: string;
+  title: string;
+  description: string;
+  tags: string[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+// ==================== 经验值系统 ====================
+
+export type XPSource = 'study-time' | 'ai-summary' | 'ai-practice' | 'path-complete' | 'streak-bonus' | 'daily-bonus';
+
+export interface XPRecord {
+  id?: number;  
+  source: XPSource;
+  amount: number;
+  earnedAt: number;
+  description: string;
+}
+
+export interface UserProfile {
+  id: string;              // 固定为 'main'
+  totalXP: number;
+  currentLevel: number;
+  streakDays: number;
+  lastStudyDate: string;   // YYYY-MM-DD
+  membership: 'free' | 'pro';  // 会员等级
+}
+
+// ==================== 浏览器扩展追踪 ====================
+
+// 网站分类枚举：'study' | 'work' | 'entertainment' | 'social' | 'other'
+// 使用 TypeScript 的“字符串字面量联合类型”语法，表示 SiteCategoryType 只能取这五个固定字符串之一
+export type SiteCategoryType = 'study' | 'work' | 'entertainment' | 'social' | 'other';
+export interface SiteCategory {
+  id?: number;
+  domain: string;
+  category: SiteCategoryType;
+}
+
+export interface TrackerSession {
+  domain: string;
+  duration: number;        // 秒
+  timestamp: number;
+  isIdle: boolean;
+}
+
+// ==================== 练习题系统 ====================
+
+export type QuestionType = 'choice' | 'fill-blank' | 'short-answer';
+
+export interface PracticeQuestion {
+  id: string;
+  type: QuestionType;
+  question: string;
+  options?: string[];        // 选择题选项
+  answer: string;            // 正确答案
+  explanation?: string;      // 答案解析
+}
+
+export interface PracticeSet {
+  id: string;
+  materialId: string;
+  questions: PracticeQuestion[];
+  createdAt: number;
+}
+
+// ==================== 应用设置 ====================
+
+export type AIProvider = 'claude' | 'openai' | 'custom';
+export type CustomApiFormat = 'openai' | 'anthropic';
+
+export interface AppSettings {
+  id: string;              // 固定为 'main'
+  aiProvider: AIProvider;
+  aiApiKey: string;
+  aiCustomBaseUrl?: string;
+  aiCustomFormat?: CustomApiFormat;  // 自定义网关的 API 格式
+  aiModel?: string;
+  extensionId?: string;    // 浏览器扩展 ID
+  corsProxyUrl?: string;   // CORS 代理地址
+}
+
+// ==================== 页面模板 ====================
 export interface PageTemplate {
   id: string;
   name: string;
@@ -122,60 +193,81 @@ export interface PageTemplate {
 // 预设模板
 export const PAGE_TEMPLATES: PageTemplate[] = [
   {
-    id: 'blank',
-    name: '空白文档',
-    description: '从空白开始',
+    id: 'note',
+    name: '笔记',
+    description: '从空白开始记录',
     blocks: [],
   },
   {
-    id: 'meeting',
-    name: '会议记录',
-    description: '记录会议要点和行动项',
+    id: 'note-with-structure',
+    name: '结构化笔记',
+    description: '带基础结构的笔记模板',
     blocks: [
-      { type: 'heading', props: { level: 1 }, content: [{ type: 'text', text: '会议记录', styles: {} }] },
+      { type: 'heading', props: { level: 1 }, content: [{ type: 'text', text: '笔记标题', styles: {} }] },
       { type: 'paragraph', content: [{ type: 'text', text: '日期：', styles: {} }] },
-      { type: 'paragraph', content: [{ type: 'text', text: '参会人：', styles: {} }] },
-      { type: 'heading', props: { level: 2 }, content: [{ type: 'text', text: '会议议题', styles: {} }] },
-      { type: 'bulletListItem', content: [{ type: 'text', text: '议题 1', styles: {} }] },
-      { type: 'heading', props: { level: 2 }, content: [{ type: 'text', text: '讨论内容', styles: {} }] },
+      { type: 'heading', props: { level: 2 }, content: [{ type: 'text', text: '要点', styles: {} }] },
+      { type: 'bulletListItem', content: [{ type: 'text', text: '要点 1', styles: {} }] },
+      { type: 'heading', props: { level: 2 }, content: [{ type: 'text', text: '内容', styles: {} }] },
       { type: 'paragraph', content: [{ type: 'text', text: '', styles: {} }] },
-      { type: 'heading', props: { level: 2 }, content: [{ type: 'text', text: '行动项', styles: {} }] },
-      { type: 'checkListItem', content: [{ type: 'text', text: '待办事项', styles: {} }], props: { checked: false } },
-    ],
-  },
-  {
-    id: 'weekly',
-    name: '周复盘',
-    description: '每周总结与反思',
-    blocks: [
-      { type: 'heading', props: { level: 1 }, content: [{ type: 'text', text: '周复盘', styles: {} }] },
-      { type: 'paragraph', content: [{ type: 'text', text: '本周时间：', styles: {} }] },
-      { type: 'heading', props: { level: 2 }, content: [{ type: 'text', text: '本周完成', styles: {} }] },
-      { type: 'bulletListItem', content: [{ type: 'text', text: '完成事项 1', styles: {} }] },
-      { type: 'heading', props: { level: 2 }, content: [{ type: 'text', text: '本周收获', styles: {} }] },
-      { type: 'paragraph', content: [{ type: 'text', text: '', styles: {} }] },
-      { type: 'heading', props: { level: 2 }, content: [{ type: 'text', text: '待改进', styles: {} }] },
-      { type: 'paragraph', content: [{ type: 'text', text: '', styles: {} }] },
-      { type: 'heading', props: { level: 2 }, content: [{ type: 'text', text: '下周计划', styles: {} }] },
-      { type: 'bulletListItem', content: [{ type: 'text', text: '计划事项 1', styles: {} }] },
-    ],
-  },
-  {
-    id: 'project',
-    name: '项目计划',
-    description: '项目规划与追踪',
-    blocks: [
-      { type: 'heading', props: { level: 1 }, content: [{ type: 'text', text: '项目计划', styles: {} }] },
-      { type: 'paragraph', content: [{ type: 'text', text: '项目名称：', styles: {} }] },
-      { type: 'paragraph', content: [{ type: 'text', text: '负责人：', styles: {} }] },
-      { type: 'heading', props: { level: 2 }, content: [{ type: 'text', text: '项目背景', styles: {} }] },
-      { type: 'paragraph', content: [{ type: 'text', text: '', styles: {} }] },
-      { type: 'heading', props: { level: 2 }, content: [{ type: 'text', text: '目标', styles: {} }] },
-      { type: 'bulletListItem', content: [{ type: 'text', text: '目标 1', styles: {} }] },
-      { type: 'heading', props: { level: 2 }, content: [{ type: 'text', text: '里程碑', styles: {} }] },
-      { type: 'paragraph', content: [{ type: 'text', text: '- [ ] 里程碑 1', styles: {} }] },
-      { type: 'heading', props: { level: 2 }, content: [{ type: 'text', text: '资源需求', styles: {} }] },
+      { type: 'heading', props: { level: 2 }, content: [{ type: 'text', text: '总结', styles: {} }] },
       { type: 'paragraph', content: [{ type: 'text', text: '', styles: {} }] },
     ],
   },
 ];
+
+// ==================== RAG 知识库系统 ====================
+
+/**
+ * 嵌入向量缓存
+ * 存 AI API 生成的文本向量，用于语义检索
+ * id 格式: "material:{id}" | "knowledge:{id}"
+ */
+export interface EmbeddingCache {
+  id: string;
+  sourceType: 'material' | 'knowledge';
+  sourceId: string;
+  title: string;
+  content: string;
+  embedding: number[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** RAG 对话消息 */
+export interface RagMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  sources: RagSource[];
+  createdAt: number;
+}
+
+/** 引用来源，标记 AI 回答引用了哪些知识库条目 */
+export interface RagSource {
+  sourceType: EmbeddingCache['sourceType'];
+  sourceId: string;
+  title: string;
+  relevance: number;
+  excerpt: string;
+}
+
+/** 考研知识库条目 */
+export interface KnowledgeEntry {
+  id: string;
+  subject: string;
+  subjectName: string;
+  chapter: string;
+  title: string;
+  content: string;
+  summary: string;
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
+  tags: string[];
+  hasQuestions: boolean;
+  relatedEntries: string[];
+}
+
+/** 每日 RAG 使用配额 */
+export interface RagDailyQuota {
+  date: string;
+  usedCount: number;
+}

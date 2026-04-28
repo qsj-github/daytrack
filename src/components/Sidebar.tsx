@@ -1,16 +1,13 @@
 import { useState, useEffect, useMemo } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Layout, BarChart2, CheckSquare, Notebook, Plus, Moon, Sun, Clock, ChevronRight, ChevronDown, FileText, Search, X } from 'lucide-react';
+import { Layout, BarChart2, CheckSquare, Notebook, Plus, Moon, Sun, GraduationCap, Globe, Settings, BookOpen, ChevronRight, ChevronDown, FileText, Search, X } from 'lucide-react';
 import { useThemeStore } from '../store/useThemeStore';
 import { usePageStore } from '../store/usePageStore';
+import { useTaskStore } from '../store/useTaskStore';
 import { TemplateSelector } from './TemplateSelector';
 import { PAGE_TEMPLATES, PageTemplate } from '../types';
 import { format, parseISO } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
-
-interface SidebarProps {
-  onShowRecordPanel: () => void;
-}
 
 const SEARCH_HISTORY_KEY = 'daytrack_search_history';
 const MAX_HISTORY_ITEMS = 8;
@@ -36,9 +33,10 @@ function clearSearchHistory() {
   localStorage.removeItem(SEARCH_HISTORY_KEY);
 }
 
-export function Sidebar({ onShowRecordPanel }: SidebarProps) {
+export function Sidebar() {
   const { isDark, toggle: toggleTheme } = useThemeStore();
   const { pages, expandedIds, fetchPages, toggleExpand, addPage, searchPages, savePageContent } = usePageStore();
+  const { tasks, fetchTasks } = useTaskStore();
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
   const [showTemplateSelector, setShowTemplateSelector] = useState(false);
@@ -49,27 +47,28 @@ export function Sidebar({ onShowRecordPanel }: SidebarProps) {
     fetchPages();
   }, [fetchPages]);
 
-  // 搜索结果
+  useEffect(() => {
+    fetchTasks();
+  }, [fetchTasks]);
+
   const searchResults = useMemo(() => {
     if (!searchQuery.trim()) return [];
     return searchPages(searchQuery);
   }, [searchQuery, searchPages]);
 
-  // 分组日志页面（按月份虚拟分组）
   const journalGroups = useMemo(() => {
     const journalPages = pages.filter(p => p.type === 'journal');
     const groups: Record<string, typeof journalPages> = {};
 
     journalPages.forEach(page => {
       if (!page.date) return;
-      const monthKey = page.date.substring(0, 7); // YYYY-MM
+      const monthKey = page.date.substring(0, 7);
       if (!groups[monthKey]) {
         groups[monthKey] = [];
       }
       groups[monthKey].push(page);
     });
 
-    // 按月份降序排序
     return Object.entries(groups)
       .sort((a, b) => b[0].localeCompare(a[0]))
       .map(([monthKey, monthPages]) => ({
@@ -79,39 +78,42 @@ export function Sidebar({ onShowRecordPanel }: SidebarProps) {
       }));
   }, [pages]);
 
-  // 文档页面（根级别）
   const docPages = useMemo(() => {
     return pages.filter(p => p.type === 'doc' && !p.parentId);
   }, [pages]);
 
-  // 获取子页面
+  const todoCount = useMemo(() => {
+    return tasks.filter(t => t.status === 'todo').length;
+  }, [tasks]);
+
   const getChildPages = (parentId: string) => {
     return pages.filter(p => p.parentId === parentId);
   };
 
   const navItems = [
-    { path: '/', icon: Layout, label: '今日' },
-    { path: '/stats', icon: BarChart2, label: '统计' },
+    { path: '/', icon: Layout, label: '仪表盘' },
+    { path: '/knowledge', icon: BookOpen, label: '考研知识库' },
     { path: '/tasks', icon: CheckSquare, label: '任务' },
+    { path: '/materials', icon: GraduationCap, label: '资料库' },
+    { path: '/tracker', icon: Globe, label: '应用时间' },
+    { path: '/stats', icon: BarChart2, label: '统计', disabled: true },
+    { path: '/journal', icon: Notebook, label: '日志' },
   ];
 
-  // 创建新文档
   const handleCreateDoc = async () => {
     setShowTemplateSelector(true);
   };
 
-  // 使用模板创建文档
-  const handleSelectTemplate = async (template: PageTemplate) => {
+  const handleSelectTemplate = async (template: PageTemplate, taskId: string | null) => {
     const id = await addPage({
-      title: template.name === '空白文档' ? '无标题文档' : template.name,
+      title: template.name === '笔记' ? '无标题笔记' : template.name,
       type: 'doc',
       parentId: null,
-      taskId: null,
+      taskId: taskId,
       date: null,
       tags: [],
     });
 
-    // 如果模板有内容，保存内容
     if (template.blocks.length > 0) {
       await savePageContent(id, template.blocks);
     }
@@ -120,7 +122,6 @@ export function Sidebar({ onShowRecordPanel }: SidebarProps) {
     navigate(`/doc/${id}`);
   };
 
-  // 渲染页面树节点
   const renderPageNode = (page: typeof pages[0], depth = 0) => {
     const children = getChildPages(page.id);
     const hasChildren = children.length > 0;
@@ -158,7 +159,6 @@ export function Sidebar({ onShowRecordPanel }: SidebarProps) {
             {page.title}
           </span>
 
-          {/* 添加子页面按钮（仅文档类型） */}
           {page.type === 'doc' && depth === 0 && (
             <button
               onClick={async (e) => {
@@ -181,7 +181,6 @@ export function Sidebar({ onShowRecordPanel }: SidebarProps) {
           )}
         </div>
 
-        {/* 子页面 */}
         {hasChildren && isExpanded && (
           <div>
             {children.map(child => renderPageNode(child, depth + 1))}
@@ -196,48 +195,41 @@ export function Sidebar({ onShowRecordPanel }: SidebarProps) {
       <nav className="w-20 bg-white dark:bg-gray-900 border-r border-gray-100 dark:border-gray-800 flex flex-col items-center py-8 gap-10 z-10">
         {/* Logo */}
         <div className="w-12 h-12 bg-primary-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-primary-200 dark:shadow-none">
-          <Clock size={28} />
+          <GraduationCap size={28} />
         </div>
 
         {/* 导航按钮组 */}
         <div className="flex flex-col gap-8 flex-1">
-          {navItems.map(({ path, icon: Icon, label }) => (
-            <NavLink key={path} to={path} title={label}>
+          {navItems.map(({ path, icon: Icon, label, disabled }) => (
+            <NavLink key={path} to={disabled ? '#' : path} title={disabled ? `${label} (建设中)` : label}>
               {({ isActive }) => (
                 <button
-                  className={`p-3 rounded-2xl transition-all hover:scale-105 active:scale-95 ${
-                    isActive
-                      ? 'text-primary-600 bg-primary-50 dark:bg-primary-900/20 shadow-sm'
-                      : 'text-gray-400 dark:text-gray-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20'
+                  disabled={disabled}
+                  className={`relative p-3 rounded-2xl transition-all ${
+                    disabled
+                      ? 'text-gray-300 dark:text-gray-600 cursor-not-allowed opacity-50'
+                      : isActive
+                        ? 'text-primary-600 bg-primary-50 dark:bg-primary-900/20 shadow-sm hover:scale-105 active:scale-95'
+                        : 'text-gray-400 dark:text-gray-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:scale-105 active:scale-95'
                   }`}
                 >
                   <Icon size={24} />
+                  {path === '/tasks' && todoCount > 0 && (
+                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
+                      {todoCount > 99 ? '99+' : todoCount}
+                    </span>
+                  )}
                 </button>
               )}
             </NavLink>
           ))}
 
-          {/* 日志入口 */}
-          <NavLink to="/journal" title="日志">
-            {({ isActive }) => (
-              <button
-                className={`p-3 rounded-2xl transition-all hover:scale-105 active:scale-95 ${
-                  isActive
-                    ? 'text-primary-600 bg-primary-50 dark:bg-primary-900/20 shadow-sm'
-                    : 'text-gray-400 dark:text-gray-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20'
-                }`}
-              >
-                <Notebook size={24} />
-              </button>
-            )}
-          </NavLink>
-
-          {/* 文档入口 */}
+          {/* 新建笔记 */}
           <div className="relative group">
             <button
               onClick={handleCreateDoc}
               className="p-3 rounded-2xl transition-all hover:scale-105 active:scale-95 text-gray-400 dark:text-gray-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20"
-              title="新建文档"
+              title="新建笔记"
             >
               <FileText size={24} />
             </button>
@@ -246,14 +238,20 @@ export function Sidebar({ onShowRecordPanel }: SidebarProps) {
 
         {/* 底部控制组 */}
         <div className="flex flex-col items-center gap-6">
-          {/* 搜索按钮 */}
-          <button
-            onClick={() => setShowSearch(true)}
-            className="p-3 text-gray-400 dark:text-gray-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-2xl transition-all active:scale-90"
-            title="搜索页面"
-          >
-            <Search size={24} />
-          </button>
+          {/* 设置按钮 */}
+          <NavLink to="/settings" title="设置">
+            {({ isActive }) => (
+              <button
+                className={`p-3 rounded-2xl transition-all hover:scale-105 active:scale-95 ${
+                  isActive
+                    ? 'text-primary-600 bg-primary-50 dark:bg-primary-900/20 shadow-sm'
+                    : 'text-gray-400 dark:text-gray-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20'
+                }`}
+              >
+                <Settings size={24} />
+              </button>
+            )}
+          </NavLink>
 
           <button
             onClick={toggleTheme}
@@ -264,9 +262,9 @@ export function Sidebar({ onShowRecordPanel }: SidebarProps) {
           </button>
 
           <button
-            onClick={onShowRecordPanel}
+            onClick={() => navigate('/materials?action=add')}
             className="w-12 h-12 bg-primary-600 hover:bg-primary-700 rounded-full flex items-center justify-center text-white shadow-xl shadow-primary-200 dark:shadow-none transition-all hover:scale-110 active:scale-90"
-            title="新增记录"
+            title="添加资料"
           >
             <Plus size={28} />
           </button>
@@ -277,7 +275,6 @@ export function Sidebar({ onShowRecordPanel }: SidebarProps) {
       {showSearch && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-start justify-center pt-20">
           <div className="bg-white dark:bg-gray-900 rounded-2xl w-full max-w-lg mx-4 shadow-2xl overflow-hidden">
-            {/* 搜索输入框 */}
             <div className="flex items-center gap-3 p-4 border-b border-gray-100 dark:border-gray-800">
               <Search size={20} className="text-gray-400" />
               <input
@@ -305,9 +302,7 @@ export function Sidebar({ onShowRecordPanel }: SidebarProps) {
               </button>
             </div>
 
-            {/* 搜索内容区域 */}
             <div className="max-h-80 overflow-y-auto">
-              {/* 搜索历史 */}
               {!searchQuery.trim() && searchHistory.length > 0 && (
                 <div className="p-2">
                   <div className="flex items-center justify-between px-2 py-1">
@@ -336,7 +331,6 @@ export function Sidebar({ onShowRecordPanel }: SidebarProps) {
                 </div>
               )}
 
-              {/* 搜索结果 */}
               {searchResults.length > 0 ? (
                 searchResults.map(page => (
                   <div

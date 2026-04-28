@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useTaskStore } from '../store/useTaskStore';
 import { usePageStore } from '../store/usePageStore';
-import { X, Trash2, FileText, Tag as TagIcon } from 'lucide-react';
+import { X, Trash2, FileText, Tag as TagIcon, Plus } from 'lucide-react';
 import { Task, Page } from '../types';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 interface TaskFormModalProps {
   task: Task | null;
@@ -23,7 +23,8 @@ const TAG_COLORS = [
 
 export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
   const { addTask, updateTask, deleteTask, tags, fetchTags, createTag, addTagToTask, removeTagFromTask } = useTaskStore();
-  const { pages } = usePageStore();
+  const { pages, addPage } = usePageStore();
+  const navigate = useNavigate();
 
   const [title, setTitle] = useState(task?.title || '');
   const [status, setStatus] = useState<Task['status']>(task?.status || 'todo');
@@ -262,26 +263,47 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
           </div>
 
           {/* 关联页面 */}
-          {task && linkedPages.length > 0 && (
+          {task && (
             <div className="space-y-2 pt-2 border-t border-gray-100 dark:border-gray-800">
               <h4 className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest flex items-center gap-2">
                 <FileText size={12} />
                 关联页面
               </h4>
-              <div className="space-y-1">
-                {linkedPages.map(page => (
-                  <Link
-                    key={page.id}
-                    to={`/doc/${page.id}`}
-                    onClick={onClose}
-                    className="flex items-center gap-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800 -mx-2 px-2 py-1.5 rounded-lg transition-colors"
-                  >
-                    <FileText size={14} className="text-gray-400" />
-                    <span className="flex-1 truncate text-gray-700 dark:text-gray-300">{page.title}</span>
-                    <span className="text-xs text-gray-400 capitalize">{page.type === 'journal' ? '日志' : '文档'}</span>
-                  </Link>
-                ))}
-              </div>
+              {linkedPages.length > 0 && (
+                <div className="space-y-1">
+                  {linkedPages.map(page => (
+                    <Link
+                      key={page.id}
+                      to={`/doc/${page.id}`}
+                      onClick={onClose}
+                      className="flex items-center gap-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800 -mx-2 px-2 py-1.5 rounded-lg transition-colors"
+                    >
+                      <FileText size={14} className="text-gray-400" />
+                      <span className="flex-1 truncate text-gray-700 dark:text-gray-300">{page.title}</span>
+                      <span className="text-xs text-gray-400 capitalize">{page.type === 'journal' ? '日志' : '文档'}</span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={async () => {
+                  const id = await addPage({
+                    title: '无标题文档',
+                    type: 'doc',
+                    parentId: null,
+                    taskId: task.id,
+                    date: null,
+                    tags: [],
+                  });
+                  onClose();
+                  navigate(`/doc/${id}`);
+                }}
+                className="flex items-center gap-1.5 text-xs text-primary-600 hover:text-primary-700 transition-colors"
+              >
+                <Plus size={12} />
+                创建关联文档
+              </button>
             </div>
           )}
 

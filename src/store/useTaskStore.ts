@@ -15,7 +15,7 @@ interface TaskStore {
 
   // CRUD
   fetchTasks: () => Promise<void>;
-  addTask: (task: Omit<Task, 'id' | 'totalFocusTime' | 'createdAt' | 'updatedAt'>) => Promise<void>;
+  addTask: (task: Omit<Task, 'id' | 'totalFocusTime' | 'createdAt' | 'updatedAt'>) => Promise<string>;
   updateTask: (id: string, patch: Partial<Task>) => Promise<void>;
   deleteTask: (id: string) => Promise<void>;
 
@@ -58,6 +58,7 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
       totalFocusTime: 0,
     });
     set(state => ({ tasks: [{ ...task, id, createdAt: Date.now(), updatedAt: Date.now(), totalFocusTime: 0 }, ...state.tasks] }));
+    return id;
   }),
 
   updateTask: withDbError(async (id: string, patch: Partial<Task>) => {

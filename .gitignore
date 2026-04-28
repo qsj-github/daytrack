@@ -1,2 +1,14 @@
-node_modules
-.worktrees
+node_modules/
+dist/
+.worktrees/
+*.log
+.vite/
+.agents/
+.claude/
+.trae/
+.vscode/
+CLAUDE.md
+skills-lock.json
+docs/superpowers/
+browser-extension/
+*.bak

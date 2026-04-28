@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ChevronLeft, Trash2, Link2 } from 'lucide-react';
+import { ChevronLeft, Trash2, Link2, Download } from 'lucide-react';
 import { usePageStore } from '../store/usePageStore';
 import { useTaskStore } from '../store/useTaskStore';
 import { BlockEditor } from '../components/BlockEditor';
@@ -61,6 +61,64 @@ export function DocPage() {
 
     await deletePage(page.id);
     navigate('/');
+  };
+
+  const blocksToMarkdown = (blocks: object[]): string => {
+    return blocks.map((block: any) => {
+      if (block.type === 'heading') {
+        const level = block.props?.level || 1;
+        const prefix = '#'.repeat(level);
+        return `${prefix} ${block.content?.[0]?.text || ''}`;
+      }
+      if (block.type === 'paragraph') {
+        return block.content?.[0]?.text || '';
+      }
+      if (block.type === 'bulletListItem') {
+        return `- ${block.content?.[0]?.text || ''}`;
+      }
+      if (block.type === 'checkListItem') {
+        const checked = block.props?.checked ? 'x' : ' ';
+        return `- [${checked}] ${block.content?.[0]?.text || ''}`;
+      }
+      return '';
+    }).filter(line => line !== '').join('\n\n');
+  };
+
+  const blocksToHtml = (blocks: object[]): string => {
+    const markdown = blocksToMarkdown(blocks);
+    const lines = markdown.split('\n\n');
+    let html = '';
+    lines.forEach(line => {
+      if (line.startsWith('# ')) {
+        html += `<h1>${line.slice(2)}</h1>\n`;
+      } else if (line.startsWith('## ')) {
+        html += `<h2>${line.slice(3)}</h2>\n`;
+      } else if (line.startsWith('### ')) {
+        html += `<h3>${line.slice(4)}</h3>\n`;
+      } else if (line.startsWith('- [x] ')) {
+        html += `<div><input type="checkbox" checked disabled> ${line.slice(6)}</div>\n`;
+      } else if (line.startsWith('- [ ] ')) {
+        html += `<div><input type="checkbox" disabled> ${line.slice(6)}</div>\n`;
+      } else if (line.startsWith('- ')) {
+        html += `<li>${line.slice(2)}</li>\n`;
+      } else {
+        html += `<p>${line}</p>\n`;
+      }
+    });
+    return `<!DOCTYPE html>\n<html>\n<head>\n<meta charset="UTF-8">\n<title>${title || '笔记'}</title>\n<style>body{font-family:sans-serif;max-width:800px;margin:0 auto;padding:20px;line-height:1.6;} h1,h2,h3{margin-top:1.5em;} li{margin-left:1em;}</style>\n</head>\n<body>\n${html}</body>\n</html>`;
+  };
+
+  const handleExport = (format: 'markdown' | 'html') => {
+    const content = format === 'markdown' ? blocksToMarkdown(blocks) : blocksToHtml(blocks);
+    const blob = new Blob([content], { type: format === 'markdown' ? 'text/markdown' : 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${title || '笔记'}.${format === 'markdown' ? 'md' : 'html'}`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   };
 
   // 获取面包屑路径
@@ -164,6 +222,30 @@ export function DocPage() {
           >
             <Trash2 size={18} />
           </button>
+
+          {/* 导出按钮 */}
+          <div className="relative group">
+            <button
+              className="p-2 text-gray-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-lg transition-colors"
+              title="导出笔记"
+            >
+              <Download size={18} />
+            </button>
+            <div className="absolute right-0 top-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10">
+              <button
+                onClick={() => handleExport('markdown')}
+                className="block w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-t-lg"
+              >
+                导出为 Markdown
+              </button>
+              <button
+                onClick={() => handleExport('html')}
+                className="block w-full px-4 py-2 text-left text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-b-lg"
+              >
+                导出为 HTML
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
