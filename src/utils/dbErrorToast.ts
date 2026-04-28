@@ -5,6 +5,7 @@ export function withDbError<T extends (...args: any[]) => Promise<any>>(fn: T): 
     try {
       return await fn(...args);
     } catch (err) {
+      console.error('[DB Error]', err);
       toast.error('数据保存失败，请检查浏览器存储权限');
       throw err;
     }

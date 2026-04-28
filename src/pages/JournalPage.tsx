@@ -6,7 +6,6 @@ import { useJournalStore } from '../store/useJournalStore';
 import { usePageStore } from '../store/usePageStore';
 import { useTaskStore } from '../store/useTaskStore';
 import { BlockEditor } from '../components/BlockEditor';
-import { DailySnapshot } from '../components/DailySnapshot';
 
 // 标签颜色预设（与 TaskFilter 保持一致）
 const TAG_COLOR_OPTIONS = [
@@ -283,9 +282,6 @@ export function JournalPage() {
           )}
         </div>
       )}
-
-      {/* 快照卡片 */}
-      <DailySnapshot date={currentDate} />
 
       {/* 当前日志的标签显示 */}
       {currentPageObj && currentPageObj.tags && currentPageObj.tags.length > 0 && (
