@@ -13,13 +13,18 @@ import { SUBJECTS } from '../data/knowledgeBase';
 import { RagPanel } from '../components/RagPanel';
 import { type KnowledgeEntry } from '../types';
 
-const LEVEL_NAMES: Record<string, { label: string; color: string }> = {
-  'data-structure': { label: '数据结构', color: 'from-blue-500 to-cyan-500' },
-  'operating-system': { label: '操作系统', color: 'from-purple-500 to-pink-500' },
-  'computer-organization': { label: '计组原理', color: 'from-orange-500 to-red-500' },
-  'computer-network': { label: '计算机网络', color: 'from-green-500 to-teal-500' },
-  'circuit': { label: '电路分析', color: 'from-yellow-500 to-amber-500' },
-};
+const SUBJECT_GRADIENTS = [
+  'from-blue-500 to-cyan-500',
+  'from-purple-500 to-pink-500',
+  'from-orange-500 to-red-500',
+  'from-green-500 to-teal-500',
+  'from-yellow-500 to-amber-500',
+];
+
+function getSubjectGradient(subjectId: string, fallback = 'from-gray-500 to-gray-600'): string {
+  const index = SUBJECTS.findIndex(s => s.id === subjectId);
+  return index >= 0 ? SUBJECT_GRADIENTS[index] : fallback;
+}
 
 function UpgradeModal({ onClose }: { onClose: () => void }) {
   return (
@@ -144,9 +149,7 @@ export function KnowledgePage() {
     navigate('/materials');
   };
 
-  const subjectGradient = selectedSubject
-    ? LEVEL_NAMES[selectedSubject]?.color || 'from-primary-500 to-indigo-500'
-    : 'from-primary-500 to-indigo-500';
+  const subjectGradient = getSubjectGradient(selectedSubject || '', 'from-primary-500 to-indigo-500');
 
   const importedCount = materials.filter((m) => m.type === 'pdf').length;
 
@@ -226,7 +229,7 @@ export function KnowledgePage() {
           <div className="p-2 space-y-0.5">
             {SUBJECTS.map((subject) => {
               const isActive = selectedSubject === subject.id;
-              const grad = LEVEL_NAMES[subject.id]?.color || 'from-gray-500 to-gray-600';
+              const grad = getSubjectGradient(subject.id);
               const catMaterialCount = entries.filter((e) => e.subject === subject.id).length;
               return (
                 <button

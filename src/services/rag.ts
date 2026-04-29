@@ -40,6 +40,58 @@ import { type AppSettings, type EmbeddingCache, type RagSource, type RagMessage 
 import { isAnthropicFormat, getBaseUrl } from './ai';
 
 /**
+ * 将文本按段落切片
+ * 每个切片约 200-500 字，以段落（\n）为单位切割
+ */
+export function chunkText(text: string): string[] {
+  const paragraphs = text.split(/\n\s*\n/).filter(p => p.trim().length > 0);
+  const chunks: string[] = [];
+  let current = '';
+
+  for (const p of paragraphs) {
+    if (current.length + p.length > 500 && current.length > 0) {
+      chunks.push(current.trim());
+      current = p;
+    } else {
+      current += (current ? '\n\n' : '') + p;
+    }
+  }
+  if (current.trim()) chunks.push(current.trim());
+  return chunks.length > 0 ? chunks : [text.slice(0, 500)];
+}
+
+/**
+ * 将知识库种子内容的每个切片嵌入为独立向量
+ * 每条 seed content 按段落切片 → 逐片嵌入 → 存入 embeddingCache
+ */
+export async function embedAllSeedEntries(settings: AppSettings): Promise<void> {
+  const { db } = await import('../lib/db');
+  const seeds = await db.knowledgeEntries.toArray();
+
+  for (const seed of seeds) {
+    const chunks = chunkText(seed.content);
+    for (let i = 0; i < chunks.length; i++) {
+      const cacheId = `knowledge:${seed.id}:chunk-${i}`;
+      const existing = await db.embeddingCache.get(cacheId);
+      if (existing) continue;
+
+      const embedding = await getEmbedding(chunks[i], settings);
+      const now = Date.now();
+      await db.embeddingCache.put({
+        id: cacheId,
+        sourceType: 'knowledge',
+        sourceId: seed.id,
+        title: `${seed.title} (片段 ${i + 1})`,
+        content: chunks[i],
+        embedding,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+  }
+}
+
+/**
  * 将文档生成向量嵌入并存入 Dexie 缓存
  * 幂等操作：同一文档重复调用会覆盖更新
  *

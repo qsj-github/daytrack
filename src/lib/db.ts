@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import { Task, JournalPage, Page, JournalPageContent, DocPageContent, TaskTag, StudyMaterial, LearningPath, SiteCategory, XPRecord, UserProfile, AppSettings, User, EmbeddingCache, RagMessage, KnowledgeEntry, RagDailyQuota } from '../types';
+import { Task, JournalPage, Page, JournalPageContent, DocPageContent, TaskTag, StudyMaterial, LearningPath, SiteCategory, XPRecord, UserProfile, AppSettings, User, EmbeddingCache, RagMessage, KnowledgeEntry, RagDailyQuota, PracticeRecord, KnowledgeProgress } from '../types';
 
 const db = new Dexie('DayTrackDB') as Dexie & {
   users: EntityTable<User, 'id'>;
@@ -19,6 +19,8 @@ const db = new Dexie('DayTrackDB') as Dexie & {
   ragMessages: EntityTable<RagMessage, 'id'>;
   ragDailyQuota: EntityTable<RagDailyQuota, 'date'>;
   knowledgeEntries: EntityTable<KnowledgeEntry, 'id'>;
+  practiceRecords: EntityTable<PracticeRecord, 'id'>;
+  knowledgeProgress: EntityTable<KnowledgeProgress, 'id'>;
 };
 
 db.version(1).stores({
@@ -55,6 +57,11 @@ db.version(6).stores({
   ragMessages: 'id, createdAt',
   ragDailyQuota: 'date',
   knowledgeEntries: 'id, subject, chapter',
+});
+
+db.version(7).stores({
+  practiceRecords: 'id, questionId, userId, subject, isCorrect, answeredAt, nextReviewAt',
+  knowledgeProgress: 'id, subjectId, nodeId, userId',
 });
 
 export { db };

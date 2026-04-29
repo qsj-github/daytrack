@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Layout, BarChart2, CheckSquare, Notebook, Plus, Moon, Sun, GraduationCap, Globe, Settings, BookOpen, ChevronRight, ChevronDown, FileText, Search, X } from 'lucide-react';
+import { Layout, BarChart2, CheckSquare, Notebook, Plus, Moon, Sun, GraduationCap, Globe, Settings, BookOpen, ChevronRight, ChevronDown, FileText, Search, X, Brain } from 'lucide-react';
 import { useThemeStore } from '../store/useThemeStore';
 import { usePageStore } from '../store/usePageStore';
 import { useTaskStore } from '../store/useTaskStore';
@@ -93,6 +93,8 @@ export function Sidebar() {
   const navItems = [
     { path: '/', icon: Layout, label: '仪表盘' },
     { path: '/knowledge', icon: BookOpen, label: '考研知识库' },
+    { path: '/practice', icon: Brain, label: 'AI 刷题' },
+    { path: '/wrong-notes', icon: BarChart2, label: '错题本' },
     { path: '/tasks', icon: CheckSquare, label: '任务' },
     { path: '/materials', icon: GraduationCap, label: '资料库' },
     { path: '/tracker', icon: Globe, label: '应用时间' },

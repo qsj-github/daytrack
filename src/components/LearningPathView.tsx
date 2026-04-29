@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Plus, FolderOpen, ChevronRight, Trash2, X, GripVertical } from 'lucide-react';
 import { useMaterialStore } from '../store/useMaterialStore';
 import { useXPStore } from '../store/useXPStore';
@@ -17,9 +17,9 @@ export function LearningPathView() {
   const [newDesc, setNewDesc] = useState('');
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
 
-  useState(() => {
+  useEffect(() => {
     fetchLearningPaths();
-  });
+  }, [fetchLearningPaths]);
 
   const handleCreate = async () => {
     if (!newTitle.trim()) return;

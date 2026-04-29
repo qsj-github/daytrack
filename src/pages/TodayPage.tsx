@@ -23,18 +23,12 @@ export function TodayPage() {
     <div className="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 p-8">
       {/* 左侧：概览 */}
       <div className="lg:col-span-7 space-y-10">
-        <section className="grid grid-cols-1 gap-4">
-          {[
-            { label: '今日学习', value: String(todayMinutes), unit: 'min' },
-          ].map((stat, i) => (
-            <div key={i} className="bg-white dark:bg-gray-900 p-5 rounded-3xl shadow-sm border border-gray-100/50 dark:border-gray-800/50 hover:shadow-md dark:hover:bg-gray-800/50 transition-all duration-300">
-              <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-1">{stat.label}</p>
-              <p className="text-2xl font-black text-gray-900 dark:text-gray-100">
-                {stat.value}
-                <span className="text-xs font-medium text-gray-400 dark:text-gray-500 ml-1">{stat.unit}</span>
-              </p>
-            </div>
-          ))}
+        <section className="bg-white dark:bg-gray-900 p-5 rounded-3xl shadow-sm border border-gray-100/50 dark:border-gray-800/50 hover:shadow-md dark:hover:bg-gray-800/50 transition-all duration-300">
+          <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-1">今日学习</p>
+          <p className="text-2xl font-black text-gray-900 dark:text-gray-100">
+            {todayMinutes}
+            <span className="text-xs font-medium text-gray-400 dark:text-gray-500 ml-1">min</span>
+          </p>
         </section>
 
         {/* 最近资料 */}

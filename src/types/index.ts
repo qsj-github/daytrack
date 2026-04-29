@@ -149,6 +149,7 @@ export interface TrackerSession {
 // ==================== 练习题系统 ====================
 
 export type QuestionType = 'choice' | 'fill-blank' | 'short-answer';
+export type QuestionSource = 'textbook' | 'exam' | 'ai';
 
 export interface PracticeQuestion {
   id: string;
@@ -157,6 +158,30 @@ export interface PracticeQuestion {
   options?: string[];        // 选择题选项
   answer: string;            // 正确答案
   explanation?: string;      // 答案解析
+  source: QuestionSource;
+  sourceLabel?: string;      // "2024 408 真题" / "数据结构 第5章"
+  subject: string;
+  chapter?: string;
+  nodeId?: string;
+  difficulty: 'easy' | 'medium' | 'hard';
+}
+
+export interface PracticeRecord {
+  id: string;
+  questionId: string;
+  userId: string;
+  userAnswer: string;
+  correctAnswer: string;
+  isCorrect: boolean;
+  subject: string;
+  chapter?: string;
+  nodeId?: string;
+  source: QuestionSource;
+  sourceLabel?: string;
+  answeredAt: number;
+  reviewedCount: number;
+  lastReviewedAt?: number;
+  nextReviewAt?: number;
 }
 
 export interface PracticeSet {
@@ -164,6 +189,43 @@ export interface PracticeSet {
   materialId: string;
   questions: PracticeQuestion[];
   createdAt: number;
+}
+
+export interface SubjectConfig {
+  id: string;
+  name: string;
+  shortName: string;
+  category: string;
+  icon: string;
+  gradient: string;
+  description: string;
+  tags: string[];
+  textbooks: KnowledgeEntry[];
+  knowledgeTree: KnowledgeNode[];
+}
+
+export interface KnowledgeNode {
+  id: string;
+  subject: string;
+  label: string;
+  parentId: string | null;
+  level: number;
+  chapter?: string;
+  difficulty: 'easy' | 'medium' | 'hard';
+  prerequisites: string[];
+  relatedQuestions: string[];
+}
+
+export interface KnowledgeProgress {
+  id: string;
+  subjectId: string;
+  nodeId: string;
+  userId: string;
+  mastery: number;
+  practiceCount: number;
+  correctCount: number;
+  lastPracticedAt?: number;
+  aiQueried: boolean;
 }
 
 // ==================== 应用设置 ====================

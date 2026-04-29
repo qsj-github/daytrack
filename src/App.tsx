@@ -16,6 +16,8 @@ import { DocPage } from './pages/DocPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { LoginPage } from './pages/LoginPage';
 import { KnowledgePage } from './pages/KnowledgePage';
+import { PracticePage } from './pages/PracticePage';
+import { WrongNotesPage } from './pages/WrongNotesPage';
 import { useAuthStore } from './store/useAuthStore';
 
 function MasterLayout() {
@@ -95,6 +97,8 @@ export default function App() {
           <Route path="doc/:id" element={<DocPage />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="knowledge" element={<KnowledgePage />} />
+          <Route path="practice" element={<PracticePage />} />
+          <Route path="wrong-notes" element={<WrongNotesPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
