@@ -5,19 +5,85 @@
  * 2. extractPDFContent - 从 PDF 文件提取文本内容
  */
 
-// 代理服务器类型声明
+type PdfTextItem = {
+  str: string;
+  hasEOL: boolean;
+  transform: number[];
+};
+
 type ProxyWindow = Window & {
   pdfjsLib?: {
     getDocument: (data: Uint8Array) => {
       promise: Promise<{
         numPages: number;
         getPage: (n: number) => Promise<{
-          getTextContent: () => Promise<{ items: { str: string }[] }>
+          getTextContent: () => Promise<{ items: PdfTextItem[] }>
         }>
       }>
     };
   };
 };
+
+/** 判断字符串是否包含中文 */
+function hasChinese(text: string): boolean {
+  return /[\u4e00-\u9fff]/.test(text);
+}
+
+/** 提取段落时跳过噪音的阈值：无中文且少于 3 个字 */
+function isNoise(text: string): boolean {
+  const trimmed = text.trim();
+  if (!trimmed) return true;
+  if (trimmed.length < 3 && !hasChinese(trimmed)) return true;
+  return false;
+}
+
+/**
+ * 从 PDF.js 的 text items 重构为自然段落
+ * 利用 hasEOL（换行）和 transform（垂直位置）判断段落边界
+ */
+function reconstructParagraphs(items: PdfTextItem[]): string[] {
+  const paragraphs: string[] = [];
+  let currentLines: string[] = [];
+  let lastY: number | null = null;
+
+  for (const item of items) {
+    const text = item.str;
+    const y = item.transform?.[5] ?? 0;
+
+    if (isNoise(text)) {
+      if (item.hasEOL && currentLines.length > 0) {
+        const line = currentLines.join(' ').trim();
+        if (line) paragraphs.push(line);
+        currentLines = [];
+      }
+      continue;
+    }
+
+    // 垂直位置显著变化（超过 2 个单位）→ 新段落
+    if (lastY !== null && Math.abs(y - lastY) > 2 && currentLines.length > 0) {
+      const line = currentLines.join(' ').trim();
+      if (line) paragraphs.push(line);
+      currentLines = [];
+    }
+
+    currentLines.push(text);
+    lastY = y;
+
+    if (item.hasEOL) {
+      const line = currentLines.join(' ').trim();
+      if (line) paragraphs.push(line);
+      currentLines = [];
+    }
+  }
+
+  // 处理剩余的文本
+  if (currentLines.length > 0) {
+    const line = currentLines.join(' ').trim();
+    if (line) paragraphs.push(line);
+  }
+
+  return paragraphs;
+}
 
 /**
  * 从 URL 提取文章内容
@@ -26,14 +92,12 @@ type ProxyWindow = Window & {
  * @returns 提取的文章纯文本
  */
 export async function extractArticleContent(url: string, proxyUrl?: string): Promise<string> {
-  // 如果提供了代理地址，通过代理请求（解决跨域问题）
   if (proxyUrl) {
     const response = await fetch(`${proxyUrl}/${encodeURIComponent(url)}`);
     if (!response.ok) throw new Error(`代理请求失败: ${response.status}`);
     return await response.text();
   }
 
-  // 直接请求（可能遇到跨域限制）
   const response = await fetch(url, {
     headers: {
       'Accept': 'text/html,application/xhtml+xml',
@@ -49,19 +113,14 @@ export async function extractArticleContent(url: string, proxyUrl?: string): Pro
 
 /**
  * 从 HTML 文本中提取主要内容
- * 策略：移除脚本、样式、导航等无关内容，选择 article/main 等主要容器
- * @param html HTML 文本
- * @returns 提取的纯文本
  */
 function extractTextFromHTML(html: string): string {
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, 'text/html');
 
-  // 移除无关元素
   const scripts = doc.querySelectorAll('script, style, nav, header, footer, aside');
   scripts.forEach(el => el.remove());
 
-  // 尝试找到主要内容容器
   const article = doc.querySelector('article') ||
     doc.querySelector('main') ||
     doc.querySelector('[role="main"]') ||
@@ -71,13 +130,11 @@ function extractTextFromHTML(html: string): string {
 
   if (!article) return doc.body?.textContent?.trim() || '';
 
-  // 提取段落和标题文本
   const elements = article.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li, blockquote, pre, code');
   const texts: string[] = [];
 
   elements.forEach(el => {
     const text = el.textContent?.trim();
-    // 过滤掉太短的文本（通常是噪音）
     if (text && text.length > 10) {
       texts.push(text);
     }
@@ -87,10 +144,13 @@ function extractTextFromHTML(html: string): string {
 }
 
 /**
- * 从 PDF 文件提取文本内容
- * 使用 PDF.js 库解析 PDF
+ * 从 PDF 文件提取文本内容，保留段落结构
+ * - 按页提取，添加分页标记
+ * - 保留段落结构（非单纯空格拼接）
+ * - 过滤页码、页眉页脚等噪音
+ *
  * @param file PDF 文件对象
- * @returns 提取的文本内容
+ * @returns 提取的结构化文本
  */
 export async function extractPDFContent(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -101,22 +161,25 @@ export async function extractPDFContent(file: File): Promise<string> {
         const typedArray = new Uint8Array(reader.result as ArrayBuffer);
         const proxyWindow = window as unknown as ProxyWindow;
 
-        // 检查是否已加载 PDF.js
         if (proxyWindow.pdfjsLib) {
           const pdf = await proxyWindow.pdfjsLib.getDocument(typedArray).promise;
-          const texts: string[] = [];
+          const allParagraphs: string[] = [];
 
-          // 逐页提取文本
           for (let i = 1; i <= pdf.numPages; i++) {
             const page = await pdf.getPage(i);
             const content = await page.getTextContent();
-            const pageText = content.items.map(item => item.str).join(' ');
-            texts.push(pageText);
+
+            // 用位置信息重构段落，并过滤噪音
+            const pageParagraphs = reconstructParagraphs(content.items as PdfTextItem[]);
+
+            if (pageParagraphs.length > 0) {
+              allParagraphs.push(`--- 第 ${i} 页 ---`);
+              allParagraphs.push(...pageParagraphs);
+            }
           }
 
-          resolve(texts.join('\n\n'));
+          resolve(allParagraphs.join('\n\n'));
         } else {
-          // PDF.js 未加载，返回提示信息
           resolve(`[PDF 文件] ${file.name}\nPDF.js 未加载，无法解析内容。`);
         }
       } catch (err) {

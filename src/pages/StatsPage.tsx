@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, Zap, BarChart3, Target, Flame, BookOpen, Brain, Trophy } from 'lucide-react';
+import { Zap, BarChart3, Target, Flame, BookOpen, Brain, Trophy } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { db } from '../lib/db';
 import { useXPStore } from '../store/useXPStore';
@@ -37,7 +36,6 @@ interface SubjectStat {
 }
 
 export function StatsPage() {
-  const navigate = useNavigate();
   const { profile, fetchProfile, fetchRecords } = useXPStore();
 
   const [xpRecords, setXpRecords] = useState<XPRecord[]>([]);
@@ -102,15 +100,15 @@ export function StatsPage() {
   const level = profile?.currentLevel ?? 1;
 
   return (
-    <div className="max-w-4xl mx-auto p-8 space-y-6">
+    <div className="max-w-4xl mx-auto p-6 space-y-6">
       {/* 页面标题 */}
-      <div className="flex items-center gap-3 mb-2">
-        <button onClick={() => navigate(-1)} className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl transition-all">
-          <ChevronLeft size={20} />
-        </button>
+      <div className="flex items-center gap-4 pb-1">
+        <div className="w-12 h-12 bg-gradient-to-br from-amber-400 to-orange-600 rounded-2xl flex items-center justify-center shadow-lg shadow-amber-200 dark:shadow-none">
+          <BarChart3 size={24} className="text-white" />
+        </div>
         <div>
-          <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">学习统计</h2>
-          <p className="text-xs text-gray-400 mt-0.5">追踪学习数据</p>
+          <h1 className="text-2xl font-black text-gray-900 dark:text-gray-100 tracking-tight">学习统计</h1>
+          <p className="text-sm text-gray-400 mt-0.5">追踪学习数据，见证成长轨迹</p>
         </div>
       </div>
 
@@ -120,48 +118,52 @@ export function StatsPage() {
         </div>
       ) : (
         <>
-          {/* 概览卡片 */}
+          {/* 概览卡片 — 使用渐变背景提升视觉层级 */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-8 h-8 bg-amber-100 dark:bg-amber-900/30 rounded-lg flex items-center justify-center">
-                  <Zap size={16} className="text-amber-500" />
+            <div className="relative overflow-hidden bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-amber-500/10 to-transparent rounded-full blur-xl" />
+              <div className="relative">
+                <div className="w-9 h-9 bg-gradient-to-br from-amber-400 to-amber-600 rounded-xl flex items-center justify-center mb-3 shadow-sm">
+                  <Zap size={18} className="text-white" />
                 </div>
+                <p className="text-2xl font-black text-gray-900 dark:text-gray-100">{totalXP.toLocaleString()}</p>
+                <p className="text-xs text-gray-400 mt-0.5">累计经验 · Lv.{level}</p>
               </div>
-              <p className="text-2xl font-black text-gray-900 dark:text-gray-100">{totalXP.toLocaleString()}</p>
-              <p className="text-xs text-gray-400 mt-0.5">累计经验 · Lv.{level}</p>
             </div>
 
-            <div className="bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-8 h-8 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
-                  <Target size={16} className="text-blue-500" />
+            <div className="relative overflow-hidden bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-blue-500/10 to-transparent rounded-full blur-xl" />
+              <div className="relative">
+                <div className="w-9 h-9 bg-gradient-to-br from-blue-400 to-blue-600 rounded-xl flex items-center justify-center mb-3 shadow-sm">
+                  <Target size={18} className="text-white" />
                 </div>
+                <p className="text-2xl font-black text-gray-900 dark:text-gray-100">{totalQuestions}</p>
+                <p className="text-xs text-gray-400 mt-0.5">已答题数</p>
               </div>
-              <p className="text-2xl font-black text-gray-900 dark:text-gray-100">{totalQuestions}</p>
-              <p className="text-xs text-gray-400 mt-0.5">已答题数</p>
             </div>
 
-            <div className="bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-8 h-8 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
-                  <BarChart3 size={16} className="text-green-500" />
+            <div className="relative overflow-hidden bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-green-500/10 to-transparent rounded-full blur-xl" />
+              <div className="relative">
+                <div className="w-9 h-9 bg-gradient-to-br from-green-400 to-green-600 rounded-xl flex items-center justify-center mb-3 shadow-sm">
+                  <BarChart3 size={18} className="text-white" />
                 </div>
+                <p className={`text-2xl font-black ${correctRate >= 60 ? 'text-green-500' : correctRate >= 40 ? 'text-yellow-500' : 'text-red-500'}`}>
+                  {correctRate}%
+                </p>
+                <p className="text-xs text-gray-400 mt-0.5">正确率</p>
               </div>
-              <p className={`text-2xl font-black ${correctRate >= 60 ? 'text-green-500' : correctRate >= 40 ? 'text-yellow-500' : 'text-red-500'}`}>
-                {correctRate}%
-              </p>
-              <p className="text-xs text-gray-400 mt-0.5">正确率</p>
             </div>
 
-            <div className="bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-8 h-8 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center">
-                  <Flame size={16} className="text-orange-500" />
+            <div className="relative overflow-hidden bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-orange-500/10 to-transparent rounded-full blur-xl" />
+              <div className="relative">
+                <div className="w-9 h-9 bg-gradient-to-br from-orange-400 to-orange-600 rounded-xl flex items-center justify-center mb-3 shadow-sm">
+                  <Flame size={18} className="text-white" />
                 </div>
+                <p className="text-2xl font-black text-gray-900 dark:text-gray-100">{streak}</p>
+                <p className="text-xs text-gray-400 mt-0.5">连续学习天数</p>
               </div>
-              <p className="text-2xl font-black text-gray-900 dark:text-gray-100">{streak}</p>
-              <p className="text-xs text-gray-400 mt-0.5">连续学习天数</p>
             </div>
           </div>
 

@@ -2,20 +2,16 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { GraduationCap, ArrowRight, ExternalLink } from 'lucide-react';
 import { useMaterialStore } from '../store/useMaterialStore';
-import { useTrackerStore } from '../store/useTrackerStore';
 import { LearningPathView } from '../components/LearningPathView';
 import { XPProgressCard } from '../components/XPProgressCard';
 
 export function TodayPage() {
   const { materials, fetchMaterials } = useMaterialStore();
-  const { getTodayTotalMinutes } = useTrackerStore();
   const navigate = useNavigate();
 
   useEffect(() => {
     fetchMaterials();
   }, [fetchMaterials]);
-
-  const todayMinutes = getTodayTotalMinutes();
 
   const recentMaterials = materials.slice(0, 3);
 
@@ -23,13 +19,6 @@ export function TodayPage() {
     <div className="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 p-8">
       {/* 左侧：概览 */}
       <div className="lg:col-span-7 space-y-10">
-        <section className="bg-white dark:bg-gray-900 p-5 rounded-3xl shadow-sm border border-gray-100/50 dark:border-gray-800/50 hover:shadow-md dark:hover:bg-gray-800/50 transition-all duration-300">
-          <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-1">今日学习</p>
-          <p className="text-2xl font-black text-gray-900 dark:text-gray-100">
-            {todayMinutes}
-            <span className="text-xs font-medium text-gray-400 dark:text-gray-500 ml-1">min</span>
-          </p>
-        </section>
 
         {/* 最近资料 */}
         <section className="space-y-6">

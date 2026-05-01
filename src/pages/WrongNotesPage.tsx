@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, RotateCcw, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
+import { ChevronLeft, RotateCcw, AlertTriangle, CheckCircle, Clock, Sparkles } from 'lucide-react';
 import { useWrongNoteStore } from '../store/useWrongNoteStore';
 import { SUBJECTS } from '../data/knowledgeBase';
+import { AiSolverPanel } from '../components/AiSolverPanel';
+import type { PracticeQuestion, PracticeRecord } from '../types';
 
 export function WrongNotesPage() {
   const navigate = useNavigate();
   const { records, isLoading, fetchRecords, markAsReviewed, markAsMastered } = useWrongNoteStore();
   const [filterSubject, setFilterSubject] = useState('');
+  const [aiSolvingId, setAiSolvingId] = useState<string | null>(null);
 
   useEffect(() => {
     fetchRecords();
@@ -19,6 +22,21 @@ export function WrongNotesPage() {
 
   const now = Date.now();
   const dueRecords = wrongRecords.filter(r => !r.nextReviewAt || r.nextReviewAt <= now);
+
+  function recordToQuestion(record: PracticeRecord): PracticeQuestion {
+    return {
+      id: record.questionId,
+      type: 'choice',
+      question: `题目 ID: ${record.questionId}`,
+      answer: record.correctAnswer,
+      explanation: '',
+      source: record.source,
+      sourceLabel: record.sourceLabel,
+      subject: record.subject,
+      chapter: record.chapter,
+      difficulty: 'medium',
+    };
+  }
 
   return (
     <div className="max-w-4xl mx-auto p-8 space-y-6">
@@ -66,6 +84,9 @@ export function WrongNotesPage() {
                   )}
                 </div>
                 <div className="flex gap-1">
+                  <button onClick={() => setAiSolvingId(aiSolvingId === record.id ? null : record.id)} className="p-1.5 text-gray-400 hover:text-purple-500 hover:bg-purple-50 dark:hover:bg-purple-900/20 rounded-lg transition-all" title="AI 解析">
+                    <Sparkles size={14} />
+                  </button>
                   <button onClick={() => markAsReviewed(record.id)} className="p-1.5 text-gray-400 hover:text-green-500 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-all" title="标记已复习">
                     <RotateCcw size={14} />
                   </button>
@@ -75,11 +96,25 @@ export function WrongNotesPage() {
                 </div>
               </div>
               <p className="text-sm text-gray-700 dark:text-gray-300 mb-2">题目 ID: {record.questionId}</p>
-              <div className="flex items-center gap-3 text-xs">
+              <div className="flex items-center gap-3 text-xs mb-3">
                 <span className="text-gray-400">你的答案: <span className="text-red-500 font-bold">{record.userAnswer}</span></span>
                 <span className="text-gray-400">正确答案: <span className="text-green-500 font-bold">{record.correctAnswer}</span></span>
                 <span className="text-gray-400">做错 {record.reviewedCount + 1} 次</span>
               </div>
+              {aiSolvingId === record.id && (() => {
+                const q = recordToQuestion(record);
+                if (!q) return null;
+                return (
+                  <div className="mt-2">
+                    <AiSolverPanel
+                      question={q}
+                      userAnswer={record.userAnswer}
+                      isCorrect={record.isCorrect}
+                      onClose={() => setAiSolvingId(null)}
+                    />
+                  </div>
+                );
+              })()}
             </div>
           ))}
 

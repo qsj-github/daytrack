@@ -1,0 +1,28 @@
+[
+  {
+    "id": "textbook-ds-001",
+    "type": "choice",
+    "question": "栈和队列的共同点是？",
+    "options": ["A. 都是先进先出", "B. 都是先进后出", "C. 只允许在端点处插入和删除", "D. 没有共同点"],
+    "answer": "C",
+    "explanation": "栈和队列都是操作受限的线性表，只允许在端点处进行插入和删除操作。栈是 LIFO，队列是 FIFO。",
+    "subject": "data-structure",
+    "chapter": "栈和队列",
+    "difficulty": "easy",
+    "source": "textbook",
+    "sourceLabel": "数据结构 第3章"
+  },
+  {
+    "id": "textbook-ds-002",
+    "type": "choice",
+    "question": "一棵完全二叉树有 1001 个结点，其中叶子结点的个数是？",
+    "options": ["A. 500", "B. 501", "C. 250", "D. 251"],
+    "answer": "B",
+    "explanation": "完全二叉树中，叶子结点数 = ⌈n/2⌉ = ⌈1001/2⌉ = 501。",
+    "subject": "data-structure",
+    "chapter": "树",
+    "difficulty": "medium",
+    "source": "textbook",
+    "sourceLabel": "数据结构 第5章"
+  }
+]

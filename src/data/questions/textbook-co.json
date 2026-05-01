@@ -1,0 +1,15 @@
+[
+  {
+    "id": "textbook-co-001",
+    "type": "choice",
+    "question": "计算机的运算器由 ALU 和什么组成？",
+    "options": ["A. 控制器", "B. 寄存器", "C. 存储器", "D. 总线"],
+    "answer": "B",
+    "explanation": "运算器由算术逻辑单元（ALU）和寄存器组成，负责算术运算和逻辑运算。控制器负责指令译码和控制信号产生。",
+    "subject": "computer-organization",
+    "chapter": "数据表示",
+    "difficulty": "easy",
+    "source": "textbook",
+    "sourceLabel": "计组 第1章"
+  }
+]

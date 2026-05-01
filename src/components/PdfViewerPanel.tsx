@@ -9,7 +9,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
 ).href;
 
 interface PdfViewerPanelProps {
-  data: ArrayBuffer;
+  data: Uint8Array;
   className?: string;
 }
 
@@ -37,8 +37,13 @@ export function PdfViewerPanel({ data, className }: PdfViewerPanelProps) {
       try {
         setLoading(true);
         setError(null);
-        const typedArray = new Uint8Array(data);
-        const pdf = await pdfjsLib.getDocument({ data: typedArray }).promise;
+        let pdfBytes: Uint8Array | ArrayBuffer;
+        try {
+          pdfBytes = data.slice(0);
+        } catch {
+          throw new Error('PDF 文件数据已损坏，请在资料库中重新上传');
+        }
+        const pdf = await pdfjsLib.getDocument({ data: pdfBytes }).promise;
         if (cancelled) return;
         pdfRef.current = pdf;
         setTotalPages(pdf.numPages);

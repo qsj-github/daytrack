@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Key, Globe, CheckCircle, X, Eye, EyeOff, Loader2, RefreshCw, Braces, Cpu } from 'lucide-react';
+import { Key, CheckCircle, X, Eye, EyeOff, Loader2, RefreshCw, Braces, Cpu } from 'lucide-react';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { type AIProvider, type CustomApiFormat } from '../types';
 
@@ -393,35 +393,6 @@ export function SettingsPage() {
               <X size={14} /> 连接失败
             </span>
           )}
-        </div>
-      </section>
-
-      {/* ========== 浏览器扩展配置区块 ========== */}
-      <section className="bg-white dark:bg-gray-900 p-6 rounded-3xl border border-gray-100 dark:border-gray-800 shadow-sm space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center">
-            <Globe size={20} className="text-blue-600" />
-          </div>
-          <div>
-            <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">浏览器扩展</h3>
-            <p className="text-xs text-gray-400">连接扩展以追踪网页使用时间</p>
-          </div>
-        </div>
-
-        <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 text-sm text-gray-500">
-          <p>在设置页面的扩展 ID 输入框中输入你的浏览器扩展 ID，然后安装扩展即可。</p>
-          <p className="mt-2">扩展 ID 通常是形如 <code className="px-1 bg-gray-200 dark:bg-gray-700 rounded">abc123def456@chrome-extension</code> 的格式。</p>
-        </div>
-
-        <div>
-          <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-2">扩展 ID</label>
-          <input
-            type="text"
-            value={settings?.extensionId || ''}
-            onChange={(e) => updateSettings({ extensionId: e.target.value })}
-            placeholder="扩展 ID"
-            className="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-sm"
-          />
         </div>
       </section>
     </div>

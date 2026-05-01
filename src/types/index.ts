@@ -85,7 +85,7 @@ export interface StudyMaterial {
   title: string;
   type: MaterialType;
   url: string | null;      // article 类型必填
-  pdfData?: ArrayBuffer;
+  pdfData?: Uint8Array;
   tags: string[];          // 标签 ID 数组（复用 tags 表）
   difficulty: MaterialDifficulty;
   status: MaterialStatus;
@@ -128,24 +128,6 @@ export interface UserProfile {
   membership: 'free' | 'pro';  // 会员等级
 }
 
-// ==================== 浏览器扩展追踪 ====================
-
-// 网站分类枚举：'study' | 'work' | 'entertainment' | 'social' | 'other'
-// 使用 TypeScript 的“字符串字面量联合类型”语法，表示 SiteCategoryType 只能取这五个固定字符串之一
-export type SiteCategoryType = 'study' | 'work' | 'entertainment' | 'social' | 'other';
-export interface SiteCategory {
-  id?: number;
-  domain: string;
-  category: SiteCategoryType;
-}
-
-export interface TrackerSession {
-  domain: string;
-  duration: number;        // 秒
-  timestamp: number;
-  isIdle: boolean;
-}
-
 // ==================== 练习题系统 ====================
 
 export type QuestionType = 'choice' | 'fill-blank' | 'short-answer';
@@ -164,6 +146,7 @@ export interface PracticeQuestion {
   chapter?: string;
   nodeId?: string;
   difficulty: 'easy' | 'medium' | 'hard';
+  year?: number;
 }
 
 export interface PracticeRecord {
@@ -240,7 +223,6 @@ export interface AppSettings {
   aiCustomBaseUrl?: string;
   aiCustomFormat?: CustomApiFormat;  // 自定义网关的 API 格式
   aiModel?: string;
-  extensionId?: string;    // 浏览器扩展 ID
   corsProxyUrl?: string;   // CORS 代理地址
 }
 
@@ -333,3 +315,5 @@ export interface RagDailyQuota {
   date: string;
   usedCount: number;
 }
+
+export * from './knowledge';

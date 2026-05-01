@@ -36,7 +36,6 @@ function getDefaultSettings(): AppSettings {
     aiCustomBaseUrl: '',
     aiCustomFormat: 'openai',
     aiModel: '',
-    extensionId: '',
     corsProxyUrl: '',
   };
 }

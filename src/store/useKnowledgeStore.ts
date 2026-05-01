@@ -54,7 +54,7 @@ export const useKnowledgeStore = create<KnowledgeState>((set, get) => ({
     const seed = await db.knowledgeEntries.get(entryId);
     if (!seed) return;
 
-    const arrayBuffer = await file.arrayBuffer();
+    const arrayBuffer = new Uint8Array(await file.arrayBuffer());
     const { useMaterialStore } = await import('./useMaterialStore');
 
     const materialId = await useMaterialStore.getState().addMaterial({

@@ -132,7 +132,7 @@ export function KnowledgePage() {
     if (!file) return;
     if (!isPro) { setShowUpgrade(true); return; }
     setCustomImporting(true);
-    const arrayBuffer = await file.arrayBuffer();
+    const arrayBuffer = new Uint8Array(await file.arrayBuffer());
     await addMaterial({
       title: file.name.replace('.pdf', ''),
       type: 'pdf',

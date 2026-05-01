@@ -34,8 +34,6 @@ interface XPState {
   getLevel: () => number;
   getXPProgress: () => { current: number; required: number; percentage: number };
   getTodayXP: () => number;
-  updateStreak: () => Promise<void>;
-  awardStudyTimeXP: (minutes: number) => Promise<void>;
 }
 
 export const useXPStore = create<XPState>((set, get) => ({
@@ -139,61 +137,5 @@ export const useXPStore = create<XPState>((set, get) => ({
     return get().records
       .filter((r) => new Date(r.earnedAt).toISOString().split('T')[0] === today)
       .reduce((sum, r) => sum + r.amount, 0);
-  },
-
-  updateStreak: async () => {
-    try {
-      const profile = get().profile;
-      if (!profile) return;
-
-      const today = new Date().toISOString().split('T')[0];
-      if (profile.lastStudyDate === today) return;
-
-      const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
-      const newStreak = profile.lastStudyDate === yesterday ? profile.streakDays + 1 : 1;
-
-      await db.userProfile.update(getUserId(), {
-        lastStudyDate: today,
-        streakDays: newStreak,
-      });
-
-      await get().fetchProfile();
-    } catch (err) {
-      toast.error('更新连续学习天数失败');
-    }
-  },
-
-  awardStudyTimeXP: async (minutes) => {
-    try {
-      const profile = get().profile;
-      if (!profile || minutes <= 0) return;
-
-      const today = new Date().toISOString().split('T')[0];
-
-      // 每日首次学习奖励（+10 XP）
-      if (profile.lastStudyDate !== today) {
-        await get().addXP('daily-bonus', 10, '每日首次学习');
-      }
-
-      // 学习时间奖励（每分钟 +2 XP）
-      const xpAmount = minutes * 2;
-      await get().addXP('study-time', xpAmount, `学习 ${minutes} 分钟`);
-
-      // 更新连续学习天数
-      await get().updateStreak();
-
-      // 连续学习 7 天奖励（+100 XP，一次性）
-      const updatedProfile = get().profile;
-      if (updatedProfile && updatedProfile.streakDays === 7) {
-        const hasStreakBonus = get().records.some(
-          (r) => r.source === 'streak-bonus' && new Date(r.earnedAt).toISOString().split('T')[0] === today
-        );
-        if (!hasStreakBonus) {
-          await get().addXP('streak-bonus', 100, '连续学习 7 天');
-        }
-      }
-    } catch (err) {
-      toast.error('发放学习经验失败');
-    }
   },
 }));

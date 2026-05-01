@@ -4,7 +4,6 @@ import { ArrowLeft, ExternalLink, FileText, BookOpen, CheckCircle, BookMarked } 
 import { useMaterialStore } from '../store/useMaterialStore';
 import { type MaterialStatus } from '../types';
 import { AiSummaryPanel } from '../components/AiSummaryPanel';
-import { AiPracticePanel } from '../components/AiPracticePanel';
 import { MermaidBlock } from '../components/MermaidBlock';
 import { PdfViewerPanel } from '../components/PdfViewerPanel';
 import { RagPanel } from '../components/RagPanel';
@@ -143,10 +142,6 @@ export function MaterialDetailPage() {
       {/* ========== AI 总结面板 ========== */}
       {/* 显示 AI 生成的摘要、要点、知识卡片 */}
       <AiSummaryPanel material={material} />
-
-      {/* ========== 练习题面板 ========== */}
-      {/* 基于资料内容生成练习题，帮助巩固知识 */}
-      <AiPracticePanel material={material} />
 
       {/* ========== 内容预览区 ========== */}
       <section className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">

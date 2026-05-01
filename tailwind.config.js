@@ -8,7 +8,6 @@ export default {
   theme: {
     extend: {
       colors: {
-        // 自定义一些符合行迹录主题的颜色
         primary: {
           50: '#f0f9ff',
           100: '#e0f2fe',
@@ -21,6 +20,9 @@ export default {
           800: '#075985',
           900: '#0c4a6e',
         },
+      },
+      fontFamily: {
+        sans: ['"Inter"', '"Noto Sans SC"', 'system-ui', '-apple-system', 'sans-serif'],
       },
     },
   },

@@ -50,7 +50,15 @@ export function AiSummaryPanel({ material }: { material: StudyMaterial }) {
       if (material.type === 'article' && material.url) {
         content = await extractArticleContent(material.url, settings.corsProxyUrl || undefined);
       } else if (material.type === 'pdf' && material.pdfData) {
-        const file = new File([material.pdfData], `${material.title}.pdf`, { type: 'application/pdf' });
+        let pdfBytes: BlobPart;
+        try {
+          pdfBytes = material.pdfData.slice(0);
+        } catch {
+          setError('PDF 数据已损坏，请在资料库中重新上传');
+          setIsGenerating(false);
+          return;
+        }
+        const file = new File([pdfBytes], `${material.title}.pdf`, { type: 'application/pdf' });
         content = await extractPDFContent(file);
       }
 

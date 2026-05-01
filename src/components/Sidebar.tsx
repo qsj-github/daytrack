@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Layout, BarChart2, CheckSquare, Notebook, Plus, Moon, Sun, GraduationCap, Globe, Settings, BookOpen, ChevronRight, ChevronDown, FileText, Search, X, Brain } from 'lucide-react';
+import { Layout, BarChart2, CheckSquare, Notebook, Plus, Moon, Sun, GraduationCap, Settings, BookOpen, ChevronRight, ChevronDown, FileText, Search, X, Brain, type LucideIcon } from 'lucide-react';
 import { useThemeStore } from '../store/useThemeStore';
 import { usePageStore } from '../store/usePageStore';
 import { useTaskStore } from '../store/useTaskStore';
@@ -90,15 +90,14 @@ export function Sidebar() {
     return pages.filter(p => p.parentId === parentId);
   };
 
-  const navItems = [
+  const navItems: { path: string; icon: LucideIcon; label: string; disabled?: boolean }[] = [
     { path: '/', icon: Layout, label: '仪表盘' },
     { path: '/knowledge', icon: BookOpen, label: '考研知识库' },
     { path: '/practice', icon: Brain, label: 'AI 刷题' },
     { path: '/wrong-notes', icon: BarChart2, label: '错题本' },
     { path: '/tasks', icon: CheckSquare, label: '任务' },
     { path: '/materials', icon: GraduationCap, label: '资料库' },
-    { path: '/tracker', icon: Globe, label: '应用时间' },
-    { path: '/stats', icon: BarChart2, label: '统计', disabled: true },
+    { path: '/stats', icon: BarChart2, label: '统计' },
     { path: '/journal', icon: Notebook, label: '日志' },
   ];
 
@@ -194,81 +193,72 @@ export function Sidebar() {
 
   return (
     <>
-      <nav className="w-20 bg-white dark:bg-gray-900 border-r border-gray-100 dark:border-gray-800 flex flex-col items-center py-8 gap-10 z-10">
+      <nav className="w-16 bg-white dark:bg-gray-900 border-r border-gray-100 dark:border-gray-800 flex flex-col items-center py-6 gap-6 z-10">
         {/* Logo */}
-        <div className="w-12 h-12 bg-primary-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-primary-200 dark:shadow-none">
-          <GraduationCap size={28} />
+        <div className="w-10 h-10 bg-gradient-to-br from-primary-500 to-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-primary-200 dark:shadow-none">
+          <GraduationCap size={22} />
         </div>
 
         {/* 导航按钮组 */}
-        <div className="flex flex-col gap-8 flex-1">
-          {navItems.map(({ path, icon: Icon, label, disabled }) => (
-            <NavLink key={path} to={disabled ? '#' : path} title={disabled ? `${label} (建设中)` : label}>
+        <div className="flex flex-col gap-1 flex-1">
+          {navItems.map(({ path, icon: Icon, label, disabled = false }) => (
+            <NavLink key={path} to={disabled ? '#' : path} title={label}>
               {({ isActive }) => (
-                <button
-                  disabled={disabled}
-                  className={`relative p-3 rounded-2xl transition-all ${
+                <div
+                  className={`relative p-2.5 rounded-xl transition-all ${
                     disabled
                       ? 'text-gray-300 dark:text-gray-600 cursor-not-allowed opacity-50'
                       : isActive
-                        ? 'text-primary-600 bg-primary-50 dark:bg-primary-900/20 shadow-sm hover:scale-105 active:scale-95'
-                        : 'text-gray-400 dark:text-gray-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:scale-105 active:scale-95'
+                        ? 'text-primary-600 bg-primary-50 dark:bg-primary-900/20'
+                        : 'text-gray-400 dark:text-gray-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20'
                   }`}
                 >
-                  <Icon size={24} />
+                  {/* 左侧活动指示条 */}
+                  {isActive && (
+                    <div className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-primary-500 rounded-full" />
+                  )}
+                  <Icon size={20} />
                   {path === '/tasks' && todoCount > 0 && (
-                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
+                    <span className="absolute -top-0.5 -right-0.5 w-4.5 h-4.5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                       {todoCount > 99 ? '99+' : todoCount}
                     </span>
                   )}
-                </button>
+                </div>
               )}
             </NavLink>
           ))}
-
-          {/* 新建笔记 */}
-          <div className="relative group">
-            <button
-              onClick={handleCreateDoc}
-              className="p-3 rounded-2xl transition-all hover:scale-105 active:scale-95 text-gray-400 dark:text-gray-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20"
-              title="新建笔记"
-            >
-              <FileText size={24} />
-            </button>
-          </div>
         </div>
 
         {/* 底部控制组 */}
-        <div className="flex flex-col items-center gap-6">
-          {/* 设置按钮 */}
+        <div className="flex flex-col items-center gap-3">
           <NavLink to="/settings" title="设置">
             {({ isActive }) => (
-              <button
-                className={`p-3 rounded-2xl transition-all hover:scale-105 active:scale-95 ${
+              <div
+                className={`p-2.5 rounded-xl transition-all ${
                   isActive
-                    ? 'text-primary-600 bg-primary-50 dark:bg-primary-900/20 shadow-sm'
+                    ? 'text-primary-600 bg-primary-50 dark:bg-primary-900/20'
                     : 'text-gray-400 dark:text-gray-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20'
                 }`}
               >
-                <Settings size={24} />
-              </button>
+                <Settings size={20} />
+              </div>
             )}
           </NavLink>
 
           <button
             onClick={toggleTheme}
-            className="p-3 text-gray-400 dark:text-gray-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-2xl transition-all active:scale-90"
+            className="p-2.5 text-gray-400 dark:text-gray-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-xl transition-all"
             title={isDark ? "切换到浅色模式" : "切换到深色模式"}
           >
-            {isDark ? <Sun size={24} /> : <Moon size={24} />}
+            {isDark ? <Sun size={20} /> : <Moon size={20} />}
           </button>
 
           <button
             onClick={() => navigate('/materials?action=add')}
-            className="w-12 h-12 bg-primary-600 hover:bg-primary-700 rounded-full flex items-center justify-center text-white shadow-xl shadow-primary-200 dark:shadow-none transition-all hover:scale-110 active:scale-90"
+            className="w-10 h-10 bg-gradient-to-br from-primary-500 to-indigo-600 hover:from-primary-600 hover:to-indigo-700 rounded-xl flex items-center justify-center text-white shadow-lg shadow-primary-200 dark:shadow-none transition-all hover:scale-110 active:scale-90"
             title="添加资料"
           >
-            <Plus size={28} />
+            <Plus size={22} />
           </button>
         </div>
       </nav>

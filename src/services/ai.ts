@@ -82,7 +82,7 @@ async function summarizeWithClaude(
     },
     body: JSON.stringify({
       model: model || 'claude-sonnet-4-20250514',
-      max_tokens: 4096,
+      max_tokens: 8192,
       messages: [{ role: 'user', content: prompt }],
     }),
   });
@@ -117,7 +117,7 @@ async function summarizeWithOpenAI(
     },
     body: JSON.stringify({
       model: model || 'gpt-4o',
-      max_tokens: 4096,
+      max_tokens: 8192,
       messages: [{ role: 'user', content: prompt }],
     }),
   });
@@ -134,26 +134,39 @@ async function summarizeWithOpenAI(
 }
 
 function buildPrompt(content: string, title: string): string {
-  const truncated = content.slice(0, 15000);
-  return `你是一个学习助手。请分析以下内容并生成结构化的学习笔记。
+  const truncated = content.slice(0, 20000);
+  return `你是一位专业的考研辅导老师。请仔细阅读以下学习资料内容，从考研备考的角度进行深入分析，生成高质量的学习笔记。
 
-资料标题: ${title}
+教材标题: ${title}
 
-内容:
+教材内容（内容按页分隔，"--- 第 X 页 ---" 标记了分页位置）:
 ${truncated}
 
-请以 JSON 格式返回，字段说明：
+请以 JSON 格式返回，严格按照以下结构：
+
 {
-  "summary": "100字以内的中文摘要",
-  "keyPoints": ["要点1", "要点2", "要点3", ...],
-  "knowledgeCards": [
-    {"concept": "概念名", "explanation": "解释", "example": "示例（可选）"},
-    ...
+  "summary": "300字以内的中文核心摘要，概括本节内容的中心思想，说明在考研中的重要性",
+  "keyPoints": [
+    "考点1：...（用一句话概括核心概念）",
+    "考点2：...",
+    "考点3：..."
   ],
-  "mermaidCode": "mindmap 格式的脑图代码，用中文，格式示例：mindmap\\n  root((主题))\\n    分支1\\n      要点1\\n    分支2\\n      要点2"
+  "knowledgeCards": [
+    {
+      "concept": "概念名称",
+      "explanation": "详细解释，包括定义、特点、用途等，100字左右",
+      "example": "考研常见的考查方式或典型例题（可选，有则必填）"
+    }
+  ],
+  "mermaidCode": "mindmap 格式的脑图代码，用中文，格式示例：mindmap\\n  root((主题))\\n    分支1\\n      要点1\\n      要点2\\n    分支2\\n      要点1"
 }
 
-只返回 JSON，不要其他内容。`;
+要求：
+1. summary 必须概括本节内容，并指出在考研中的重要程度
+2. keyPoints 每条以"考点"开头，突出考试常考方向
+3. knowledgeCards 覆盖教材中的所有重要概念，概念之间要有逻辑递进关系
+4. mermaidCode 必须是一个完整、层次清晰的脑图，不要省略
+5. 只返回 JSON，不要其他内容。`;
 }
 
 function parseAIResponse(text: string): AISummarizeResult {

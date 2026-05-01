@@ -62,9 +62,9 @@ export function MaterialFormModal({ material, learningPathId, onClose }: Materia
     if (material) {
       await updateMaterial(material.id, base);
     } else {
-      let pdfData: ArrayBuffer | undefined;
+      let pdfData: Uint8Array | undefined;
       if (type === 'pdf' && pdfFile) {
-        pdfData = await pdfFile.arrayBuffer();
+        pdfData = new Uint8Array(await pdfFile.arrayBuffer());
       }
       await addMaterial({ ...base, pdfData });
     }
