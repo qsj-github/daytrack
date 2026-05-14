@@ -9,7 +9,6 @@ import { getEmbedding, cosineSimilarity, embedBatchWithSiliconFlow } from './emb
 import { type AppSettings, type EmbeddingCache, type RagSource, type RagMessage, type PracticeQuestion } from '../types';
 import { isAnthropicFormat, getBaseUrl } from './ai';
 import { buildIndex, searchBm25, rrfFusion, type Bm25Index } from './bm25';
-import { KNOWLEDGE_SUBJECTS } from '../data/knowledge/subjectsConfig';
 import { TEXTBOOK_SUBJECTS } from '../data/questions/subjectsConfig';
 import { applyProfileBoost, trackBehavior } from './userBehavior';
 
@@ -268,53 +267,6 @@ export async function indexKnowledgeBase(
 
   try {
     const toEmbed: { id: string; title: string; content: string; sourceType: 'knowledge' | 'question'; extra: Record<string, string> }[] = [];
-
-    // 收集教材知识点
-    for (const subject of KNOWLEDGE_SUBJECTS) {
-      try {
-        const module = await subject.file();
-        const textbook = module.default as unknown as {
-          id: string; subject: string; title: string; author: string;
-          chapters: Array<{
-            id: string; title: string;
-            sections: Array<{
-              id: string; title: string;
-              points: Array<{
-                id: string; title: string; importance: string;
-                content: Array<{ type: string; content: string; level?: number; variant?: string }>;
-              }>;
-            }>;
-          }>;
-        };
-
-        for (const chapter of textbook.chapters || []) {
-          for (const section of chapter.sections || []) {
-            for (const point of section.points || []) {
-              const text = renderKnowledgeContent(point.content || []);
-              if (!text.trim()) continue;
-
-              const chunkId = `knowledge:${point.id}`;
-              const existing = await db.embeddingCache.get(chunkId);
-              if (existing) continue;
-
-              toEmbed.push({
-                id: chunkId,
-                title: `${chapter.title} - ${point.title}`,
-                content: text,
-                sourceType: 'knowledge',
-                extra: {
-                  subject: textbook.subject,
-                  chapter: chapter.title,
-                  importance: point.importance || 'supplementary',
-                },
-              });
-            }
-          }
-        }
-      } catch (err) {
-        console.warn(`加载教材 ${subject.name} 失败:`, err);
-      }
-    }
 
     // 收集练习题目
     for (const subject of TEXTBOOK_SUBJECTS) {

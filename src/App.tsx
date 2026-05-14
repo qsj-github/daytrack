@@ -13,7 +13,6 @@ import { JournalPage } from './pages/JournalPage';
 import { DocPage } from './pages/DocPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { LoginPage } from './pages/LoginPage';
-import { KnowledgePage } from './pages/KnowledgePage';
 import { PracticePage } from './pages/PracticePage';
 import { WrongNoteSummaryPage } from './pages/WrongNoteSummaryPage';
 import { WeaknessPage } from './pages/WeaknessPage';
@@ -91,7 +90,7 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/" element={<AuthGuard><MasterLayout /></AuthGuard>}>
-          <Route index element={<Navigate to="/knowledge" replace />} />
+          <Route index element={<Navigate to="/practice" replace />} />
           <Route path="materials" element={<MaterialsPage />} />
           <Route path="material/:id" element={<MaterialDetailPage />} />
           <Route path="stats" element={<StatsPage />} />
@@ -100,7 +99,6 @@ export default function App() {
           <Route path="journal/:date" element={<JournalPage />} />
           <Route path="doc/:id" element={<DocPage />} />
           <Route path="settings" element={<SettingsPage />} />
-          <Route path="knowledge" element={<KnowledgePage />} />
           <Route path="practice" element={<PracticePage />} />
           <Route path="wrong-notes" element={<Navigate to="/wrong-note-summary" replace />} />
           <Route path="wrong-note-summary" element={<WrongNoteSummaryPage />} />

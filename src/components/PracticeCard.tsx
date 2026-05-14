@@ -81,23 +81,27 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer }: Pra
     : checkSingleChoice(userAnswer || '', question.answer)
   );
 
-  const difficultyColor = question.difficulty === 'easy' ? 'text-green-500' : question.difficulty === 'medium' ? 'text-yellow-500' : 'text-red-500';
+  const diffStyle = question.difficulty === 'easy'
+    ? { backgroundColor: 'var(--card-tint-mint)', color: 'var(--color-success)' }
+    : question.difficulty === 'medium'
+      ? { backgroundColor: 'var(--card-tint-yellow)', color: 'var(--color-charcoal)' }
+      : { backgroundColor: 'var(--card-tint-rose)', color: 'var(--color-error)' };
   const difficultyLabel = question.difficulty === 'easy' ? '简单' : question.difficulty === 'medium' ? '中等' : '困难';
   const typeLabel = TYPE_LABEL[question.type] || '选择题';
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-6">
-      <div className="flex items-center gap-3 mb-4">
-        <span className={`text-xs font-bold px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 ${difficultyColor}`}>
+    <div className="card-base !p-6">
+      <div className="flex items-center gap-2 mb-4">
+        <span className="inline-flex items-center px-2 py-0.5 rounded-sm text-caption-bold" style={diffStyle}>
           {difficultyLabel}
         </span>
         {question.sourceLabel && (
-          <span className="text-xs text-gray-400">{question.sourceLabel}</span>
+          <span className="text-caption" style={{ color: 'var(--color-steel)' }}>{question.sourceLabel}</span>
         )}
-        <span className="text-xs text-gray-400 ml-auto">{typeLabel}</span>
+        <span className="text-caption ml-auto" style={{ color: 'var(--color-steel)' }}>{typeLabel}</span>
       </div>
 
-      <p className="text-sm font-bold text-gray-900 dark:text-gray-100 leading-relaxed mb-5">
+      <p className="text-body-md-medium leading-relaxed mb-5" style={{ color: 'var(--color-ink)' }}>
         {question.question}
       </p>
 
@@ -106,9 +110,9 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer }: Pra
           {question.options.map((opt) => {
             const letter = opt.charAt(0);
             const isMultiSelected = multiSelected.has(letter);
-            let border = 'border-gray-200 dark:border-gray-700';
-            let bg = 'bg-gray-50 dark:bg-gray-800';
-            let text = 'text-gray-700 dark:text-gray-300';
+            let borderColor = 'var(--color-hairline)';
+            let bgColor = 'transparent';
+            let textColor = 'var(--color-ink)';
 
             if (isAnswered) {
               if (multi) {
@@ -117,68 +121,69 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer }: Pra
                 const isInCorrect = correctLetters.includes(letter);
                 const isInUser = userLetters.includes(letter);
                 if (isInCorrect) {
-                  border = 'border-green-500';
-                  bg = 'bg-green-50 dark:bg-green-900/20';
-                  text = 'text-green-700 dark:text-green-300';
+                  borderColor = 'var(--color-success)';
+                  bgColor = 'var(--card-tint-mint)';
+                  textColor = 'var(--color-ink)';
                 } else if (isInUser && !isInCorrect) {
-                  border = 'border-red-500';
-                  bg = 'bg-red-50 dark:bg-red-900/20';
-                  text = 'text-red-700 dark:text-red-300';
+                  borderColor = 'var(--color-error)';
+                  bgColor = 'var(--card-tint-rose)';
+                  textColor = 'var(--color-ink)';
                 }
               } else {
                 if (letter === question.answer) {
-                  border = 'border-green-500';
-                  bg = 'bg-green-50 dark:bg-green-900/20';
-                  text = 'text-green-700 dark:text-green-300';
+                  borderColor = 'var(--color-success)';
+                  bgColor = 'var(--card-tint-mint)';
+                  textColor = 'var(--color-ink)';
                 } else if (letter === userAnswer && !isCorrect) {
-                  border = 'border-red-500';
-                  bg = 'bg-red-50 dark:bg-red-900/20';
-                  text = 'text-red-700 dark:text-red-300';
+                  borderColor = 'var(--color-error)';
+                  bgColor = 'var(--card-tint-rose)';
+                  textColor = 'var(--color-ink)';
                 }
               }
             } else if (multi && isMultiSelected) {
-              border = 'border-primary-500';
-              bg = 'bg-primary-50 dark:bg-primary-900/20';
-              text = 'text-primary-700 dark:text-primary-300';
+              borderColor = 'var(--color-primary)';
+              bgColor = 'var(--card-tint-lavender)';
+              textColor = 'var(--color-ink)';
             } else if (!multi && letter === selected) {
-              border = 'border-primary-500';
-              bg = 'bg-primary-50 dark:bg-primary-900/20';
-              text = 'text-primary-700 dark:text-primary-300';
+              borderColor = 'var(--color-primary)';
+              bgColor = 'var(--card-tint-lavender)';
+              textColor = 'var(--color-ink)';
             }
 
             return (
               <button
                 key={letter}
                 onClick={() => multi ? handleMultiSelect(opt) : handleSingleSelect(opt)}
-                className={`w-full flex items-center gap-3 p-3 rounded-xl border ${border} ${bg} ${text} transition-all text-left ${!isAnswered ? 'hover:border-primary-300 cursor-pointer' : 'cursor-default'}`}
+                className="w-full flex items-center gap-3 p-3 rounded-md border transition-all text-left"
+                style={{
+                  borderColor,
+                  backgroundColor: bgColor,
+                  color: textColor,
+                  cursor: isAnswered ? 'default' : 'pointer',
+                }}
               >
-                <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
-                  isAnswered
-                    ? (multi
-                      ? (question.answer.split(',').map(s => s.trim()).includes(letter)
-                        ? 'bg-green-500 text-white'
-                        : (userAnswer || '').split(',').map(s => s.trim()).includes(letter)
-                          ? 'bg-red-500 text-white'
-                          : 'bg-gray-200 dark:bg-gray-700 text-gray-500')
-                      : (letter === question.answer
-                        ? 'bg-green-500 text-white'
-                        : letter === userAnswer && !isCorrect
-                          ? 'bg-red-500 text-white'
-                          : 'bg-gray-200 dark:bg-gray-700 text-gray-500'))
-                    : (multi
-                      ? (isMultiSelected ? 'bg-primary-500 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-500')
-                      : (letter === selected ? 'bg-primary-500 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-500'))
-                }`}>
+                <span className="w-6 h-6 rounded-sm flex items-center justify-center text-caption-bold shrink-0"
+                  style={{
+                    backgroundColor: isAnswered
+                      ? (multi
+                        ? (question.answer.split(',').map(s => s.trim()).includes(letter) ? 'var(--color-success)' : (userAnswer || '').split(',').map(s => s.trim()).includes(letter) ? 'var(--color-error)' : 'var(--color-hairline)')
+                        : (letter === question.answer ? 'var(--color-success)' : letter === userAnswer && !isCorrect ? 'var(--color-error)' : 'var(--color-hairline)'))
+                      : (multi
+                        ? (isMultiSelected ? 'var(--color-primary)' : 'var(--color-hairline)')
+                        : (letter === selected ? 'var(--color-primary)' : 'var(--color-hairline)')),
+                    color: (isAnswered && ((multi && question.answer.split(',').map(s => s.trim()).includes(letter)) || letter === question.answer)) || (!isAnswered && ((multi && isMultiSelected) || letter === selected)) ? 'var(--color-on-dark)' : 'var(--color-slate)',
+                  }}
+                >
                   {letter}
                 </span>
-                <span className="text-sm">{opt.substring(2)}</span>
+                <span className="text-body-sm">{opt.substring(2)}</span>
                 {isAnswered && (multi
-                  ? question.answer.split(',').map(s => s.trim()).includes(letter) && <CheckCircle size={16} className="text-green-500 ml-auto shrink-0" />
-                  : letter === question.answer && <CheckCircle size={16} className="text-green-500 ml-auto shrink-0" />
+                  ? question.answer.split(',').map(s => s.trim()).includes(letter) && <CheckCircle size={16} style={{ color: 'var(--color-success)' }} className="ml-auto shrink-0" />
+                  : letter === question.answer && <CheckCircle size={16} style={{ color: 'var(--color-success)' }} className="ml-auto shrink-0" />
                 )}
                 {isAnswered && (multi
-                  ? (userAnswer || '').split(',').map(s => s.trim()).includes(letter) && !question.answer.split(',').map(s => s.trim()).includes(letter) && <XCircle size={16} className="text-red-500 ml-auto shrink-0" />
-                  : letter === userAnswer && !isCorrect && <XCircle size={16} className="text-red-500 ml-auto shrink-0" />
+                  ? (userAnswer || '').split(',').map(s => s.trim()).includes(letter) && !question.answer.split(',').map(s => s.trim()).includes(letter) && <XCircle size={16} style={{ color: 'var(--color-error)' }} className="ml-auto shrink-0" />
+                  : letter === userAnswer && !isCorrect && <XCircle size={16} style={{ color: 'var(--color-error)' }} className="ml-auto shrink-0" />
                 )}
               </button>
             );
@@ -189,16 +194,16 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer }: Pra
       {multi && !isAnswered && multiSelected.size > 0 && (
         <button
           onClick={handleMultiSubmit}
-          className="mt-3 w-full py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold rounded-xl transition-all"
+          className="btn-primary w-full !justify-center mt-3"
         >
           提交选择 ({multiSelected.size} 项)
         </button>
       )}
 
       {isAnswered && question.explanation && (
-        <div className="mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-xl">
-          <p className="text-xs font-bold text-blue-700 dark:text-blue-300 mb-1">解析</p>
-          <p className="text-xs text-blue-600 dark:text-blue-400 leading-relaxed">{question.explanation}</p>
+        <div className="mt-4 p-4 rounded-md" style={{ backgroundColor: 'var(--card-tint-sky)', border: '1px solid var(--card-tint-sky)' }}>
+          <p className="text-caption-bold mb-1" style={{ color: 'var(--color-link-blue)' }}>解析</p>
+          <p className="text-body-sm leading-relaxed" style={{ color: 'var(--color-ink)' }}>{question.explanation}</p>
         </div>
       )}
     </div>

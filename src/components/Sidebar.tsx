@@ -59,11 +59,10 @@ export function Sidebar() {
     return pages.filter(p => p.parentId === parentId);
   };
 
-  const navItems: { path: string; icon: LucideIcon; label: string; }[] = [
-    { path: '/knowledge', icon: BookOpen, label: '知识库' },
+  const navItems: { path: string; icon: LucideIcon; label: string; disabled?: boolean }[] = [
     { path: '/practice', icon: Brain, label: 'AI 刷题' },
     { path: '/wrong-note-summary', icon: Sparkles, label: '错题本' },
-    { path: '/weakness', icon: Shield, label: '补弱计划' },
+    { path: '/weakness', icon: BookOpen, label: '补弱' },
     { path: '/tasks', icon: CheckSquare, label: '任务' },
     { path: '/materials', icon: GraduationCap, label: '资料库' },
     { path: '/stats', icon: BarChart2, label: '统计' },
@@ -149,7 +148,7 @@ export function Sidebar() {
     <>
       <nav className="w-14 flex flex-col items-center py-4 gap-4 z-10 flex-shrink-0" style={{ backgroundColor: 'var(--color-canvas)', borderRight: '1px solid var(--color-hairline)' }}>
         <button
-          onClick={() => navigate('/knowledge')}
+          onClick={() => navigate('/practice')}
           className="w-8 h-8 rounded-md flex items-center justify-center transition-colors"
           style={{ backgroundColor: 'var(--color-primary)', color: 'var(--color-on-dark)' }}
         >

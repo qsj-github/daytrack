@@ -550,5 +550,3 @@ export interface ExamQuestion extends PracticeQuestion {
   /** 数学：计算步骤参考 */
   steps?: string[];
 }
-
-export * from './knowledge';
