@@ -45,6 +45,12 @@ export function getTextbookQuestions(subject: string, chapter?: string): Practic
   return filtered;
 }
 
+export function getQuestionById(id: string): PracticeQuestion | undefined {
+  ensureInit();
+  if (!textbookCache) return undefined;
+  return textbookCache.find(q => q.id === id);
+}
+
 export function getExamQuestions(_year: number): PracticeQuestion[] {
   return [];
 }

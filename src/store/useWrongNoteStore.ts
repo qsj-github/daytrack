@@ -14,8 +14,8 @@ interface WrongNoteState {
 
   fetchRecords: (subject?: string) => Promise<void>;
   markAsReviewed: (recordId: string) => Promise<void>;
-  markAsMastered: (recordId: string) => Promise<void>;
-  getStats: () => { total: number; correct: number; rate: number };
+  deleteRecord: (recordId: string) => Promise<void>;
+  getStats: () => { total: number; due: number };
 }
 
 export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
@@ -31,7 +31,8 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
       collection = collection.and(r => r.subject === subject);
     }
     const records = await collection.toArray();
-    set({ records: records.sort((a, b) => b.answeredAt - a.answeredAt), isLoading: false });
+    const wrongOnly = records.filter(r => !r.isCorrect);
+    set({ records: wrongOnly.sort((a, b) => b.answeredAt - a.answeredAt), isLoading: false });
   },
 
   markAsReviewed: async (recordId) => {
@@ -48,7 +49,7 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     await get().fetchRecords(get().selectedSubject || undefined);
   },
 
-  markAsMastered: async (recordId) => {
+  deleteRecord: async (recordId) => {
     await db.practiceRecords.delete(recordId);
     set((state) => ({ records: state.records.filter(r => r.id !== recordId) }));
   },
@@ -56,7 +57,8 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
   getStats: () => {
     const { records } = get();
     const total = records.length;
-    const correct = records.filter(r => r.isCorrect).length;
-    return { total, correct, rate: total > 0 ? Math.round((correct / total) * 100) : 0 };
+    const now = Date.now();
+    const due = records.filter(r => !r.nextReviewAt || r.nextReviewAt <= now).length;
+    return { total, due };
   },
 }));

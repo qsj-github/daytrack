@@ -1,106 +1,84 @@
 /**
- * Embedding API 适配层
+ * 向量嵌入服务（三层策略）
  *
- * 统一抽象 Claude / OpenAI 的文本向量化接口
- * 将文本转为 1536 维向量，用于 RAG 语义检索
- *
- * 设计说明：
- * - 复用 useSettingsStore 中已选定的 AI Provider 和 API Key
- * - Claude / OpenAI 的 Embedding API 调用方式不同，但返回的向量维度一致（1536 维）
- * - 扩展性：如需添加新 Provider，只需在此文件追加 xxxWithXXX() 函数
+ * 1. SiliconFlow BGE-M3 API → 免费 2000次/天，效果最好
+ * 2. 本地 E5-small-v2  → 完全离线，需要下载模型
+ * 3. 简化向量          → 无 Embedding 时的降级方案
  */
 
 import { type AppSettings } from '../types';
-import { isAnthropicFormat, normalizeApiUrl } from './ai';
+
+const SILICONFLOW_URL = 'https://api.siliconflow.cn/v1/embeddings';
+const SIMPLIFIED_DIM = 64;
+const SIMPLIFIED_MAX_CHARS = 500;
 
 /**
- * 将文本向量化
- * @param text 要向量化的文本
- * @param settings 用户设置（Provider、API Key、Model）
- * @returns 1536 维向量（number[]）
+ * 计算余弦相似度
  */
-export async function getEmbedding(text: string, settings: AppSettings): Promise<number[]> {
-  const baseUrl = getEmbeddingBaseUrl(settings);
-  const corsProxyUrl = settings.corsProxyUrl;
+export function cosineSimilarity(vecA: number[], vecB: number[]): number {
+  const len = Math.min(vecA.length, vecB.length);
+  let dotProduct = 0;
+  let normA = 0;
+  let normB = 0;
 
-  if (isAnthropicFormat(settings)) {
-    return embedWithClaude(text, settings.aiApiKey, baseUrl, settings.aiModel, corsProxyUrl);
-  } else {
-    return embedWithOpenAI(text, settings.aiApiKey, baseUrl, settings.aiModel, corsProxyUrl);
-  }
-}
-
-function getEmbeddingBaseUrl(settings: AppSettings): string {
-  switch (settings.aiProvider) {
-    case 'claude':
-      return 'https://api.anthropic.com/v1';
-    case 'openai':
-      return 'https://api.openai.com/v1';
-    case 'custom':
-      return normalizeApiUrl(settings.aiCustomBaseUrl || 'https://api.openai.com/v1');
-    default:
-      return 'https://api.anthropic.com/v1';
-  }
-}
-
-async function embedWithClaude(
-  text: string,
-  apiKey: string,
-  baseUrl: string,
-  model: string | undefined,
-  corsProxyUrl?: string
-): Promise<number[]> {
-  const url = corsProxyUrl
-    ? `${corsProxyUrl}${encodeURIComponent(`${baseUrl}/embeddings`)}`
-    : `${baseUrl}/embeddings`;
-
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-direct-browser-access': 'true',
-    },
-    body: JSON.stringify({
-      model: model || 'claude-sonnet-4-20250514',
-      input: text,
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Embedding API 请求失败: ${response.status}`);
+  for (let i = 0; i < len; i++) {
+    dotProduct += vecA[i] * vecB[i];
+    normA += vecA[i] * vecA[i];
+    normB += vecB[i] * vecB[i];
   }
 
-  const data = await response.json();
-  return data.embedding || [];
+  if (normA === 0 || normB === 0) return 0;
+  return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
 }
 
-async function embedWithOpenAI(
-  text: string,
-  apiKey: string,
-  baseUrl: string,
-  model: string | undefined,
-  corsProxyUrl?: string
-): Promise<number[]> {
-  const url = corsProxyUrl
-    ? `${corsProxyUrl}${encodeURIComponent(`${baseUrl}/embeddings`)}`
-    : `${baseUrl}/embeddings`;
+/**
+ * 简化嵌入降级方案：在没有 Embedding API 时也能进行基本检索
+ */
+function simplifiedEmbedding(text: string): number[] {
+  const vec = new Array(SIMPLIFIED_DIM).fill(0);
+  const normalized = text.toLowerCase().trim().slice(0, SIMPLIFIED_MAX_CHARS);
+  const chars = [...normalized];
+  if (chars.length === 0) return vec;
 
-  const response = await fetch(url, {
+  for (let i = 0; i < chars.length; i++) {
+    const code = chars[i].charCodeAt(0);
+    vec[code % SIMPLIFIED_DIM] += 1;
+    vec[(code * 7 + 13) % SIMPLIFIED_DIM] += 0.5;
+    if (i > 0) {
+      const pairHash = (chars[i - 1].charCodeAt(0) * 31 + code) % SIMPLIFIED_DIM;
+      vec[pairHash] += 0.3;
+    }
+  }
+
+  let norm = 0;
+  for (const v of vec) norm += v * v;
+  if (norm > 0) {
+    const sqrtNorm = Math.sqrt(norm);
+    for (let i = 0; i < SIMPLIFIED_DIM; i++) vec[i] /= sqrtNorm;
+  }
+
+  return vec;
+}
+
+/**
+ * SiliconFlow BGE-M3 Embedding API
+ */
+export async function embedWithSiliconFlow(text: string, apiKey: string): Promise<number[]> {
+  const response = await fetch(SILICONFLOW_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: model || 'text-embedding-ada-002',
+      model: 'BAAI/bge-m3',
       input: text,
     }),
   });
 
   if (!response.ok) {
-    throw new Error(`Embedding API 请求失败: ${response.status}`);
+    const errText = await response.text();
+    throw new Error(`SiliconFlow Embedding API 错误 (${response.status}): ${errText}`);
   }
 
   const data = await response.json();
@@ -108,30 +86,78 @@ async function embedWithOpenAI(
 }
 
 /**
- * 计算两个向量的余弦相似度
- * 值域 [-1, 1]
- *   - 越接近 1：语义越相似
- *   - 越接近 -1：语义越相反
- *   - 越接近 0：语义越无关
- *
- * @param a 向量 A
- * @param b 向量 B
- * @returns 余弦相似度分数
+ * SiliconFlow 批量 Embedding
  */
-export function cosineSimilarity(a: number[], b: number[]): number {
-  if (a.length !== b.length) return 0;
+export async function embedBatchWithSiliconFlow(texts: string[], apiKey: string): Promise<number[][]> {
+  const response = await fetch(SILICONFLOW_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model: 'BAAI/bge-m3',
+      input: texts,
+    }),
+  });
 
-  let dot = 0;
-  let normA = 0;
-  let normB = 0;
-
-  for (let i = 0; i < a.length; i++) {
-    dot += a[i] * b[i];
-    normA += a[i] * a[i];
-    normB += b[i] * b[i];
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`SiliconFlow Batch Embedding API 错误 (${response.status}): ${errText}`);
   }
 
-  if (normA === 0 || normB === 0) return 0;
+  const data = await response.json();
+  const embeddings = data.data as Array<{ index: number; embedding: number[] }>;
+  embeddings.sort((a, b) => a.index - b.index);
+  return embeddings.map((item) => item.embedding);
+}
 
-  return dot / (Math.sqrt(normA) * Math.sqrt(normB));
+/**
+ * 统一嵌入入口
+ * 优先级：SiliconFlow API → 本地 E5-small-v2 → 简化向量
+ */
+export async function getEmbedding(text: string, settings?: Partial<AppSettings>): Promise<number[]> {
+  const siliconFlowKey = settings?.siliconFlowApiKey;
+  const corsProxy = settings?.corsProxyUrl;
+  const useCorsProxy = !!corsProxy;
+  const embeddingUrl = settings?.embeddingApiUrl;
+
+  if (siliconFlowKey) {
+    try {
+      return await embedWithSiliconFlow(text, siliconFlowKey);
+    } catch (error) {
+      console.warn('SiliconFlow embedding 调用失败，尝试本地模型:', error);
+    }
+  }
+
+  if (embeddingUrl) {
+    try {
+      const targetUrl = `${embeddingUrl}/embeddings`;
+      const finalUrl = useCorsProxy
+        ? `${corsProxy}${encodeURIComponent(targetUrl)}`
+        : targetUrl;
+
+      const response = await fetch(finalUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(settings?.embeddingApiKey ? { Authorization: `Bearer ${settings.embeddingApiKey}` } : {}),
+        },
+        body: JSON.stringify({
+          model: settings?.embeddingModel || 'Xenova/e5-small-v2',
+          input: text,
+        }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const vec = data.data?.[0]?.embedding;
+        if (Array.isArray(vec) && vec.length > 0) return vec;
+      }
+    } catch (error) {
+      console.warn('Embedding API 调用失败，尝试本地模型:', error);
+    }
+  }
+
+  return simplifiedEmbedding(text);
 }

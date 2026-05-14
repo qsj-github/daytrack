@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Loader2, Send, X, Bot } from 'lucide-react';
 import { useSettingsStore } from '../store/useSettingsStore';
-import { getBaseUrl, isAnthropicFormat } from '../services/ai';
+import { callAI, callAIWithMessages } from '../services/ai';
 import type { PracticeQuestion } from '../types';
 
 interface AiSolverPanelProps {
@@ -68,42 +68,8 @@ export function AiSolverPanel({ question, userAnswer, isCorrect, onClose }: AiSo
       return;
     }
     try {
-      const baseUrl = getBaseUrl(settings);
-      const anthropic = isAnthropicFormat(settings);
       const prompt = buildSolverPrompt(question, userAnswer);
-      let url: string;
-      let body: Record<string, unknown>;
-
-      if (anthropic) {
-        url = settings.corsProxyUrl ? `${settings.corsProxyUrl}${encodeURIComponent(`${baseUrl}/messages`)}` : `${baseUrl}/messages`;
-        body = {
-          model: settings.aiModel || 'claude-sonnet-4-20250514',
-          max_tokens: 4096,
-          messages: [{ role: 'user', content: prompt }],
-        };
-      } else {
-        url = settings.corsProxyUrl ? `${settings.corsProxyUrl}${encodeURIComponent(`${baseUrl}/chat/completions`)}` : `${baseUrl}/chat/completions`;
-        body = {
-          model: settings.aiModel || 'gpt-4o',
-          max_tokens: 4096,
-          messages: [{ role: 'user', content: prompt }],
-        };
-      }
-
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (anthropic) {
-        headers['x-api-key'] = settings.aiApiKey;
-        headers['anthropic-version'] = '2023-06-01';
-        headers['anthropic-dangerous-direct-browser-access'] = 'true';
-      } else {
-        headers['Authorization'] = `Bearer ${settings.aiApiKey}`;
-      }
-
-      const response = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
-      if (!response.ok) throw new Error(`AI 请求失败: ${response.status}`);
-
-      const data = await response.json();
-      const text = anthropic ? (data.content?.[0]?.text || '') : (data.choices?.[0]?.message?.content || '');
+      const text = await callAI(settings, prompt, 4096);
       setAnswer(text);
       setConversation([{ role: 'assistant', content: text }]);
     } catch (err) {
@@ -117,34 +83,8 @@ export function AiSolverPanel({ question, userAnswer, isCorrect, onClose }: AiSo
     if (!followUp.trim() || !settings?.aiApiKey) return;
     setIsFollowUpLoading(true);
     try {
-      const baseUrl = getBaseUrl(settings);
-      const anthropic = isAnthropicFormat(settings);
-      const messages = [...conversation.map(m => ({ role: m.role, content: m.content })), { role: 'user', content: followUp }];
-      let url: string;
-      let body: Record<string, unknown>;
-
-      if (anthropic) {
-        url = settings.corsProxyUrl ? `${settings.corsProxyUrl}${encodeURIComponent(`${baseUrl}/messages`)}` : `${baseUrl}/messages`;
-        body = { model: settings.aiModel || 'claude-sonnet-4-20250514', max_tokens: 2048, messages };
-      } else {
-        url = settings.corsProxyUrl ? `${settings.corsProxyUrl}${encodeURIComponent(`${baseUrl}/chat/completions`)}` : `${baseUrl}/chat/completions`;
-        body = { model: settings.aiModel || 'gpt-4o', max_tokens: 2048, messages };
-      }
-
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (anthropic) {
-        headers['x-api-key'] = settings.aiApiKey;
-        headers['anthropic-version'] = '2023-06-01';
-        headers['anthropic-dangerous-direct-browser-access'] = 'true';
-      } else {
-        headers['Authorization'] = `Bearer ${settings.aiApiKey}`;
-      }
-
-      const response = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
-      if (!response.ok) throw new Error(`请求失败: ${response.status}`);
-
-      const data = await response.json();
-      const text = anthropic ? (data.content?.[0]?.text || '') : (data.choices?.[0]?.message?.content || '');
+      const messages = [...conversation.map(m => ({ role: m.role, content: m.content })), { role: 'user' as const, content: followUp }];
+      const text = await callAIWithMessages(settings, messages, 2048);
       setConversation(prev => [...prev, { role: 'user', content: followUp }, { role: 'assistant', content: text }]);
       setFollowUp('');
     } catch (err) {

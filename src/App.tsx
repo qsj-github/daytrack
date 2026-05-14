@@ -5,7 +5,6 @@ import { zhCN } from 'date-fns/locale';
 import { Toaster } from 'react-hot-toast';
 
 import { Sidebar } from './components/Sidebar';
-import { TodayPage } from './pages/TodayPage';
 import { MaterialsPage } from './pages/MaterialsPage';
 import { MaterialDetailPage } from './pages/MaterialDetailPage';
 import { StatsPage } from './pages/StatsPage';
@@ -16,58 +15,60 @@ import { SettingsPage } from './pages/SettingsPage';
 import { LoginPage } from './pages/LoginPage';
 import { KnowledgePage } from './pages/KnowledgePage';
 import { PracticePage } from './pages/PracticePage';
-import { WrongNotesPage } from './pages/WrongNotesPage';
+import { WrongNoteSummaryPage } from './pages/WrongNoteSummaryPage';
+import { WeaknessPage } from './pages/WeaknessPage';
 import { useAuthStore } from './store/useAuthStore';
 
 function MasterLayout() {
   const { currentUser, logout } = useAuthStore();
 
   return (
-    <div className="flex h-screen w-screen bg-gray-50 dark:bg-gray-950 overflow-hidden font-sans transition-colors duration-300">
+    <div className="flex h-screen w-screen overflow-hidden font-sans transition-colors duration-300" style={{ backgroundColor: 'var(--color-surface)', color: 'var(--color-ink)' }}>
       <Sidebar />
 
-      <main className="flex-1 flex flex-col overflow-hidden bg-gray-50/50 dark:bg-gray-950/50">
-        <header className="h-16 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md border-b border-gray-100 dark:border-gray-800 flex items-center justify-between px-8 z-10 flex-shrink-0">
+      <main className="flex-1 flex flex-col overflow-hidden" style={{ backgroundColor: 'var(--color-surface-soft)' }}>
+        <header className="h-14 flex items-center justify-between px-8 z-10 flex-shrink-0" style={{ backgroundColor: 'var(--color-canvas)', borderBottom: '1px solid var(--color-hairline)' }}>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-sm">
-                <GraduationCap size={18} className="text-white" />
+              <div className="w-7 h-7 rounded-md flex items-center justify-center" style={{ backgroundColor: 'var(--color-primary)' }}>
+                <GraduationCap size={16} className="text-white" />
               </div>
-              <h1 className="text-base font-bold text-gray-900 dark:text-gray-100 tracking-tight">DayTrack</h1>
+              <h1 className="text-body-sm-medium tracking-tight" style={{ color: 'var(--color-ink)' }}>DayTrack</h1>
             </div>
-            <div className="w-px h-5 bg-gray-200 dark:bg-gray-700" />
-            <p className="text-xs font-medium text-gray-400 dark:text-gray-500 flex items-center gap-1.5">
+            <div className="w-px h-4" style={{ backgroundColor: 'var(--color-hairline)' }} />
+            <p className="text-caption flex items-center gap-1.5" style={{ color: 'var(--color-steel)' }}>
               <Calendar size={12} />
               {format(new Date(), 'yyyy年MM月dd日 EEEE', { locale: zhCN })}
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             {currentUser?.role === 'admin' && (
-              <span className="flex items-center gap-1 px-2 py-0.5 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400 text-[10px] font-bold rounded-full uppercase tracking-widest">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro-upper" style={{ backgroundColor: 'var(--card-tint-yellow-bold)', color: 'var(--color-charcoal)' }}>
                 <Shield size={10} />
                 Admin
               </span>
             )}
-            <div className="flex items-center gap-2.5 pl-2 border-l border-gray-200 dark:border-gray-700">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-primary-500 to-indigo-500 flex items-center justify-center text-sm shadow-sm">
+            <div className="flex items-center gap-2 pl-3" style={{ borderLeft: '1px solid var(--color-hairline)' }}>
+              <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold text-white" style={{ backgroundColor: 'var(--color-primary)' }}>
                 {currentUser?.avatar || '🧙'}
               </div>
-              <div className="hidden sm:block leading-tight">
-                <p className="text-sm font-bold text-gray-900 dark:text-gray-100">{currentUser?.nickname || '用户'}</p>
-              </div>
+              <span className="hidden sm:block text-body-sm-medium" style={{ color: 'var(--color-ink)' }}>
+                {currentUser?.nickname || '用户'}
+              </span>
             </div>
             <button
               onClick={logout}
-              className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all"
+              className="p-1.5 rounded-md transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
+              style={{ color: 'var(--color-steel)' }}
               title="退出登录"
             >
-              <LogOut size={16} />
+              <LogOut size={14} />
             </button>
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto scrollbar-thin">
           <Outlet />
         </div>
       </main>
@@ -90,7 +91,7 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/" element={<AuthGuard><MasterLayout /></AuthGuard>}>
-          <Route index element={<TodayPage />} />
+          <Route index element={<Navigate to="/knowledge" replace />} />
           <Route path="materials" element={<MaterialsPage />} />
           <Route path="material/:id" element={<MaterialDetailPage />} />
           <Route path="stats" element={<StatsPage />} />
@@ -101,7 +102,9 @@ export default function App() {
           <Route path="settings" element={<SettingsPage />} />
           <Route path="knowledge" element={<KnowledgePage />} />
           <Route path="practice" element={<PracticePage />} />
-          <Route path="wrong-notes" element={<WrongNotesPage />} />
+          <Route path="wrong-notes" element={<Navigate to="/wrong-note-summary" replace />} />
+          <Route path="wrong-note-summary" element={<WrongNoteSummaryPage />} />
+          <Route path="weakness" element={<WeaknessPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

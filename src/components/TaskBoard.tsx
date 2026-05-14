@@ -78,11 +78,11 @@ export function TaskBoard({ onEdit }: TaskBoardProps) {
       {/* 视图切换工具栏 */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          {/* 筛选器 */}
           <select
             value={filter.status}
             onChange={(e) => setFilter({ status: e.target.value as Task['status'] | 'all' })}
-            className="px-3 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl text-sm text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="input-field h-auto !py-2 !px-3 text-body-sm"
+            style={{ color: 'var(--color-ink)' }}
           >
             <option value="all">全部状态</option>
             <option value="todo">待办</option>
@@ -93,18 +93,20 @@ export function TaskBoard({ onEdit }: TaskBoardProps) {
           <select
             value={filter.priority}
             onChange={(e) => setFilter({ priority: e.target.value as Task['priority'] | 'all' })}
-            className="px-3 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl text-sm text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="input-field h-auto !py-2 !px-3 text-body-sm"
+            style={{ color: 'var(--color-ink)' }}
           >
             <option value="all">所有优先级</option>
-            <option value="high">🔴 高</option>
-            <option value="medium">🟡 中</option>
-            <option value="low">🟢 低</option>
+            <option value="high">高</option>
+            <option value="medium">中</option>
+            <option value="low">低</option>
           </select>
 
           <select
             value={filter.dueDate}
             onChange={(e) => setFilter({ dueDate: e.target.value as 'all' | 'thisWeek' | 'overdue' })}
-            className="px-3 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl text-sm text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="input-field h-auto !py-2 !px-3 text-body-sm"
+            style={{ color: 'var(--color-ink)' }}
           >
             <option value="all">所有时间</option>
             <option value="thisWeek">未来7天</option>
@@ -113,12 +115,12 @@ export function TaskBoard({ onEdit }: TaskBoardProps) {
         </div>
 
         <div className="flex items-center gap-2">
-          {/* 分组选择（仅看板模式） */}
           {viewMode === 'kanban' && (
             <select
               value={groupBy}
               onChange={(e) => handleGroupByChange(e.target.value as GroupBy)}
-              className="px-3 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl text-sm text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="input-field h-auto !py-2 !px-3 text-body-sm"
+              style={{ color: 'var(--color-ink)' }}
             >
               {GROUP_OPTIONS.map(opt => (
                 <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -126,21 +128,30 @@ export function TaskBoard({ onEdit }: TaskBoardProps) {
             </select>
           )}
 
-          {/* 视图切换按钮 */}
-          <div className="flex items-center bg-gray-100 dark:bg-gray-800 rounded-xl p-1">
+          <div className="flex items-center rounded-md p-0.5" style={{ backgroundColor: 'var(--color-surface)' }}>
             <button
               onClick={() => handleViewModeChange('list')}
-              className={`p-2 rounded-lg transition-all ${viewMode === 'list' ? 'bg-white dark:bg-gray-700 text-primary-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
+              className={`p-1.5 rounded-sm transition-all ${viewMode === 'list' ? '' : ''}`}
+              style={{
+                backgroundColor: viewMode === 'list' ? 'var(--color-canvas)' : 'transparent',
+                color: viewMode === 'list' ? 'var(--color-ink)' : 'var(--color-steel)',
+                boxShadow: viewMode === 'list' ? 'var(--shadow-card)' : 'none',
+              }}
               title="列表视图"
             >
-              <List size={18} />
+              <List size={16} />
             </button>
             <button
               onClick={() => handleViewModeChange('kanban')}
-              className={`p-2 rounded-lg transition-all ${viewMode === 'kanban' ? 'bg-white dark:bg-gray-700 text-primary-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}
+              style={{
+                backgroundColor: viewMode === 'kanban' ? 'var(--color-canvas)' : 'transparent',
+                color: viewMode === 'kanban' ? 'var(--color-ink)' : 'var(--color-steel)',
+                boxShadow: viewMode === 'kanban' ? 'var(--shadow-card)' : 'none',
+              }}
+              className="p-1.5 rounded-sm transition-all"
               title="看板视图"
             >
-              <LayoutGrid size={18} />
+              <LayoutGrid size={16} />
             </button>
           </div>
         </div>

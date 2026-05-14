@@ -5,13 +5,13 @@ import { isWithinInterval, parseISO, startOfWeek, endOfWeek } from 'date-fns';
 
 // 标签颜色预设
 const TAG_COLOR_OPTIONS = [
-  { key: 'blue',   label: '蓝色',   class: 'bg-blue-100 text-blue-700 border-blue-200' },
-  { key: 'green',  label: '绿色',   class: 'bg-green-100 text-green-700 border-green-200' },
-  { key: 'red',    label: '红色',   class: 'bg-red-100 text-red-700 border-red-200' },
-  { key: 'yellow', label: '黄色',   class: 'bg-yellow-100 text-yellow-700 border-yellow-200' },
-  { key: 'purple', label: '紫色',   class: 'bg-purple-100 text-purple-700 border-purple-200' },
-  { key: 'pink',   label: '粉色',   class: 'bg-pink-100 text-pink-700 border-pink-200' },
-  { key: 'gray',   label: '灰色',   class: 'bg-gray-100 text-gray-700 border-gray-200' },
+  { key: 'blue',   bg: 'var(--card-tint-sky)', color: 'var(--color-link-blue)' },
+  { key: 'green',  bg: 'var(--card-tint-mint)', color: 'var(--color-success)' },
+  { key: 'red',    bg: 'var(--card-tint-rose)', color: 'var(--color-error)' },
+  { key: 'yellow', bg: 'var(--card-tint-yellow)', color: 'var(--color-charcoal)' },
+  { key: 'purple', bg: 'var(--card-tint-lavender)', color: 'var(--color-brand-purple-800)' },
+  { key: 'pink',   bg: 'var(--card-tint-rose)', color: 'var(--color-brand-pink-deep)' },
+  { key: 'gray',   bg: 'var(--card-tint-gray)', color: 'var(--color-slate)' },
 ] as const;
 
 interface TagSelectorProps {
@@ -53,7 +53,6 @@ function TagSelector({ selectedTagIds, onChange }: TagSelectorProps) {
 
   return (
     <div className="flex items-center gap-2 flex-wrap">
-      {/* 现有标签列表 */}
       {tags.map(tag => {
         const colorOption = TAG_COLOR_OPTIONS.find(c => c.key === tag.color) || TAG_COLOR_OPTIONS[6];
         const isSelected = selectedTagIds.includes(tag.id);
@@ -61,12 +60,13 @@ function TagSelector({ selectedTagIds, onChange }: TagSelectorProps) {
           <button
             key={tag.id}
             onClick={() => handleToggleTag(tag.id)}
-            className={`
-              inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border transition-all
-              ${isSelected
-                ? 'ring-2 ring-offset-1 ring-blue-400 ' + colorOption.class
-                : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'}
-            `}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-sm text-caption-bold transition-all"
+            style={{
+              backgroundColor: colorOption.bg,
+              color: colorOption.color,
+              opacity: isSelected ? 1 : 0.6,
+              boxShadow: isSelected ? '0 0 0 2px var(--color-primary)' : 'none',
+            }}
             title="点击筛选该标签"
           >
             <Tag size={10} />
@@ -75,7 +75,6 @@ function TagSelector({ selectedTagIds, onChange }: TagSelectorProps) {
         );
       })}
 
-      {/* 新建标签输入框 */}
       <div className="flex items-center gap-1">
         <input
           type="text"
@@ -83,7 +82,8 @@ function TagSelector({ selectedTagIds, onChange }: TagSelectorProps) {
           onChange={e => setNewTagName(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleCreateTag()}
           placeholder="+ 新建标签"
-          className="w-24 px-2 py-1 text-xs border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-400"
+          className="w-24 px-2 py-1 rounded-sm text-caption focus:outline-none"
+          style={{ border: '1px solid var(--color-hairline)', backgroundColor: 'var(--color-canvas)', color: 'var(--color-ink)' }}
         />
       </div>
     </div>
@@ -108,17 +108,17 @@ function StatusFilter({ value, onChange }: StatusFilterProps) {
   ] as const;
 
   return (
-    <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
+    <div className="flex items-center gap-0.5 rounded-md p-0.5" style={{ backgroundColor: 'var(--color-surface)' }}>
       {options.map(opt => (
         <button
           key={opt.key}
           onClick={() => onChange(opt.key)}
-          className={`
-            px-3 py-1 rounded-md text-xs font-medium transition-all
-            ${value === opt.key
-              ? 'bg-white text-gray-900 shadow-sm'
-              : 'text-gray-500 hover:text-gray-700'}
-          `}
+          className="px-3 py-1 rounded-sm text-caption-bold transition-all"
+          style={{
+            backgroundColor: value === opt.key ? 'var(--color-canvas)' : 'transparent',
+            color: value === opt.key ? 'var(--color-ink)' : 'var(--color-steel)',
+            boxShadow: value === opt.key ? 'var(--shadow-card)' : 'none',
+          }}
         >
           {opt.label}
         </button>
@@ -137,10 +137,10 @@ interface PriorityFilterProps {
  */
 function PriorityFilter({ value, onChange }: PriorityFilterProps) {
   const options = [
-    { key: 'all',    label: '全部优先级', class: 'bg-gray-100 text-gray-700 border-gray-200' },
-    { key: 'high',   label: '高优先级',   class: 'bg-red-100 text-red-700 border-red-200' },
-    { key: 'medium', label: '中优先级',   class: 'bg-yellow-100 text-yellow-700 border-yellow-200' },
-    { key: 'low',    label: '低优先级',   class: 'bg-green-100 text-green-700 border-green-200' },
+    { key: 'all',    label: '全部优先级', bg: 'var(--card-tint-gray)', color: 'var(--color-slate)' },
+    { key: 'high',   label: '高优先级',   bg: 'var(--card-tint-rose)', color: 'var(--color-error)' },
+    { key: 'medium', label: '中优先级',   bg: 'var(--card-tint-yellow)', color: 'var(--color-charcoal)' },
+    { key: 'low',    label: '低优先级',   bg: 'var(--card-tint-mint)', color: 'var(--color-success)' },
   ] as const;
 
   return (
@@ -149,12 +149,12 @@ function PriorityFilter({ value, onChange }: PriorityFilterProps) {
         <button
           key={opt.key}
           onClick={() => onChange(opt.key)}
-          className={`
-            px-3 py-1 rounded-md text-xs font-medium transition-all border
-            ${value === opt.key
-              ? `${opt.class} border-current shadow-sm`
-              : 'bg-gray-50 text-gray-500 border-transparent hover:bg-gray-100'}
-          `}
+          className="px-3 py-1 rounded-sm text-caption-bold transition-all"
+          style={{
+            backgroundColor: value === opt.key ? opt.bg : 'var(--color-canvas)',
+            color: value === opt.key ? opt.color : 'var(--color-steel)',
+            border: value === opt.key ? `2px solid ${opt.color}` : '1px solid var(--color-hairline)',
+          }}
         >
           {opt.label}
         </button>

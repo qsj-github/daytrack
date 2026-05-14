@@ -12,3 +12,7 @@ skills-lock.json
 docs/superpowers/
 browser-extension/
 *.bak
+
+# 服务端数据
+server/data/
+.env

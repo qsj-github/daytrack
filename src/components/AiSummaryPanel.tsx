@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Sparkles, Loader2, AlertCircle, RefreshCw, Brain } from 'lucide-react';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { useMaterialStore } from '../store/useMaterialStore';
-import { useXPStore } from '../store/useXPStore';
 import { summarizeWithAI } from '../services/ai';
 import { extractArticleContent, extractPDFContent } from '../services/contentExtractor';
 import { type StudyMaterial } from '../types';
@@ -12,12 +11,10 @@ import { type StudyMaterial } from '../types';
  * 功能：
  * 1. 显示资料的 AI 生成的摘要、要点、知识卡片
  * 2. 一键生成/重新生成总结
- * 3. 关联 XP 奖励
  */
 export function AiSummaryPanel({ material }: { material: StudyMaterial }) {
   const { settings, fetchSettings } = useSettingsStore();
   const { updateMaterial } = useMaterialStore();
-  const { addXP, fetchProfile } = useXPStore();
 
   // 组件状态
   const [isGenerating, setIsGenerating] = useState(false);       // 是否正在生成
@@ -81,10 +78,6 @@ export function AiSummaryPanel({ material }: { material: StudyMaterial }) {
         mermaidCode: result.mermaidCode,
         status: material.status === 'not-started' ? 'in-progress' : material.status,
       });
-
-      // 发放 XP 奖励
-      await addXP('ai-summary', 50, `总结 ${material.title}`);
-      await fetchProfile();
 
     } catch (err) {
       console.error('生成总结失败:', err);
@@ -211,15 +204,6 @@ export function AiSummaryPanel({ material }: { material: StudyMaterial }) {
             <Sparkles size={16} />
             {settings?.aiApiKey ? '生成 AI 总结' : '请先配置 AI Key'}
           </button>
-        </div>
-      )}
-
-      {/* XP 奖励提示 */}
-      {hasSummary && !isGenerating && (
-        <div className="text-center pt-2 border-t border-gray-100 dark:border-gray-800">
-          <p className="text-xs text-gray-400">
-            完成此总结可获得 <span className="text-primary-600 font-bold">+50 XP</span>
-          </p>
         </div>
       )}
     </section>

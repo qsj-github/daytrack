@@ -130,7 +130,7 @@ export interface UserProfile {
 
 // ==================== 练习题系统 ====================
 
-export type QuestionType = 'choice' | 'fill-blank' | 'short-answer';
+export type QuestionType = 'choice' | 'multi-choice' | 'fill-blank' | 'short-answer' | 'judgment' | 'essay' | 'reading-comp' | 'math-problem';
 export type QuestionSource = 'textbook' | 'exam' | 'ai';
 
 export interface PracticeQuestion {
@@ -224,6 +224,35 @@ export interface AppSettings {
   aiCustomFormat?: CustomApiFormat;  // 自定义网关的 API 格式
   aiModel?: string;
   corsProxyUrl?: string;   // CORS 代理地址
+  useCorsProxy?: boolean;  // 是否强制使用 CORS 代理
+  siliconFlowApiKey?: string;  // 硅基流动 BGE-M3 Embedding API Key（免费额度 2000次/天）
+  deepseekApiKey?: string;     // DeepSeek Chat API Key（性价比最高的中文 LLM）
+  embeddingApiUrl?: string;    // 自定义 Embedding API 地址
+  embeddingApiKey?: string;    // 自定义 Embedding API Key
+  embeddingModel?: string;     // 自定义 Embedding 模型名
+}
+
+// ==================== AI 错题分析 ====================
+
+export interface AiError {
+  id: string;
+  question: string;
+  userAnswer: string;
+  correctAnswer: string;
+  explanation?: string;
+  errorType: 'concept' | 'calculation' | 'other';
+  createdAt: number;
+  subject?: string;
+  chapter?: string;
+  knowledgePoints?: string[];
+}
+
+export interface AiSummary {
+  id: string;
+  content: string;
+  generatedAt: number;
+  startDate: number;
+  endDate: number;
 }
 
 // ==================== 页面模板 ====================
@@ -268,7 +297,7 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
  */
 export interface EmbeddingCache {
   id: string;
-  sourceType: 'material' | 'knowledge';
+  sourceType: 'material' | 'knowledge' | 'question';
   sourceId: string;
   title: string;
   content: string;
@@ -314,6 +343,212 @@ export interface KnowledgeEntry {
 export interface RagDailyQuota {
   date: string;
   usedCount: number;
+}
+
+// ==================== 错误基因标签体系 ====================
+
+/**
+ * 错误基因大类
+ * 不是简单的"知识点错了"，而是"为什么会错"
+ */
+export type ErrorGeneCategory =
+  | 'concept-forgotten'      // 概念遗忘：定义/定理/公式没记住
+  | 'concept-misunderstood'  // 概念误解：理解有偏差
+  | 'application-failure'    // 应用困难：知道概念但不会用
+  | 'confusion'              // 混淆：与其他知识点搞混
+  | 'misreading'             // 审题不清：读题漏关键信息
+  | 'careless'               // 粗心大意：计算错误/笔误
+  | 'calculation'            // 计算失误：过程正确但算错
+  | 'method'                 // 方法不当：解题方向不对
+  | 'time-pressure'          // 时间压力：时间不够
+  | 'logic-gap';             // 逻辑跳跃：推理链不完整
+
+/** 错误基因标签——记录"为什么会错"的根本原因 */
+export interface ErrorGeneTag {
+  id: string;
+  recordId: string;            // 关联的 PracticeRecord id
+  category: ErrorGeneCategory; // 错误基因大类
+  knowledgePoint: string;      // 具体知识点名称（如"对立统一规律"）
+  reason: string;              // 详细错误原因描述
+  confidence: number;          // AI 判断置信度 0-1
+  suggestion: string;          // 针对性补弱建议
+  createdAt: number;
+}
+
+/** 错误基因的 UI 展示配置 */
+export const ERROR_GENE_META: Record<ErrorGeneCategory, {
+  label: string;
+  icon: string;
+  color: string;
+  bgColor: string;
+  shortSuggestion: string;
+}> = {
+  'concept-forgotten': {
+    label: '概念遗忘',
+    icon: '🧠',
+    color: 'text-red-600',
+    bgColor: 'bg-red-50 dark:bg-red-900/20',
+    shortSuggestion: '回归教材，重点复习定义和定理',
+  },
+  'concept-misunderstood': {
+    label: '概念误解',
+    icon: '🤔',
+    color: 'text-orange-600',
+    bgColor: 'bg-orange-50 dark:bg-orange-900/20',
+    shortSuggestion: '对比正反例，纠正理解偏差',
+  },
+  'application-failure': {
+    label: '应用困难',
+    icon: '🔧',
+    color: 'text-yellow-600',
+    bgColor: 'bg-yellow-50 dark:bg-yellow-900/20',
+    shortSuggestion: '多做同类题，掌握解题套路',
+  },
+  'confusion': {
+    label: '知识混淆',
+    icon: '🔄',
+    color: 'text-purple-600',
+    bgColor: 'bg-purple-50 dark:bg-purple-900/20',
+    shortSuggestion: '画对比表格，理清区别联系',
+  },
+  'misreading': {
+    label: '审题不清',
+    icon: '👁️',
+    color: 'text-sky-600',
+    bgColor: 'bg-sky-50 dark:bg-sky-900/20',
+    shortSuggestion: '养成圈画关键词的读题习惯',
+  },
+  'careless': {
+    label: '粗心大意',
+    icon: '😅',
+    color: 'text-teal-600',
+    bgColor: 'bg-teal-50 dark:bg-teal-900/20',
+    shortSuggestion: '放慢节奏，答完检查一遍',
+  },
+  'calculation': {
+    label: '计算失误',
+    icon: '🔢',
+    color: 'text-rose-600',
+    bgColor: 'bg-rose-50 dark:bg-rose-900/20',
+    shortSuggestion: '强化心算+草稿纸规范训练',
+  },
+  'method': {
+    label: '方法不当',
+    icon: '📐',
+    color: 'text-indigo-600',
+    bgColor: 'bg-indigo-50 dark:bg-indigo-900/20',
+    shortSuggestion: '总结各类题型的标准解法',
+  },
+  'time-pressure': {
+    label: '时间压力',
+    icon: '⏰',
+    color: 'text-amber-600',
+    bgColor: 'bg-amber-50 dark:bg-amber-900/20',
+    shortSuggestion: '限时训练，合理分配答题时间',
+  },
+  'logic-gap': {
+    label: '逻辑跳跃',
+    icon: '🧩',
+    color: 'text-violet-600',
+    bgColor: 'bg-violet-50 dark:bg-violet-900/20',
+    shortSuggestion: '分步骤推导，写出完整推理链',
+  },
+};
+
+// ==================== 漏洞修复闭环系统 ====================
+
+/** 修复阶段 */
+export type RepairPhase = 'detected' | 'learning' | 'practicing' | 'reviewing' | 'mastered';
+
+/** 修复阶段元信息 */
+export const REPAIR_PHASE_META: Record<RepairPhase, {
+  label: string;
+  icon: string;
+  color: string;
+  order: number;
+}> = {
+  detected:    { label: '已发现',     icon: '🔍', color: 'text-gray-500',     order: 0 },
+  learning:    { label: '学习中',     icon: '📖', color: 'text-blue-500',     order: 1 },
+  practicing:  { label: '练习中',     icon: '✏️', color: 'text-yellow-500',   order: 2 },
+  reviewing:   { label: '复习中',     icon: '🔄', color: 'text-purple-500',   order: 3 },
+  mastered:    { label: '已掌握',     icon: '✅', color: 'text-green-500',    order: 4 },
+};
+
+/**
+ * 漏洞修复计划
+ * 一个知识点 + 一个错误基因 = 一个独立的修复计划
+ * 比如"对立统一规律+概念遗忘"和"对立统一规律+混淆"是两个不同的计划
+ */
+export interface WeaknessPlan {
+  id: string;
+  userId: string;
+
+  // 核心标识
+  subject: string;
+  knowledgePoint: string;    // 知识点名称
+  errorCategory: ErrorGeneCategory;  // 错误基因
+
+  // 修复状态
+  phase: RepairPhase;
+  mastery: number;            // 掌握度 0-100
+  consecutiveCorrect: number;  // 连续正确次数（用于动态难度）
+  consecutiveWrong: number;    // 连续错误次数
+
+  // 关联数据
+  recordIds: string[];        // 关联的错题记录 ID
+  practiceCount: number;      // 已练习次数
+  correctCount: number;       // 正确次数
+
+  // 时间
+  detectedAt: number;         // 首次发现时间
+  lastPracticedAt: number;    // 最后练习时间
+  nextReviewAt: number;       // 下次复习时间
+  masteredAt?: number;        // 掌握时间
+
+  // AI 生成的补弱方案
+  learningMaterial?: string;  // 推荐学习的知识点内容
+  practiceStrategy?: string;  // 练习策略建议
+}
+
+// ==================== 练习会话与动态难度 ====================
+
+/** 练习会话——追踪一次刷题过程中的连续答题情况 */
+export interface PracticeSession {
+  id: string;
+  userId: string;
+  subject: string;
+  startedAt: number;
+  endedAt?: number;
+  currentDifficulty: 'easy' | 'medium' | 'hard';
+  consecutiveCorrect: number;
+  consecutiveWrong: number;
+  totalAnswered: number;
+  totalCorrect: number;
+  questionIds: string[];      // 已答题目 ID 列表
+}
+
+// ==================== 考研专属题型扩展 ====================
+
+/** 扩展题型：支持考研特有题型 */
+export type ExamQuestionType = 'single-choice' | 'multi-choice' | 'judgment' | 'fill-blank' | 'short-answer' | 'essay' | 'reading-comp' | 'math-problem';
+
+/** 扩展题目类型：考研上下文 */
+export interface ExamQuestion extends PracticeQuestion {
+  examType: ExamQuestionType;
+  /** 多选题的正确答案（多选时用逗号分隔，如 "A,B,C"） */
+  multiAnswers?: string;
+  /** 题目分值 */
+  score?: number;
+  /** 所属考纲章节路径 */
+  syllabusPath?: string[];
+  /** 历年真题出题频率 */
+  examFrequency?: 'high' | 'medium' | 'low';
+  /** 考研政治：材料题的材料内容 */
+  material?: string;
+  /** 英语阅读：文章内容 */
+  passage?: string;
+  /** 数学：计算步骤参考 */
+  steps?: string[];
 }
 
 export * from './knowledge';

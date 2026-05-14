@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { format, addDays, subDays } from 'date-fns';
 import { ChevronLeft, ChevronRight, Calendar, Search, X, Tag, FileText } from 'lucide-react';
-import { useJournalStore } from '../store/useJournalStore';
 import { usePageStore } from '../store/usePageStore';
 import { useTaskStore } from '../store/useTaskStore';
 import { BlockEditor } from '../components/BlockEditor';
@@ -21,8 +20,7 @@ const TAG_COLOR_OPTIONS = [
 export function JournalPage() {
   const { date: dateParam } = useParams<{ date?: string }>();
   const navigate = useNavigate();
-  const { loadPage, savePage, currentPage } = useJournalStore();
-  const { pages, filter, setFilter } = usePageStore();
+  const { pages, filter, setFilter, currentJournalPage: currentPage, loadJournalPage: loadPage, saveJournalPage: savePage } = usePageStore();
   const { tags: allTags } = useTaskStore();
 
   const today = format(new Date(), 'yyyy-MM-dd');
@@ -316,9 +314,9 @@ export function JournalPage() {
             content={currentPage.blocks || []}
             onChange={(blocks) => {
               // update local state so debouncer triggers
-              useJournalStore.setState(state => {
-                if (state.currentPage) {
-                  return { currentPage: { ...state.currentPage, blocks } };
+              usePageStore.setState(state => {
+                if (state.currentJournalPage) {
+                  return { currentJournalPage: { ...state.currentJournalPage, blocks } };
                 }
                 return state;
               });

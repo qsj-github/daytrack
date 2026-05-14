@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { db } from '../lib/db';
 import { type User, type UserRole } from '../types';
+import { api, type LoginResult } from '../services/api';
 import toast from 'react-hot-toast';
 
 async function hashPassword(password: string): Promise<string> {
@@ -17,11 +18,17 @@ interface AuthState {
   currentUser: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  token: string | null;
+  isPaid: boolean;
+  paidUntil: string | null;
 
   seedAdmin: () => Promise<void>;
   login: (username: string, password: string) => Promise<boolean>;
   register: (username: string, password: string, nickname?: string) => Promise<boolean>;
   logout: () => void;
+  checkPaymentStatus: () => Promise<void>;
+  syncLogin: (username: string, password: string) => Promise<boolean>;
+  syncRegister: (username: string, password: string) => Promise<boolean>;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -30,6 +37,9 @@ export const useAuthStore = create<AuthState>()(
       currentUser: null,
       isAuthenticated: false,
       isLoading: false,
+      token: null,
+      isPaid: false,
+      paidUntil: null,
 
       seedAdmin: async () => {
         try {
@@ -112,8 +122,75 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: () => {
-        set({ currentUser: null, isAuthenticated: false });
+        set({ currentUser: null, isAuthenticated: false, token: null, isPaid: false, paidUntil: null });
         toast.success('已退出登录');
+      },
+
+      checkPaymentStatus: async () => {
+        try {
+          const data = await api.get<{ is_paid: boolean; paid_until: string | null }>('/api/payment/status');
+          set({ isPaid: data.is_paid, paidUntil: data.paid_until });
+        } catch {
+          // 后端不可用时保持离线状态
+        }
+      },
+
+      syncLogin: async (username, password) => {
+        set({ isLoading: true });
+        try {
+          const data = await api.post<LoginResult>('/api/auth/login', { username, password });
+          const localUser: User = {
+            id: data.user.id,
+            username: data.user.username,
+            passwordHash: '',
+            role: 'user',
+            nickname: data.user.username,
+            avatar: '📚',
+            createdAt: Date.now(),
+          };
+          set({
+            currentUser: localUser,
+            isAuthenticated: true,
+            token: data.token,
+            isPaid: data.user.is_paid,
+          });
+          toast.success('登录成功！');
+          return true;
+        } catch (err) {
+          toast.error(err instanceof Error ? err.message : '登录失败');
+          return false;
+        } finally {
+          set({ isLoading: false });
+        }
+      },
+
+      syncRegister: async (username, password) => {
+        set({ isLoading: true });
+        try {
+          const data = await api.post<LoginResult>('/api/auth/register', { username, password });
+          const localUser: User = {
+            id: data.user.id,
+            username: data.user.username,
+            passwordHash: '',
+            role: 'user',
+            nickname: data.user.username,
+            avatar: '📚',
+            createdAt: Date.now(),
+          };
+          set({
+            currentUser: localUser,
+            isAuthenticated: true,
+            token: data.token,
+            isPaid: data.user.is_paid,
+          });
+          toast.success('注册成功！');
+          return true;
+        } catch (err) {
+          toast.error(err instanceof Error ? err.message : '注册失败');
+          return false;
+        } finally {
+          set({ isLoading: false });
+        }
       },
     }),
     {
@@ -121,6 +198,9 @@ export const useAuthStore = create<AuthState>()(
       partialize: (state) => ({
         currentUser: state.currentUser,
         isAuthenticated: state.isAuthenticated,
+        token: state.token,
+        isPaid: state.isPaid,
+        paidUntil: state.paidUntil,
       }),
     }
   )

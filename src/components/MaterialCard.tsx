@@ -9,26 +9,26 @@ interface MaterialCardProps {
 }
 
 const DIFFICULTY_MAP = {
-  beginner: { label: '入门', class: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' },
-  intermediate: { label: '进阶', class: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400' },
-  advanced: { label: '高级', class: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400' },
+  beginner: { label: '入门', style: { backgroundColor: 'var(--card-tint-mint)', color: 'var(--color-brand-green)' } },
+  intermediate: { label: '进阶', style: { backgroundColor: 'var(--card-tint-yellow)', color: 'var(--color-charcoal)' } },
+  advanced: { label: '高级', style: { backgroundColor: 'var(--card-tint-rose)', color: 'var(--color-brand-pink-deep)' } },
 } as const;
 
 const STATUS_MAP = {
-  'not-started': { label: '未开始', class: 'bg-gray-100 text-gray-500' },
-  'in-progress': { label: '进行中', class: 'bg-blue-100 text-blue-600' },
-  'completed': { label: '已完成', class: 'bg-green-100 text-green-600' },
+  'not-started': { label: '未开始', style: { backgroundColor: 'var(--card-tint-gray)', color: 'var(--color-slate)' } },
+  'in-progress': { label: '进行中', style: { backgroundColor: 'var(--card-tint-sky)', color: 'var(--color-link-blue)' } },
+  'completed': { label: '已完成', style: { backgroundColor: 'var(--card-tint-mint)', color: 'var(--color-success)' } },
 } as const;
 
-const TAG_COLOR_OPTIONS = [
-  { key: 'blue',   class: 'bg-blue-100 text-blue-700 border-blue-200' },
-  { key: 'green',  class: 'bg-green-100 text-green-700 border-green-200' },
-  { key: 'red',    class: 'bg-red-100 text-red-700 border-red-200' },
-  { key: 'yellow', class: 'bg-yellow-100 text-yellow-700 border-yellow-200' },
-  { key: 'purple', class: 'bg-purple-100 text-purple-700 border-purple-200' },
-  { key: 'pink',   class: 'bg-pink-100 text-pink-700 border-pink-200' },
-  { key: 'gray',   class: 'bg-gray-100 text-gray-700 border-gray-200' },
-];
+const TAG_STYLES: Record<string, { bg: string; color: string }> = {
+  blue:   { bg: 'var(--card-tint-sky)', color: 'var(--color-link-blue)' },
+  green:  { bg: 'var(--card-tint-mint)', color: 'var(--color-success)' },
+  red:    { bg: 'var(--card-tint-rose)', color: 'var(--color-error)' },
+  yellow: { bg: 'var(--card-tint-yellow)', color: 'var(--color-charcoal)' },
+  purple: { bg: 'var(--card-tint-lavender)', color: 'var(--color-brand-purple-800)' },
+  pink:   { bg: 'var(--card-tint-rose)', color: 'var(--color-brand-pink-deep)' },
+  gray:   { bg: 'var(--card-tint-gray)', color: 'var(--color-slate)' },
+};
 
 export function MaterialCard({ material, onEdit }: MaterialCardProps) {
   const { tags } = useTaskStore();
@@ -36,23 +36,24 @@ export function MaterialCard({ material, onEdit }: MaterialCardProps) {
   const status = STATUS_MAP[material.status];
 
   return (
-    <div className="bg-white dark:bg-gray-900 p-5 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm hover:shadow-md transition-all duration-200 group">
+    <div className="card-base group" style={{ padding: '20px' }}>
       <div className="flex items-start gap-3">
-        {/* 图标 */}
-        <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
-          material.type === 'pdf'
-            ? 'bg-orange-50 dark:bg-orange-900/20 text-orange-500'
-            : 'bg-blue-50 dark:bg-blue-900/20 text-blue-500'
-        }`}>
-          <FileText size={20} />
+        <div
+          className="w-9 h-9 rounded-md flex items-center justify-center flex-shrink-0"
+          style={{
+            backgroundColor: material.type === 'pdf' ? 'var(--card-tint-peach)' : 'var(--card-tint-sky)',
+            color: material.type === 'pdf' ? 'var(--color-brand-orange)' : 'var(--color-link-blue)',
+          }}
+        >
+          <FileText size={16} />
         </div>
 
-        {/* 内容 */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <Link
               to={`/material/${material.id}`}
-              className="text-sm font-bold text-gray-900 dark:text-gray-100 hover:text-primary-600 truncate"
+              className="text-body-sm-medium truncate"
+              style={{ color: 'var(--color-ink)' }}
             >
               {material.title}
             </Link>
@@ -61,34 +62,37 @@ export function MaterialCard({ material, onEdit }: MaterialCardProps) {
                 href={material.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="opacity-0 group-hover:opacity-100 p-1 text-gray-400 hover:text-primary-600 transition-opacity"
+                className="opacity-0 group-hover:opacity-100 p-1 transition-opacity"
+                style={{ color: 'var(--color-steel)' }}
               >
-                <ExternalLink size={14} />
+                <ExternalLink size={12} />
               </a>
             )}
           </div>
 
-          {/* 摘要 */}
           {material.summary && (
-            <p className="text-xs text-gray-400 dark:text-gray-500 line-clamp-2 mb-2">
+            <p className="text-caption line-clamp-2 mb-2" style={{ color: 'var(--color-steel)' }}>
               {material.summary}
             </p>
           )}
 
-          {/* 标签和元信息 */}
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${diff.class}`}>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-sm text-caption-bold" style={diff.style}>
               {diff.label}
             </span>
-            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${status.class}`}>
+            <span className="inline-flex items-center px-2 py-0.5 rounded-sm text-caption-bold" style={status.style}>
               {status.label}
             </span>
             {material.tags.map(tagId => {
               const tag = tags.find(t => t.id === tagId);
               if (!tag) return null;
-              const colorOption = TAG_COLOR_OPTIONS.find(c => c.key === tag.color) || TAG_COLOR_OPTIONS[6];
+              const tagStyle = TAG_STYLES[tag.color] || TAG_STYLES.gray;
               return (
-                <span key={tagId} className={`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-medium border ${colorOption.class}`}>
+                <span
+                  key={tagId}
+                  className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-sm text-caption-bold"
+                  style={{ backgroundColor: tagStyle.bg, color: tagStyle.color }}
+                >
                   {tag.name}
                 </span>
               );
@@ -96,12 +100,12 @@ export function MaterialCard({ material, onEdit }: MaterialCardProps) {
           </div>
         </div>
 
-        {/* 编辑按钮 */}
         <button
           onClick={() => onEdit(material)}
-          className="opacity-0 group-hover:opacity-100 p-1.5 text-gray-400 hover:text-primary-600 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-all"
+          className="opacity-0 group-hover:opacity-100 p-1 rounded-sm transition-all"
+          style={{ color: 'var(--color-steel)' }}
         >
-          <Tag size={14} />
+          <Tag size={12} />
         </button>
       </div>
     </div>

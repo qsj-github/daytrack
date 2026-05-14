@@ -11,13 +11,13 @@ interface MaterialFormModalProps {
 }
 
 const TAG_COLORS = [
-  { key: 'blue',   label: '蓝色',   class: 'bg-blue-100 text-blue-700 border-blue-200' },
-  { key: 'green',  label: '绿色',   class: 'bg-green-100 text-green-700 border-green-200' },
-  { key: 'red',    label: '红色',   class: 'bg-red-100 text-red-700 border-red-200' },
-  { key: 'yellow', label: '黄色',   class: 'bg-yellow-100 text-yellow-700 border-yellow-200' },
-  { key: 'purple', label: '紫色',   class: 'bg-purple-100 text-purple-700 border-purple-200' },
-  { key: 'pink',   label: '粉色',   class: 'bg-pink-100 text-pink-700 border-pink-200' },
-  { key: 'gray',   label: '灰色',   class: 'bg-gray-100 text-gray-700 border-gray-200' },
+  { key: 'blue',   label: '蓝色',   bg: 'var(--card-tint-sky)', color: 'var(--color-link-blue)' },
+  { key: 'green',  label: '绿色',   bg: 'var(--card-tint-mint)', color: 'var(--color-success)' },
+  { key: 'red',    label: '红色',   bg: 'var(--card-tint-rose)', color: 'var(--color-error)' },
+  { key: 'yellow', label: '黄色',   bg: 'var(--card-tint-yellow)', color: 'var(--color-charcoal)' },
+  { key: 'purple', label: '紫色',   bg: 'var(--card-tint-lavender)', color: 'var(--color-brand-purple-800)' },
+  { key: 'pink',   label: '粉色',   bg: 'var(--card-tint-rose)', color: 'var(--color-brand-pink-deep)' },
+  { key: 'gray',   label: '灰色',   bg: 'var(--card-tint-gray)', color: 'var(--color-slate)' },
 ] as const;
 
 export function MaterialFormModal({ material, learningPathId, onClose }: MaterialFormModalProps) {
@@ -103,21 +103,20 @@ export function MaterialFormModal({ material, learningPathId, onClose }: Materia
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-gray-900 w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ backgroundColor: 'rgba(0,0,0,0.3)' }}>
+      <div className="card-base w-full max-w-md !p-6 space-y-4 shadow-modal max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">
+          <h2 className="text-h5" style={{ color: 'var(--color-ink)' }}>
             {material ? '编辑资料' : '添加资料'}
           </h2>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl transition-colors text-gray-500">
-            <X size={20} />
+          <button onClick={onClose} className="p-1.5 rounded-md transition-colors" style={{ color: 'var(--color-steel)' }}>
+            <X size={18} />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* 资料类型 */}
           <div>
-            <label className="block text-sm font-bold text-gray-400 dark:text-gray-500 mb-1.5">类型</label>
+            <label className="block text-caption-bold mb-1.5" style={{ color: 'var(--color-slate)' }}>类型</label>
             <div className="flex gap-2">
               {([
                 { value: 'article' as const, icon: LinkIcon, label: '文章链接' },
@@ -127,13 +126,13 @@ export function MaterialFormModal({ material, learningPathId, onClose }: Materia
                   key={opt.value}
                   type="button"
                   onClick={() => setType(opt.value)}
-                  className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-bold transition-all ${
-                    type === opt.value
-                      ? 'bg-primary-600 text-white'
-                      : 'bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700'
-                  }`}
+                  className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md text-caption-bold transition-all"
+                  style={{
+                    backgroundColor: type === opt.value ? 'var(--color-primary)' : 'var(--color-surface)',
+                    color: type === opt.value ? 'var(--color-on-dark)' : 'var(--color-steel)',
+                  }}
                 >
-                  <opt.icon size={16} />
+                  <opt.icon size={14} />
                   {opt.label}
                 </button>
               ))}
@@ -143,8 +142,8 @@ export function MaterialFormModal({ material, learningPathId, onClose }: Materia
           {/* URL 或 PDF */}
           {type === 'article' ? (
             <div>
-              <label className="block text-sm font-bold text-gray-400 dark:text-gray-500 mb-1.5">
-                文章 URL <span className="text-red-500">*</span>
+              <label className="block text-caption-bold mb-1.5" style={{ color: 'var(--color-slate)' }}>
+                文章 URL <span style={{ color: 'var(--color-error)' }}>*</span>
               </label>
               <input
                 type="url"
@@ -152,14 +151,15 @@ export function MaterialFormModal({ material, learningPathId, onClose }: Materia
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="https://example.com/article"
                 required={type === 'article'}
-                className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-gray-900 dark:text-gray-100"
+                className="input-field w-full"
               />
             </div>
           ) : (
             <div
               onDrop={handleDrop}
               onDragOver={(e) => e.preventDefault()}
-              className="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl p-6 text-center cursor-pointer hover:border-primary-400 transition-colors"
+              className="border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors"
+              style={{ borderColor: 'var(--color-hairline)', color: 'var(--color-steel)' }}
               onClick={() => fileInputRef.current?.click()}
             >
               <input
@@ -175,17 +175,16 @@ export function MaterialFormModal({ material, learningPathId, onClose }: Materia
                 }}
                 className="hidden"
               />
-              <Upload size={32} className="mx-auto text-gray-400 mb-2" />
-              <p className="text-sm text-gray-500">
+              <Upload size={28} className="mx-auto mb-2" style={{ color: 'var(--color-stone)' }} />
+              <p className="text-body-sm">
                 {pdfFile ? pdfFile.name : '拖拽 PDF 到此处或点击选择'}
               </p>
             </div>
           )}
 
-          {/* 标题 */}
           <div>
-            <label className="block text-sm font-bold text-gray-400 dark:text-gray-500 mb-1.5">
-              标题 <span className="text-red-500">*</span>
+            <label className="block text-caption-bold mb-1.5" style={{ color: 'var(--color-slate)' }}>
+              标题 <span style={{ color: 'var(--color-error)' }}>*</span>
             </label>
             <input
               type="text"
@@ -193,41 +192,39 @@ export function MaterialFormModal({ material, learningPathId, onClose }: Materia
               onChange={(e) => setTitle(e.target.value)}
               placeholder="资料标题"
               required
-              className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-gray-900 dark:text-gray-100"
+              className="input-field w-full"
             />
           </div>
 
-          {/* 难度 */}
           <div>
-            <label className="block text-sm font-bold text-gray-400 dark:text-gray-500 mb-1.5">难度</label>
+            <label className="block text-caption-bold mb-1.5" style={{ color: 'var(--color-slate)' }}>难度</label>
             <div className="flex gap-2">
               {([
-                { value: 'beginner' as const, label: '入门', emoji: '🌱' },
-                { value: 'intermediate' as const, label: '进阶', emoji: '🌿' },
-                { value: 'advanced' as const, label: '高级', emoji: '🌳' },
+                { value: 'beginner' as const, label: '入门' },
+                { value: 'intermediate' as const, label: '进阶' },
+                { value: 'advanced' as const, label: '高级' },
               ]).map(d => (
                 <button
                   key={d.value}
                   type="button"
                   onClick={() => setDifficulty(d.value)}
-                  className={`flex-1 py-2 px-3 rounded-xl text-sm font-bold transition-all ${
-                    difficulty === d.value
-                      ? 'bg-primary-600 text-white'
-                      : 'bg-gray-100 dark:bg-gray-800 text-gray-500'
-                  }`}
+                  className="flex-1 py-2 px-3 rounded-md text-caption-bold transition-all"
+                  style={{
+                    backgroundColor: difficulty === d.value ? 'var(--color-primary)' : 'var(--color-surface)',
+                    color: difficulty === d.value ? 'var(--color-on-dark)' : 'var(--color-steel)',
+                  }}
                 >
-                  {d.emoji} {d.label}
+                  {d.label}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* 标签 */}
           <div>
-            <label className="block text-sm font-bold text-gray-400 dark:text-gray-500 mb-1.5 flex items-center gap-2">
+            <label className="block text-caption-bold mb-1.5 flex items-center gap-1.5" style={{ color: 'var(--color-slate)' }}>
               <TagIcon size={14} /> 标签
             </label>
-            <div className="flex flex-wrap gap-2 mb-2">
+            <div className="flex flex-wrap gap-1.5 mb-2">
               {tags.map(tag => {
                 const colorOption = TAG_COLORS.find(c => c.key === tag.color) || TAG_COLORS[6];
                 const isSelected = selectedTagIds.includes(tag.id);
@@ -236,11 +233,13 @@ export function MaterialFormModal({ material, learningPathId, onClose }: Materia
                     key={tag.id}
                     type="button"
                     onClick={() => handleToggleTag(tag.id)}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border transition-all ${
-                      isSelected
-                        ? 'ring-2 ring-offset-1 ring-blue-400 ' + colorOption.class
-                        : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
-                    }`}
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-sm text-caption-bold transition-all"
+                    style={{
+                      backgroundColor: colorOption.bg,
+                      color: colorOption.color,
+                      opacity: isSelected ? 1 : 0.6,
+                      boxShadow: isSelected ? '0 0 0 2px var(--color-primary)' : 'none',
+                    }}
                   >
                     <TagIcon size={10} />
                     {tag.name}
@@ -255,12 +254,14 @@ export function MaterialFormModal({ material, learningPathId, onClose }: Materia
                 onChange={(e) => setNewTagName(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleCreateTag()}
                 placeholder="新建标签"
-                className="flex-1 px-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                className="flex-1 px-3 py-1.5 rounded-sm text-caption focus:outline-none"
+                style={{ border: '1px solid var(--color-hairline)', backgroundColor: 'var(--color-canvas)', color: 'var(--color-ink)' }}
               />
               <select
                 value={newTagColor}
                 onChange={(e) => setNewTagColor(e.target.value)}
-                className="px-2 py-1.5 text-xs border border-gray-200 rounded-lg bg-white dark:bg-gray-800"
+                className="px-2 py-1.5 rounded-sm text-caption"
+                style={{ border: '1px solid var(--color-hairline)', backgroundColor: 'var(--color-canvas)', color: 'var(--color-ink)' }}
               >
                 {TAG_COLORS.map(c => (
                   <option key={c.key} value={c.key}>{c.label}</option>
@@ -269,20 +270,20 @@ export function MaterialFormModal({ material, learningPathId, onClose }: Materia
               <button
                 type="button"
                 onClick={handleCreateTag}
-                className="px-3 py-1.5 text-xs bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+                className="btn-primary !px-3 !py-1.5"
               >
                 创建
               </button>
             </div>
           </div>
 
-          {/* 操作按钮 */}
           <div className="flex items-center justify-between pt-4">
             {material && (
               <button
                 type="button"
                 onClick={handleDelete}
-                className="flex items-center gap-2 px-4 py-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-colors text-caption-bold"
+                style={{ color: 'var(--color-error)' }}
               >
                 {deleteConfirm ? '确认删除?' : '删除'}
               </button>
@@ -291,13 +292,13 @@ export function MaterialFormModal({ material, learningPathId, onClose }: Materia
               <button
                 type="button"
                 onClick={onClose}
-                className="px-6 py-2 bg-gray-100 dark:bg-gray-800 text-gray-500 font-bold rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                className="btn-secondary"
               >
                 取消
               </button>
               <button
                 type="submit"
-                className="px-6 py-2 bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-xl transition-all hover:scale-105"
+                className="btn-primary"
               >
                 {material ? '保存' : '添加'}
               </button>

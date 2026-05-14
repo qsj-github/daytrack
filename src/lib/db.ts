@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import { Task, JournalPage, Page, JournalPageContent, DocPageContent, TaskTag, StudyMaterial, LearningPath, XPRecord, UserProfile, AppSettings, User, EmbeddingCache, RagMessage, KnowledgeEntry, RagDailyQuota, PracticeRecord, KnowledgeProgress } from '../types';
+import { Task, JournalPage, Page, JournalPageContent, DocPageContent, TaskTag, StudyMaterial, LearningPath, XPRecord, UserProfile, AppSettings, User, EmbeddingCache, RagMessage, KnowledgeEntry, RagDailyQuota, PracticeRecord, KnowledgeProgress, ErrorGeneTag, WeaknessPlan, PracticeSession } from '../types';
 
 const db = new Dexie('DayTrackDB') as Dexie & {
   users: EntityTable<User, 'id'>;
@@ -20,6 +20,9 @@ const db = new Dexie('DayTrackDB') as Dexie & {
   knowledgeEntries: EntityTable<KnowledgeEntry, 'id'>;
   practiceRecords: EntityTable<PracticeRecord, 'id'>;
   knowledgeProgress: EntityTable<KnowledgeProgress, 'id'>;
+  errorGenes: EntityTable<ErrorGeneTag, 'id'>;
+  weakPlans: EntityTable<WeaknessPlan, 'id'>;
+  practiceSessions: EntityTable<PracticeSession, 'id'>;
 };
 
 db.version(1).stores({
@@ -60,6 +63,12 @@ db.version(6).stores({
 db.version(7).stores({
   practiceRecords: 'id, questionId, userId, subject, isCorrect, answeredAt, nextReviewAt',
   knowledgeProgress: 'id, subjectId, nodeId, userId',
+});
+
+db.version(8).stores({
+  errorGenes: 'id, recordId, category, knowledgePoint, createdAt',
+  weakPlans: 'id, userId, subject, knowledgePoint, errorCategory, phase, nextReviewAt',
+  practiceSessions: 'id, userId, subject, startedAt',
 });
 
 export { db };

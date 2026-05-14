@@ -1,13 +1,12 @@
 import { create } from 'zustand';
 import { db } from '../lib/db';
 import { useAuthStore } from './useAuthStore';
-import { useSettingsStore } from './useSettingsStore';
-import { retrieveContext } from '../services/rag';
-import { generatePracticeQuestions } from '../services/ai';
+import { api } from '../services/api';
+import { useWeaknessStore } from './useWeaknessStore';
 import type { PracticeQuestion, PracticeRecord } from '../types';
 import { getTextbookQuestions, getExamQuestions } from '../data/questions';
 
-type PracticeMode = 'chapter' | 'exam' | 'ai' | null;
+type PracticeMode = 'chapter' | 'exam' | null;
 
 interface PracticeResult {
   question: PracticeQuestion;
@@ -24,13 +23,10 @@ interface PracticeState {
   currentIndex: number;
   results: Record<string, PracticeResult>;
   isFinished: boolean;
-  isGenerating: boolean;
-  generateError: string | null;
   currentQuestion: PracticeQuestion | null;
 
-  startChapterPractice: (subject: string, chapter: string) => void;
+  startChapterPractice: (subject: string, chapter: string) => Promise<void>;
   startExamPractice: (year: number) => void;
-  generateAIQuestions: (query: string, subject?: string) => Promise<void>;
   submitAnswer: (questionId: string, userAnswer: string) => Promise<void>;
   nextQuestion: () => void;
   prevQuestion: () => void;
@@ -50,16 +46,14 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
   currentIndex: 0,
   results: {},
   isFinished: false,
-  isGenerating: false,
-  generateError: null,
   currentQuestion: null,
 
-  startChapterPractice: (subject, chapter) => {
+  startChapterPractice: async (subject, chapter) => {
     const questions = getTextbookQuestions(subject, chapter);
     if (questions.length === 0) {
-      set({ generateError: '该章节暂未录入题目' });
       return;
     }
+    await useWeaknessStore.getState().startSession(subject);
     set({
       mode: 'chapter',
       subject,
@@ -68,7 +62,6 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       currentIndex: 0,
       results: {},
       isFinished: false,
-      generateError: null,
       currentQuestion: questions[0],
     });
   },
@@ -76,7 +69,6 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
   startExamPractice: (year) => {
     const questions = getExamQuestions(year);
     if (questions.length === 0) {
-      set({ generateError: '该年份暂无真题' });
       return;
     }
     set({
@@ -87,41 +79,8 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       currentIndex: 0,
       results: {},
       isFinished: false,
-      generateError: null,
       currentQuestion: questions[0],
     });
-  },
-
-  generateAIQuestions: async (query, subject) => {
-    const settings = useSettingsStore.getState().settings;
-    if (!settings?.aiApiKey) {
-      set({ generateError: '请先在设置中配置 AI API Key' });
-      return;
-    }
-    set({ isGenerating: true, generateError: null, questions: [], results: {}, currentIndex: 0, isFinished: false, mode: 'ai' });
-    try {
-      const sources = await retrieveContext(query, settings, 5);
-      if (sources.length === 0) {
-        set({ generateError: '未找到相关教材内容，请先导入教材', isGenerating: false });
-        return;
-      }
-      const contextContent = sources.map(s => s.excerpt).join('\n\n');
-      const questions = await generatePracticeQuestions(contextContent, settings, '考研知识点', 5);
-      if (questions.length === 0) {
-        set({ generateError: 'AI 出题失败，请重试', isGenerating: false });
-        return;
-      }
-      const enriched: PracticeQuestion[] = questions.map((q, idx) => ({
-        ...q,
-        source: 'ai' as const,
-        sourceLabel: sources.map(s => s.title).join('、'),
-        subject: subject || 'general',
-        difficulty: 'medium' as const,
-      }));
-      set({ questions: enriched, currentIndex: 0, currentQuestion: enriched[0] || null, subject: subject || null, isGenerating: false });
-    } catch (err) {
-      set({ generateError: `生成失败: ${err instanceof Error ? err.message : '未知错误'}`, isGenerating: false });
-    }
   },
 
   submitAnswer: async (questionId, userAnswer) => {
@@ -130,13 +89,27 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     if (!question) return;
     const isCorrect = userAnswer === question.answer;
     const result: PracticeResult = { question, userAnswer, isCorrect, answeredAt: Date.now() };
-    const record: PracticeRecord = {
-      id: crypto.randomUUID(), questionId: question.id, userId: getUserId(), userAnswer,
-      correctAnswer: question.answer, isCorrect, subject: question.subject, chapter: question.chapter,
-      nodeId: question.nodeId, source: question.source, sourceLabel: question.sourceLabel,
-      answeredAt: Date.now(), reviewedCount: 0,
-    };
-    await db.practiceRecords.add(record);
+
+    // 记录练习会话（用于动态难度调整）
+    useWeaknessStore.getState().recordSessionAnswer(questionId, isCorrect);
+
+    if (!isCorrect) {
+      const record: PracticeRecord = {
+        id: crypto.randomUUID(), questionId: question.id, userId: getUserId(), userAnswer,
+        correctAnswer: question.answer, isCorrect, subject: question.subject, chapter: question.chapter,
+        nodeId: question.nodeId, source: question.source, sourceLabel: question.sourceLabel,
+        answeredAt: Date.now(), reviewedCount: 0,
+      };
+      await db.practiceRecords.add(record);
+
+      // 无感化：自动触发错误基因分析 + 漏洞修复闭环
+      useWeaknessStore.getState().processWrongAnswer(record);
+
+      const { token } = useAuthStore.getState();
+      if (token) {
+        api.post('/api/sync/practice', { records: [record] }).catch(() => {});
+      }
+    }
     set((state) => ({ results: { ...state.results, [questionId]: result } }));
   },
 
@@ -155,10 +128,16 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     }
   },
 
-  finishPractice: () => set({ isFinished: true, currentQuestion: null }),
+  finishPractice: () => {
+    useWeaknessStore.getState().endSession();
+    set({ isFinished: true, currentQuestion: null });
+  },
 
-  reset: () => set({
-    mode: null, subject: null, chapter: null, questions: [], currentIndex: 0,
-    results: {}, isFinished: false, isGenerating: false, generateError: null, currentQuestion: null,
-  }),
+  reset: () => {
+    useWeaknessStore.getState().endSession();
+    set({
+      mode: null, subject: null, chapter: null, questions: [], currentIndex: 0,
+      results: {}, isFinished: false, currentQuestion: null,
+    });
+  },
 }));

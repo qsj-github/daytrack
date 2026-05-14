@@ -1,9 +1,9 @@
 {
   "id": "textbook-ds",
   "subject": "data-structure",
-  "title": "数据结构（C语言版）",
+  "title": "数据结构",
   "author": "严蔚敏",
-  "publisher": "清华大学出版社",
+  "publisher": "人民邮电出版社",
   "chapters": [
     {
       "id": "ds-ch1",
@@ -14,18 +14,15 @@
           "title": "1.1 数据结构的基本概念",
           "points": [
             {
-              "id": "ds-1-1-def",
-              "title": "数据结构的定义",
+              "id": "ds-1-1-data-struct",
+              "title": "数据结构三要素",
               "importance": "core",
-              "practiceCount": 6,
+              "practiceCount": 5,
               "content": [
-                { "type": "paragraph", "content": "数据结构是相互之间存在一种或多种特定关系的数据元素的集合。简单来说，就是数据元素之间的<strong>逻辑关系</strong>以及在计算机中的<strong>存储方式</strong>。" },
-                { "type": "callout", "variant": "tip", "content": "考研重点：理解逻辑结构（集合、线性、树形、图状）与物理结构（顺序、链式）的区别" },
-                { "type": "heading", "content": "数据的逻辑结构", "level": 3 },
-                { "type": "list", "content": "<li><strong>集合结构</strong>：数据元素之间无其他关系</li><li><strong>线性结构</strong>：数据元素之间是一对一的关系</li><li><strong>树形结构</strong>：数据元素之间是一对多的关系</li><li><strong>图形结构</strong>：数据元素之间是多对多的关系</li>" },
-                { "type": "heading", "content": "算法复杂度分析", "level": 3 },
-                { "type": "paragraph", "content": "时间复杂度表示算法执行时间与输入规模之间的关系，记作 T(n) = O(f(n))。常见复杂度排序：O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(2ⁿ) &lt; O(n!)" },
-                { "type": "code", "language": "c", "content": "// 计算时间复杂度示例\nint sum = 0;           // 执行 1 次\nfor (int i = 0; i < n; i++) {  // 执行 n 次\n    for (int j = 0; j < n; j++) {  // 执行 n×n 次\n        sum++;        // 执行 n² 次\n    }\n}\n// 总时间复杂度为 O(n²)" }
+                { "type": "paragraph", "content": "数据结构包含三个要素：逻辑结构、存储结构和对数据的运算。" },
+                { "type": "heading", "content": "逻辑结构", "level": 3 },
+                { "type": "list", "content": "<li><strong>线性结构</strong>：线性表、栈、队列</li><li><strong>非线性结构</strong>：树、图</li>" },
+                { "type": "callout", "variant": "info", "content": "逻辑结构是数据元素之间的逻辑关系，与存储无关。" }
               ]
             }
           ]
@@ -38,46 +35,15 @@
       "sections": [
         {
           "id": "ds-2-1",
-          "title": "2.1 线性表的定义与基本操作",
+          "title": "2.1 线性表的定义和基本操作",
           "points": [
             {
               "id": "ds-2-1-def",
-              "title": "线性表的定义",
+              "title": "线性表定义",
               "importance": "core",
-              "practiceCount": 6,
+              "practiceCount": 3,
               "content": [
-                { "type": "paragraph", "content": "线性表（Linear List）是具有相同数据类型的 n 个数据元素的<strong>有限序列</strong>。其中 n 为表长，n=0 时称为空表。" },
-                { "type": "callout", "variant": "warning", "content": "注意：线性表强调"有限"和"有序"两个特征。线性表中的元素具有相同的数据类型（同构）。" },
-                { "type": "code", "language": "c", "content": "#define MaxSize 50\ntypedef struct {\n    ElemType data[MaxSize];\n    int length;\n} SqList;\n\n// 初始化操作\nbool InitList(SqList *L) {\n    L->length = 0;\n    return true;\n}" },
-                { "type": "heading", "content": "基本操作", "level": 3 },
-                { "type": "list", "content": "<li><strong>InitList(&L)</strong>：初始化，建立空表</li><li><strong>Length(L)</strong>：返回表长</li><li><strong>GetElem(L, i)</strong>：按位查找</li><li><strong>LocateElem(L, e)</strong>：按值查找</li><li><strong>ListInsert(&L, i, e)</strong>：插入操作</li><li><strong>ListDelete(&L, i, &e)</strong>：删除操作</li>" }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "ds-2-2",
-          "title": "2.2 顺序表与链表实现",
-          "points": [
-            {
-              "id": "ds-2-1-seq",
-              "title": "顺序表的实现",
-              "importance": "important",
-              "practiceCount": 5,
-              "content": [
-                { "type": "paragraph", "content": "顺序表是指用一组<strong>地址连续</strong>的存储单元依次存储线性表中的数据元素，使得逻辑上相邻的元素在物理位置上也相邻。" },
-                { "type": "callout", "variant": "tip", "content": "顺序表优点：随机访问 O(1)、存储密度高。缺点：插入删除需要移动大量元素 O(n)、需要预分配空间。" },
-                { "type": "code", "language": "c", "content": "// 在第 i 个位置插入元素\nbool ListInsert(SqList *L, int i, ElemType e) {\n    if (i < 1 || i > L->length + 1) return false;\n    if (L->length >= MaxSize) return false;\n    for (int j = L->length; j >= i; j--)\n        L->data[j] = L->data[j-1];\n    L->data[i-1] = e;\n    L->length++;\n    return true;\n}" }
-              ]
-            },
-            {
-              "id": "ds-2-2-linked",
-              "title": "单链表的定义与操作",
-              "importance": "core",
-              "practiceCount": 6,
-              "content": [
-                { "type": "paragraph", "content": "单链表是用指针实现的线性表，每个结点包含数据域和指针域。链表不要求逻辑上相邻的元素在物理位置上也相邻。" },
-                { "type": "code", "language": "c", "content": "typedef struct LNode {\n    ElemType data;\n    struct LNode *next;\n} LNode, *LinkList;\n\n// 头插法建立单链表\nLinkList CreateList1() {\n    LinkList L = (LinkList)malloc(sizeof(LNode));\n    L->next = NULL;\n    ElemType x;\n    scanf(\"%d\", &x);\n    while (x != 9999) {\n        LNode *s = (LNode *)malloc(sizeof(LNode));\n        s->data = x;\n        s->next = L->next;\n        L->next = s;\n        scanf(\"%d\", &x);\n    }\n    return L;\n}" }
+                { "type": "paragraph", "content": "线性表是具有相同数据类型的 n（n≥0）个数据元素的有限序列。" }
               ]
             }
           ]
@@ -94,13 +60,32 @@
           "points": [
             {
               "id": "ds-3-1-stack",
-              "title": "栈的基本概念与实现",
-              "importance": "important",
+              "title": "栈的基本概念",
+              "importance": "core",
               "practiceCount": 4,
               "content": [
-                { "type": "paragraph", "content": "栈（Stack）是只允许在一端进行插入或删除操作的线性表。后进先出（LIFO）是栈的核心特征。允许操作的一端称为<strong>栈顶</strong>，另一端称为<strong>栈底</strong>。" },
-                { "type": "callout", "variant": "info", "content": "常见应用：括号匹配、表达式求值、递归调用、进制转换、后缀表达式" },
-                { "type": "code", "language": "c", "content": "#define MaxSize 50\ntypedef struct {\n    ElemType data[MaxSize];\n    int top;\n} SqStack;\n\nvoid InitStack(SqStack *S) {\n    S->top = -1;\n}\n\nbool Push(SqStack *S, ElemType x) {\n    if (S->top == MaxSize - 1) return false;\n    S->data[++S->top] = x;\n    return true;\n}" }
+                { "type": "paragraph", "content": "栈（Stack）是只允许在一端进行插入或删除操作的线性表。" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ds-ch4",
+      "title": "第4章 树",
+      "sections": [
+        {
+          "id": "ds-4-1",
+          "title": "4.1 树的基本概念",
+          "points": [
+            {
+              "id": "ds-4-1-tree",
+              "title": "树的定义与基本术语",
+              "importance": "core",
+              "practiceCount": 4,
+              "content": [
+                { "type": "paragraph", "content": "树是 n（n≥0）个结点的有限集。当 n=0 时称为空树。" }
               ]
             }
           ]

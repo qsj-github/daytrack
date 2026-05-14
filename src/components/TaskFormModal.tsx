@@ -12,13 +12,13 @@ interface TaskFormModalProps {
 
 // 标签颜色预设
 const TAG_COLORS = [
-  { key: 'blue',   label: '蓝色',   class: 'bg-blue-100 text-blue-700 border-blue-200' },
-  { key: 'green',  label: '绿色',   class: 'bg-green-100 text-green-700 border-green-200' },
-  { key: 'red',    label: '红色',   class: 'bg-red-100 text-red-700 border-red-200' },
-  { key: 'yellow', label: '黄色',   class: 'bg-yellow-100 text-yellow-700 border-yellow-200' },
-  { key: 'purple', label: '紫色',   class: 'bg-purple-100 text-purple-700 border-purple-200' },
-  { key: 'pink',   label: '粉色',   class: 'bg-pink-100 text-pink-700 border-pink-200' },
-  { key: 'gray',   label: '灰色',   class: 'bg-gray-100 text-gray-700 border-gray-200' },
+  { key: 'blue',   label: '蓝色',   bg: 'var(--card-tint-sky)', color: 'var(--color-link-blue)' },
+  { key: 'green',  label: '绿色',   bg: 'var(--card-tint-mint)', color: 'var(--color-success)' },
+  { key: 'red',    label: '红色',   bg: 'var(--card-tint-rose)', color: 'var(--color-error)' },
+  { key: 'yellow', label: '黄色',   bg: 'var(--card-tint-yellow)', color: 'var(--color-charcoal)' },
+  { key: 'purple', label: '紫色',   bg: 'var(--card-tint-lavender)', color: 'var(--color-brand-purple-800)' },
+  { key: 'pink',   label: '粉色',   bg: 'var(--card-tint-rose)', color: 'var(--color-brand-pink-deep)' },
+  { key: 'gray',   label: '灰色',   bg: 'var(--card-tint-gray)', color: 'var(--color-slate)' },
 ] as const;
 
 export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
@@ -121,24 +121,21 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white dark:bg-gray-900 w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
-        {/* Header */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ backgroundColor: 'rgba(0,0,0,0.3)' }}>
+      <div className="card-base w-full max-w-md !p-6 space-y-4 shadow-modal max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">
+          <h2 className="text-h5" style={{ color: 'var(--color-ink)' }}>
             {task ? '编辑任务' : '新建任务'}
           </h2>
-          <button onClick={onClose} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl transition-colors text-gray-500 dark:text-gray-400">
-            <X size={20} />
+          <button onClick={onClose} className="p-1.5 rounded-md transition-colors" style={{ color: 'var(--color-steel)' }}>
+            <X size={18} />
           </button>
         </div>
 
-        {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* 标题 */}
           <div>
-            <label className="block text-sm font-bold text-gray-400 dark:text-gray-500 mb-1.5">
-              任务标题 <span className="text-red-500">*</span>
+            <label className="block text-caption-bold mb-1.5" style={{ color: 'var(--color-slate)' }}>
+              任务标题 <span style={{ color: 'var(--color-error)' }}>*</span>
             </label>
             <input
               type="text"
@@ -146,13 +143,12 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
               onChange={(e) => setTitle(e.target.value)}
               placeholder="输入任务标题..."
               required
-              className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-gray-900 dark:text-gray-100"
+              className="input-field w-full"
             />
           </div>
 
-          {/* 优先级 */}
           <div>
-            <label className="block text-sm font-bold text-gray-400 dark:text-gray-500 mb-1.5">
+            <label className="block text-caption-bold mb-1.5" style={{ color: 'var(--color-slate)' }}>
               优先级
             </label>
             <div className="flex gap-2">
@@ -161,29 +157,30 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
                   key={p}
                   type="button"
                   onClick={() => setPriority(p)}
-                  className={`flex-1 py-2 px-3 rounded-xl text-sm font-bold transition-all ${
-                    priority === p
-                      ? p === 'high' ? 'bg-red-500 text-white'
-                        : p === 'medium' ? 'bg-yellow-500 text-white'
-                        : 'bg-green-500 text-white'
-                      : 'bg-gray-100 dark:bg-gray-800 text-gray-500'
-                  }`}
+                  className="flex-1 py-2 px-3 rounded-md text-caption-bold transition-all"
+                  style={{
+                    backgroundColor: priority === p
+                      ? p === 'high' ? 'var(--color-error)'
+                        : p === 'medium' ? 'var(--color-warning)'
+                        : 'var(--color-success)'
+                      : 'var(--color-surface)',
+                    color: priority === p ? 'var(--color-on-dark)' : 'var(--color-steel)',
+                  }}
                 >
-                  {p === 'high' ? '🔴 高' : p === 'medium' ? '🟡 中' : '🟢 低'}
+                  {p === 'high' ? '高' : p === 'medium' ? '中' : '低'}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* 状态 */}
           <div>
-            <label className="block text-sm font-bold text-gray-400 dark:text-gray-500 mb-1.5">
+            <label className="block text-caption-bold mb-1.5" style={{ color: 'var(--color-slate)' }}>
               状态
             </label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as Task['status'])}
-              className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-gray-900 dark:text-gray-100"
+              className="input-field w-full"
             >
               <option value="todo">待办</option>
               <option value="in-progress">进行中</option>
@@ -191,27 +188,24 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
             </select>
           </div>
 
-          {/* 截止日期 */}
           <div>
-            <label className="block text-sm font-bold text-gray-400 dark:text-gray-500 mb-1.5">
+            <label className="block text-caption-bold mb-1.5" style={{ color: 'var(--color-slate)' }}>
               截止日期
             </label>
             <input
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary-500 text-gray-900 dark:text-gray-100"
+              className="input-field w-full"
             />
           </div>
 
-          {/* 标签选择 */}
           <div>
-            <label className="block text-sm font-bold text-gray-400 dark:text-gray-500 mb-1.5 flex items-center gap-2">
+            <label className="block text-caption-bold mb-1.5 flex items-center gap-1.5" style={{ color: 'var(--color-slate)' }}>
               <TagIcon size={14} />
               标签
             </label>
-            {/* 现有标签 */}
-            <div className="flex flex-wrap gap-2 mb-2">
+            <div className="flex flex-wrap gap-1.5 mb-2">
               {tags.map(tag => {
                 const colorOption = TAG_COLORS.find(c => c.key === tag.color) || TAG_COLORS[6];
                 const isSelected = selectedTagIds.includes(tag.id);
@@ -220,12 +214,13 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
                     key={tag.id}
                     type="button"
                     onClick={() => handleToggleTag(tag.id)}
-                    className={`
-                      inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border transition-all
-                      ${isSelected
-                        ? 'ring-2 ring-offset-1 ring-blue-400 ' + colorOption.class
-                        : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'}
-                    `}
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-sm text-caption-bold transition-all"
+                    style={{
+                      backgroundColor: colorOption.bg,
+                      color: colorOption.color,
+                      opacity: isSelected ? 1 : 0.6,
+                      boxShadow: isSelected ? '0 0 0 2px var(--color-primary)' : 'none',
+                    }}
                   >
                     <TagIcon size={10} />
                     {tag.name}
@@ -233,7 +228,6 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
                 );
               })}
             </div>
-            {/* 新建标签 */}
             <div className="flex items-center gap-2">
               <input
                 type="text"
@@ -241,12 +235,14 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
                 onChange={(e) => setNewTagName(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleCreateTag()}
                 placeholder="新建标签"
-                className="flex-1 px-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                className="flex-1 px-3 py-1.5 rounded-sm text-caption focus:outline-none"
+                style={{ border: '1px solid var(--color-hairline)', backgroundColor: 'var(--color-canvas)', color: 'var(--color-ink)' }}
               />
               <select
                 value={newTagColor}
                 onChange={(e) => setNewTagColor(e.target.value)}
-                className="px-2 py-1.5 text-xs border border-gray-200 rounded-lg bg-white dark:bg-gray-800"
+                className="px-2 py-1.5 rounded-sm text-caption"
+                style={{ border: '1px solid var(--color-hairline)', backgroundColor: 'var(--color-canvas)', color: 'var(--color-ink)' }}
               >
                 {TAG_COLORS.map(c => (
                   <option key={c.key} value={c.key}>{c.label}</option>
@@ -255,17 +251,16 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
               <button
                 type="button"
                 onClick={handleCreateTag}
-                className="px-3 py-1.5 text-xs bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+                className="btn-primary !px-3 !py-1.5"
               >
                 创建
               </button>
             </div>
           </div>
 
-          {/* 关联页面 */}
           {task && (
-            <div className="space-y-2 pt-2 border-t border-gray-100 dark:border-gray-800">
-              <h4 className="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest flex items-center gap-2">
+            <div className="space-y-2 pt-2" style={{ borderTop: '1px solid var(--color-hairline)' }}>
+              <h4 className="text-micro-upper flex items-center gap-1.5" style={{ color: 'var(--color-steel)' }}>
                 <FileText size={12} />
                 关联页面
               </h4>
@@ -276,11 +271,12 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
                       key={page.id}
                       to={`/doc/${page.id}`}
                       onClick={onClose}
-                      className="flex items-center gap-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800 -mx-2 px-2 py-1.5 rounded-lg transition-colors"
+                      className="flex items-center gap-2 text-body-sm -mx-2 px-2 py-1.5 rounded-sm transition-colors"
+                      style={{ color: 'var(--color-charcoal)' }}
                     >
-                      <FileText size={14} className="text-gray-400" />
-                      <span className="flex-1 truncate text-gray-700 dark:text-gray-300">{page.title}</span>
-                      <span className="text-xs text-gray-400 capitalize">{page.type === 'journal' ? '日志' : '文档'}</span>
+                      <FileText size={14} style={{ color: 'var(--color-stone)' }} />
+                      <span className="flex-1 truncate">{page.title}</span>
+                      <span className="text-caption" style={{ color: 'var(--color-steel)' }}>{page.type === 'journal' ? '日志' : '文档'}</span>
                     </Link>
                   ))}
                 </div>
@@ -299,7 +295,8 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
                   onClose();
                   navigate(`/doc/${id}`);
                 }}
-                className="flex items-center gap-1.5 text-xs text-primary-600 hover:text-primary-700 transition-colors"
+                className="flex items-center gap-1.5 text-caption"
+                style={{ color: 'var(--color-primary)' }}
               >
                 <Plus size={12} />
                 创建关联文档
@@ -307,15 +304,15 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
             </div>
           )}
 
-          {/* 操作按钮 */}
           <div className="flex items-center justify-between pt-4">
             {task && (
               <button
                 type="button"
                 onClick={handleDelete}
-                className="flex items-center gap-2 px-4 py-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-md transition-colors text-caption-bold"
+                style={{ color: 'var(--color-error)' }}
               >
-                <Trash2 size={16} />
+                <Trash2 size={14} />
                 {deleteConfirm ? '确认删除' : '删除'}
               </button>
             )}
@@ -324,13 +321,13 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="px-6 py-2 bg-gray-100 dark:bg-gray-800 text-gray-500 font-bold rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+                className="btn-secondary"
               >
                 取消
               </button>
               <button
                 type="submit"
-                className="px-6 py-2 bg-primary-600 hover:bg-primary-700 text-white font-bold rounded-xl transition-all hover:scale-105"
+                className="btn-primary"
               >
                 {task ? '保存' : '创建'}
               </button>

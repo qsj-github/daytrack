@@ -5,13 +5,13 @@ import { useState } from 'react';
 import { type MaterialDifficulty, type MaterialStatus } from '../types';
 
 const TAG_COLOR_OPTIONS = [
-  { key: 'blue',   class: 'bg-blue-100 text-blue-700 border-blue-200' },
-  { key: 'green',  class: 'bg-green-100 text-green-700 border-green-200' },
-  { key: 'red',    class: 'bg-red-100 text-red-700 border-red-200' },
-  { key: 'yellow', class: 'bg-yellow-100 text-yellow-700 border-yellow-200' },
-  { key: 'purple', class: 'bg-purple-100 text-purple-700 border-purple-200' },
-  { key: 'pink',   class: 'bg-pink-100 text-pink-700 border-pink-200' },
-  { key: 'gray',   class: 'bg-gray-100 text-gray-700 border-gray-200' },
+  { key: 'blue',   bg: 'var(--card-tint-sky)', color: 'var(--color-link-blue)' },
+  { key: 'green',  bg: 'var(--card-tint-mint)', color: 'var(--color-success)' },
+  { key: 'red',    bg: 'var(--card-tint-rose)', color: 'var(--color-error)' },
+  { key: 'yellow', bg: 'var(--card-tint-yellow)', color: 'var(--color-charcoal)' },
+  { key: 'purple', bg: 'var(--card-tint-lavender)', color: 'var(--color-brand-purple-800)' },
+  { key: 'pink',   bg: 'var(--card-tint-rose)', color: 'var(--color-brand-pink-deep)' },
+  { key: 'gray',   bg: 'var(--card-tint-gray)', color: 'var(--color-slate)' },
 ];
 
 export function MaterialFilter() {
@@ -45,16 +45,17 @@ export function MaterialFilter() {
       <div className="flex items-center gap-1">
         {difficulties.map(d => (
           <button
-            key={d.value}
-            onClick={() => setFilterDifficulty(filterDifficulty === d.value ? null : d.value)}
-            className={`px-2.5 py-1 rounded-full text-xs font-medium transition-all ${
-              filterDifficulty === d.value
-                ? 'bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-400 ring-1 ring-primary-300'
-                : 'bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700'
-            }`}
-          >
-            {d.label}
-          </button>
+          key={d.value}
+          onClick={() => setFilterDifficulty(filterDifficulty === d.value ? null : d.value)}
+          className="pill-tab"
+          style={
+            filterDifficulty === d.value
+              ? { backgroundColor: 'var(--color-ink-deep)', color: 'var(--color-on-dark)', borderColor: 'var(--color-ink-deep)' }
+              : undefined
+          }
+        >
+          {d.label}
+        </button>
         ))}
       </div>
 
@@ -64,11 +65,12 @@ export function MaterialFilter() {
           <button
             key={s.value}
             onClick={() => setFilterStatus(filterStatus === s.value ? null : s.value)}
-            className={`px-2.5 py-1 rounded-full text-xs font-medium transition-all ${
+            className="pill-tab"
+            style={
               filterStatus === s.value
-                ? 'bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-400 ring-1 ring-primary-300'
-                : 'bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700'
-            }`}
+                ? { backgroundColor: 'var(--color-ink-deep)', color: 'var(--color-on-dark)', borderColor: 'var(--color-ink-deep)' }
+                : undefined
+            }
           >
             {s.label}
           </button>
@@ -79,11 +81,12 @@ export function MaterialFilter() {
       <div className="relative">
         <button
           onClick={() => setShowTags(!showTags)}
-          className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-all ${
+          className="pill-tab"
+          style={
             filterTags.length > 0
-              ? 'bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-400 ring-1 ring-primary-300'
-              : 'bg-gray-100 dark:bg-gray-800 text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700'
-          }`}
+              ? { backgroundColor: 'var(--color-ink-deep)', color: 'var(--color-on-dark)', borderColor: 'var(--color-ink-deep)' }
+              : undefined
+          }
         >
           <Tag size={12} />
           标签 {filterTags.length > 0 && `(${filterTags.length})`}
@@ -91,9 +94,9 @@ export function MaterialFilter() {
         </button>
 
         {showTags && (
-          <div className="absolute top-full left-0 mt-1 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-2 shadow-lg z-20 min-w-[200px]">
+          <div className="absolute top-full left-0 mt-1 card-base !p-2 shadow-modal z-20 min-w-[200px]">
             {tags.length === 0 ? (
-              <p className="text-xs text-gray-400 p-2">暂无标签</p>
+              <p className="text-caption p-2" style={{ color: 'var(--color-steel)' }}>暂无标签</p>
             ) : (
               <div className="flex flex-wrap gap-1">
                 {tags.map(tag => {
@@ -109,11 +112,13 @@ export function MaterialFilter() {
                             : [...filterTags, tag.id]
                         );
                       }}
-                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border transition-all ${
-                        isSelected
-                          ? 'ring-2 ring-offset-1 ring-primary-400 ' + colorOption.class
-                          : colorOption.class + ' opacity-60'
-                      }`}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-sm text-caption-bold transition-all"
+                      style={{
+                        backgroundColor: colorOption.bg,
+                        color: colorOption.color,
+                        opacity: isSelected ? 1 : 0.6,
+                        boxShadow: isSelected ? `0 0 0 2px var(--color-primary)` : 'none',
+                      }}
                     >
                       {tag.name}
                     </button>
@@ -125,11 +130,11 @@ export function MaterialFilter() {
         )}
       </div>
 
-      {/* 清除筛选 */}
       {hasActiveFilter && (
         <button
           onClick={clearAll}
-          className="px-2.5 py-1 rounded-full text-xs font-medium text-gray-400 hover:text-red-500 transition-colors"
+          className="text-caption"
+          style={{ color: 'var(--color-steel)' }}
         >
           清除筛选
         </button>

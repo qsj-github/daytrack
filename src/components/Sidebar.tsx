@@ -1,13 +1,9 @@
 import { useState, useEffect, useMemo } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Layout, BarChart2, CheckSquare, Notebook, Plus, Moon, Sun, GraduationCap, Settings, BookOpen, ChevronRight, ChevronDown, FileText, Search, X, Brain, type LucideIcon } from 'lucide-react';
+import { BarChart2, CheckSquare, Notebook, Plus, Moon, Sun, GraduationCap, Settings, BookOpen, ChevronRight, ChevronDown, FileText, Search, X, Brain, Sparkles, Shield, type LucideIcon } from 'lucide-react';
 import { useThemeStore } from '../store/useThemeStore';
 import { usePageStore } from '../store/usePageStore';
 import { useTaskStore } from '../store/useTaskStore';
-import { TemplateSelector } from './TemplateSelector';
-import { PAGE_TEMPLATES, PageTemplate } from '../types';
-import { format, parseISO } from 'date-fns';
-import { zhCN } from 'date-fns/locale';
 
 const SEARCH_HISTORY_KEY = 'daytrack_search_history';
 const MAX_HISTORY_ITEMS = 8;
@@ -35,11 +31,10 @@ function clearSearchHistory() {
 
 export function Sidebar() {
   const { isDark, toggle: toggleTheme } = useThemeStore();
-  const { pages, expandedIds, fetchPages, toggleExpand, addPage, searchPages, savePageContent } = usePageStore();
+  const { pages, expandedIds, fetchPages, toggleExpand, addPage, searchPages } = usePageStore();
   const { tasks, fetchTasks } = useTaskStore();
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
-  const [showTemplateSelector, setShowTemplateSelector] = useState(false);
   const [searchHistory, setSearchHistory] = useState<string[]>(getSearchHistory());
   const navigate = useNavigate();
 
@@ -56,32 +51,6 @@ export function Sidebar() {
     return searchPages(searchQuery);
   }, [searchQuery, searchPages]);
 
-  const journalGroups = useMemo(() => {
-    const journalPages = pages.filter(p => p.type === 'journal');
-    const groups: Record<string, typeof journalPages> = {};
-
-    journalPages.forEach(page => {
-      if (!page.date) return;
-      const monthKey = page.date.substring(0, 7);
-      if (!groups[monthKey]) {
-        groups[monthKey] = [];
-      }
-      groups[monthKey].push(page);
-    });
-
-    return Object.entries(groups)
-      .sort((a, b) => b[0].localeCompare(a[0]))
-      .map(([monthKey, monthPages]) => ({
-        key: monthKey,
-        label: format(parseISO(`${monthKey}-01`), 'yyyy年M月', { locale: zhCN }),
-        pages: monthPages.sort((a, b) => (b.date || '').localeCompare(a.date || '')),
-      }));
-  }, [pages]);
-
-  const docPages = useMemo(() => {
-    return pages.filter(p => p.type === 'doc' && !p.parentId);
-  }, [pages]);
-
   const todoCount = useMemo(() => {
     return tasks.filter(t => t.status === 'todo').length;
   }, [tasks]);
@@ -90,38 +59,16 @@ export function Sidebar() {
     return pages.filter(p => p.parentId === parentId);
   };
 
-  const navItems: { path: string; icon: LucideIcon; label: string; disabled?: boolean }[] = [
-    { path: '/', icon: Layout, label: '仪表盘' },
-    { path: '/knowledge', icon: BookOpen, label: '考研知识库' },
+  const navItems: { path: string; icon: LucideIcon; label: string; }[] = [
+    { path: '/knowledge', icon: BookOpen, label: '知识库' },
     { path: '/practice', icon: Brain, label: 'AI 刷题' },
-    { path: '/wrong-notes', icon: BarChart2, label: '错题本' },
+    { path: '/wrong-note-summary', icon: Sparkles, label: '错题本' },
+    { path: '/weakness', icon: Shield, label: '补弱计划' },
     { path: '/tasks', icon: CheckSquare, label: '任务' },
     { path: '/materials', icon: GraduationCap, label: '资料库' },
     { path: '/stats', icon: BarChart2, label: '统计' },
     { path: '/journal', icon: Notebook, label: '日志' },
   ];
-
-  const handleCreateDoc = async () => {
-    setShowTemplateSelector(true);
-  };
-
-  const handleSelectTemplate = async (template: PageTemplate, taskId: string | null) => {
-    const id = await addPage({
-      title: template.name === '笔记' ? '无标题笔记' : template.name,
-      type: 'doc',
-      parentId: null,
-      taskId: taskId,
-      date: null,
-      tags: [],
-    });
-
-    if (template.blocks.length > 0) {
-      await savePageContent(id, template.blocks);
-    }
-
-    setShowTemplateSelector(false);
-    navigate(`/doc/${id}`);
-  };
 
   const renderPageNode = (page: typeof pages[0], depth = 0) => {
     const children = getChildPages(page.id);
@@ -131,9 +78,14 @@ export function Sidebar() {
     return (
       <div key={page.id}>
         <div
-          className={`flex items-center gap-1 px-2 py-1.5 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 group ${
-            depth > 0 ? 'ml-4' : ''
-          }`}
+          className="flex items-center gap-1 px-2 py-1 rounded-md cursor-pointer group transition-colors duration-100"
+          style={{ marginLeft: depth > 0 ? '16px' : '0' }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = 'var(--color-surface)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = 'transparent';
+          }}
           onClick={() => {
             if (page.type === 'journal') {
               navigate(`/journal/${page.date}`);
@@ -148,15 +100,16 @@ export function Sidebar() {
                 e.stopPropagation();
                 toggleExpand(page.id);
               }}
-              className="p-0.5 text-gray-400 hover:text-gray-600"
+              className="p-0.5"
+              style={{ color: 'var(--color-stone)' }}
             >
-              {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+              {isExpanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
             </button>
           )}
-          {!hasChildren && <span className="w-5" />}
+          {!hasChildren && <span className="w-4" />}
 
-          <FileText size={14} className="text-gray-400 flex-shrink-0" />
-          <span className="text-sm text-gray-700 dark:text-gray-300 truncate flex-1">
+          <FileText size={12} style={{ color: 'var(--color-stone)' }} className="flex-shrink-0" />
+          <span className="text-body-sm truncate flex-1" style={{ color: 'var(--color-charcoal)' }}>
             {page.title}
           </span>
 
@@ -175,9 +128,10 @@ export function Sidebar() {
                 toggleExpand(page.id);
                 navigate(`/doc/${id}`);
               }}
-              className="opacity-0 group-hover:opacity-100 p-1 text-gray-400 hover:text-primary-600"
+              className="opacity-0 group-hover:opacity-100 p-0.5 rounded-sm transition-all"
+              style={{ color: 'var(--color-steel)' }}
             >
-              <Plus size={14} />
+              <Plus size={12} />
             </button>
           )}
         </div>
@@ -193,33 +147,41 @@ export function Sidebar() {
 
   return (
     <>
-      <nav className="w-16 bg-white dark:bg-gray-900 border-r border-gray-100 dark:border-gray-800 flex flex-col items-center py-6 gap-6 z-10">
-        {/* Logo */}
-        <div className="w-10 h-10 bg-gradient-to-br from-primary-500 to-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-primary-200 dark:shadow-none">
-          <GraduationCap size={22} />
-        </div>
+      <nav className="w-14 flex flex-col items-center py-4 gap-4 z-10 flex-shrink-0" style={{ backgroundColor: 'var(--color-canvas)', borderRight: '1px solid var(--color-hairline)' }}>
+        <button
+          onClick={() => navigate('/knowledge')}
+          className="w-8 h-8 rounded-md flex items-center justify-center transition-colors"
+          style={{ backgroundColor: 'var(--color-primary)', color: 'var(--color-on-dark)' }}
+        >
+          <GraduationCap size={16} />
+        </button>
 
-        {/* 导航按钮组 */}
-        <div className="flex flex-col gap-1 flex-1">
-          {navItems.map(({ path, icon: Icon, label, disabled = false }) => (
-            <NavLink key={path} to={disabled ? '#' : path} title={label}>
+        <div className="flex flex-col gap-0.5 flex-1">
+          {navItems.map(({ path, icon: Icon, label }) => (
+            <NavLink key={path} to={path} title={label}>
               {({ isActive }) => (
                 <div
-                  className={`relative p-2.5 rounded-xl transition-all ${
-                    disabled
-                      ? 'text-gray-300 dark:text-gray-600 cursor-not-allowed opacity-50'
-                      : isActive
-                        ? 'text-primary-600 bg-primary-50 dark:bg-primary-900/20'
-                        : 'text-gray-400 dark:text-gray-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20'
-                  }`}
+                  className="relative w-8 h-8 rounded-md flex items-center justify-center transition-colors duration-100"
+                  style={{
+                    backgroundColor: isActive ? 'var(--color-surface)' : 'transparent',
+                    color: isActive
+                        ? 'var(--color-ink)'
+                        : 'var(--color-steel)',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isActive) {
+                      e.currentTarget.style.backgroundColor = 'var(--color-hairline-soft)';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isActive) {
+                      e.currentTarget.style.backgroundColor = 'transparent';
+                    }
+                  }}
                 >
-                  {/* 左侧活动指示条 */}
-                  {isActive && (
-                    <div className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-primary-500 rounded-full" />
-                  )}
-                  <Icon size={20} />
+                  <Icon size={16} />
                   {path === '/tasks' && todoCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 w-4.5 h-4.5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                    <span className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] rounded-full flex items-center justify-center text-[9px] font-semibold text-white" style={{ backgroundColor: 'var(--color-error)' }}>
                       {todoCount > 99 ? '99+' : todoCount}
                     </span>
                   )}
@@ -229,46 +191,46 @@ export function Sidebar() {
           ))}
         </div>
 
-        {/* 底部控制组 */}
-        <div className="flex flex-col items-center gap-3">
+        <div className="flex flex-col items-center gap-1">
           <NavLink to="/settings" title="设置">
             {({ isActive }) => (
               <div
-                className={`p-2.5 rounded-xl transition-all ${
-                  isActive
-                    ? 'text-primary-600 bg-primary-50 dark:bg-primary-900/20'
-                    : 'text-gray-400 dark:text-gray-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20'
-                }`}
+                className="w-8 h-8 rounded-md flex items-center justify-center transition-colors duration-100"
+                style={{
+                  backgroundColor: isActive ? 'var(--color-surface)' : 'transparent',
+                  color: isActive ? 'var(--color-ink)' : 'var(--color-steel)',
+                }}
               >
-                <Settings size={20} />
+                <Settings size={16} />
               </div>
             )}
           </NavLink>
 
           <button
             onClick={toggleTheme}
-            className="p-2.5 text-gray-400 dark:text-gray-500 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-xl transition-all"
+            className="w-8 h-8 rounded-md flex items-center justify-center transition-colors duration-100"
+            style={{ color: 'var(--color-steel)' }}
             title={isDark ? "切换到浅色模式" : "切换到深色模式"}
           >
-            {isDark ? <Sun size={20} /> : <Moon size={20} />}
+            {isDark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
 
           <button
             onClick={() => navigate('/materials?action=add')}
-            className="w-10 h-10 bg-gradient-to-br from-primary-500 to-indigo-600 hover:from-primary-600 hover:to-indigo-700 rounded-xl flex items-center justify-center text-white shadow-lg shadow-primary-200 dark:shadow-none transition-all hover:scale-110 active:scale-90"
+            className="w-8 h-8 rounded-md flex items-center justify-center transition-all hover:scale-105 active:scale-95"
+            style={{ backgroundColor: 'var(--color-primary)', color: 'var(--color-on-dark)' }}
             title="添加资料"
           >
-            <Plus size={22} />
+            <Plus size={16} />
           </button>
         </div>
       </nav>
 
-      {/* 搜索面板 */}
       {showSearch && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-start justify-center pt-20">
-          <div className="bg-white dark:bg-gray-900 rounded-2xl w-full max-w-lg mx-4 shadow-2xl overflow-hidden">
-            <div className="flex items-center gap-3 p-4 border-b border-gray-100 dark:border-gray-800">
-              <Search size={20} className="text-gray-400" />
+        <div className="fixed inset-0 bg-black/30 z-50 flex items-start justify-center pt-20">
+          <div className="card-base w-full max-w-lg mx-4 !p-0 overflow-hidden" style={{ boxShadow: 'var(--shadow-modal)' }}>
+            <div className="flex items-center gap-3 px-4 py-3" style={{ borderBottom: '1px solid var(--color-hairline)' }}>
+              <Search size={16} style={{ color: 'var(--color-steel)' }} />
               <input
                 type="text"
                 value={searchQuery}
@@ -280,7 +242,8 @@ export function Sidebar() {
                   }
                 }}
                 placeholder="搜索页面..."
-                className="flex-1 bg-transparent border-none outline-none text-gray-900 dark:text-gray-100 placeholder-gray-400"
+                className="flex-1 bg-transparent border-none outline-none text-body-md placeholder-muted"
+                style={{ color: 'var(--color-ink)' }}
                 autoFocus
               />
               <button
@@ -288,9 +251,10 @@ export function Sidebar() {
                   setShowSearch(false);
                   setSearchQuery('');
                 }}
-                className="p-1 text-gray-400 hover:text-gray-600"
+                className="p-1 rounded-sm"
+                style={{ color: 'var(--color-steel)' }}
               >
-                <X size={20} />
+                <X size={16} />
               </button>
             </div>
 
@@ -298,13 +262,14 @@ export function Sidebar() {
               {!searchQuery.trim() && searchHistory.length > 0 && (
                 <div className="p-2">
                   <div className="flex items-center justify-between px-2 py-1">
-                    <span className="text-xs text-gray-400 font-medium">最近搜索</span>
+                    <span className="text-micro" style={{ color: 'var(--color-steel)' }}>最近搜索</span>
                     <button
                       onClick={() => {
                         clearSearchHistory();
                         setSearchHistory([]);
                       }}
-                      className="text-xs text-gray-400 hover:text-gray-600"
+                      className="text-micro"
+                      style={{ color: 'var(--color-steel)' }}
                     >
                       清空
                     </button>
@@ -314,7 +279,8 @@ export function Sidebar() {
                       <button
                         key={index}
                         onClick={() => setSearchQuery(item)}
-                        className="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700"
+                        className="px-2 py-1 rounded-sm text-caption transition-colors"
+                        style={{ backgroundColor: 'var(--color-surface)', color: 'var(--color-charcoal)' }}
                       >
                         {item}
                       </button>
@@ -340,25 +306,32 @@ export function Sidebar() {
                       setShowSearch(false);
                       setSearchQuery('');
                     }}
-                    className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer"
+                    className="flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors"
+                    style={{ borderBottom: '1px solid var(--color-hairline-soft)' }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.backgroundColor = 'var(--color-surface)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.backgroundColor = 'transparent';
+                    }}
                   >
-                    <FileText size={16} className="text-gray-400" />
+                    <FileText size={14} style={{ color: 'var(--color-stone)' }} />
                     <div className="flex-1">
-                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                      <p className="text-body-sm-medium" style={{ color: 'var(--color-ink)' }}>
                         {page.title}
                       </p>
-                      <p className="text-xs text-gray-400">
+                      <p className="text-micro" style={{ color: 'var(--color-steel)' }}>
                         {page.type === 'journal' ? `日志 · ${page.date}` : '文档'}
                       </p>
                     </div>
                   </div>
                 ))
               ) : searchQuery.trim() ? (
-                <div className="p-8 text-center text-gray-400 text-sm">
+                <div className="p-8 text-center text-caption" style={{ color: 'var(--color-steel)' }}>
                   未找到匹配的页面
                 </div>
               ) : !searchHistory.length ? (
-                <div className="p-8 text-center text-gray-400 text-sm">
+                <div className="p-8 text-center text-caption" style={{ color: 'var(--color-steel)' }}>
                   输入关键词搜索页面
                 </div>
               ) : null}
@@ -367,13 +340,6 @@ export function Sidebar() {
         </div>
       )}
 
-      {/* 模板选择器 */}
-      {showTemplateSelector && (
-        <TemplateSelector
-          onSelect={handleSelectTemplate}
-          onClose={() => setShowTemplateSelector(false)}
-        />
-      )}
     </>
   );
 }

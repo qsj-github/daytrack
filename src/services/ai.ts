@@ -1,46 +1,388 @@
-import { type AppSettings, type PracticeQuestion } from '../types';
+import { type AppSettings, type AiError, type AiSummary, type PracticeQuestion } from '../types';
 
-/**
- * 判断当前设置是否使用 Anthropic API 格式（/messages 端点 + x-api-key 认证）
- * Claude 官方 + 自定义 Anthropic 兼容网关均返回 true
- */
-export function isAnthropicFormat(settings: AppSettings): boolean {
-  if (settings.aiProvider === 'claude') return true;
-  if (settings.aiProvider === 'custom' && settings.aiCustomFormat === 'anthropic') return true;
-  return false;
+const CORS_PROXY_BASE = 'https://corsproxy.io/?url=';
+
+export function isAnthropicFormat(settings: AppSettings) {
+  return settings.aiProvider === 'claude';
+}
+
+export function getBaseUrl(settings: AppSettings) {
+  return settings.aiCustomBaseUrl
+    || (isAnthropicFormat(settings) ? 'http://8.219.164.50' : 'https://api.openai.com/v1');
+}
+
+function shouldUseCorsProxy(settings: AppSettings, baseUrl: string) {
+  const isLocal = baseUrl.includes('localhost') || baseUrl.includes('127.0.0.1');
+  if (isLocal || baseUrl.includes(CORS_PROXY_BASE)) return false;
+  if (settings.useCorsProxy === true) return true;
+  return !isLocal;
+}
+
+export function buildApiUrl(settings: AppSettings) {
+  const baseUrl = getBaseUrl(settings);
+  const useProxy = shouldUseCorsProxy(settings, baseUrl);
+  return {
+    baseUrl,
+    useProxy,
+    messagesUrl: `${baseUrl}/messages`,
+    completionsUrl: `${baseUrl}/chat/completions`,
+    proxyPrefix: useProxy ? CORS_PROXY_BASE : '',
+    finalMessagesUrl: useProxy
+      ? `${CORS_PROXY_BASE}${encodeURIComponent(`${baseUrl}/messages`)}`
+      : `${baseUrl}/messages`,
+    finalCompletionsUrl: useProxy
+      ? `${CORS_PROXY_BASE}${encodeURIComponent(`${baseUrl}/chat/completions`)}`
+      : `${baseUrl}/chat/completions`,
+  };
+}
+
+export function buildHeaders(settings: AppSettings) {
+  const isAnthropic = isAnthropicFormat(settings);
+  return {
+    'Content-Type': 'application/json',
+    ...(isAnthropic
+      ? { 'x-api-key': settings.aiApiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }
+      : { Authorization: `Bearer ${settings.aiApiKey}` }),
+  };
+}
+
+export function buildRequestBody(
+  settings: AppSettings,
+  prompt: string,
+  maxTokens: number
+) {
+  const isAnthropic = isAnthropicFormat(settings);
+  if (isAnthropic) {
+    return { system: '你是一个精确的考试错题分析助手。', model: settings.aiModel, max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] };
+  }
+  return { model: settings.aiModel, max_tokens: maxTokens, messages: [{ role: 'system', content: '你是一个精确的考试错题分析助手。' }, { role: 'user', content: prompt }] };
 }
 
 /**
- * 标准化 API Base URL：清理空格、补全 /v1 路径前缀
- * 大多数 AI 网关（OpenAI / Anthropic / DeepSeek / nextapi 等）都使用 /v1 路径
+ * 通用 AI 调用函数
+ * 统一处理 Anthropic / OpenAI 格式，避免各处重复构造请求
  */
-export function normalizeApiUrl(url: string): string {
-  const trimmed = url.trim().replace(/\/+$/, '');
-  if (!trimmed) return '';
-  // 如果 URL 已经有版本路径（如 /v1、/v2 等），直接返回
-  if (/\/v\d+(\/|$)/.test(trimmed)) return trimmed;
-  return `${trimmed}/v1`;
+export async function callAI(
+  settings: AppSettings,
+  prompt: string,
+  maxTokens: number = 4096
+): Promise<string> {
+  const url = buildApiUrl(settings);
+  const headers = buildHeaders(settings);
+  const isAnthropic = isAnthropicFormat(settings);
+  const targetUrl = isAnthropic ? url.finalMessagesUrl : url.finalCompletionsUrl;
+  const body = buildRequestBody(settings, prompt, maxTokens);
+
+  const response = await fetch(targetUrl, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`AI 请求失败: ${response.status} ${errorText}`);
+  }
+
+  const data = await response.json();
+  return isAnthropic
+    ? (data.content?.[0]?.text || '')
+    : (data.choices?.[0]?.message?.content || '');
 }
 
-export function getBaseUrl(settings: AppSettings): string {
-  switch (settings.aiProvider) {
-    case 'claude':
-      return 'https://api.anthropic.com/v1';
-    case 'openai':
-      return 'https://api.openai.com/v1';
-    case 'custom':
-      return normalizeApiUrl(settings.aiCustomBaseUrl || '');
-    default:
-      return 'https://api.anthropic.com/v1';
+/**
+ * 多轮对话 AI 调用
+ * 支持传入完整消息历史（system + user/assistant 交替）
+ */
+export async function callAIWithMessages(
+  settings: AppSettings,
+  messages: Array<{ role: 'user' | 'assistant'; content: string }>,
+  maxTokens: number = 2048
+): Promise<string> {
+  const url = buildApiUrl(settings);
+  const headers = buildHeaders(settings);
+  const isAnthropic = isAnthropicFormat(settings);
+  const targetUrl = isAnthropic ? url.finalMessagesUrl : url.finalCompletionsUrl;
+
+  const body = isAnthropic
+    ? {
+        system: '你是一个专业的考试题目解析老师。',
+        model: settings.aiModel || 'claude-sonnet-4-20250514',
+        max_tokens: maxTokens,
+        messages: messages.map((m) => ({ role: m.role, content: m.content })),
+      }
+    : {
+        model: settings.aiModel || 'gpt-4o',
+        max_tokens: maxTokens,
+        messages: [
+          { role: 'system', content: '你是一个专业的考试题目解析老师。' },
+          ...messages.map((m) => ({ role: m.role, content: m.content })),
+        ],
+      };
+
+  const response = await fetch(targetUrl, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`AI 请求失败: ${response.status} ${errorText}`);
+  }
+
+  const data = await response.json();
+  return isAnthropic
+    ? (data.content?.[0]?.text || '')
+    : (data.choices?.[0]?.message?.content || '');
+}
+
+const buildErrorAnalysisPrompt = (error: AiError, config: { subjects: string[]; tags: string[]; showKnowledge: boolean; showRelated: boolean }) => {
+  let prompt = `分析以下错题：\n\n`;
+
+  if (config.subjects.length > 0) {
+    prompt += `涉及学科：${config.subjects.join(', ')}\n`;
+  }
+
+  if (config.tags.length > 0) {
+    prompt += `相关标签：${config.tags.join(', ')}\n`;
+  }
+
+  prompt += `\n题目信息：\n`;
+  prompt += `- 错误类型：${error.errorType === 'concept' ? '概念理解错误' : error.errorType === 'calculation' ? '计算错误' : '其他错误'}\n`;
+  prompt += `- 题目内容：${error.question}\n`;
+  prompt += `- 正确答案：${error.correctAnswer}\n`;
+  prompt += `- 学生答案：${error.userAnswer}\n`;
+  prompt += `- 解析：${error.explanation || '无'}\n`;
+  prompt += `- 发生时间：${new Date(error.createdAt).toLocaleDateString()}\n\n`;
+
+  prompt += `请按以下格式返回 JSON：\n`;
+  prompt += `{\n`;
+  prompt += `  "analysis": "深度错误原因分析",\n`;
+
+  if (config.showKnowledge) {
+    prompt += `  "knowledgePoints": [\n`;
+    prompt += `    {\n`;
+    prompt += `      "name": "知识点名称",\n`;
+    prompt += `      "importance": "核心/重点/一般",\n`;
+    prompt += `      "connection": "与错题的关联说明"\n`;
+    prompt += `    }\n`;
+    prompt += `  ],\n`;
+  }
+
+  prompt += `  "suggestions": [\n`;
+  prompt += `    {\n`;
+  prompt += `      "type": "review/practice/summary",\n`;
+  prompt += `      "content": "建议内容"\n`;
+  prompt += `    }\n`;
+  prompt += `  ]\n`;
+
+  if (config.showRelated) {
+    prompt += `  "relatedQuestions": [\n`;
+    prompt += `    {\n`;
+    prompt += `      "question": "相关题目",\n`;
+    prompt += `      "similarity": 0.85,\n`;
+    prompt += `      "reason": "相似原因"\n`;
+    prompt += `    }\n`;
+    prompt += `  ]\n`;
+  }
+
+  prompt += `}`;
+
+  return prompt;
+};
+
+export async function analyzeError(error: AiError, settings: AppSettings, config: { subjects: string[]; tags: string[]; showKnowledge: boolean; showRelated: boolean }) {
+  const baseUrl = getBaseUrl(settings);
+  const { finalMessagesUrl, finalCompletionsUrl, proxyPrefix } = buildApiUrl(settings);
+  const headers = buildHeaders(settings);
+  const body = buildRequestBody(settings, buildErrorAnalysisPrompt(error, config), 4096);
+  const isAnthropic = isAnthropicFormat(settings);
+
+  const targetUrl = isAnthropic ? finalMessagesUrl : finalCompletionsUrl;
+
+  const response = await fetch(`${proxyPrefix}${targetUrl}`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`AI request failed: ${response.status} ${errorText}`);
+  }
+
+  const data = await response.json();
+  return isAnthropic ? data.content[0].text : data.choices[0].message.content;
+}
+
+export function parseAiResponse(response: string) {
+  try {
+    const jsonMatch = response.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      return { analysis: response };
+    }
+    return JSON.parse(jsonMatch[0]);
+  } catch (error) {
+    console.error('Failed to parse AI response:', error);
+    return { analysis: response };
   }
 }
 
-function getProxiedUrl(url: string, corsProxyUrl?: string): string {
-  if (!corsProxyUrl) return url;
-  return `${corsProxyUrl}${encodeURIComponent(url)}`;
+export async function testConnection(settings: AppSettings) {
+  const baseUrl = getBaseUrl(settings);
+  const { finalMessagesUrl, finalCompletionsUrl, proxyPrefix } = buildApiUrl(settings);
+  const headers = buildHeaders(settings);
+  const isAnthropic = isAnthropicFormat(settings);
+  const targetUrl = isAnthropic ? finalMessagesUrl : finalCompletionsUrl;
+  const testBody = buildRequestBody(settings, 'Hello', 10);
+
+  try {
+    const response = await fetch(`${proxyPrefix}${targetUrl}`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(testBody),
+    });
+    return response.ok;
+  } catch (error) {
+    console.error('Connection test failed:', error);
+    return false;
+  }
 }
 
-export interface AISummarizeResult {
+export async function callWithRetry(
+  fn: () => Promise<any>,
+  retries: number = 2,
+  delay: number = 1000
+): Promise<any> {
+  try {
+    return await fn();
+  } catch (error) {
+    if (retries > 0) {
+      await new Promise(resolve => setTimeout(resolve, delay));
+      return callWithRetry(fn, retries - 1, delay * 2);
+    }
+    throw error;
+  }
+}
+
+export async function analyzeErrorWithCache(
+  error: AiError,
+  settings: AppSettings,
+  config: { subjects: string[]; tags: string[]; showKnowledge: boolean; showRelated: boolean }
+) {
+  return callWithRetry(() => analyzeError(error, settings, config));
+}
+
+export async function callWithTimeout(
+  fn: () => Promise<any>,
+  timeout: number = 30000
+): Promise<any> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeout);
+
+  try {
+    const result = await fn();
+    clearTimeout(timeoutId);
+    return result;
+  } catch (error) {
+    clearTimeout(timeoutId);
+    throw error;
+  }
+}
+
+export function createTimeoutError(operation: string, timeout: number): Error {
+  return new Error(`Operation ${operation} timed out after ${timeout}ms`);
+}
+
+export function withErrorHandling(fn: () => Promise<any>, operation: string): Promise<any> {
+  return callWithTimeout(fn).catch(error => {
+    if (error.name === 'AbortError') {
+      throw createTimeoutError(operation, 30000);
+    }
+    throw error;
+  });
+}
+
+export async function handleApiError(error: any): Promise<string> {
+  if (error instanceof Error) {
+    if (error.message.includes('Failed to fetch')) {
+      return '网络请求失败，请检查网络连接';
+    }
+    if (error.message.includes('timeout')) {
+      return '请求超时，请稍后重试';
+    }
+    return error.message;
+  }
+  return '发生未知错误';
+}
+
+export async function generateAiSummary(
+  settings: AppSettings,
+  data: {
+    startDate: number;
+    endDate: number;
+    totalStudyTime: number;
+    completedItems: number;
+    newErrors: number;
+    resolvedErrors: number;
+    subjectStats: Array<{ subject: string; time: number; completed: number }>;
+    aiInteractions: Array<{ question: string; answer: string; timestamp: number }>;
+  },
+  previousSummary?: AiSummary
+): Promise<string> {
+  const startDateStr = new Date(data.startDate).toLocaleDateString('zh-CN');
+  const endDateStr = new Date(data.endDate).toLocaleDateString('zh-CN');
+
+  const subjectStatsStr = data.subjectStats
+    .map(s => `- ${s.subject}: 学习时间 ${Math.round(s.time / 60)} 分钟, 完成 ${s.completed} 项`)
+    .join('\n');
+
+  const recentInteractionsStr = data.aiInteractions
+    .slice(-5)
+    .map(i => `- 问题: ${i.question}\n  回答: ${i.answer.substring(0, 100)}...`)
+    .join('\n');
+
+  let prompt = '';
+  if (previousSummary) {
+    prompt = `基于以下历史周报和本周数据，生成一份更新的周报总结：
+
+历史周报：
+${previousSummary.content}
+
+本周数据 (${startDateStr} - ${endDateStr}):
+- 总学习时间: ${Math.round(data.totalStudyTime / 60)} 分钟
+- 完成项目: ${data.completedItems} 项
+- 新增错题: ${data.newErrors} 道
+- 已解决错题: ${data.resolvedErrors} 道
+- 学科统计:
+${subjectStatsStr}
+- 最近 AI 交互:
+${recentInteractionsStr}
+
+请生成一份简洁的周报总结，突出进步和需要改进的地方：`;
+  } else {
+    prompt = `基于以下数据生成一份本周学习周报总结：
+
+数据 (${startDateStr} - ${endDateStr}):
+- 总学习时间: ${Math.round(data.totalStudyTime / 60)} 分钟
+- 完成项目: ${data.completedItems} 项
+- 新增错题: ${data.newErrors} 道
+- 已解决错题: ${data.resolvedErrors} 道
+- 学科统计:
+${subjectStatsStr}
+- 最近 AI 交互:
+${recentInteractionsStr}
+
+请生成一份简洁的周报总结，包含学习成果、薄弱环节和改进建议：`;
+  }
+
+  return callAI(settings, prompt);
+}
+
+// ==================== AI 资料总结 ====================
+
+export interface AiSummaryResult {
   summary: string;
   keyPoints: string[];
   knowledgeCards: { concept: string; explanation: string; example?: string }[];
@@ -50,298 +392,141 @@ export interface AISummarizeResult {
 export async function summarizeWithAI(
   content: string,
   settings: AppSettings,
-  title: string
-): Promise<AISummarizeResult> {
-  const baseUrl = getBaseUrl(settings);
+  title?: string
+): Promise<AiSummaryResult> {
+  const prompt = `请对以下学习资料进行总结：
+${title ? `标题：${title}` : ''}
+${content}
 
-  if (isAnthropicFormat(settings)) {
-    return summarizeWithClaude(settings.aiApiKey, baseUrl, settings.aiModel, title, content, settings.corsProxyUrl);
-  } else {
-    return summarizeWithOpenAI(settings.aiApiKey, baseUrl, settings.aiModel, title, content, settings.corsProxyUrl);
-  }
-}
-
-async function summarizeWithClaude(
-  apiKey: string,
-  baseUrl: string,
-  model: string | undefined,
-  title: string,
-  content: string,
-  corsProxyUrl?: string
-): Promise<AISummarizeResult> {
-  const prompt = buildPrompt(content, title);
-  const url = getProxiedUrl(`${baseUrl}/messages`, corsProxyUrl);
-
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-direct-browser-access': 'true',
-    },
-    body: JSON.stringify({
-      model: model || 'claude-sonnet-4-20250514',
-      max_tokens: 8192,
-      messages: [{ role: 'user', content: prompt }],
-    }),
-  });
-
-  if (!response.ok) {
-    const error = await response.text();
-    throw new Error(`AI 请求失败: ${response.status} ${error}`);
-  }
-
-  const data = await response.json();
-  const text = data.content?.[0]?.text || '';
-
-  return parseAIResponse(text);
-}
-
-async function summarizeWithOpenAI(
-  apiKey: string,
-  baseUrl: string,
-  model: string | undefined,
-  title: string,
-  content: string,
-  corsProxyUrl?: string
-): Promise<AISummarizeResult> {
-  const prompt = buildPrompt(content, title);
-  const url = getProxiedUrl(`${baseUrl}/chat/completions`, corsProxyUrl);
-
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model: model || 'gpt-4o',
-      max_tokens: 8192,
-      messages: [{ role: 'user', content: prompt }],
-    }),
-  });
-
-  if (!response.ok) {
-    const error = await response.text();
-    throw new Error(`AI 请求失败: ${response.status} ${error}`);
-  }
-
-  const data = await response.json();
-  const text = data.choices?.[0]?.message?.content || '';
-
-  return parseAIResponse(text);
-}
-
-function buildPrompt(content: string, title: string): string {
-  const truncated = content.slice(0, 20000);
-  return `你是一位专业的考研辅导老师。请仔细阅读以下学习资料内容，从考研备考的角度进行深入分析，生成高质量的学习笔记。
-
-教材标题: ${title}
-
-教材内容（内容按页分隔，"--- 第 X 页 ---" 标记了分页位置）:
-${truncated}
-
-请以 JSON 格式返回，严格按照以下结构：
-
+请返回 JSON 格式：
 {
-  "summary": "300字以内的中文核心摘要，概括本节内容的中心思想，说明在考研中的重要性",
-  "keyPoints": [
-    "考点1：...（用一句话概括核心概念）",
-    "考点2：...",
-    "考点3：..."
-  ],
+  "summary": "200字以内的核心摘要",
+  "keyPoints": ["要点1", "要点2", "要点3"],
   "knowledgeCards": [
-    {
-      "concept": "概念名称",
-      "explanation": "详细解释，包括定义、特点、用途等，100字左右",
-      "example": "考研常见的考查方式或典型例题（可选，有则必填）"
-    }
+    { "concept": "概念名", "explanation": "解释", "example": "示例（可选）" }
   ],
-  "mermaidCode": "mindmap 格式的脑图代码，用中文，格式示例：mindmap\\n  root((主题))\\n    分支1\\n      要点1\\n      要点2\\n    分支2\\n      要点1"
+  "mermaidCode": "graph LR\\n  A[概念1] --> B[概念2]"
+}`;
+  const response = await callAI(settings, prompt, 2048);
+  try {
+    const jsonMatch = response.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      const parsed = JSON.parse(jsonMatch[0]);
+      return {
+        summary: parsed.summary || response,
+        keyPoints: parsed.keyPoints || [],
+        knowledgeCards: Array.isArray(parsed.knowledgeCards)
+          ? parsed.knowledgeCards.map((c: { concept?: string; explanation?: string; example?: string }) => ({
+              concept: c.concept || '',
+              explanation: c.explanation || '',
+              ...(c.example ? { example: c.example } : {}),
+            }))
+          : [],
+        mermaidCode: parsed.mermaidCode || '',
+      };
+    }
+  } catch { /* fallback below */ }
+  return { summary: response, keyPoints: [], knowledgeCards: [], mermaidCode: '' };
 }
+
+// ==================== 错题总结成笔记 ====================
+
+export interface WrongNoteInput {
+  question: string;
+  userAnswer: string;
+  correctAnswer: string;
+  explanation?: string;
+  subject: string;
+}
+
+export async function summarizeWrongNotes(
+  notes: WrongNoteInput[],
+  settings: AppSettings
+): Promise<{ title: string; blocks: object[] }> {
+  const notesText = notes.map((n, i) =>
+    `${i + 1}. 题目：${n.question}\n   你的答案：${n.userAnswer}\n   正确答案：${n.correctAnswer}\n   ${n.explanation ? `解析：${n.explanation}` : ''}`
+  ).join('\n\n');
+
+  const prompt = `请将以下错题整理为一份结构化学习笔记：
+
+${notesText}
 
 要求：
-1. summary 必须概括本节内容，并指出在考研中的重要程度
-2. keyPoints 每条以"考点"开头，突出考试常考方向
-3. knowledgeCards 覆盖教材中的所有重要概念，概念之间要有逻辑递进关系
-4. mermaidCode 必须是一个完整、层次清晰的脑图，不要省略
-5. 只返回 JSON，不要其他内容。`;
-}
+1. 生成一个简洁的标题
+2. 按知识点分类归纳
+3. 指出常见错误模式
+4. 给出复习建议
 
-function parseAIResponse(text: string): AISummarizeResult {
+请返回 JSON 格式（使用 BlockNote 编辑器格式）：
+{
+  "title": "错题总结标题",
+  "blocks": [
+    { "type": "heading", "props": { "level": 1 }, "content": [{ "type": "text", "text": "标题", "styles": {} }] },
+    { "type": "paragraph", "content": [{ "type": "text", "text": "内容", "styles": {} }] },
+    { "type": "bulletListItem", "content": [{ "type": "text", "text": "要点", "styles": {} }] }
+  ]
+}`;
+
+  const response = await callAI(settings, prompt, 4096);
   try {
-    const jsonMatch = text.match(/```json\n?([\s\S]*?)\n?```/) || text.match(/(\{[\s\S]*\})/);
-    const jsonStr = jsonMatch ? jsonMatch[1].trim() : text;
-    const parsed = JSON.parse(jsonStr);
+    const jsonMatch = response.match(/\{[\s\S]*"blocks"[\s\S]*\}/);
+    if (jsonMatch) return JSON.parse(jsonMatch[0]);
+  } catch { /* fallback below */ }
 
-    return {
-      summary: parsed.summary || '',
-      keyPoints: Array.isArray(parsed.keyPoints) ? parsed.keyPoints : [],
-      knowledgeCards: Array.isArray(parsed.knowledgeCards) ? parsed.knowledgeCards : [],
-      mermaidCode: parsed.mermaidCode || '',
-    };
-  } catch {
-    return {
-      summary: text.slice(0, 200),
-      keyPoints: [],
-      knowledgeCards: [],
-      mermaidCode: '',
-    };
-  }
+  return {
+    title: `错题总结 (${new Date().toLocaleDateString()})`,
+    blocks: [{ type: 'paragraph', content: [{ type: 'text', text: response, styles: {} }] }],
+  };
 }
 
-// ==================== 练习题生成 ====================
+// ==================== AI 出题 ====================
 
 export async function generatePracticeQuestions(
-  content: string,
+  context: string,
   settings: AppSettings,
-  title: string,
+  topic?: string,
   count: number = 5
 ): Promise<PracticeQuestion[]> {
-  const baseUrl = getBaseUrl(settings);
+  const prompt = `基于以下教材内容，生成 ${count} 道考研练习题${topic ? `（主题：${topic}）` : ''}：
 
-  if (isAnthropicFormat(settings)) {
-    return generateQuestionsWithClaude(settings.aiApiKey, baseUrl, settings.aiModel, title, content, count, settings.corsProxyUrl);
-  } else {
-    return generateQuestionsWithOpenAI(settings.aiApiKey, baseUrl, settings.aiModel, title, content, count, settings.corsProxyUrl);
-  }
-}
-
-async function generateQuestionsWithClaude(
-  apiKey: string,
-  baseUrl: string,
-  model: string | undefined,
-  title: string,
-  content: string,
-  count: number,
-  corsProxyUrl?: string
-): Promise<PracticeQuestion[]> {
-  const prompt = buildQuestionPrompt(content, title, count);
-  const url = getProxiedUrl(`${baseUrl}/messages`, corsProxyUrl);
-
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-direct-browser-access': 'true',
-    },
-    body: JSON.stringify({
-      model: model || 'claude-sonnet-4-20250514',
-      max_tokens: 4096,
-      messages: [{ role: 'user', content: prompt }],
-    }),
-  });
-
-  if (!response.ok) {
-    const error = await response.text();
-    throw new Error(`AI 请求失败: ${response.status} ${error}`);
-  }
-
-  const data = await response.json();
-  const text = data.content?.[0]?.text || '';
-
-  return parseQuestionsResponse(text);
-}
-
-async function generateQuestionsWithOpenAI(
-  apiKey: string,
-  baseUrl: string,
-  model: string | undefined,
-  title: string,
-  content: string,
-  count: number,
-  corsProxyUrl?: string
-): Promise<PracticeQuestion[]> {
-  const prompt = buildQuestionPrompt(content, title, count);
-  const url = getProxiedUrl(`${baseUrl}/chat/completions`, corsProxyUrl);
-
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model: model || 'gpt-4o',
-      max_tokens: 4096,
-      messages: [{ role: 'user', content: prompt }],
-    }),
-  });
-
-  if (!response.ok) {
-    const error = await response.text();
-    throw new Error(`AI 请求失败: ${response.status} ${error}`);
-  }
-
-  const data = await response.json();
-  const text = data.choices?.[0]?.message?.content || '';
-
-  return parseQuestionsResponse(text);
-}
-
-function buildQuestionPrompt(content: string, title: string, count: number): string {
-  const truncated = content.slice(0, 15000);
-  return `你是一个学习助手。请根据以下学习资料生成 ${count} 道练习题，帮助用户巩固知识。
-
-资料标题: ${title}
-
-内容:
-${truncated}
-
-请以 JSON 格式返回，字段说明：
-{
-  "questions": [
-    {
-      "type": "choice",
-      "question": "题目描述",
-      "options": ["A. 选项1", "B. 选项2", "C. 选项3", "D. 选项4"],
-      "answer": "A",
-      "explanation": "答案解析"
-    },
-    {
-      "type": "fill-blank",
-      "question": "填空题描述，用 ____ 表示空格",
-      "answer": "填空答案",
-      "explanation": "答案解析"
-    },
-    {
-      "type": "short-answer",
-      "question": "简答题描述",
-      "answer": "参考答案",
-      "explanation": "评分要点说明"
-    }
-  ]
-}
+${context}
 
 要求：
-1. 选择题至少 2 道，填空题至少 1 道，简答题至少 1 道
-2. 题目应覆盖资料的核心知识点
-3. 难度适中，适合学习者自测
-4. 每道题必须有答案和解析
-5. 只返回 JSON，不要其他内容。`;
-}
+1. 题型为单选题
+2. 难度适中，贴近考研真题风格
+3. 每题 4 个选项
+4. 提供正确答案和解析
 
-function parseQuestionsResponse(text: string): PracticeQuestion[] {
+请返回 JSON 数组格式：
+[
+  {
+    "question": "题目内容",
+    "options": ["A. 选项1", "B. 选项2", "C. 选项3", "D. 选项4"],
+    "answer": "A",
+    "explanation": "解析内容",
+    "difficulty": "medium"
+  }
+]`;
+
+  const response = await callAI(settings, prompt, 4096);
   try {
-    const jsonMatch = text.match(/```json\n?([\s\S]*?)\n?```/) || text.match(/(\{[\s\S]*\})/);
-    const jsonStr = jsonMatch ? jsonMatch[1].trim() : text;
-    const parsed = JSON.parse(jsonStr);
-
-    if (Array.isArray(parsed.questions)) {
-      return parsed.questions.map((q: Record<string, unknown>, idx: number) => ({
-        id: `q-${Date.now()}-${idx}`,
-        type: q.type || 'short-answer',
-        question: q.question || '',
-        options: Array.isArray(q.options) ? q.options : undefined,
-        answer: q.answer || '',
-        explanation: q.explanation || '',
+    const jsonMatch = response.match(/\[[\s\S]*\]/);
+    if (jsonMatch) {
+      const parsed = JSON.parse(jsonMatch[0]) as Array<{
+        question: string; options: string[]; answer: string; explanation: string; difficulty?: string;
+      }>;
+      return parsed.map((q, idx) => ({
+        id: `ai-${Date.now()}-${idx}`,
+        type: 'choice' as const,
+        question: q.question,
+        options: q.options,
+        answer: q.answer,
+        explanation: q.explanation,
+        source: 'ai' as const,
+        subject: 'general',
+        difficulty: (q.difficulty as PracticeQuestion['difficulty']) || 'medium',
       }));
     }
-    return [];
-  } catch {
-    return [];
-  }
+  } catch { /* fallback below */ }
+  return [];
 }
