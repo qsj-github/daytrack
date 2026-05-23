@@ -48,15 +48,22 @@ export function TaskItem({ task, onEdit }: TaskItemProps) {
         {task.status === 'todo' && <Circle size={24} className="text-gray-300 dark:text-gray-600" />}
       </button>
 
-      {/* 任务标题 */}
-      <div
-        className={`flex-1 text-left font-medium ${
-          task.status === 'done'
-            ? 'line-through text-gray-400 dark:text-gray-600'
-            : 'text-gray-900 dark:text-gray-100'
-        }`}
-      >
-        {task.title}
+      {/* 任务标题 + 内容预览 */}
+      <div className="flex-1 min-w-0 text-left">
+        <div
+          className={`font-medium ${
+            task.status === 'done'
+              ? 'line-through text-gray-400 dark:text-gray-600'
+              : 'text-gray-900 dark:text-gray-100'
+          }`}
+        >
+          {task.title}
+        </div>
+        {task.content && (
+          <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5 truncate">
+            {task.content.slice(0, 60)}{task.content.length > 60 ? '...' : ''}
+          </p>
+        )}
       </div>
 
       {/* 标签列表（新增） */}

@@ -1,12 +1,20 @@
-import { useState } from 'react';
-import { CheckCircle, XCircle } from 'lucide-react';
-import type { PracticeQuestion } from '../types';
+import { useState, useEffect } from 'react';
+import { CheckCircle, XCircle, Sparkles, BookOpen, ExternalLink } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import 'katex/dist/katex.min.css';
+import { BlockMath } from 'react-katex';
+import type { PracticeQuestion, AiExplanation, ContentBlock } from '../types';
+import { useQuestionNoteStore } from '../store/useQuestionNoteStore';
+import { QuestionNoteEditor } from './QuestionNoteEditor';
 
 interface PracticeCardProps {
   question: PracticeQuestion;
   onAnswer: (questionId: string, answer: string) => void;
   isAnswered?: boolean;
   userAnswer?: string;
+  aiExplanation?: AiExplanation | null;
+  isExplanationLoading?: boolean;
+  onRequestExplanation?: () => void;
 }
 
 function normalizeAnswer(val: string): string {
@@ -43,11 +51,77 @@ const TYPE_LABEL: Record<string, string> = {
   'math-problem': '计算题',
 };
 
-export function PracticeCard({ question, onAnswer, isAnswered, userAnswer }: PracticeCardProps) {
+// 渲染单个内容块
+function BlockRenderer({ block, imageDir }: { block: ContentBlock; imageDir?: string }) {
+  switch (block.type) {
+    case 'text':
+      return <p className="text-body-md-medium leading-relaxed" style={{ color: 'var(--color-ink)' }}>{block.text}</p>;
+    case 'image': {
+      const src = block.src.startsWith('http') || block.src.startsWith('/') 
+        ? block.src 
+        : `${imageDir || ''}/${block.src}`.replace(/\/\//g, '/');
+      return (
+        <div className="my-3 flex justify-center">
+          <img src={src} alt={block.alt || '题目配图'} className="max-w-full rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm" style={{ maxHeight: '300px' }} />
+        </div>
+      );
+    }
+    case 'table':
+      return (
+        <div className="my-4 overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800">
+          <table className="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr className="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-800">
+                {block.headers.map((h, i) => (
+                  <th key={i} className="px-4 py-2 font-bold text-gray-700 dark:text-gray-300">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row, i) => (
+                <tr key={i} className="border-b border-gray-100 dark:border-gray-800 last:border-0 hover:bg-gray-50/50 dark:hover:bg-gray-800/50">
+                  {row.map((cell, j) => (
+                    <td key={j} className="px-4 py-2 text-gray-600 dark:text-gray-400">{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    case 'code':
+      return (
+        <div className="my-3 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900">
+          <div className="px-3 py-1 bg-gray-100 dark:bg-gray-800 text-[10px] font-mono text-gray-500 uppercase">{block.language}</div>
+          <pre className="p-3 overflow-x-auto text-sm font-mono text-gray-800 dark:text-gray-200">
+            <code>{block.code}</code>
+          </pre>
+        </div>
+      );
+    case 'math':
+      return (
+        <div className="my-3 flex justify-center overflow-x-auto py-2">
+          <BlockMath math={block.latex} />
+        </div>
+      );
+    default:
+      return null;
+  }
+}
+
+export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExplanation, isExplanationLoading, onRequestExplanation }: PracticeCardProps) {
   const [selected, setSelected] = useState<string>(userAnswer || '');
   const [multiSelected, setMultiSelected] = useState<Set<string>>(
     new Set(userAnswer ? userAnswer.split(',').map(s => s.trim()) : [])
   );
+  const [showNote, setShowNote] = useState(false);
+  const navigate = useNavigate();
+  const { notes, loadNote } = useQuestionNoteStore();
+  const hasNote = notes.has(question.id);
+
+  useEffect(() => {
+    loadNote(question.id);
+  }, [question.id]);
 
   const multi = isMultiChoice(question);
 
@@ -101,9 +175,17 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer }: Pra
         <span className="text-caption ml-auto" style={{ color: 'var(--color-steel)' }}>{typeLabel}</span>
       </div>
 
-      <p className="text-body-md-medium leading-relaxed mb-5" style={{ color: 'var(--color-ink)' }}>
-        {question.question}
-      </p>
+      <div className="mb-5 space-y-2">
+        {question.contentBlocks && question.contentBlocks.length > 0 ? (
+          question.contentBlocks.map((block, idx) => (
+            <BlockRenderer key={idx} block={block} imageDir={question.imageDir} />
+          ))
+        ) : (
+          <p className="text-body-md-medium leading-relaxed" style={{ color: 'var(--color-ink)' }}>
+            {question.question}
+          </p>
+        )}
+      </div>
 
       {question.options && question.options.length > 0 && (
         <div className="space-y-2">
@@ -200,11 +282,95 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer }: Pra
         </button>
       )}
 
-      {isAnswered && question.explanation && (
-        <div className="mt-4 p-4 rounded-md" style={{ backgroundColor: 'var(--card-tint-sky)', border: '1px solid var(--card-tint-sky)' }}>
-          <p className="text-caption-bold mb-1" style={{ color: 'var(--color-link-blue)' }}>解析</p>
-          <p className="text-body-sm leading-relaxed" style={{ color: 'var(--color-ink)' }}>{question.explanation}</p>
-        </div>
+      {isAnswered && (
+        <>
+          {question.explanation && (
+            <div
+              className="mt-4 p-4 rounded-md"
+              style={{
+                backgroundColor: isCorrect ? 'var(--card-tint-mint)' : 'var(--card-tint-sky)',
+                border: `1px solid ${isCorrect ? 'var(--card-tint-mint)' : 'var(--card-tint-sky)'}`,
+              }}
+            >
+              <p className="text-caption-bold mb-1" style={{ color: isCorrect ? 'var(--color-success)' : 'var(--color-link-blue)' }}>
+                解析
+              </p>
+              <p className="text-body-sm leading-relaxed" style={{ color: 'var(--color-ink)' }}>
+                {question.explanation}
+              </p>
+            </div>
+          )}
+
+          {!isCorrect && (
+            <div className="mt-3">
+              {isExplanationLoading ? (
+                <div className="p-4 rounded-md" style={{ backgroundColor: 'var(--card-tint-sky)' }}>
+                  <div className="flex items-center gap-2 mb-2">
+                    <Sparkles size={14} style={{ color: 'var(--color-link-blue)' }} />
+                    <p className="text-caption-bold" style={{ color: 'var(--color-link-blue)' }}>AI 正在生成解析</p>
+                  </div>
+                  <div className="space-y-2 animate-pulse">
+                    <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '80%' }} />
+                    <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '60%' }} />
+                    <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '70%' }} />
+                  </div>
+                  <p className="text-caption mt-2" style={{ color: 'var(--color-steel)' }}>正在针对你的错误生成个性化解析...</p>
+                </div>
+              ) : aiExplanation ? (
+                <div className="p-4 rounded-md" style={{ backgroundColor: 'var(--card-tint-sky)', border: '1px solid var(--card-tint-sky)' }}>
+                  <div className="flex items-center gap-2 mb-2">
+                    <Sparkles size={14} style={{ color: 'var(--color-link-blue)' }} />
+                    <p className="text-caption-bold" style={{ color: 'var(--color-link-blue)' }}>AI 解析</p>
+                    <span className="text-micro" style={{ color: 'var(--color-steel)' }}>针对你的错误生成</span>
+                  </div>
+                  <div className="text-body-sm leading-relaxed whitespace-pre-wrap" style={{ color: 'var(--color-ink)' }}>
+                    {aiExplanation.explanation}
+                  </div>
+                </div>
+              ) : (
+                <button
+                  onClick={onRequestExplanation}
+                  className="w-full flex items-center justify-center gap-2 py-3 rounded-md text-caption-bold transition-all hover:scale-[1.02]"
+                  style={{ backgroundColor: 'var(--card-tint-sky)', color: 'var(--color-link-blue)' }}
+                >
+                  <Sparkles size={14} />
+                  AI 深度解析
+                </button>
+              )}
+            </div>
+          )}
+        </>
+      )}
+
+      {/* PDF 教材溯源链接 */}
+      {isAnswered && question.pdfMaterialId && question.pdfPage && (
+        <button
+          onClick={() => navigate(`/materials/${question.pdfMaterialId}?page=${question.pdfPage}`)}
+          className="w-full flex items-center justify-center gap-2 py-2 mt-3 rounded-md text-caption transition-all hover:scale-[1.01]"
+          style={{ backgroundColor: 'var(--card-tint-sky)', color: 'var(--color-link-blue)' }}
+        >
+          <ExternalLink size={14} />
+          查看教材第 {question.pdfPage} 页
+        </button>
+      )}
+
+      {/* 笔记按钮 */}
+      {isAnswered && (
+        <button
+          onClick={() => setShowNote(!showNote)}
+          className="w-full flex items-center justify-center gap-2 py-2 mt-3 rounded-md text-caption transition-all"
+          style={{
+            backgroundColor: hasNote ? 'var(--card-tint-lavender)' : 'var(--color-hairline-soft)',
+            color: hasNote ? 'var(--color-primary)' : 'var(--color-steel)',
+          }}
+        >
+          <BookOpen size={13} />
+          {hasNote ? '查看/编辑笔记' : '添加笔记'}
+        </button>
+      )}
+
+      {showNote && (
+        <QuestionNoteEditor questionId={question.id} onClose={() => setShowNote(false)} />
       )}
     </div>
   );

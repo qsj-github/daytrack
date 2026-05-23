@@ -1,12 +1,11 @@
-import { useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ExternalLink, FileText, BookOpen, CheckCircle, BookMarked } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, ExternalLink, FileText, BookOpen, CheckCircle, BookMarked, StickyNote } from 'lucide-react';
 import { useMaterialStore } from '../store/useMaterialStore';
 import { type MaterialStatus } from '../types';
 import { AiSummaryPanel } from '../components/AiSummaryPanel';
 import { MermaidBlock } from '../components/MermaidBlock';
 import { PdfViewerPanel } from '../components/PdfViewerPanel';
-import { RagPanel } from '../components/RagPanel';
 
 /**
  * 资料详情页面
@@ -37,9 +36,20 @@ const DIFFICULTY_LABELS = {
 export function MaterialDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const pageParam = searchParams.get('page');
 
   // 从 store 获取资料状态和方法
   const { materials, fetchMaterials, updateMaterial } = useMaterialStore();
+
+  // 笔记状态
+  const [notes, setNotes] = useState(() => {
+    try {
+      return localStorage.getItem(`daytrack_material_note_${id}`) || '';
+    } catch {
+      return '';
+    }
+  });
 
   // 页面加载时获取资料列表
   useEffect(() => {
@@ -48,6 +58,14 @@ export function MaterialDetailPage() {
 
   // 从列表中找到当前资料
   const material = materials.find(m => m.id === id);
+
+  // 自动保存笔记
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (id) localStorage.setItem(`daytrack_material_note_${id}`, notes);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [notes, id]);
 
   // 资料不存在时显示提示
   if (!material) {
@@ -163,7 +181,7 @@ export function MaterialDetailPage() {
             />
           ) : material.type === 'pdf' && material.pdfData ? (
             // PDF 类型：使用 PDF.js 阅读器
-            <PdfViewerPanel data={material.pdfData} className="h-full" />
+            <PdfViewerPanel data={material.pdfData} className="h-full" initialPage={pageParam ? parseInt(pageParam, 10) : undefined} />
           ) : (
             // 其他情况：显示提示
             <div className="flex items-center justify-center h-full text-gray-400 text-sm">
@@ -182,12 +200,29 @@ export function MaterialDetailPage() {
         <MermaidBlock code={material.mermaidCode || ''} />
       </section>
 
-      {/* ========== AI 问答（可折叠） ========== */}
-      <RagPanel
-        initialContext={material.title ? `根据资料《${material.title}》回答：` : undefined}
-        collapsible
-        defaultCollapsed
-      />
+      {/* ========== 笔记区域 ========== */}
+      <section className="bg-white dark:bg-gray-900 p-6 rounded-2xl border border-gray-100 dark:border-gray-800">
+        <div className="flex items-center gap-2 mb-4">
+          <StickyNote size={14} className="text-gray-400" />
+          <h3 className="text-sm font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">
+            学习笔记
+          </h3>
+        </div>
+        <textarea
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          placeholder="记录学习心得、重点摘要、疑问..."
+          rows={5}
+          className="w-full resize-y rounded-lg p-4 text-sm focus:outline-none focus:ring-1 focus:ring-primary-400"
+          style={{
+            backgroundColor: 'var(--color-canvas, #fafafa)',
+            border: '1px solid var(--color-hairline, #e5e7eb)',
+            color: 'var(--color-ink, #111)',
+            minHeight: '100px',
+          }}
+        />
+      </section>
+
     </div>
   );
 }

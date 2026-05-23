@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Key, CheckCircle, X, Eye, EyeOff, Loader2, RefreshCw, Braces, Cpu, Sparkles, User, LogIn, LogOut, Crown, Gift } from 'lucide-react';
+import { Key, CheckCircle, X, Eye, EyeOff, Loader2, RefreshCw, Braces, Cpu, User, LogIn, LogOut, Crown, Gift } from 'lucide-react';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { useAuthStore } from '../store/useAuthStore';
 import { api } from '../services/api';
@@ -55,8 +55,6 @@ export function SettingsPage() {
   const [customFormat, setCustomFormat] = useState<CustomApiFormat>('openai');
   const [model, setModel] = useState('');
   const [corsProxyUrl, setCorsProxyUrl] = useState('');
-  const [siliconFlowApiKey, setSiliconFlowApiKey] = useState('');
-  const [deepseekApiKey, setDeepseekApiKey] = useState('');
 
   const [availableModels, setAvailableModels] = useState<string[]>([]);
   const [isFetchingModels, setIsFetchingModels] = useState(false);
@@ -82,8 +80,6 @@ export function SettingsPage() {
       setCustomFormat(settings.aiCustomFormat || 'openai');
       setModel(settings.aiModel || '');
       setCorsProxyUrl(settings.corsProxyUrl || '');
-      setSiliconFlowApiKey(settings.siliconFlowApiKey || '');
-      setDeepseekApiKey(settings.deepseekApiKey || '');
     }
   }, [settings]);
 
@@ -99,8 +95,6 @@ export function SettingsPage() {
       aiCustomFormat: customFormat,
       aiModel: model || undefined,
       corsProxyUrl: corsProxyUrl || undefined,
-      siliconFlowApiKey: siliconFlowApiKey || undefined,
-      deepseekApiKey: deepseekApiKey || undefined,
     });
     setTestResult(null);
   };
@@ -376,52 +370,7 @@ export function SettingsPage() {
           </p>
         </div>
 
-        {/* ── 智能答疑 API（纯前端 RAG）── */}
-        <div className="pt-4 border-t border-gray-100 dark:border-gray-800">
-          <div className="flex items-center gap-2 mb-4">
-            <Sparkles size={14} className="text-emerald-500" />
-            <h4 className="text-xs font-bold text-gray-500 dark:text-gray-400">智能答疑 API（纯前端 RAG · 可选配置）</h4>
-            <span className="px-1.5 py-0.5 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold rounded">免费额度</span>
-          </div>
-          <p className="text-[10px] text-gray-400 mb-4 leading-relaxed">
-            配置后可在刷题页面使用「AI 智能答疑」功能（Embedding + LLM 全部走前端，零服务器负担）。<br />
-            <span className="text-amber-500">两项都要填才能使用</span>，每个服务均可免费注册。
-          </p>
 
-          <div className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-1.5">
-                SiliconFlow API Key <span className="text-gray-400 font-normal">（BGE-M3 Embedding · 免费 2000次/天）</span>
-              </label>
-              <input
-                type="password"
-                value={siliconFlowApiKey}
-                onChange={(e) => setSiliconFlowApiKey(e.target.value)}
-                placeholder="sk-xxxxxxxxxxxx"
-                className="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm"
-              />
-              <p className="text-[10px] text-gray-400 mt-1">
-                注册地址: <a href="https://cloud.siliconflow.cn" target="_blank" rel="noopener" className="text-primary-500 underline">cloud.siliconflow.cn</a> · 注册后在 API 管理页面获取 Key
-              </p>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-1.5">
-                DeepSeek API Key <span className="text-gray-400 font-normal">（Chat 生成 · 免费 10元额度）</span>
-              </label>
-              <input
-                type="password"
-                value={deepseekApiKey}
-                onChange={(e) => setDeepseekApiKey(e.target.value)}
-                placeholder="sk-xxxxxxxxxxxx"
-                className="w-full px-4 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm"
-              />
-              <p className="text-[10px] text-gray-400 mt-1">
-                注册地址: <a href="https://platform.deepseek.com" target="_blank" rel="noopener" className="text-primary-500 underline">platform.deepseek.com</a> · 注册送 10元额度，够用很久
-              </p>
-            </div>
-          </div>
-        </div>
 
         {/* ── 操作按钮 ── */}
         <div className="flex items-center gap-3 pt-2">

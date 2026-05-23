@@ -1,33 +1,28 @@
 import type { PracticeQuestion } from '../../types';
 import { TEXTBOOK_SUBJECTS, EXAM_YEARS } from './subjectsConfig';
 
-let textbookCache: PracticeQuestion[] | null = null;
-let chapterCache: Map<string, Set<string>> | null = null;
+let textbookCache: Map<string, PracticeQuestion[]> = new Map();
+let chapterCache: Map<string, Set<string>> = new Map();
 let initPromise: Promise<void> | null = null;
 
 async function ensureTextbookLoaded(): Promise<void> {
-  if (textbookCache !== null) return;
-  const all: PracticeQuestion[] = [];
-  const chapters = new Map<string, Set<string>>();
+  if (textbookCache.size > 0) return;
 
   for (const subject of TEXTBOOK_SUBJECTS) {
     const module = await subject.file();
     const questions = module.default as unknown as PracticeQuestion[];
-    all.push(...questions);
+    textbookCache.set(subject.id, questions);
 
     const subjectChapters = new Set<string>();
     for (const q of questions) {
       if (q.chapter) subjectChapters.add(q.chapter);
     }
-    chapters.set(subject.id, subjectChapters);
+    chapterCache.set(subject.id, subjectChapters);
   }
-
-  textbookCache = all;
-  chapterCache = chapters;
 }
 
 function ensureInit(): void {
-  if (textbookCache === null && initPromise === null) {
+  if (textbookCache.size === 0 && initPromise === null) {
     initPromise = ensureTextbookLoaded().catch(() => {});
   }
 }
@@ -39,16 +34,19 @@ export async function initQuestionBank(): Promise<void> {
 
 export function getTextbookQuestions(subject: string, chapter?: string): PracticeQuestion[] {
   ensureInit();
-  if (!textbookCache) return [];
-  let filtered = textbookCache.filter((q) => q.subject === subject);
-  if (chapter) filtered = filtered.filter((q) => q.chapter === chapter);
-  return filtered;
+  const questions = textbookCache.get(subject);
+  if (!questions) return [];
+  if (!chapter) return questions;
+  return questions.filter((q) => q.chapter === chapter);
 }
 
 export function getQuestionById(id: string): PracticeQuestion | undefined {
   ensureInit();
-  if (!textbookCache) return undefined;
-  return textbookCache.find(q => q.id === id);
+  for (const questions of textbookCache.values()) {
+    const found = questions.find(q => q.id === id);
+    if (found) return found;
+  }
+  return undefined;
 }
 
 export function getExamQuestions(_year: number): PracticeQuestion[] {

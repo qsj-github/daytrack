@@ -27,6 +27,7 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
   const navigate = useNavigate();
 
   const [title, setTitle] = useState(task?.title || '');
+  const [content, setContent] = useState(task?.content || '');
   const [status, setStatus] = useState<Task['status']>(task?.status || 'todo');
   const [priority, setPriority] = useState<Task['priority']>(task?.priority || 'medium');
   const [dueDate, setDueDate] = useState(task?.dueDate || '');
@@ -42,12 +43,14 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
   useEffect(() => {
     if (task) {
       setTitle(task.title);
+      setContent(task.content || '');
       setStatus(task.status);
       setPriority(task.priority);
       setDueDate(task.dueDate || '');
       setSelectedTagIds(task.tags || []);
     } else {
       setTitle('');
+      setContent('');
       setStatus('todo');
       setPriority('medium');
       setDueDate('');
@@ -60,7 +63,7 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
 
     if (task) {
       // 编辑模式：先更新任务基础字段
-      await updateTask(task.id, { title, status, priority, dueDate: dueDate || null });
+      await updateTask(task.id, { title, content: content || undefined, status, priority, dueDate: dueDate || null });
 
       // 同步标签：新增的标签
       for (const tagId of selectedTagIds) {
@@ -76,7 +79,7 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
       }
     } else {
       // 新建模式：创建任务（带上 tags 字段）
-      await addTask({ title, status, priority, dueDate: dueDate || null, tags: selectedTagIds });
+      await addTask({ title, content: content || undefined, status, priority, dueDate: dueDate || null, tags: selectedTagIds });
     }
 
     onClose();
@@ -144,6 +147,20 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
               placeholder="输入任务标题..."
               required
               className="input-field w-full"
+            />
+          </div>
+
+          <div>
+            <label className="block text-caption-bold mb-1.5" style={{ color: 'var(--color-slate)' }}>
+              笔记内容
+            </label>
+            <textarea
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="记录笔记、想法、要点..."
+              rows={4}
+              className="input-field w-full resize-y"
+              style={{ minHeight: '80px' }}
             />
           </div>
 

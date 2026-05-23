@@ -133,10 +133,19 @@ export interface UserProfile {
 export type QuestionType = 'choice' | 'multi-choice' | 'fill-blank' | 'short-answer' | 'judgment' | 'essay' | 'reading-comp' | 'math-problem';
 export type QuestionSource = 'textbook' | 'exam' | 'ai';
 
+export type ContentBlock =
+  | { type: 'text'; text: string }
+  | { type: 'image'; src: string; alt?: string }
+  | { type: 'table'; headers: string[]; rows: string[][] }
+  | { type: 'code'; language: string; code: string }
+  | { type: 'math'; latex: string };
+
 export interface PracticeQuestion {
   id: string;
   type: QuestionType;
   question: string;
+  contentBlocks?: ContentBlock[]; // 支持富文本题干（图表、公式、代码）
+  imageDir?: string;              // 题目关联的图片目录
   options?: string[];        // 选择题选项
   answer: string;            // 正确答案
   explanation?: string;      // 答案解析
@@ -165,6 +174,18 @@ export interface PracticeRecord {
   reviewedCount: number;
   lastReviewedAt?: number;
   nextReviewAt?: number;
+}
+
+export type QuestionMarkType = 'bookmark' | 'marked';
+
+export interface QuestionMark {
+  id: string;                    // `${userId}-${questionId}-${type}`
+  questionId: string;
+  userId: string;
+  type: QuestionMarkType;        // 'bookmark' = 收藏, 'marked' = 标记
+  subject: string;
+  chapter?: string;
+  createdAt: number;
 }
 
 export interface PracticeSet {
@@ -253,6 +274,34 @@ export interface AiSummary {
   generatedAt: number;
   startDate: number;
   endDate: number;
+}
+
+// ==================== 学习轮次系统 ====================
+
+export type StudyRound = 'round1' | 'round2' | 'mock-exam';
+
+export interface SubjectProgress {
+  id: string;
+  userId: string;
+  subject: string;
+  currentRound: StudyRound;
+  chaptersCompleted: string[];
+  round1CompletedAt?: number;
+  round2CompletedAt?: number;
+  mockExamScores: Array<{ date: number; score: number; total: number; accuracy: number }>;
+  createdAt: number;
+  updatedAt: number;
+}
+
+// ==================== AI 即时解析缓存 ====================
+
+export interface AiExplanation {
+  id: string;
+  questionId: string;
+  userAnswer?: string;
+  explanation: string;
+  knowledgePoint: string;
+  createdAt: number;
 }
 
 // ==================== 页面模板 ====================

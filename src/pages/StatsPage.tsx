@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react';
-import { BarChart3, Target, BookOpen, Brain, AlertTriangle } from 'lucide-react';
+import { BarChart3, Target, BookOpen, Brain, AlertTriangle, PieChart, TrendingUp, Layers } from 'lucide-react';
+import { PageCover } from '../components/PageCover';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { db } from '../lib/db';
 import { SUBJECTS } from '../data/knowledgeBase';
+import { DifficultyPieChart } from '../components/charts/DifficultyPieChart';
+import { SubjectBarChart } from '../components/charts/SubjectBarChart';
+import { ChapterHeatBar } from '../components/charts/ChapterHeatBar';
+import { YearTrendLineChart } from '../components/charts/YearTrendLineChart';
 import type { PracticeRecord } from '../types';
 
 const DAYS = 7;
@@ -27,9 +32,13 @@ interface SubjectStat {
   correct: number;
 }
 
+type ChartTab = 'difficulty' | 'subject' | 'chapter' | 'year';
+
 export function StatsPage() {
   const [practiceRecords, setPracticeRecords] = useState<PracticeRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [chartTab, setChartTab] = useState<ChartTab>('difficulty');
+  const [selectedSubject, setSelectedSubject] = useState<string>(SUBJECTS[0]?.id ?? '');
 
   useEffect(() => {
     loadData();
@@ -76,16 +85,8 @@ export function StatsPage() {
   }).filter(s => s.total > 0);
 
   return (
-    <div className="max-w-4xl mx-auto p-6 space-y-6">
-      <div className="flex items-center gap-3 pb-1">
-        <div className="w-10 h-10 rounded-md flex items-center justify-center" style={{ backgroundColor: 'var(--color-primary)' }}>
-          <BarChart3 size={20} className="text-white" />
-        </div>
-        <div>
-          <h1 className="text-h3" style={{ color: 'var(--color-ink)' }}>学习统计</h1>
-          <p className="text-body-sm mt-0.5" style={{ color: 'var(--color-steel)' }}>追踪刷题数据，见证成长轨迹</p>
-        </div>
-      </div>
+    <div className="max-w-4xl mx-auto p-8 space-y-6">
+      <PageCover pageKey="stats" title="学习统计" subtitle="追踪刷题数据，见证成长轨迹" />
 
       {isLoading ? (
         <div className="flex items-center justify-center py-20">
@@ -188,6 +189,67 @@ export function StatsPage() {
               </div>
             )}
           </div>
+
+          {/* 图表分析区 */}
+          {practiceRecords.length > 0 && (
+            <div className="card-feature">
+              <div className="flex items-center gap-2 mb-4">
+                <Layers size={14} style={{ color: 'var(--color-primary)' }} />
+                <h3 className="text-body-sm-medium" style={{ color: 'var(--color-ink)' }}>数据图表分析</h3>
+              </div>
+
+              {/* Tab 切换 */}
+              <div className="flex gap-2 mb-4 flex-wrap">
+                {[
+                  { key: 'difficulty' as ChartTab, label: '难度分布', icon: PieChart },
+                  { key: 'subject' as ChartTab, label: '科目对比', icon: BarChart3 },
+                  { key: 'chapter' as ChartTab, label: '章节热力', icon: TrendingUp },
+                  { key: 'year' as ChartTab, label: '年份趋势', icon: TrendingUp },
+                ].map(tab => (
+                  <button
+                    key={tab.key}
+                    onClick={() => setChartTab(tab.key)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-caption transition-all"
+                    style={{
+                      backgroundColor: chartTab === tab.key ? 'var(--color-primary)' : 'var(--color-hairline-soft)',
+                      color: chartTab === tab.key ? 'white' : 'var(--color-steel)',
+                    }}
+                  >
+                    <tab.icon size={12} />
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* 科目选择器 (仅章节热力图需要) */}
+              {chartTab === 'chapter' && (
+                <div className="flex gap-2 mb-4 flex-wrap">
+                  {SUBJECTS.map(s => (
+                    <button
+                      key={s.id}
+                      onClick={() => setSelectedSubject(s.id)}
+                      className="px-3 py-1 rounded-full text-caption transition-all"
+                      style={{
+                        backgroundColor: selectedSubject === s.id ? 'var(--color-primary-tint)' : 'transparent',
+                        color: selectedSubject === s.id ? 'var(--color-primary)' : 'var(--color-steel)',
+                        border: `1px solid ${selectedSubject === s.id ? 'var(--color-primary)' : 'var(--color-hairline)'}`,
+                      }}
+                    >
+                      {s.name.replace('王道·', '')}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* 图表内容 */}
+              <div className="min-h-[220px]">
+                {chartTab === 'difficulty' && <DifficultyPieChart records={practiceRecords} />}
+                {chartTab === 'subject' && <SubjectBarChart records={practiceRecords} />}
+                {chartTab === 'chapter' && <ChapterHeatBar records={practiceRecords} subject={selectedSubject} />}
+                {chartTab === 'year' && <YearTrendLineChart />}
+              </div>
+            </div>
+          )}
         </>
       )}
     </div>

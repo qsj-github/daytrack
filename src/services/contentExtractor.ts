@@ -2,7 +2,8 @@
  * 内容提取服务
  * 功能：
  * 1. extractArticleContent - 从 URL 提取文章文本内容
- * 2. extractPDFContent - 从 PDF 文件提取文本内容
+ * 2. extractPDFContent - 从 PDF 文件提取文本内容（向后兼容，返回纯文本）
+ * 3. extractPDFContentStructured - 从 PDF 文件提取结构化内容（页码 + 题目边界）
  */
 
 type PdfTextItem = {
@@ -24,22 +25,133 @@ type ProxyWindow = Window & {
   };
 };
 
+/** PDF 结构化输出：按页组织 */
+export interface PdfPageContent {
+  page: number;
+  paragraphs: string[];
+}
+
+/** PDF 题目边界 */
+export interface QuestionBoundary {
+  index: number;
+  label: string;
+  startPage: number;
+  text: string;
+}
+
+/** extractPDFContent 返回值 */
+export interface StructuredPdfResult {
+  pages: PdfPageContent[];
+  questions: QuestionBoundary[];
+  fullText: string;
+}
+
 /** 判断字符串是否包含中文 */
 function hasChinese(text: string): boolean {
   return /[\u4e00-\u9fff]/.test(text);
 }
 
-/** 提取段落时跳过噪音的阈值：无中文且少于 3 个字 */
+/** 判断是否为噪音文本 */
 function isNoise(text: string): boolean {
   const trimmed = text.trim();
   if (!trimmed) return true;
-  if (trimmed.length < 3 && !hasChinese(trimmed)) return true;
+  if (trimmed.length < 2 && !hasChinese(trimmed)) return true;
   return false;
+}
+
+/** 智能拼接：中文无空格，英文空格分隔 */
+function smartJoin(strings: string[]): string {
+  if (strings.length === 0) return '';
+  if (strings.length === 1) return strings[0];
+
+  return strings.reduce((acc, s) => {
+    if (!s) return acc;
+    if (!acc) return s;
+    const lastChar = acc[acc.length - 1];
+    const firstChar = s[0];
+    const bothAscii = lastChar.charCodeAt(0) < 0x2000 && firstChar.charCodeAt(0) < 0x2000;
+    return acc + (bothAscii ? ' ' : '') + s;
+  });
+}
+
+/** 表格检测：根据 Y 坐标分行，X 坐标分列 */
+function detectTable(items: PdfTextItem[]): { headers: string[]; rows: string[][] } | null {
+  if (items.length < 3) return null;
+
+  const textItems = items.filter(item => !isNoise(item.str));
+  if (textItems.length < 3) return null;
+
+  // 按 Y 坐标分组（容差 5 单位）
+  const yBuckets: PdfTextItem[][] = [];
+  const sorted = [...textItems].sort((a, b) => (b.transform?.[5] ?? 0) - (a.transform?.[5] ?? 0));
+
+  let lastY = sorted[0]?.transform?.[5] ?? 0;
+  let currentBucket = [sorted[0]];
+
+  for (let i = 1; i < sorted.length; i++) {
+    const y = sorted[i].transform?.[5] ?? 0;
+    if (Math.abs(y - lastY) <= 5) {
+      currentBucket.push(sorted[i]);
+    } else {
+      yBuckets.push(currentBucket);
+      currentBucket = [sorted[i]];
+      lastY = y;
+    }
+  }
+  yBuckets.push(currentBucket);
+
+  if (yBuckets.length < 2) return null;
+
+  // 检查行数是否一致（表格特征）
+  const rowSizes = yBuckets.map(r => r.length);
+  const maxCols = Math.max(...rowSizes);
+  const minCols = Math.min(...rowSizes);
+
+  if (maxCols < 2) return null;
+  if (maxCols - minCols > 1 && maxCols > 3) return null;
+
+  // 提取单元格文本，按 X 坐标排序
+  const rows = yBuckets.map(row => {
+    return row
+      .sort((a, b) => (a.transform?.[4] ?? 0) - (b.transform?.[4] ?? 0))
+      .map(item => item.str.trim());
+  });
+
+  return {
+    headers: rows[0] || [],
+    rows: rows.slice(1),
+  };
+}
+
+/** 检测题目边界 */
+function detectQuestionBoundaries(pages: PdfPageContent[]): QuestionBoundary[] {
+  const questions: QuestionBoundary[] = [];
+  let globalIndex = 0;
+
+  // 匹配常见题号格式：1. 1、(1) 一、 第1题
+  const qPattern = /^\s*(\d{1,3})[.、）)]\s*|^\s*第\s*(\d{1,3})\s*题|^\s*([一二三四五六七八九十]+)[、.]\s*/;
+
+  for (const page of pages) {
+    for (const para of page.paragraphs) {
+      const match = para.match(qPattern);
+      if (match) {
+        const label = (match[1] || match[2] || match[3] || '').trim();
+        questions.push({
+          index: globalIndex++,
+          label,
+          startPage: page.page,
+          text: para,
+        });
+      }
+    }
+  }
+
+  return questions;
 }
 
 /**
  * 从 PDF.js 的 text items 重构为自然段落
- * 利用 hasEOL（换行）和 transform（垂直位置）判断段落边界
+ * 改进：中文智能拼接，更宽松的噪音过滤
  */
 function reconstructParagraphs(items: PdfTextItem[]): string[] {
   const paragraphs: string[] = [];
@@ -52,7 +164,7 @@ function reconstructParagraphs(items: PdfTextItem[]): string[] {
 
     if (isNoise(text)) {
       if (item.hasEOL && currentLines.length > 0) {
-        const line = currentLines.join(' ').trim();
+        const line = smartJoin(currentLines);
         if (line) paragraphs.push(line);
         currentLines = [];
       }
@@ -61,7 +173,7 @@ function reconstructParagraphs(items: PdfTextItem[]): string[] {
 
     // 垂直位置显著变化（超过 2 个单位）→ 新段落
     if (lastY !== null && Math.abs(y - lastY) > 2 && currentLines.length > 0) {
-      const line = currentLines.join(' ').trim();
+      const line = smartJoin(currentLines);
       if (line) paragraphs.push(line);
       currentLines = [];
     }
@@ -70,19 +182,68 @@ function reconstructParagraphs(items: PdfTextItem[]): string[] {
     lastY = y;
 
     if (item.hasEOL) {
-      const line = currentLines.join(' ').trim();
+      const line = smartJoin(currentLines);
       if (line) paragraphs.push(line);
       currentLines = [];
     }
   }
 
-  // 处理剩余的文本
   if (currentLines.length > 0) {
-    const line = currentLines.join(' ').trim();
+    const line = smartJoin(currentLines);
     if (line) paragraphs.push(line);
   }
 
   return paragraphs;
+}
+
+/**
+ * 从一页 PDF items 中提取段落 + 表格
+ */
+function extractPageContent(items: PdfTextItem[]): string[] {
+  const result: string[] = [];
+
+  // 尝试表格检测
+  const table = detectTable(items);
+  if (table && table.headers.length >= 2 && table.rows.length >= 1) {
+    // 表格前后可能有文本，分段处理
+    const textItems = items.filter(item => !isNoise(item.str));
+    const tableYMin = Math.min(...items.map(i => i.transform?.[5] ?? 0));
+    const tableYMax = Math.max(...items.map(i => i.transform?.[5] ?? 0));
+
+    const beforeText: PdfTextItem[] = [];
+    const afterText: PdfTextItem[] = [];
+    const inTable: PdfTextItem[] = [];
+
+    for (const item of textItems) {
+      const y = item.transform?.[5] ?? 0;
+      if (y > tableYMax + 5) beforeText.push(item);
+      else if (y < tableYMin - 5) afterText.push(item);
+      else inTable.push(item);
+    }
+
+    // 添加表格前的文本
+    if (beforeText.length > 0) {
+      const beforeParagraphs = reconstructParagraphs(beforeText);
+      result.push(...beforeParagraphs);
+    }
+
+    // 添加表格
+    const headerLine = table.headers.join(' | ');
+    const separatorLine = table.headers.map(() => '---').join(' | ');
+    const dataLines = table.rows.map(row => row.join(' | '));
+    result.push(`[表格]\n${headerLine}\n${separatorLine}\n${dataLines.join('\n')}`);
+
+    // 添加表格后的文本
+    if (afterText.length > 0) {
+      const afterParagraphs = reconstructParagraphs(afterText);
+      result.push(...afterParagraphs);
+    }
+  } else {
+    // 无表格，普通段落提取
+    result.push(...reconstructParagraphs(items));
+  }
+
+  return result;
 }
 
 /**
@@ -144,50 +305,51 @@ function extractTextFromHTML(html: string): string {
 }
 
 /**
- * 从 PDF 文件提取文本内容，保留段落结构
- * - 按页提取，添加分页标记
- * - 保留段落结构（非单纯空格拼接）
- * - 过滤页码、页眉页脚等噪音
+ * 从 PDF 文件提取结构化内容（带页码映射和题目边界识别）
  *
  * @param file PDF 文件对象
- * @returns 提取的结构化文本
+ * @returns 结构化提取结果：按页组织的段落 + 识别出的题目边界
+ */
+export async function extractPDFContentStructured(file: File): Promise<StructuredPdfResult> {
+  const pages: PdfPageContent[] = [];
+
+  const typedArray = await file.arrayBuffer().then(buf => new Uint8Array(buf));
+  const proxyWindow = window as unknown as ProxyWindow;
+
+  if (!proxyWindow.pdfjsLib) {
+    return {
+      pages: [{ page: 1, paragraphs: [`[PDF 文件] ${file.name} — PDF.js 未加载`] }],
+      questions: [],
+      fullText: `[PDF 文件] ${file.name}\nPDF.js 未加载，无法解析内容。`,
+    };
+  }
+
+  const pdf = await proxyWindow.pdfjsLib.getDocument(typedArray).promise;
+
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    const pageParagraphs = extractPageContent(content.items as PdfTextItem[]);
+
+    if (pageParagraphs.length > 0) {
+      pages.push({ page: i, paragraphs: pageParagraphs });
+    }
+  }
+
+  const questions = detectQuestionBoundaries(pages);
+
+  const fullText = pages
+    .map(p => `--- 第 ${p.page} 页 ---\n${p.paragraphs.join('\n\n')}`)
+    .join('\n\n');
+
+  return { pages, questions, fullText };
+}
+
+/**
+ * 从 PDF 文件提取纯文本（向后兼容）
+ * 内部调用 extractPDFContentStructured，返回拼接后的字符串
  */
 export async function extractPDFContent(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-
-    reader.onload = async () => {
-      try {
-        const typedArray = new Uint8Array(reader.result as ArrayBuffer);
-        const proxyWindow = window as unknown as ProxyWindow;
-
-        if (proxyWindow.pdfjsLib) {
-          const pdf = await proxyWindow.pdfjsLib.getDocument(typedArray).promise;
-          const allParagraphs: string[] = [];
-
-          for (let i = 1; i <= pdf.numPages; i++) {
-            const page = await pdf.getPage(i);
-            const content = await page.getTextContent();
-
-            // 用位置信息重构段落，并过滤噪音
-            const pageParagraphs = reconstructParagraphs(content.items as PdfTextItem[]);
-
-            if (pageParagraphs.length > 0) {
-              allParagraphs.push(`--- 第 ${i} 页 ---`);
-              allParagraphs.push(...pageParagraphs);
-            }
-          }
-
-          resolve(allParagraphs.join('\n\n'));
-        } else {
-          resolve(`[PDF 文件] ${file.name}\nPDF.js 未加载，无法解析内容。`);
-        }
-      } catch (err) {
-        reject(err);
-      }
-    };
-
-    reader.onerror = () => reject(new Error('读取文件失败'));
-    reader.readAsArrayBuffer(file);
-  });
+  const result = await extractPDFContentStructured(file);
+  return result.fullText;
 }

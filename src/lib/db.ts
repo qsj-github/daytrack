@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import { Task, JournalPage, Page, JournalPageContent, DocPageContent, TaskTag, StudyMaterial, LearningPath, XPRecord, UserProfile, AppSettings, User, EmbeddingCache, RagMessage, KnowledgeEntry, RagDailyQuota, PracticeRecord, KnowledgeProgress, ErrorGeneTag, WeaknessPlan, PracticeSession } from '../types';
+import { Task, JournalPage, Page, JournalPageContent, DocPageContent, TaskTag, StudyMaterial, LearningPath, XPRecord, UserProfile, AppSettings, User, EmbeddingCache, RagMessage, KnowledgeEntry, RagDailyQuota, PracticeRecord, KnowledgeProgress, ErrorGeneTag, WeaknessPlan, PracticeSession, AiExplanation, SubjectProgress, QuestionNote, FeatureLink, QuestionMark } from '../types';
 
 const db = new Dexie('DayTrackDB') as Dexie & {
   users: EntityTable<User, 'id'>;
@@ -23,6 +23,11 @@ const db = new Dexie('DayTrackDB') as Dexie & {
   errorGenes: EntityTable<ErrorGeneTag, 'id'>;
   weakPlans: EntityTable<WeaknessPlan, 'id'>;
   practiceSessions: EntityTable<PracticeSession, 'id'>;
+  aiExplanations: EntityTable<AiExplanation, 'id'>;
+  subjectProgress: EntityTable<SubjectProgress, 'id'>;
+  questionNotes: EntityTable<QuestionNote, 'id'>;
+  featureLinks: EntityTable<FeatureLink, 'id'>;
+  questionMarks: EntityTable<QuestionMark, 'id'>;
 };
 
 db.version(1).stores({
@@ -69,6 +74,26 @@ db.version(8).stores({
   errorGenes: 'id, recordId, category, knowledgePoint, createdAt',
   weakPlans: 'id, userId, subject, knowledgePoint, errorCategory, phase, nextReviewAt',
   practiceSessions: 'id, userId, subject, startedAt',
+});
+
+db.version(9).stores({
+  aiExplanations: 'id, questionId, createdAt',
+});
+
+db.version(10).stores({
+  subjectProgress: 'id, userId, subject',
+});
+
+db.version(11).stores({
+  questionNotes: 'id, questionId, userId, createdAt, updatedAt',
+});
+
+db.version(12).stores({
+  featureLinks: 'id, [sourceType+sourceId], targetPath, createdAt',
+});
+
+db.version(13).stores({
+  questionMarks: 'id, questionId, userId, type, subject, createdAt',
 });
 
 export { db };
