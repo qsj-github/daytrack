@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, BookOpen, TrendingUp,
   AlertTriangle, RotateCcw, BarChart3, Clock, Target, Timer, BookMarked, CheckCircle2,
-  Brain, Sparkles, List
+  Brain, Sparkles, List, Star, Flag, Lightbulb
 } from 'lucide-react';
 import { usePracticeStore } from '../store/usePracticeStore';
 import { useWrongNoteStore } from '../store/useWrongNoteStore';
@@ -19,6 +19,56 @@ function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+type QuestionTypeGroup = { key: string; label: string };
+
+const TYPE_GROUP_MAP: Record<string, QuestionTypeGroup> = {
+  'choice': { key: 'single', label: '单选题' },
+  'judgment': { key: 'single', label: '单选题' },
+  'multi-choice': { key: 'multi', label: '多选题' },
+  'fill-blank': { key: 'fill', label: '填空题' },
+  'short-answer': { key: 'essay', label: '简答题' },
+  'essay': { key: 'essay', label: '简答题' },
+  'math-problem': { key: 'essay', label: '简答题' },
+};
+
+const TYPE_LABEL: Record<string, string> = {
+  'single-choice': '单选题',
+  'multi-choice': '多选题',
+  'choice': '选择题',
+  'judgment': '判断题',
+  'fill-blank': '填空题',
+  'short-answer': '简答题',
+  'essay': '论述题',
+  'reading-comp': '阅读理解',
+  'math-problem': '计算题',
+};
+
+/** 章节短名：去掉"第X章"前缀和"- X 节"后缀，只保留核心标题 */
+function shortChapterName(ch: string): string {
+  // "第一章 操作系统概述 - 1 操作系统的基本概念" → "操作系统概述"
+  let name = ch.replace(/^第[一二三四五六七八九十\d]+章\s*/, '');
+  name = name.split(' - ')[0].trim();
+  return name || ch;
+}
+
+function groupQuestionsByType(questions: PracticeQuestion[]) {
+  const groups: { key: string; label: string; items: { question: PracticeQuestion; globalIndex: number }[] }[] = [];
+  const groupMap = new Map<string, { key: string; label: string; items: { question: PracticeQuestion; globalIndex: number }[] }>();
+
+  questions.forEach((q, idx) => {
+    const g = TYPE_GROUP_MAP[q.type] || { key: 'other', label: '其他' };
+    let group = groupMap.get(g.key);
+    if (!group) {
+      group = { key: g.key, label: g.label, items: [] };
+      groupMap.set(g.key, group);
+      groups.push(group);
+    }
+    group.items.push({ question: q, globalIndex: idx });
+  });
+
+  return groups;
 }
 
 export function PracticePage() {
@@ -276,43 +326,43 @@ export function PracticePage() {
           </div>
 
           {/* 选中科目的章节列表 */}
-          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm p-6">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="font-bold text-gray-900 flex items-center gap-2">
-                 <List size={18} className="text-gray-400" />
-                 {subjects.find(s => s.id === subject)?.name} - 章节目录
+          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm p-4">
+            <div className="flex justify-between items-center mb-3">
+              <h3 className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
+                 <List size={14} className="text-gray-400" />
+                 章节目录
+                 <span className="text-xs font-normal text-gray-400">{completedCount}/{totalChapters}</span>
               </h3>
-              <div className="flex items-center gap-3">
-                <span className="text-sm text-gray-500">{chapters.length} 个章节</span>
+              <div className="flex items-center gap-2">
                 {completedCount === totalChapters && totalChapters > 0 && currentRound === 'round1' && (
                   <button
                     onClick={() => progressStore.startRound2(subject)}
-                    className="px-3 py-1.5 rounded-md text-xs font-bold transition-colors bg-primary-50 text-primary-600 hover:bg-primary-100"
+                    className="px-2 py-1 rounded text-[11px] font-bold transition-colors bg-primary-50 text-primary-600 hover:bg-primary-100"
                   >
-                    🎯 开启二轮突破
+                    🎯 开启二轮
                   </button>
                 )}
               </div>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
               {chapters.map((ch, idx) => {
                 const completed = completedChapters.includes(ch);
                 const questionCount = chapterQuestionsCount(ch);
                 return (
                   <button
                     key={ch}
+                    title={ch}
                     onClick={() => store.startChapterPractice(subject, ch)}
-                    className={`flex items-center gap-3 p-3 rounded-xl border transition-all text-left group ${completed ? 'border-green-200 bg-green-50/30' : 'border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 dark:border-gray-800 dark:hover:bg-gray-800'}`}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all text-left group ${completed ? 'border-green-200 bg-green-50/30' : 'border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 dark:border-gray-800 dark:hover:bg-gray-800'}`}
                   >
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${completed ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-500 group-hover:bg-primary-100 group-hover:text-primary-600 dark:bg-gray-800'}`}>
-                      {completed ? <CheckCircle2 size={16} /> : <span className="text-xs font-bold">{idx + 1}</span>}
+                    <div className={`w-5 h-5 rounded flex items-center justify-center shrink-0 text-[10px] font-bold transition-colors ${completed ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-500 group-hover:bg-primary-100 group-hover:text-primary-600 dark:bg-gray-800'}`}>
+                      {completed ? <CheckCircle2 size={12} /> : idx + 1}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className={`text-sm truncate ${completed ? 'text-gray-600 dark:text-gray-400' : 'text-gray-900 dark:text-gray-100 font-medium group-hover:text-primary-700 dark:group-hover:text-primary-400'}`}>{ch}</h4>
-                      <p className="text-xs text-gray-400 mt-0.5">{questionCount} 题</p>
+                      <span className={`text-xs truncate block ${completed ? 'text-gray-500 dark:text-gray-400' : 'text-gray-800 dark:text-gray-200 font-medium group-hover:text-primary-700 dark:group-hover:text-primary-400'}`}>{shortChapterName(ch)}</span>
+                      <span className="text-[10px] text-gray-400">{questionCount}题</span>
                     </div>
-                    <ArrowRight size={14} className={`opacity-0 group-hover:opacity-100 transition-opacity ${completed ? 'text-green-500' : 'text-primary-500'}`} />
                   </button>
                 )
               })}
@@ -424,14 +474,25 @@ export function PracticePage() {
     const timeLeft = store.examTimeLimit * 60 - store.examElapsed;
     const timeUrgent = isExam && timeLeft < 300;
 
+    const typeLabel = TYPE_LABEL[q.type] || '选择题';
+    const answeredCount = Object.keys(store.results).length;
+    const unansweredCount = total - answeredCount;
+    const markedCount = store.markedQuestions.size;
+
+    const typeGroups = groupQuestionsByType(store.questions);
+    const isBookmarked = store.bookmarks.has(q.id);
+    const isMarked = store.markedQuestions.has(q.id);
+
     return (
-      <div className="max-w-2xl mx-auto p-6 space-y-4">
-        <div className="flex items-center justify-between mb-2">
+      <div className="flex flex-col" style={{ height: 'calc(100vh - 56px)' }}>
+        {/* 顶部栏 */}
+        <div className="flex items-center justify-between px-4 py-2 border-b" style={{ borderColor: 'var(--color-hairline)' }}>
           <div className="flex items-center gap-2">
-            <button onClick={() => store.reset()} className="p-1.5 rounded-md transition-colors" style={{ color: 'var(--color-steel)' }}>
+            <button onClick={() => store.reset()} className="p-1.5 rounded-md transition-colors hover:opacity-80" style={{ color: 'var(--color-steel)' }}>
               <ArrowLeft size={16} />
             </button>
-            <span className="text-body-sm-medium" style={{ color: 'var(--color-steel)' }}>{modeLabel}</span>
+            <span className="text-body-sm-medium" style={{ color: 'var(--color-ink)' }}>刷题中心</span>
+            <span className="text-caption px-2 py-0.5 rounded" style={{ backgroundColor: 'var(--color-surface)', color: 'var(--color-steel)' }}>{modeLabel}</span>
           </div>
           <div className="flex items-center gap-3">
             {isExam && (
@@ -464,53 +525,237 @@ export function PracticePage() {
                 <span className="text-caption-bold">{dueReviews.length}</span>
               </button>
             )}
-            <span className="text-caption" style={{ color: 'var(--color-steel)' }}>{current}/{total}</span>
+            {/* 设置按钮占位 */}
+            <button className="p-1.5 rounded-md transition-colors hover:opacity-80" style={{ color: 'var(--color-steel)' }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
           </div>
         </div>
 
-        <div className="w-full rounded-full h-1" style={{ backgroundColor: 'var(--color-hairline)' }}>
-          <div className="h-1 rounded-full transition-all"
-            style={{ width: `${(current / total) * 100}%`, backgroundColor: 'var(--color-primary)' }}
-          />
-        </div>
+        {/* 三栏主体 */}
+        <div className="flex-1 grid overflow-hidden" style={{ gridTemplateColumns: '220px 1fr 220px' }}>
+          {/* 左侧栏 — 题号导航 */}
+          <div className="border-r overflow-y-auto p-4" style={{ borderColor: 'var(--color-hairline)' }}>
+            <h3 className="text-caption-bold mb-3" style={{ color: 'var(--color-ink)' }}>题号导航</h3>
 
-        <PracticeCard
-          question={q}
-          onAnswer={handleSubmitAnswer}
-          isAnswered={isAnswered}
-          userAnswer={store.results[q.id]?.userAnswer}
-          aiExplanation={aiExplanation}
-          isExplanationLoading={isExplanationLoading}
-          onRequestExplanation={handleRequestExplanation}
-        />
+            {typeGroups.map((group) => {
+              const rangeStart = group.items[0].globalIndex + 1;
+              const rangeEnd = group.items[group.items.length - 1].globalIndex + 1;
+              return (
+                <div key={group.key} className="mb-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-caption-bold" style={{ color: 'var(--color-ink)' }}>{group.label}</span>
+                    <span className="text-micro" style={{ color: 'var(--color-steel)' }}>{rangeStart.toString().padStart(2, '0')}-{rangeEnd.toString().padStart(2, '0')}</span>
+                  </div>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {group.items.map(({ globalIndex }) => {
+                      const num = globalIndex + 1;
+                      const qId = store.questions[globalIndex].id;
+                      const isCurrent = globalIndex === store.currentIndex;
+                      const isAnsweredItem = !!store.results[qId];
+                      const isMarkedItem = store.markedQuestions.has(qId);
 
-        <div className="flex items-center justify-between">
-          <button onClick={handlePrev} disabled={store.currentIndex === 0} className="btn-secondary">
-            <ArrowLeft size={14} /> 上一题
-          </button>
-          {isExam ? (
-            <button
-              onClick={() => store.forceSubmit()}
-              className="btn-primary"
-              style={{ backgroundColor: 'var(--color-error)' }}
-            >
-              提前交卷
-            </button>
-          ) : isAnswered && (
-            store.currentIndex < total - 1 ? (
-              <button onClick={handleNext} className="btn-primary">
-                下一题 <ArrowRight size={14} />
-              </button>
-            ) : (
+                      let bg = 'var(--color-surface)';
+                      let fg = 'var(--color-ink)';
+                      let borderC = 'transparent';
+
+                      if (isCurrent) {
+                        bg = 'var(--color-primary)';
+                        fg = 'var(--color-on-dark)';
+                      } else if (isAnsweredItem) {
+                        bg = 'var(--card-tint-mint)';
+                        fg = 'var(--color-success)';
+                      } else if (isMarkedItem) {
+                        bg = 'var(--card-tint-yellow)';
+                        fg = 'var(--color-charcoal)';
+                      }
+
+                      return (
+                        <button
+                          key={globalIndex}
+                          onClick={() => store.goToQuestion(globalIndex)}
+                          className="w-full h-8 rounded flex items-center justify-center text-caption-bold transition-all hover:opacity-80"
+                          style={{ backgroundColor: bg, color: fg, border: isCurrent ? 'none' : `1px solid ${borderC}` }}
+                        >
+                          {num.toString().padStart(2, '0')}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* 图例 */}
+            <div className="mt-4 pt-3 border-t" style={{ borderColor: 'var(--color-hairline)' }}>
+              <div className="grid grid-cols-2 gap-y-1.5 text-micro" style={{ color: 'var(--color-steel)' }}>
+                <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm" style={{ backgroundColor: 'var(--color-surface)' }} /> 未答</span>
+                <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm" style={{ backgroundColor: 'var(--card-tint-mint)' }} /> 已答</span>
+                <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm" style={{ backgroundColor: 'var(--card-tint-yellow)' }} /> 标记</span>
+                <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm" style={{ backgroundColor: 'var(--color-primary)' }} /> 当前</span>
+              </div>
+            </div>
+          </div>
+
+          {/* 中间栏 — 题目区 */}
+          <div className="overflow-y-auto flex flex-col">
+            <div className="flex-1 p-6">
+              {/* 题目头信息 */}
+              <div className="flex items-center gap-2 mb-4">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-sm text-caption-bold" style={{ backgroundColor: 'var(--card-tint-lavender)', color: 'var(--color-primary)' }}>
+                  {typeLabel}
+                </span>
+                <span className="text-caption" style={{ color: 'var(--color-steel)' }}>
+                  第 {current.toString().padStart(2, '0')} 题 / 共 {total} 题
+                </span>
+                {q.difficulty && (
+                  <span className="ml-auto inline-flex items-center px-2 py-0.5 rounded-sm text-caption-bold"
+                    style={q.difficulty === 'easy' ? { backgroundColor: 'var(--card-tint-mint)', color: 'var(--color-success)' } : q.difficulty === 'medium' ? { backgroundColor: 'var(--card-tint-yellow)', color: 'var(--color-charcoal)' } : { backgroundColor: 'var(--card-tint-rose)', color: 'var(--color-error)' }}
+                  >
+                    {q.difficulty === 'easy' ? '简单' : q.difficulty === 'medium' ? '中等' : '困难'}
+                  </span>
+                )}
+              </div>
+
+              <PracticeCard
+                question={q}
+                onAnswer={handleSubmitAnswer}
+                isAnswered={isAnswered}
+                userAnswer={store.results[q.id]?.userAnswer}
+                aiExplanation={aiExplanation}
+                isExplanationLoading={isExplanationLoading}
+                onRequestExplanation={handleRequestExplanation}
+              />
+            </div>
+
+            {/* 底部操作栏 */}
+            <div className="border-t px-6 py-3 flex items-center justify-between" style={{ borderColor: 'var(--color-hairline)' }}>
               <button
-                onClick={() => store.finishPractice()}
-                className="btn-primary"
-                style={{ backgroundColor: 'var(--color-success)' }}
+                onClick={handlePrev}
+                disabled={store.currentIndex === 0}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80 disabled:opacity-30"
+                style={{ color: 'var(--color-ink)' }}
               >
-                查看结果
+                <ArrowLeft size={14} /> 上一题
               </button>
-            )
-          )}
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => store.toggleBookmark(q.id)}
+                  className="flex items-center gap-1 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
+                  style={{
+                    backgroundColor: isBookmarked ? 'var(--card-tint-yellow)' : 'transparent',
+                    color: isBookmarked ? 'var(--color-charcoal)' : 'var(--color-steel)',
+                  }}
+                >
+                  <Star size={14} fill={isBookmarked ? 'currentColor' : 'none'} /> 收藏
+                </button>
+                <button
+                  onClick={() => store.toggleMark(q.id)}
+                  className="flex items-center gap-1 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
+                  style={{
+                    backgroundColor: isMarked ? 'var(--card-tint-rose)' : 'transparent',
+                    color: isMarked ? 'var(--color-error)' : 'var(--color-steel)',
+                  }}
+                >
+                  <Flag size={14} fill={isMarked ? 'currentColor' : 'none'} /> 标记
+                </button>
+                {isAnswered && !isExam && (
+                  <button
+                    onClick={handleRequestExplanation}
+                    disabled={isExplanationLoading}
+                    className="flex items-center gap-1 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
+                    style={{
+                      backgroundColor: aiExplanation ? 'var(--card-tint-sky)' : 'transparent',
+                      color: aiExplanation ? 'var(--color-link-blue)' : 'var(--color-steel)',
+                    }}
+                  >
+                    <Lightbulb size={14} /> 解析
+                  </button>
+                )}
+              </div>
+
+              {isExam ? (
+                <button
+                  onClick={() => store.forceSubmit()}
+                  className="px-4 py-2 rounded-md text-caption-bold text-white transition-all hover:opacity-90"
+                  style={{ backgroundColor: 'var(--color-error)' }}
+                >
+                  提前交卷
+                </button>
+              ) : isAnswered ? (
+                store.currentIndex < total - 1 ? (
+                  <button onClick={handleNext} className="flex items-center gap-1.5 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80" style={{ color: 'var(--color-primary)' }}>
+                    下一题 <ArrowRight size={14} />
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => store.finishPractice()}
+                    className="px-4 py-2 rounded-md text-caption-bold text-white transition-all hover:opacity-90"
+                    style={{ backgroundColor: 'var(--color-success)' }}
+                  >
+                    查看结果
+                  </button>
+                )
+              ) : (
+                <button onClick={handleNext} disabled className="flex items-center gap-1.5 px-3 py-2 rounded-md text-caption-bold opacity-30" style={{ color: 'var(--color-ink)' }}>
+                  下一题 <ArrowRight size={14} />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* 右侧栏 — 统计面板 */}
+          <div className="border-l overflow-y-auto p-4 flex flex-col" style={{ borderColor: 'var(--color-hairline)' }}>
+            <h3 className="text-caption-bold mb-4" style={{ color: 'var(--color-ink)' }}>答题统计</h3>
+
+            <div className="space-y-3 mb-6">
+              <div className="flex items-center justify-between">
+                <span className="text-caption" style={{ color: 'var(--color-steel)' }}>已答</span>
+                <span className="text-body-sm-bold" style={{ color: 'var(--color-success)' }}>{answeredCount} 题</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-caption" style={{ color: 'var(--color-steel)' }}>未答</span>
+                <span className="text-body-sm-bold" style={{ color: 'var(--color-ink)' }}>{unansweredCount} 题</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-caption" style={{ color: 'var(--color-steel)' }}>标记</span>
+                <span className="text-body-sm-bold" style={{ color: 'var(--color-charcoal)' }}>{markedCount} 题</span>
+              </div>
+            </div>
+
+            {/* 结束练习按钮 */}
+            <button
+              onClick={() => store.finishPractice()}
+              className="w-full py-2.5 rounded-md text-caption-bold text-white transition-all hover:opacity-90 mb-6"
+              style={{ backgroundColor: 'var(--color-primary)' }}
+            >
+              结束练习
+            </button>
+
+            {/* 进度条 */}
+            <div className="mb-4">
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-caption" style={{ color: 'var(--color-steel)' }}>完成进度</span>
+                <span className="text-caption-bold" style={{ color: 'var(--color-ink)' }}>{Math.round((answeredCount / total) * 100)}%</span>
+              </div>
+              <div className="w-full rounded-full h-1.5" style={{ backgroundColor: 'var(--color-hairline)' }}>
+                <div className="h-1.5 rounded-full transition-all" style={{ width: `${(answeredCount / total) * 100}%`, backgroundColor: 'var(--color-primary)' }} />
+              </div>
+            </div>
+
+            {/* 知识点 */}
+            {q.chapter && (
+              <div className="mt-2">
+                <h4 className="text-caption-bold mb-2" style={{ color: 'var(--color-ink)' }}>本题知识点</h4>
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded text-micro" style={{ backgroundColor: 'var(--card-tint-lavender)', color: 'var(--color-primary)' }}>
+                    {q.chapter}
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     );
