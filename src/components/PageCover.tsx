@@ -25,10 +25,6 @@ const COVERS: Record<string, { image: string; gradient: string }> = {
     image: '/covers/stats.png',
     gradient: 'from-[#2a9d99]/20 to-[#0075de]/5',
   },
-  journal: {
-    image: '/covers/journal.png',
-    gradient: 'from-[#a4a097]/20 to-[#c8c4be]/10',
-  },
 };
 
 const EMOJIS: Record<string, string> = {
@@ -38,7 +34,6 @@ const EMOJIS: Record<string, string> = {
   tasks: '✅',
   materials: '📚',
   stats: '📊',
-  journal: '📔',
 };
 
 interface PageCoverProps {

@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
-import { BarChart2, CheckSquare, Notebook, Plus, Moon, Sun, GraduationCap, Settings, FileText, Search, X, Brain, Sparkles, type LucideIcon } from 'lucide-react';
+import { BarChart2, CheckSquare, Plus, Moon, Sun, GraduationCap, Settings, FileText, Search, X, Brain, Sparkles, type LucideIcon } from 'lucide-react';
 import { useThemeStore } from '../store/useThemeStore';
 import { usePageStore } from '../store/usePageStore';
 import { useTaskStore } from '../store/useTaskStore';
@@ -35,7 +35,6 @@ const navItems: { path: string; icon: LucideIcon; label: string }[] = [
   { path: '/tasks', icon: CheckSquare, label: '任务' },
   { path: '/materials', icon: GraduationCap, label: '资料库' },
   { path: '/stats', icon: BarChart2, label: '统计' },
-  { path: '/journal', icon: Notebook, label: '日志' },
 ];
 
 export function Sidebar() {
@@ -175,11 +174,7 @@ export function Sidebar() {
                 <div
                   key={page.id}
                   onClick={() => {
-                    if (page.type === 'journal') {
-                      navigate(`/journal/${page.date}`);
-                    } else {
-                      navigate(`/doc/${page.id}`);
-                    }
+                    navigate(`/doc/${page.id}`);
                   }}
                   className="flex items-center gap-2 px-3 py-1.5 rounded-md cursor-pointer transition-colors"
                   style={{ color: 'var(--color-charcoal)' }}
@@ -338,11 +333,7 @@ export function Sidebar() {
                         saveSearchToHistory(searchQuery);
                         setSearchHistory(getSearchHistory());
                       }
-                      if (page.type === 'journal') {
-                        navigate(`/journal/${page.date}`);
-                      } else {
-                        navigate(`/doc/${page.id}`);
-                      }
+                      navigate(`/doc/${page.id}`);
                       setShowSearch(false);
                       setSearchQuery('');
                     }}
@@ -361,7 +352,7 @@ export function Sidebar() {
                         {page.title}
                       </p>
                       <p className="text-micro" style={{ color: 'var(--color-steel)' }}>
-                        {page.type === 'journal' ? `日志 · ${page.date}` : '文档'}
+                        文档
                       </p>
                     </div>
                   </div>

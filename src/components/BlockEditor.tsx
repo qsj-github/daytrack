@@ -180,11 +180,7 @@ export function BlockEditor({ content, onChange, editable = true }: BlockEditorP
         const page = pages.find(p => p.title === pageTitle);
 
         if (page) {
-          if (page.type === 'journal' && page.date) {
-            navigate(`/journal/${page.date}`);
-          } else {
-            navigate(`/doc/${page.id}`);
-          }
+          navigate(`/doc/${page.id}`);
         }
       }
     };
@@ -246,7 +242,7 @@ export function BlockEditor({ content, onChange, editable = true }: BlockEditorP
                 <FileText size={14} className="text-gray-400 flex-shrink-0" />
                 <span className="truncate flex-1">{page.title}</span>
                 <span className="text-xs text-gray-400">
-                  {page.type === 'journal' ? page.date : '文档'}
+                  文档
                 </span>
               </button>
             ))

@@ -9,7 +9,6 @@ import { MaterialsPage } from './pages/MaterialsPage';
 import { MaterialDetailPage } from './pages/MaterialDetailPage';
 import { StatsPage } from './pages/StatsPage';
 import { TasksPage } from './pages/TasksPage';
-import { JournalPage } from './pages/JournalPage';
 import { DocPage } from './pages/DocPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { LoginPage } from './pages/LoginPage';
@@ -87,8 +86,6 @@ export default function App() {
           <Route path="material/:id" element={<MaterialDetailPage />} />
           <Route path="stats" element={<StatsPage />} />
           <Route path="tasks" element={<TasksPage />} />
-          <Route path="journal" element={<JournalPage />} />
-          <Route path="journal/:date" element={<JournalPage />} />
           <Route path="doc/:id" element={<DocPage />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="practice" element={<PracticePage />} />

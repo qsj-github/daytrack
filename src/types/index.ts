@@ -42,40 +42,25 @@ export interface Task {
 }
 
 // 页面类型
-export type PageType = 'journal' | 'doc';
+export type PageType = 'doc';
 
 // 页面接口（元数据）
 export interface Page {
   id: string;              // uuid
   title: string;           // 页面标题
-  type: PageType;          // 日志类型 / 文档类型
+  type: PageType;          // 页面类型
   parentId: string | null; // 父页面 ID，null 表示根页面（最多 2 层嵌套）
   taskId: string | null;   // 可选关联的任务 ID（仅 doc 类型）
-  date: string | null;     // 仅 journal 类型，格式 YYYY-MM-DD
+  date: string | null;     // 日期，格式 YYYY-MM-DD
   tags: string[];          // ← 新增：标签数组（存 tag id）
   createdAt: number;
   updatedAt: number;
-}
-
-// 日志页面内容接口
-export interface JournalPageContent {
-  id: string;        // 关联 pages.id
-  blocks: object[];  // BlockNote JSON
 }
 
 // 文档页面内容接口
 export interface DocPageContent {
   id: string;        // 关联 pages.id
   blocks: object[];  // BlockNote JSON
-}
-
-// 兼容旧接口（迁移期间保留）
-export interface JournalPage {
-  id: string;       // uuid
-  date: string;     // YYYY-MM-DD，唯一索引
-  blocks: object[]; // BlockNote JSON 格式
-  createdAt: number;
-  updatedAt: number;
 }
 
 // ==================== 学习资料系统 ====================
@@ -604,7 +589,7 @@ export interface QuestionNote {
 
 export interface FeatureLink {
   id: string;
-  sourceType: string;        // 来源类型，如 'journal' | 'doc' | 'question'
+  sourceType: string;        // 来源类型，如 'doc' | 'question'
   sourceId: string;          // 来源 ID
   targetPath: string;        // 目标路由路径
   targetLabel?: string;      // 显示标签

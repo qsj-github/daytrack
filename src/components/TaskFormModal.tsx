@@ -341,7 +341,7 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
                     >
                       <FileText size={14} style={{ color: 'var(--color-stone)' }} />
                       <span className="flex-1 truncate">{page.title}</span>
-                      <span className="text-caption" style={{ color: 'var(--color-steel)' }}>{page.type === 'journal' ? '日志' : '文档'}</span>
+                      <span className="text-caption" style={{ color: 'var(--color-steel)' }}>文档</span>
                     </Link>
                   ))}
                 </div>

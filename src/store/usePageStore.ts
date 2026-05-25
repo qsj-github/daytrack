@@ -1,21 +1,17 @@
 import { create } from 'zustand';
 import { db } from '../lib/db';
 import { withDbError } from '../utils/dbErrorToast';
-import { Page, PageType, JournalPage, JournalPageContent, DocPageContent } from '../types';
+import { Page, PageType, DocPageContent } from '../types';
 
 interface PageStore {
   pages: Page[];
   expandedIds: Set<string>;
   currentPageId: string | null;
 
-  // 新增：日志编辑器当前页面
-  currentJournalPage: JournalPage | null;
-
-  // 筛选（新增：标签 + 搜索）
   filter: {
-    type: 'all' | 'journal' | 'doc';
-    tags: string[];           // ← 新增：标签筛选
-    searchText: string;       // ← 新增：搜索文本
+    type: 'all' | 'doc';
+    tags: string[];
+    searchText: string;
   };
 
   // 页面操作
@@ -40,17 +36,12 @@ interface PageStore {
 
   // 计算属性：提取所有标签（去重 + 按频率排序）
   getAllTags: () => Array<{ id: string; count: number }>;
-
-  // ====== 日志编辑器（原 useJournalStore） ======
-  loadJournalPage: (date: string) => Promise<void>;
-  saveJournalPage: (date: string, blocks: object[]) => Promise<void>;
 }
 
 export const usePageStore = create<PageStore>((set, get) => ({
   pages: [],
   expandedIds: new Set(),
   currentPageId: null,
-  currentJournalPage: null,
   filter: {
     type: 'all',
     tags: [],
@@ -73,12 +64,7 @@ export const usePageStore = create<PageStore>((set, get) => ({
       updatedAt: now,
     });
 
-    // 创建对应的内容记录
-    if (page.type === 'journal') {
-      await db.journalPageContents.add({ id, blocks: [] });
-    } else {
-      await db.docPageContents.add({ id, blocks: [] });
-    }
+    await db.docPageContents.add({ id, blocks: [] });
 
     set(state => ({
       pages: [{ ...page, id, createdAt: now, updatedAt: now }, ...state.pages]
@@ -98,12 +84,7 @@ export const usePageStore = create<PageStore>((set, get) => ({
     const page = await db.pages.get(id);
     if (!page) return;
 
-    // 删除内容
-    if (page.type === 'journal') {
-      await db.journalPageContents.delete(id);
-    } else {
-      await db.docPageContents.delete(id);
-    }
+    await db.docPageContents.delete(id);
 
     // 删除页面元数据
     await db.pages.delete(id);
@@ -122,28 +103,12 @@ export const usePageStore = create<PageStore>((set, get) => ({
   }),
 
   loadPageContent: async (id) => {
-    const page = await db.pages.get(id);
-    if (!page) return [];
-
-    if (page.type === 'journal') {
-      const content = await db.journalPageContents.get(id);
-      return content?.blocks || [];
-    } else {
-      const content = await db.docPageContents.get(id);
-      return content?.blocks || [];
-    }
+    const content = await db.docPageContents.get(id);
+    return content?.blocks || [];
   },
 
   savePageContent: withDbError(async (id, blocks) => {
-    const page = await db.pages.get(id);
-    if (!page) return;
-
-    if (page.type === 'journal') {
-      await db.journalPageContents.update(id, { blocks });
-    } else {
-      await db.docPageContents.update(id, { blocks });
-    }
-
+    await db.docPageContents.update(id, { blocks });
     await db.pages.update(id, { updatedAt: Date.now() });
   }),
 
@@ -210,66 +175,6 @@ export const usePageStore = create<PageStore>((set, get) => ({
         return false;
       });
     });
-  },
-
-  // ====== 日志编辑器（原 useJournalStore） ======
-
-  loadJournalPage: async (date) => {
-    const page = await db.pages.where('date').equals(date).first() as Page | undefined;
-
-    if (page) {
-      const content = await db.journalPageContents.get(page.id);
-      set({
-        currentJournalPage: {
-          id: page.id,
-          date: page.date!,
-          blocks: content?.blocks || [],
-          createdAt: page.createdAt,
-          updatedAt: page.updatedAt,
-        }
-      });
-    } else {
-      const id = crypto.randomUUID();
-      const now = Date.now();
-      const newPage: Page = {
-        id,
-        title: date,
-        type: 'journal',
-        parentId: null,
-        taskId: null,
-        date,
-        tags: [],
-        createdAt: now,
-        updatedAt: now,
-      };
-
-      await db.pages.add(newPage);
-      await db.journalPageContents.add({ id, blocks: [] });
-
-      set({
-        currentJournalPage: {
-          id,
-          date,
-          blocks: [],
-          createdAt: now,
-          updatedAt: now,
-        }
-      });
-    }
-  },
-
-  saveJournalPage: async (date, blocks) => {
-    const page = await db.pages.where('date').equals(date).first() as Page | undefined;
-
-    if (page) {
-      await db.journalPageContents.update(page.id, { blocks });
-      await db.pages.update(page.id, { updatedAt: Date.now() });
-
-      set(state => state.currentJournalPage?.date === date
-        ? { currentJournalPage: { ...state.currentJournalPage!, blocks, updatedAt: Date.now() } }
-        : state
-      );
-    }
   },
 }));
 

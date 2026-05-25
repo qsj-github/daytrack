@@ -1,13 +1,11 @@
 import Dexie, { type EntityTable } from 'dexie';
-import { Task, JournalPage, Page, JournalPageContent, DocPageContent, TaskTag, StudyMaterial, LearningPath, XPRecord, UserProfile, AppSettings, User, EmbeddingCache, RagMessage, KnowledgeEntry, RagDailyQuota, PracticeRecord, KnowledgeProgress, ErrorGeneTag, WeaknessPlan, PracticeSession, AiExplanation, SubjectProgress, QuestionNote, FeatureLink, QuestionMark } from '../types';
+import { Task, Page, DocPageContent, TaskTag, StudyMaterial, LearningPath, XPRecord, UserProfile, AppSettings, User, EmbeddingCache, RagMessage, KnowledgeEntry, RagDailyQuota, PracticeRecord, KnowledgeProgress, ErrorGeneTag, WeaknessPlan, PracticeSession, AiExplanation, SubjectProgress, QuestionNote, FeatureLink, QuestionMark } from '../types';
 
 const db = new Dexie('DayTrackDB') as Dexie & {
   users: EntityTable<User, 'id'>;
   tasks: EntityTable<Task, 'id'>;
   tags: EntityTable<TaskTag, 'id'>;
-  journalPages: EntityTable<JournalPage, 'id'>;
   pages: EntityTable<Page, 'id'>;
-  journalPageContents: EntityTable<JournalPageContent, 'id'>;
   docPageContents: EntityTable<DocPageContent, 'id'>;
   materials: EntityTable<StudyMaterial, 'id'>;
   learningPaths: EntityTable<LearningPath, 'id'>;
@@ -32,7 +30,6 @@ const db = new Dexie('DayTrackDB') as Dexie & {
 
 db.version(1).stores({
   tasks: 'id, status, priority, dueDate, createdAt',
-  journalPages: 'id, date'
 });
 
 db.version(2).stores({
@@ -54,7 +51,6 @@ db.version(4).stores({
 });
 
 db.version(5).stores({
-  journalPageContents: 'id',
   docPageContents: 'id',
 });
 
