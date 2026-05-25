@@ -96,4 +96,10 @@ db.version(13).stores({
   questionMarks: 'id, questionId, userId, type, subject, createdAt',
 });
 
+db.version(14).stores({
+  tasks: 'id, status, priority, dueDate, createdAt, *tags, *linkedQuestionIds, *linkedWeaknessPlanIds, *linkedMaterialIds',
+  materials: 'id, type, status, difficulty, learningPathId, createdAt, *tags, *linkedQuestionIds',
+  weakPlans: 'id, userId, subject, knowledgePoint, errorCategory, phase, nextReviewAt, *linkedTaskIds',
+});
+
 export { db };

@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, Sparkles, CheckCircle, AlertTriangle, FileText, Save, Loader2, PenTool } from 'lucide-react';
+import { Sparkles, CheckCircle, AlertTriangle, FileText, Save, Loader2, PenTool } from 'lucide-react';
+import { PageCover } from '../components/PageCover';
 import { useWrongNoteStore } from '../store/useWrongNoteStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { usePageStore } from '../store/usePageStore';
@@ -100,16 +101,8 @@ export function WrongNoteSummaryPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto p-6 space-y-6">
-      <div className="flex items-center gap-3 mb-2">
-        <button onClick={() => navigate('/practice')} className="p-1.5 rounded-md transition-colors" style={{ color: 'var(--color-steel)' }}>
-          <ChevronLeft size={18} />
-        </button>
-        <div>
-          <h2 className="text-h3" style={{ color: 'var(--color-ink)' }}>错题基因分析</h2>
-          <p className="text-body-sm mt-0.5" style={{ color: 'var(--color-steel)' }}>AI 诊断知识漏洞 · 智能整理归纳</p>
-        </div>
-      </div>
+    <div className="max-w-4xl mx-auto p-8 space-y-6">
+      <PageCover pageKey="wrong-note" title="错题基因分析" subtitle="AI 诊断知识漏洞 · 智能整理归纳" />
 
       <div className="flex gap-0.5 p-0.5 rounded-md" style={{ backgroundColor: 'var(--color-surface)' }}>
         <button

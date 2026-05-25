@@ -28,11 +28,15 @@ export interface TaskTag {
 export interface Task {
   id: string;              // uuid
   title: string;           // 任务标题
+  content?: string;        // 笔记内容
   status: 'todo' | 'in-progress' | 'done';
   priority: 'low' | 'medium' | 'high';
   dueDate: string | null;     // YYYY-MM-DD 格式，可为空
   totalFocusTime: number;     // 累计专注时长，单位：秒
   tags: string[];             // ← 新增：标签数组（存 tag id）
+  linkedQuestionIds?: string[];      // 关联题目 ID
+  linkedWeaknessPlanIds?: string[];  // 关联补弱计划 ID
+  linkedMaterialIds?: string[];      // 关联资料 ID
   createdAt: number;          // timestamp
   updatedAt: number;           // timestamp
 }
@@ -94,6 +98,7 @@ export interface StudyMaterial {
   aiNoteId: string | null; // AI 笔记关联 pages.id
   summary: string;         // AI 摘要
   mermaidCode: string;     // AI 生成的 Mermaid 脑图代码
+  linkedQuestionIds?: string[];  // 关联题目 ID
   createdAt: number;
   updatedAt: number;
 }
@@ -156,6 +161,8 @@ export interface PracticeQuestion {
   nodeId?: string;
   difficulty: 'easy' | 'medium' | 'hard';
   year?: number;
+  pdfMaterialId?: string;  // 关联的 PDF 资料 ID
+  pdfPage?: number;        // PDF 中的页码
 }
 
 export interface PracticeRecord {
@@ -554,6 +561,9 @@ export interface WeaknessPlan {
   nextReviewAt: number;       // 下次复习时间
   masteredAt?: number;        // 掌握时间
 
+  // 关联
+  linkedTaskIds?: string[];  // 关联任务 ID
+
   // AI 生成的补弱方案
   learningMaterial?: string;  // 推荐学习的知识点内容
   practiceStrategy?: string;  // 练习策略建议
@@ -574,6 +584,31 @@ export interface PracticeSession {
   totalAnswered: number;
   totalCorrect: number;
   questionIds: string[];      // 已答题目 ID 列表
+}
+
+// ==================== 题目笔记 ====================
+
+export interface QuestionNote {
+  id: string;
+  questionId: string;
+  userId: string;
+  content: string;
+  knowledgePoint?: string;
+  pdfMaterialId?: string;
+  pdfPage?: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+// ==================== 功能关联链接 ====================
+
+export interface FeatureLink {
+  id: string;
+  sourceType: string;        // 来源类型，如 'journal' | 'doc' | 'question'
+  sourceId: string;          // 来源 ID
+  targetPath: string;        // 目标路由路径
+  targetLabel?: string;      // 显示标签
+  createdAt: number;
 }
 
 // ==================== 考研专属题型扩展 ====================

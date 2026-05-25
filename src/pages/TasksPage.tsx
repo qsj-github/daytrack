@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { PageCover } from '../components/PageCover';
 import { useTaskStore } from '../store/useTaskStore';
 import { TaskFormModal } from '../components/TaskFormModal';
 import { TaskBoard } from '../components/TaskBoard';
@@ -16,9 +17,10 @@ export function TasksPage() {
   }, [fetchTasks, fetchTags]);
 
   return (
-    <div className="max-w-6xl mx-auto p-10">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-h3" style={{ color: 'var(--color-ink)' }}>任务数据库</h1>
+    <div className="max-w-6xl mx-auto p-8 space-y-6">
+      <PageCover pageKey="tasks" title="任务数据库" subtitle="看板管理 · 标签筛选 · 进度追踪" />
+
+      <div className="flex items-center justify-end">
         <button
           onClick={() => { setEditingTask(null); setShowModal(true); }}
           className="btn-primary"
@@ -27,10 +29,8 @@ export function TasksPage() {
         </button>
       </div>
 
-      {/* 新增：标签筛选器 */}
       <TaskFilter />
 
-      {/* 任务看板 */}
       <TaskBoard onEdit={(task) => {
         setEditingTask(task);
         setShowModal(true);

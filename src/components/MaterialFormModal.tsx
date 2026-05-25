@@ -3,6 +3,7 @@ import { X, Link as LinkIcon, Upload, Tag as TagIcon } from 'lucide-react';
 import { useMaterialStore } from '../store/useMaterialStore';
 import { useTaskStore } from '../store/useTaskStore';
 import { type StudyMaterial, type MaterialType, type MaterialDifficulty } from '../types';
+import { QuestionLinker } from './QuestionLinker';
 
 interface MaterialFormModalProps {
   material: StudyMaterial | null;
@@ -31,6 +32,7 @@ export function MaterialFormModal({ material, learningPathId, onClose }: Materia
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>(material?.tags || []);
   const [newTagName, setNewTagName] = useState('');
   const [newTagColor, setNewTagColor] = useState('blue');
+  const [linkedQuestionIds, setLinkedQuestionIds] = useState<string[]>(material?.linkedQuestionIds || []);
   const [deleteConfirm, setDeleteConfirm] = useState(false);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -61,6 +63,18 @@ export function MaterialFormModal({ material, learningPathId, onClose }: Materia
 
     if (material) {
       await updateMaterial(material.id, base);
+
+      // 同步关联题目
+      for (const qId of linkedQuestionIds) {
+        if (!material.linkedQuestionIds?.includes(qId)) {
+          await useMaterialStore.getState().linkToQuestion(material.id, qId);
+        }
+      }
+      for (const qId of material.linkedQuestionIds || []) {
+        if (!linkedQuestionIds.includes(qId)) {
+          await useMaterialStore.getState().unlinkQuestion(material.id, qId);
+        }
+      }
     } else {
       let pdfData: Uint8Array | undefined;
       if (type === 'pdf' && pdfFile) {
@@ -275,6 +289,14 @@ export function MaterialFormModal({ material, learningPathId, onClose }: Materia
                 创建
               </button>
             </div>
+          </div>
+
+          <div className="space-y-2 pt-2" style={{ borderTop: '1px solid var(--color-hairline)' }}>
+            <QuestionLinker
+              linkedIds={linkedQuestionIds}
+              onLink={(id) => setLinkedQuestionIds([...linkedQuestionIds, id])}
+              onUnlink={(id) => setLinkedQuestionIds(linkedQuestionIds.filter(q => q !== id))}
+            />
           </div>
 
           <div className="flex items-center justify-between pt-4">

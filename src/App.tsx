@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Outlet, Navigate } from 'react-router-dom';
-import { Calendar, GraduationCap, LogOut, Shield } from 'lucide-react';
+import { Calendar, LogOut, Shield } from 'lucide-react';
 import { format } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
 import { Toaster } from 'react-hot-toast';
@@ -15,7 +15,8 @@ import { SettingsPage } from './pages/SettingsPage';
 import { LoginPage } from './pages/LoginPage';
 import { PracticePage } from './pages/PracticePage';
 import { WrongNoteSummaryPage } from './pages/WrongNoteSummaryPage';
-import { WeaknessPage } from './pages/WeaknessPage';
+
+import { KnowledgeGraphPage } from './pages/KnowledgeGraphPage';
 import { useAuthStore } from './store/useAuthStore';
 
 function MasterLayout() {
@@ -27,19 +28,10 @@ function MasterLayout() {
 
       <main className="flex-1 flex flex-col overflow-hidden" style={{ backgroundColor: 'var(--color-surface-soft)' }}>
         <header className="h-14 flex items-center justify-between px-8 z-10 flex-shrink-0" style={{ backgroundColor: 'var(--color-canvas)', borderBottom: '1px solid var(--color-hairline)' }}>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 rounded-md flex items-center justify-center" style={{ backgroundColor: 'var(--color-primary)' }}>
-                <GraduationCap size={16} className="text-white" />
-              </div>
-              <h1 className="text-body-sm-medium tracking-tight" style={{ color: 'var(--color-ink)' }}>DayTrack</h1>
-            </div>
-            <div className="w-px h-4" style={{ backgroundColor: 'var(--color-hairline)' }} />
-            <p className="text-caption flex items-center gap-1.5" style={{ color: 'var(--color-steel)' }}>
-              <Calendar size={12} />
-              {format(new Date(), 'yyyy年MM月dd日 EEEE', { locale: zhCN })}
-            </p>
-          </div>
+          <p className="text-body-sm flex items-center gap-1.5" style={{ color: 'var(--color-steel)' }}>
+            <Calendar size={13} />
+            {format(new Date(), 'yyyy年MM月dd日 EEEE', { locale: zhCN })}
+          </p>
 
           <div className="flex items-center gap-3">
             {currentUser?.role === 'admin' && (
@@ -102,7 +94,9 @@ export default function App() {
           <Route path="practice" element={<PracticePage />} />
           <Route path="wrong-notes" element={<Navigate to="/wrong-note-summary" replace />} />
           <Route path="wrong-note-summary" element={<WrongNoteSummaryPage />} />
-          <Route path="weakness" element={<WeaknessPage />} />
+          <Route path="weakness" element={<Navigate to="/wrong-note-summary" replace />} />
+          <Route path="knowledge" element={<KnowledgeGraphPage />} />
+          <Route path="knowledge/:subjectId" element={<KnowledgeGraphPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

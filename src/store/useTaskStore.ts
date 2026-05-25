@@ -31,6 +31,14 @@ interface TaskStore {
   deleteTag: (id: string) => Promise<void>;
   addTagToTask: (taskId: string, tagId: string) => Promise<void>;
   removeTagFromTask: (taskId: string, tagId: string) => Promise<void>;
+
+  // 关联方法
+  linkToQuestion: (taskId: string, questionId: string) => Promise<void>;
+  unlinkQuestion: (taskId: string, questionId: string) => Promise<void>;
+  linkToWeaknessPlan: (taskId: string, planId: string) => Promise<void>;
+  unlinkWeaknessPlan: (taskId: string, planId: string) => Promise<void>;
+  linkToMaterial: (taskId: string, materialId: string) => Promise<void>;
+  unlinkMaterial: (taskId: string, materialId: string) => Promise<void>;
 }
 
 export const useTaskStore = create<TaskStore>((set, get) => ({
@@ -130,6 +138,72 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
     await db.tasks.update(taskId, { tags: newTags, updatedAt: Date.now() });
     set(state => ({
       tasks: state.tasks.map(t => t.id === taskId ? { ...t, tags: newTags, updatedAt: Date.now() } : t),
+    }));
+  }),
+
+  linkToQuestion: withDbError(async (taskId: string, questionId: string) => {
+    const task = await db.tasks.get(taskId);
+    if (!task) return;
+    const ids = task.linkedQuestionIds || [];
+    if (ids.includes(questionId)) return;
+    const newIds = [...ids, questionId];
+    await db.tasks.update(taskId, { linkedQuestionIds: newIds, updatedAt: Date.now() });
+    set(state => ({
+      tasks: state.tasks.map(t => t.id === taskId ? { ...t, linkedQuestionIds: newIds, updatedAt: Date.now() } : t),
+    }));
+  }),
+
+  unlinkQuestion: withDbError(async (taskId: string, questionId: string) => {
+    const task = await db.tasks.get(taskId);
+    if (!task) return;
+    const newIds = (task.linkedQuestionIds || []).filter(id => id !== questionId);
+    await db.tasks.update(taskId, { linkedQuestionIds: newIds, updatedAt: Date.now() });
+    set(state => ({
+      tasks: state.tasks.map(t => t.id === taskId ? { ...t, linkedQuestionIds: newIds, updatedAt: Date.now() } : t),
+    }));
+  }),
+
+  linkToWeaknessPlan: withDbError(async (taskId: string, planId: string) => {
+    const task = await db.tasks.get(taskId);
+    if (!task) return;
+    const ids = task.linkedWeaknessPlanIds || [];
+    if (ids.includes(planId)) return;
+    const newIds = [...ids, planId];
+    await db.tasks.update(taskId, { linkedWeaknessPlanIds: newIds, updatedAt: Date.now() });
+    set(state => ({
+      tasks: state.tasks.map(t => t.id === taskId ? { ...t, linkedWeaknessPlanIds: newIds, updatedAt: Date.now() } : t),
+    }));
+  }),
+
+  unlinkWeaknessPlan: withDbError(async (taskId: string, planId: string) => {
+    const task = await db.tasks.get(taskId);
+    if (!task) return;
+    const newIds = (task.linkedWeaknessPlanIds || []).filter(id => id !== planId);
+    await db.tasks.update(taskId, { linkedWeaknessPlanIds: newIds, updatedAt: Date.now() });
+    set(state => ({
+      tasks: state.tasks.map(t => t.id === taskId ? { ...t, linkedWeaknessPlanIds: newIds, updatedAt: Date.now() } : t),
+    }));
+  }),
+
+  linkToMaterial: withDbError(async (taskId: string, materialId: string) => {
+    const task = await db.tasks.get(taskId);
+    if (!task) return;
+    const ids = task.linkedMaterialIds || [];
+    if (ids.includes(materialId)) return;
+    const newIds = [...ids, materialId];
+    await db.tasks.update(taskId, { linkedMaterialIds: newIds, updatedAt: Date.now() });
+    set(state => ({
+      tasks: state.tasks.map(t => t.id === taskId ? { ...t, linkedMaterialIds: newIds, updatedAt: Date.now() } : t),
+    }));
+  }),
+
+  unlinkMaterial: withDbError(async (taskId: string, materialId: string) => {
+    const task = await db.tasks.get(taskId);
+    if (!task) return;
+    const newIds = (task.linkedMaterialIds || []).filter(id => id !== materialId);
+    await db.tasks.update(taskId, { linkedMaterialIds: newIds, updatedAt: Date.now() });
+    set(state => ({
+      tasks: state.tasks.map(t => t.id === taskId ? { ...t, linkedMaterialIds: newIds, updatedAt: Date.now() } : t),
     }));
   }),
 }));

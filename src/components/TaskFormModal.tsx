@@ -4,6 +4,8 @@ import { usePageStore } from '../store/usePageStore';
 import { X, Trash2, FileText, Tag as TagIcon, Plus } from 'lucide-react';
 import { Task, Page } from '../types';
 import { Link, useNavigate } from 'react-router-dom';
+import { QuestionLinker } from './QuestionLinker';
+import { WeaknessLinker } from './WeaknessLinker';
 
 interface TaskFormModalProps {
   task: Task | null;
@@ -35,6 +37,8 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>(task?.tags || []);
   const [newTagName, setNewTagName] = useState('');
   const [newTagColor, setNewTagColor] = useState<string>('blue');
+  const [linkedQuestionIds, setLinkedQuestionIds] = useState<string[]>(task?.linkedQuestionIds || []);
+  const [linkedWeaknessPlanIds, setLinkedWeaknessPlanIds] = useState<string[]>(task?.linkedWeaknessPlanIds || []);
 
   useEffect(() => {
     fetchTags();
@@ -48,6 +52,8 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
       setPriority(task.priority);
       setDueDate(task.dueDate || '');
       setSelectedTagIds(task.tags || []);
+      setLinkedQuestionIds(task.linkedQuestionIds || []);
+      setLinkedWeaknessPlanIds(task.linkedWeaknessPlanIds || []);
     } else {
       setTitle('');
       setContent('');
@@ -55,6 +61,8 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
       setPriority('medium');
       setDueDate('');
       setSelectedTagIds([]);
+      setLinkedQuestionIds([]);
+      setLinkedWeaknessPlanIds([]);
     }
   }, [task]);
 
@@ -77,9 +85,33 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
           await removeTagFromTask(task.id, tagId);
         }
       }
+
+      // 同步关联题目
+      for (const qId of linkedQuestionIds) {
+        if (!task.linkedQuestionIds?.includes(qId)) {
+          await useTaskStore.getState().linkToQuestion(task.id, qId);
+        }
+      }
+      for (const qId of task.linkedQuestionIds || []) {
+        if (!linkedQuestionIds.includes(qId)) {
+          await useTaskStore.getState().unlinkQuestion(task.id, qId);
+        }
+      }
+
+      // 同步关联补弱计划
+      for (const pId of linkedWeaknessPlanIds) {
+        if (!task.linkedWeaknessPlanIds?.includes(pId)) {
+          await useTaskStore.getState().linkToWeaknessPlan(task.id, pId);
+        }
+      }
+      for (const pId of task.linkedWeaknessPlanIds || []) {
+        if (!linkedWeaknessPlanIds.includes(pId)) {
+          await useTaskStore.getState().unlinkWeaknessPlan(task.id, pId);
+        }
+      }
     } else {
       // 新建模式：创建任务（带上 tags 字段）
-      await addTask({ title, content: content || undefined, status, priority, dueDate: dueDate || null, tags: selectedTagIds });
+      await addTask({ title, content: content || undefined, status, priority, dueDate: dueDate || null, tags: selectedTagIds, linkedQuestionIds, linkedWeaknessPlanIds });
     }
 
     onClose();
@@ -273,6 +305,22 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
                 创建
               </button>
             </div>
+          </div>
+
+          <div className="space-y-2 pt-2" style={{ borderTop: '1px solid var(--color-hairline)' }}>
+            <QuestionLinker
+              linkedIds={linkedQuestionIds}
+              onLink={(id) => setLinkedQuestionIds([...linkedQuestionIds, id])}
+              onUnlink={(id) => setLinkedQuestionIds(linkedQuestionIds.filter(q => q !== id))}
+            />
+          </div>
+
+          <div className="space-y-2 pt-2" style={{ borderTop: '1px solid var(--color-hairline)' }}>
+            <WeaknessLinker
+              linkedIds={linkedWeaknessPlanIds}
+              onLink={(id) => setLinkedWeaknessPlanIds([...linkedWeaknessPlanIds, id])}
+              onUnlink={(id) => setLinkedWeaknessPlanIds(linkedWeaknessPlanIds.filter(p => p !== id))}
+            />
           </div>
 
           {task && (

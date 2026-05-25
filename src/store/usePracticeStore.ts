@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { db } from '../lib/db';
 import { useAuthStore } from './useAuthStore';
 import { api } from '../services/api';
-import { useWeaknessStore } from './useWeaknessStore';
+import { useWrongNoteStore } from './useWrongNoteStore';
 import { useStudyProgressStore } from './useStudyProgressStore';
 import { useQuestionMarkStore } from './useQuestionMarkStore';
 import type { PracticeQuestion, PracticeRecord } from '../types';
@@ -107,7 +107,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     await useQuestionMarkStore.getState().fetchAll();
     const bookmarkedIds = useQuestionMarkStore.getState().getMarkedIds('bookmark');
     const markedIds = useQuestionMarkStore.getState().getMarkedIds('marked');
-    await useWeaknessStore.getState().startSession(subject);
+    await useWrongNoteStore.getState().startSession(subject);
     set({
       mode: 'chapter',
       subject,
@@ -136,7 +136,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     await useQuestionMarkStore.getState().fetchAll();
     const bookmarkedIds = useQuestionMarkStore.getState().getMarkedIds('bookmark');
     const markedIds = useQuestionMarkStore.getState().getMarkedIds('marked');
-    await useWeaknessStore.getState().startSession(subject);
+    await useWrongNoteStore.getState().startSession(subject);
     const now = Date.now();
 
     timerInterval = setInterval(() => {
@@ -187,7 +187,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     await useQuestionMarkStore.getState().fetchAll();
     const bookmarkedIds = useQuestionMarkStore.getState().getMarkedIds('bookmark');
     const markedIds = useQuestionMarkStore.getState().getMarkedIds('marked');
-    await useWeaknessStore.getState().startSession(subject);
+    await useWrongNoteStore.getState().startSession(subject);
     set({
       mode: 'wrong-questions',
       subject,
@@ -203,7 +203,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
   },
 
   startWeakSpotPractice: async (subject) => {
-    const plans = useWeaknessStore.getState().getPlansBySubject(subject);
+    const plans = useWrongNoteStore.getState().getPlansBySubject(subject);
     if (plans.length === 0) return;
 
     const questions: PracticeQuestion[] = [];
@@ -225,7 +225,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     await useQuestionMarkStore.getState().fetchAll();
     const bookmarkedIds = useQuestionMarkStore.getState().getMarkedIds('bookmark');
     const markedIds = useQuestionMarkStore.getState().getMarkedIds('marked');
-    await useWeaknessStore.getState().startSession(subject);
+    await useWrongNoteStore.getState().startSession(subject);
     set({
       mode: 'weak-spot',
       subject,
@@ -247,7 +247,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     const isCorrect = userAnswer === question.answer;
     const result: PracticeResult = { question, userAnswer, isCorrect, answeredAt: Date.now() };
 
-    useWeaknessStore.getState().recordSessionAnswer(questionId, isCorrect);
+    useWrongNoteStore.getState().recordSessionAnswer(questionId, isCorrect);
 
     if (!isCorrect) {
       const record: PracticeRecord = {
@@ -257,7 +257,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
         answeredAt: Date.now(), reviewedCount: 0,
       };
       await db.practiceRecords.add(record);
-      useWeaknessStore.getState().processWrongAnswer(record);
+      useWrongNoteStore.getState().processWrongAnswer(record);
 
       const { token } = useAuthStore.getState();
       if (token) {
@@ -285,7 +285,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
 
   finishPractice: () => {
     const { mode, subject, chapter, results, questions } = get();
-    useWeaknessStore.getState().endSession();
+    useWrongNoteStore.getState().endSession();
 
     if (mode === 'chapter' && subject && chapter) {
       const answeredCount = Object.keys(results).length;
@@ -327,7 +327,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
   },
 
   reset: () => {
-    useWeaknessStore.getState().endSession();
+    useWrongNoteStore.getState().endSession();
     if (timerInterval) {
       clearInterval(timerInterval);
       timerInterval = null;

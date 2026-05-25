@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { db } from '../lib/db';
+import { useAuthStore } from './useAuthStore';
 import type { QuestionNote } from '../types';
 
 interface QuestionNoteState {
@@ -9,7 +10,9 @@ interface QuestionNoteState {
   deleteNote: (questionId: string) => Promise<void>;
 }
 
-let userId = 'main';
+function getUserId() {
+  return useAuthStore.getState().currentUser?.id || 'main';
+}
 
 export const useQuestionNoteStore = create<QuestionNoteState>((set, get) => ({
   notes: new Map(),
@@ -39,7 +42,7 @@ export const useQuestionNoteStore = create<QuestionNoteState>((set, get) => ({
       note = {
         id: crypto.randomUUID(),
         questionId,
-        userId,
+        userId: getUserId(),
         content,
         ...extra,
         createdAt: now,

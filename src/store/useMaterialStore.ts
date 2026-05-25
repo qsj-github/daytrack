@@ -29,6 +29,11 @@ interface MaterialState {
   getFilteredMaterials: () => StudyMaterial[];
   getPathMaterials: (pathId: string) => StudyMaterial[];
   getPathProgress: (pathId: string) => number;
+
+  // 关联方法
+  linkToQuestion: (materialId: string, questionId: string) => Promise<void>;
+  unlinkQuestion: (materialId: string, questionId: string) => Promise<void>;
+  getMaterialsByQuestion: (questionId: string) => StudyMaterial[];
 }
 
 export const useMaterialStore = create<MaterialState>((set, get) => ({
@@ -143,5 +148,27 @@ export const useMaterialStore = create<MaterialState>((set, get) => ({
     if (pathMaterials.length === 0) return 0;
     const completed = pathMaterials.filter(m => m.status === 'completed').length;
     return Math.round((completed / pathMaterials.length) * 100);
+  },
+
+  linkToQuestion: async (materialId, questionId) => {
+    const material = await db.materials.get(materialId);
+    if (!material) return;
+    const ids = material.linkedQuestionIds || [];
+    if (ids.includes(questionId)) return;
+    const newIds = [...ids, questionId];
+    await db.materials.update(materialId, { linkedQuestionIds: newIds, updatedAt: Date.now() });
+    await get().fetchMaterials();
+  },
+
+  unlinkQuestion: async (materialId, questionId) => {
+    const material = await db.materials.get(materialId);
+    if (!material) return;
+    const newIds = (material.linkedQuestionIds || []).filter(id => id !== questionId);
+    await db.materials.update(materialId, { linkedQuestionIds: newIds, updatedAt: Date.now() });
+    await get().fetchMaterials();
+  },
+
+  getMaterialsByQuestion: (questionId) => {
+    return get().materials.filter(m => m.linkedQuestionIds?.includes(questionId));
   },
 }));

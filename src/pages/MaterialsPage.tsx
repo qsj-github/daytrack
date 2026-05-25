@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { Plus, GraduationCap } from 'lucide-react';
+import { Plus, GraduationCap, FileText } from 'lucide-react';
+import { PageCover } from '../components/PageCover';
 import { useMaterialStore } from '../store/useMaterialStore';
 import { useTaskStore } from '../store/useTaskStore';
 import { MaterialCard } from '../components/MaterialCard';
@@ -15,6 +16,7 @@ export function MaterialsPage() {
   const navigate = useNavigate();
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingMaterial, setEditingMaterial] = useState<StudyMaterial | null>(null);
+  const [quickNote, setQuickNote] = useState(() => localStorage.getItem('daytrack_knowledge_quicknote') || '');
 
   useEffect(() => {
     fetchMaterials();
@@ -29,19 +31,20 @@ export function MaterialsPage() {
     }
   }, [searchParams, setSearchParams]);
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      localStorage.setItem('daytrack_knowledge_quicknote', quickNote);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [quickNote]);
+
   const filteredMaterials = getFilteredMaterials();
 
   return (
-    <div className="max-w-4xl mx-auto p-8">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className="text-h4" style={{ color: 'var(--color-ink)' }}>学习资料库</h2>
-          <p className="text-body-sm mt-1" style={{ color: 'var(--color-steel)' }}>
-            {activePathId
-              ? `路径: ${learningPaths.find(p => p.id === activePathId)?.title ?? ''}`
-              : `${filteredMaterials.length} 份资料`}
-          </p>
-        </div>
+    <div className="max-w-4xl mx-auto p-8 space-y-6">
+      <PageCover pageKey="materials" title="知识库" subtitle={activePathId ? `路径: ${learningPaths.find(p => p.id === activePathId)?.title ?? ''}` : `${filteredMaterials.length} 份资料`} />
+
+      <div className="flex items-center justify-end">
         <button
           onClick={() => setShowAddModal(true)}
           className="btn-primary"
@@ -49,6 +52,27 @@ export function MaterialsPage() {
           <Plus size={16} />
           添加资料
         </button>
+      </div>
+
+      {/* 快速笔记区 */}
+      <div className="card-base p-4">
+        <div className="flex items-center gap-2 mb-3">
+          <FileText size={14} style={{ color: 'var(--color-stone)' }} />
+          <span className="text-body-sm-medium" style={{ color: 'var(--color-ink)' }}>快速笔记</span>
+        </div>
+        <textarea
+          value={quickNote}
+          onChange={(e) => setQuickNote(e.target.value)}
+          placeholder="随时记录学习心得、知识点总结..."
+          rows={3}
+          className="w-full resize-y rounded-md p-3 text-body-sm focus:outline-none focus:ring-1"
+          style={{
+            backgroundColor: 'var(--color-canvas)',
+            border: '1px solid var(--color-hairline)',
+            color: 'var(--color-ink)',
+            minHeight: '60px',
+          }}
+        />
       </div>
 
       <div className="space-y-4">

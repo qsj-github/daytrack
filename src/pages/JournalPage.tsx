@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { format, addDays, subDays } from 'date-fns';
 import { ChevronLeft, ChevronRight, Calendar, Search, X, Tag, FileText } from 'lucide-react';
+import { PageCover } from '../components/PageCover';
 import { usePageStore } from '../store/usePageStore';
 import { useTaskStore } from '../store/useTaskStore';
 import { BlockEditor } from '../components/BlockEditor';
@@ -124,7 +125,9 @@ export function JournalPage() {
   const hasActiveFilters = filter.tags.length > 0 || filter.searchText.trim();
 
   return (
-    <div className="max-w-4xl mx-auto p-10 space-y-6">
+    <div className="max-w-4xl mx-auto p-8 space-y-6">
+      <PageCover pageKey="journal" title="学习日志" subtitle="记录每日学习心得与笔记" />
+
       {/* 日期导航 */}
       <div className="flex items-center justify-between">
         <button
