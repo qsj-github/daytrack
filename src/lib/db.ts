@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import { Task, Page, DocPageContent, TaskTag, StudyMaterial, LearningPath, XPRecord, UserProfile, AppSettings, User, EmbeddingCache, RagMessage, KnowledgeEntry, RagDailyQuota, PracticeRecord, KnowledgeProgress, ErrorGeneTag, WeaknessPlan, PracticeSession, AiExplanation, SubjectProgress, QuestionNote, FeatureLink, QuestionMark } from '../types';
+import { Task, Page, DocPageContent, TaskTag, StudyMaterial, LearningPath, AppSettings, User, KnowledgeEntry, PracticeRecord, KnowledgeProgress, ErrorGeneTag, WeaknessPlan, PracticeSession, AiExplanation, SubjectProgress, QuestionNote, FeatureLink, QuestionMark } from '../types';
 
 const db = new Dexie('DayTrackDB') as Dexie & {
   users: EntityTable<User, 'id'>;
@@ -9,12 +9,7 @@ const db = new Dexie('DayTrackDB') as Dexie & {
   docPageContents: EntityTable<DocPageContent, 'id'>;
   materials: EntityTable<StudyMaterial, 'id'>;
   learningPaths: EntityTable<LearningPath, 'id'>;
-  xpRecords: EntityTable<XPRecord, 'id'>;
-  userProfile: EntityTable<UserProfile, 'id'>;
   settings: EntityTable<AppSettings, 'id'>;
-  embeddingCache: EntityTable<EmbeddingCache, 'id'>;
-  ragMessages: EntityTable<RagMessage, 'id'>;
-  ragDailyQuota: EntityTable<RagDailyQuota, 'date'>;
   knowledgeEntries: EntityTable<KnowledgeEntry, 'id'>;
   practiceRecords: EntityTable<PracticeRecord, 'id'>;
   knowledgeProgress: EntityTable<KnowledgeProgress, 'id'>;

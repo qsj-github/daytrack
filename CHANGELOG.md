@@ -1,5 +1,29 @@
 # Changelog
 
+## [Unreleased] — 2026-05-30
+
+### 新增
+
+| 功能 | 文件 | 说明 |
+|------|------|------|
+| 知识图谱组件 | `src/components/KnowledgeGraph.tsx` | 基于 @antv/g6 v5 的交互式知识图谱，force 布局 + 防重叠；数据驱动节点颜色（proficiency <50 红 / >=50 绿）；边类型区分（DEPENDS 灰色实线 / CROSS_SUBJECT 蓝色虚线带箭头）；蚂蚁线流动动画（rAF + lineDashOffset）；hover/selected 状态样式；React 侧边栏联动（熟练度/进度条/复习任务/专项练习按钮）；侧边栏平滑过渡动画；resize 自适应 + Strict Mode 安全清理 |
+| 侧边栏知识图谱入口 | `src/components/Sidebar.tsx` | 新增 `/knowledge` 路由，Network 图标 |
+| 错题本一键导入知识库 | `src/pages/WrongNoteSummaryPage.tsx` | AI 总结结果可一键保存为笔记 + 创建资料库条目，关联 `aiNoteId` |
+
+### 优化
+
+| 文件 | 变更 |
+|------|------|
+| `src/components/WrongRecordCard.tsx` | 题目从 ID 改为实际文本（`getQuestionById`）；错误答案删除线样式；正确答案浅绿背景高亮；字体加粗 |
+| `src/pages/WrongNoteSummaryPage.tsx` | 题目文本加粗；答案样式与 WrongRecordCard 统一（删除线 + 背景高亮） |
+| `src/pages/PracticePage.tsx` | 页面 padding p-6→p-8；章节网格 gap-2→gap-3，按钮 padding 增加；题号网格 gap-1.5→gap-2，按钮高度 h-8→h-9 |
+
+### 依赖
+
+- 新增 `@antv/g6@^5.1.1`
+
+---
+
 ## 2026-05-23 — 刷题首页 Bento Dashboard 重设计
 
 ### 新增组件

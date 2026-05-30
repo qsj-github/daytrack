@@ -194,7 +194,7 @@ export function PracticePage() {
       : null;
 
     return (
-      <div className="max-w-6xl mx-auto p-6 space-y-8">
+      <div className="max-w-6xl mx-auto p-8 space-y-8">
         {/* Banner 与概览区域 */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* 左侧：欢迎与插图占位 */}
@@ -345,7 +345,7 @@ export function PracticePage() {
               </div>
             </div>
             
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
               {chapters.map((ch, idx) => {
                 const completed = completedChapters.includes(ch);
                 const questionCount = chapterQuestionsCount(ch);
@@ -354,7 +354,7 @@ export function PracticePage() {
                     key={ch}
                     title={ch}
                     onClick={() => store.startChapterPractice(subject, ch)}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all text-left group ${completed ? 'border-green-200 bg-green-50/30' : 'border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 dark:border-gray-800 dark:hover:bg-gray-800'}`}
+                    className={`flex items-center gap-3 px-4 py-3 rounded-lg border transition-all text-left group ${completed ? 'border-green-200 bg-green-50/30' : 'border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 dark:border-gray-800 dark:hover:bg-gray-800'}`}
                   >
                     <div className={`w-5 h-5 rounded flex items-center justify-center shrink-0 text-[10px] font-bold transition-colors ${completed ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-500 group-hover:bg-primary-100 group-hover:text-primary-600 dark:bg-gray-800'}`}>
                       {completed ? <CheckCircle2 size={12} /> : idx + 1}
@@ -547,7 +547,7 @@ export function PracticePage() {
                     <span className="text-caption-bold" style={{ color: 'var(--color-ink)' }}>{group.label}</span>
                     <span className="text-micro" style={{ color: 'var(--color-steel)' }}>{rangeStart.toString().padStart(2, '0')}-{rangeEnd.toString().padStart(2, '0')}</span>
                   </div>
-                  <div className="grid grid-cols-4 gap-1.5">
+                  <div className="grid grid-cols-4 gap-2">
                     {group.items.map(({ globalIndex }) => {
                       const num = globalIndex + 1;
                       const qId = store.questions[globalIndex].id;
@@ -574,7 +574,7 @@ export function PracticePage() {
                         <button
                           key={globalIndex}
                           onClick={() => store.goToQuestion(globalIndex)}
-                          className="w-full h-8 rounded flex items-center justify-center text-caption-bold transition-all hover:opacity-80"
+                          className="w-full h-9 rounded flex items-center justify-center text-caption-bold transition-all hover:opacity-80"
                           style={{ backgroundColor: bg, color: fg, border: isCurrent ? 'none' : `1px solid ${borderC}` }}
                         >
                           {num.toString().padStart(2, '0')}

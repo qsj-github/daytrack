@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
-import { BarChart2, CheckSquare, Plus, Moon, Sun, GraduationCap, Settings, FileText, Search, X, Brain, Sparkles, type LucideIcon } from 'lucide-react';
+import { BarChart2, CheckSquare, Plus, Moon, Sun, GraduationCap, Settings, FileText, Search, X, Brain, Sparkles, Network, type LucideIcon } from 'lucide-react';
 import { useThemeStore } from '../store/useThemeStore';
 import { usePageStore } from '../store/usePageStore';
 import { useTaskStore } from '../store/useTaskStore';
@@ -32,6 +32,7 @@ function clearSearchHistory() {
 const navItems: { path: string; icon: LucideIcon; label: string }[] = [
   { path: '/practice', icon: Brain, label: '题库' },
   { path: '/wrong-note-summary', icon: Sparkles, label: '错题本' },
+  { path: '/knowledge', icon: Network, label: '知识图谱' },
   { path: '/tasks', icon: CheckSquare, label: '任务' },
   { path: '/materials', icon: GraduationCap, label: '资料库' },
   { path: '/stats', icon: BarChart2, label: '统计' },

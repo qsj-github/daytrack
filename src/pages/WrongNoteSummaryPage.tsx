@@ -1,10 +1,11 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, CheckCircle, AlertTriangle, FileText, Save, Loader2, PenTool } from 'lucide-react';
+import { Sparkles, CheckCircle, AlertTriangle, FileText, Save, Loader2, PenTool, Download } from 'lucide-react';
 import { PageCover } from '../components/PageCover';
 import { useWrongNoteStore } from '../store/useWrongNoteStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { usePageStore } from '../store/usePageStore';
+import { useMaterialStore } from '../store/useMaterialStore';
 import { SUBJECTS } from '../data/knowledgeBase';
 import { getQuestionById } from '../data/questions';
 import { summarizeWrongNotes, type WrongNoteInput } from '../services/ai';
@@ -16,6 +17,7 @@ export function WrongNoteSummaryPage() {
   const { records, isLoading, fetchRecords } = useWrongNoteStore();
   const { settings, fetchSettings } = useSettingsStore();
   const { addPage, savePageContent } = usePageStore();
+  const { addMaterial } = useMaterialStore();
 
   const [filterSubject, setFilterSubject] = useState('');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -98,6 +100,35 @@ export function WrongNoteSummaryPage() {
     await savePageContent(id, generatedBlocks);
     toast.success('已保存为笔记');
     navigate(`/doc/${id}`);
+  };
+
+  const handleSaveToMaterials = async () => {
+    if (!generatedBlocks) return;
+    // 先创建笔记页面
+    const pageId = await addPage({
+      title: generatedTitle,
+      type: 'doc',
+      parentId: null,
+      taskId: null,
+      date: null,
+      tags: [],
+    });
+    await savePageContent(pageId, generatedBlocks);
+    // 再创建资料库条目，关联笔记
+    const materialId = await addMaterial({
+      title: generatedTitle,
+      type: 'article',
+      url: null,
+      tags: ['错题总结'],
+      difficulty: 'intermediate',
+      learningPathId: null,
+      order: 0,
+    });
+    // 更新 material 的 aiNoteId 指向笔记页面
+    const { updateMaterial } = useMaterialStore.getState();
+    await updateMaterial(materialId, { aiNoteId: pageId });
+    toast.success('已导入知识库');
+    navigate(`/material/${materialId}`);
   };
 
   return (
@@ -224,15 +255,23 @@ export function WrongNoteSummaryPage() {
                       <AlertTriangle size={12} style={{ color: 'var(--color-error)' }} />
                       <span className="text-caption" style={{ color: 'var(--color-steel)' }}>{record.sourceLabel || record.subject}</span>
                     </div>
-                    <p className="text-body-sm truncate" style={{ color: 'var(--color-charcoal)' }}>
+                    <p className="text-body-md font-semibold truncate" style={{ color: 'var(--color-ink)' }}>
                       {(() => {
                         const q = getQuestionById(record.questionId);
                         return q?.question || `题目 ID: ${record.questionId}`;
                       })()}
                     </p>
-                    <div className="flex items-center gap-3 mt-1">
-                      <span className="text-caption" style={{ color: 'var(--color-steel)' }}>你的: <span style={{ color: 'var(--color-error)' }}>{record.userAnswer}</span></span>
-                      <span className="text-caption" style={{ color: 'var(--color-steel)' }}>正确: <span style={{ color: 'var(--color-success)' }}>{record.correctAnswer}</span></span>
+                    <div className="flex items-center gap-4 mt-1">
+                      <span className="text-caption" style={{ color: 'var(--color-steel)' }}>你的:{' '}
+                        <span style={{ color: 'var(--color-error)', textDecoration: 'line-through', textDecorationColor: 'var(--color-error)', fontWeight: 600 }}>
+                          {record.userAnswer}
+                        </span>
+                      </span>
+                      <span className="text-caption" style={{ color: 'var(--color-steel)' }}>正确:{' '}
+                        <span className="px-1 rounded" style={{ color: 'var(--color-success)', backgroundColor: 'var(--card-tint-mint)', fontWeight: 600 }}>
+                          {record.correctAnswer}
+                        </span>
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -247,13 +286,23 @@ export function WrongNoteSummaryPage() {
                   <FileText size={16} style={{ color: 'var(--color-primary)' }} />
                   <h3 className="text-body-md-medium" style={{ color: 'var(--color-ink)' }}>{generatedTitle}</h3>
                 </div>
-                <button
-                  onClick={handleSave}
-                  className="btn-primary"
-                >
-                  <Save size={14} />
-                  保存为笔记
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    onClick={handleSave}
+                    className="btn-primary"
+                  >
+                    <Save size={14} />
+                    保存为笔记
+                  </button>
+                  <button
+                    onClick={handleSaveToMaterials}
+                    className="btn-primary"
+                    style={{ backgroundColor: 'var(--color-success)' }}
+                  >
+                    <Download size={14} />
+                    一键导入知识库
+                  </button>
+                </div>
               </div>
               <div className="space-y-2">
                 {generatedBlocks.map((block, i) => {

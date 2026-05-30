@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { ChevronDown, ChevronUp, CheckCircle, XCircle, RotateCcw } from 'lucide-react';
 import type { PracticeRecord } from '../types';
 import { ErrorGeneBadge } from './ErrorGeneBadge';
 import { useWrongNoteStore } from '../store/useWrongNoteStore';
+import { getQuestionById } from '../data/questions';
 
 interface WrongRecordCardProps {
   record: PracticeRecord;
@@ -16,6 +17,11 @@ export function WrongRecordCard({ record, genes, onReview }: WrongRecordCardProp
 
   const dueDate = record.nextReviewAt ? new Date(record.nextReviewAt) : null;
   const isDue = dueDate ? dueDate.getTime() <= Date.now() : true;
+
+  const questionText = useMemo(() => {
+    const q = getQuestionById(record.questionId);
+    return q?.question || `题目 ID: ${record.questionId}`;
+  }, [record.questionId]);
 
   return (
     <div className="card-base" style={{ padding: '14px 16px' }}>
@@ -40,16 +46,27 @@ export function WrongRecordCard({ record, genes, onReview }: WrongRecordCardProp
             )}
           </div>
 
-          <p className="text-body-sm-medium truncate" style={{ color: 'var(--color-ink)' }}>
-            题目 ID: {record.questionId}
+          <p className="text-body-md font-semibold truncate" style={{ color: 'var(--color-ink)' }}>
+            {questionText}
           </p>
 
-          <div className="flex items-center gap-3 mt-1.5">
+          <div className="flex items-center gap-4 mt-2">
             <span className="text-caption" style={{ color: 'var(--color-steel)' }}>
-              你的答案: <span style={{ color: 'var(--color-error)' }}>{record.userAnswer}</span>
+              你的答案:{' '}
+              <span
+                style={{ color: 'var(--color-error)', textDecoration: 'line-through', textDecorationColor: 'var(--color-error)', fontWeight: 600 }}
+              >
+                {record.userAnswer}
+              </span>
             </span>
             <span className="text-caption" style={{ color: 'var(--color-steel)' }}>
-              正确答案: <span style={{ color: 'var(--color-success)' }}>{record.correctAnswer}</span>
+              正确答案:{' '}
+              <span
+                className="px-1 rounded"
+                style={{ color: 'var(--color-success)', backgroundColor: 'var(--card-tint-mint)', fontWeight: 600 }}
+              >
+                {record.correctAnswer}
+              </span>
             </span>
           </div>
 

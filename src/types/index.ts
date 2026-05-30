@@ -97,27 +97,6 @@ export interface LearningPath {
   updatedAt: number;
 }
 
-// ==================== 经验值系统 ====================
-
-export type XPSource = 'study-time' | 'ai-summary' | 'ai-practice' | 'path-complete' | 'streak-bonus' | 'daily-bonus';
-
-export interface XPRecord {
-  id?: number;  
-  source: XPSource;
-  amount: number;
-  earnedAt: number;
-  description: string;
-}
-
-export interface UserProfile {
-  id: string;              // 固定为 'main'
-  totalXP: number;
-  currentLevel: number;
-  streakDays: number;
-  lastStudyDate: string;   // YYYY-MM-DD
-  membership: 'free' | 'pro';  // 会员等级
-}
-
 // ==================== 练习题系统 ====================
 
 export type QuestionType = 'choice' | 'multi-choice' | 'fill-blank' | 'short-answer' | 'judgment' | 'essay' | 'reading-comp' | 'math-problem';
@@ -180,13 +159,6 @@ export interface QuestionMark {
   createdAt: number;
 }
 
-export interface PracticeSet {
-  id: string;
-  materialId: string;
-  questions: PracticeQuestion[];
-  createdAt: number;
-}
-
 export interface SubjectConfig {
   id: string;
   name: string;
@@ -238,11 +210,6 @@ export interface AppSettings {
   aiModel?: string;
   corsProxyUrl?: string;   // CORS 代理地址
   useCorsProxy?: boolean;  // 是否强制使用 CORS 代理
-  siliconFlowApiKey?: string;  // 硅基流动 BGE-M3 Embedding API Key（免费额度 2000次/天）
-  deepseekApiKey?: string;     // DeepSeek Chat API Key（性价比最高的中文 LLM）
-  embeddingApiUrl?: string;    // 自定义 Embedding API 地址
-  embeddingApiKey?: string;    // 自定义 Embedding API Key
-  embeddingModel?: string;     // 自定义 Embedding 模型名
 }
 
 // ==================== AI 错题分析 ====================
@@ -296,75 +263,6 @@ export interface AiExplanation {
   createdAt: number;
 }
 
-// ==================== 页面模板 ====================
-export interface PageTemplate {
-  id: string;
-  name: string;
-  description: string;
-  blocks: object[];
-}
-
-// 预设模板
-export const PAGE_TEMPLATES: PageTemplate[] = [
-  {
-    id: 'note',
-    name: '笔记',
-    description: '从空白开始记录',
-    blocks: [],
-  },
-  {
-    id: 'note-with-structure',
-    name: '结构化笔记',
-    description: '带基础结构的笔记模板',
-    blocks: [
-      { type: 'heading', props: { level: 1 }, content: [{ type: 'text', text: '笔记标题', styles: {} }] },
-      { type: 'paragraph', content: [{ type: 'text', text: '日期：', styles: {} }] },
-      { type: 'heading', props: { level: 2 }, content: [{ type: 'text', text: '要点', styles: {} }] },
-      { type: 'bulletListItem', content: [{ type: 'text', text: '要点 1', styles: {} }] },
-      { type: 'heading', props: { level: 2 }, content: [{ type: 'text', text: '内容', styles: {} }] },
-      { type: 'paragraph', content: [{ type: 'text', text: '', styles: {} }] },
-      { type: 'heading', props: { level: 2 }, content: [{ type: 'text', text: '总结', styles: {} }] },
-      { type: 'paragraph', content: [{ type: 'text', text: '', styles: {} }] },
-    ],
-  },
-];
-
-// ==================== RAG 知识库系统 ====================
-
-/**
- * 嵌入向量缓存
- * 存 AI API 生成的文本向量，用于语义检索
- * id 格式: "material:{id}" | "knowledge:{id}"
- */
-export interface EmbeddingCache {
-  id: string;
-  sourceType: 'material' | 'knowledge' | 'question';
-  sourceId: string;
-  title: string;
-  content: string;
-  embedding: number[];
-  createdAt: number;
-  updatedAt: number;
-}
-
-/** RAG 对话消息 */
-export interface RagMessage {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  sources: RagSource[];
-  createdAt: number;
-}
-
-/** 引用来源，标记 AI 回答引用了哪些知识库条目 */
-export interface RagSource {
-  sourceType: EmbeddingCache['sourceType'];
-  sourceId: string;
-  title: string;
-  relevance: number;
-  excerpt: string;
-}
-
 /** 考研知识库条目 */
 export interface KnowledgeEntry {
   id: string;
@@ -378,12 +276,6 @@ export interface KnowledgeEntry {
   tags: string[];
   hasQuestions: boolean;
   relatedEntries: string[];
-}
-
-/** 每日 RAG 使用配额 */
-export interface RagDailyQuota {
-  date: string;
-  usedCount: number;
 }
 
 // ==================== 错误基因标签体系 ====================
