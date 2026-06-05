@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
-import { PageCover } from '../components/PageCover';
-import { useTaskStore } from '../store/useTaskStore';
-import { TaskFormModal } from '../components/TaskFormModal';
-import { TaskBoard } from '../components/TaskBoard';
-import { Task } from '../types';
-import { TaskFilter } from '../components/TaskFilter';
+import { PageCover } from '@/components/PageCover';
+import { useTaskStore } from '@/store/useTaskStore';
+import { TaskFormModal } from '@/components/TaskFormModal';
+import { TaskBoard } from '@/components/TaskBoard';
+import { Task } from '@/types';
+import { TaskFilter } from '@/components/TaskFilter';
 
 export function TasksPage() {
   const { fetchTasks, fetchTags } = useTaskStore();

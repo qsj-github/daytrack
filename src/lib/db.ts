@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import { Task, Page, DocPageContent, TaskTag, StudyMaterial, LearningPath, AppSettings, User, KnowledgeEntry, PracticeRecord, KnowledgeProgress, ErrorGeneTag, WeaknessPlan, PracticeSession, AiExplanation, SubjectProgress, QuestionNote, FeatureLink, QuestionMark } from '../types';
+import { Task, Page, DocPageContent, TaskTag, StudyMaterial, LearningPath, AppSettings, User, KnowledgeEntry, PracticeRecord, KnowledgeProgress, ErrorGeneTag, WeaknessPlan, PracticeSession, AiExplanation, SubjectProgress, QuestionNote, FeatureLink, QuestionMark, CheckinDay, PDFAnnotation } from '../types';
 
 const db = new Dexie('DayTrackDB') as Dexie & {
   users: EntityTable<User, 'id'>;
@@ -21,6 +21,8 @@ const db = new Dexie('DayTrackDB') as Dexie & {
   questionNotes: EntityTable<QuestionNote, 'id'>;
   featureLinks: EntityTable<FeatureLink, 'id'>;
   questionMarks: EntityTable<QuestionMark, 'id'>;
+  checkins: EntityTable<CheckinDay, 'id'>;
+  pdfAnnotations: EntityTable<PDFAnnotation, 'id'>;
 };
 
 db.version(1).stores({
@@ -91,6 +93,15 @@ db.version(14).stores({
   tasks: 'id, status, priority, dueDate, createdAt, *tags, *linkedQuestionIds, *linkedWeaknessPlanIds, *linkedMaterialIds',
   materials: 'id, type, status, difficulty, learningPathId, createdAt, *tags, *linkedQuestionIds',
   weakPlans: 'id, userId, subject, knowledgePoint, errorCategory, phase, nextReviewAt, *linkedTaskIds',
+});
+
+db.version(15).stores({
+  checkins: 'id, userId, date, timestamp',
+  practiceRecords: 'id, questionId, userId, subject, isCorrect, answeredAt, nextReviewAt, reviewedCount',
+});
+
+db.version(16).stores({
+  pdfAnnotations: '++id, userId, materialId, page, type, createdAt',
 });
 
 export { db };

@@ -3,17 +3,18 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, BookOpen, TrendingUp,
   AlertTriangle, RotateCcw, BarChart3, Clock, Target, Timer, BookMarked, CheckCircle2,
-  Brain, Sparkles, List, Star, Flag, Lightbulb
+  Brain, Sparkles, List, Star, Flag, Lightbulb, HelpCircle
 } from 'lucide-react';
-import { usePracticeStore } from '../store/usePracticeStore';
-import { useWrongNoteStore } from '../store/useWrongNoteStore';
-import { useSettingsStore } from '../store/useSettingsStore';
-import { useStudyProgressStore } from '../store/useStudyProgressStore';
-import { PracticeCard } from '../components/PracticeCard';
-import { getAvailableChapters, getAllSubjects, getTextbookQuestions } from '../data/questions';
-import { getCachedExplanation, getOrGenerateExplanation } from '../services/aiExplanationService';
-import { db } from '../lib/db';
-import type { AiExplanation, PracticeQuestion } from '../types';
+import { usePracticeStore } from '@/store/usePracticeStore';
+import { useWrongNoteStore } from '@/store/useWrongNoteStore';
+import { useSettingsStore } from '@/store/useSettingsStore';
+import { useStudyProgressStore } from '@/store/useStudyProgressStore';
+import { PracticeCard } from '@/components/PracticeCard';
+import { getAvailableChapters, getAllSubjects, getTextbookQuestions } from '@/data/questions';
+import { getCachedExplanation, getOrGenerateExplanation } from '@/services/aiExplanationService';
+import { getNextHint } from '@/services/aiHintService';
+import { db } from '@/lib/db';
+import type { AiExplanation, PracticeQuestion } from '@/types';
 
 function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -84,6 +85,9 @@ export function PracticePage() {
   const [isExplanationLoading, setIsExplanationLoading] = useState(false);
   const [wrongCount, setWrongCount] = useState(0);
   const [weakSpotCount, setWeakSpotCount] = useState(0);
+  const [hints, setHints] = useState<string[]>([]);
+  const [hintLevel, setHintLevel] = useState(0);
+  const [isHintLoading, setIsHintLoading] = useState(false);
 
   useEffect(() => {
     const all = getAllSubjects();
@@ -154,6 +158,28 @@ export function PracticePage() {
     triggerExplanation(q);
   }, [store.currentQuestion, triggerExplanation]);
 
+  const handleRequestHint = useCallback(async () => {
+    const q = store.currentQuestion;
+    if (!q || hintLevel >= 3) return;
+
+    setIsHintLoading(true);
+    try {
+      const { settings } = useSettingsStore.getState();
+      if (!settings?.aiApiKey) return;
+
+      const nextLevel = hintLevel + 1;
+      const hint = await getNextHint(q, nextLevel, settings);
+      if (hint) {
+        setHints((prev) => [...prev, hint.hint]);
+        setHintLevel(nextLevel);
+      }
+    } catch {
+      // silent
+    } finally {
+      setIsHintLoading(false);
+    }
+  }, [store.currentQuestion, hintLevel]);
+
   const handleSubmitAnswer = async (questionId: string, answer: string) => {
     await store.submitAnswer(questionId, answer);
   };
@@ -164,6 +190,9 @@ export function PracticePage() {
 
     setAiExplanation(null);
     setIsExplanationLoading(false);
+    setHints([]);
+    setHintLevel(0);
+    setIsHintLoading(false);
 
     const result = store.results[q.id];
     if (result && !result.isCorrect) {
@@ -467,9 +496,9 @@ export function PracticePage() {
       chapter: '章节练习', exam: '模拟考试', 'wrong-questions': '错题重做', 'weak-spot': '二轮弱项',
     };
     const modeLabel = modeLabelMap[store.mode || ''] || '练习';
-    const adaptiveDifficulty = useWrongNoteStore.getState().getAdaptiveDifficulty();
+    const adaptiveDifficulty = weaknessStore.getAdaptiveDifficulty();
     const diffLabel = adaptiveDifficulty === 'easy' ? '简单' : adaptiveDifficulty === 'medium' ? '中等' : '困难';
-    const dueReviews = useWrongNoteStore.getState().getDueReviews();
+    const dueReviews = weaknessStore.getDueReviews();
     const isExam = store.mode === 'exam';
     const timeLeft = store.examTimeLimit * 60 - store.examElapsed;
     const timeUrgent = isExam && timeLeft < 300;
@@ -626,6 +655,27 @@ export function PracticePage() {
                 isExplanationLoading={isExplanationLoading}
                 onRequestExplanation={handleRequestExplanation}
               />
+
+              {/* 渐进式提示面板 */}
+              {hints.length > 0 && (
+                <div className="mt-4 rounded-xl border border-yellow-200 dark:border-yellow-800/40 bg-yellow-50/50 dark:bg-yellow-900/10 p-4 space-y-2">
+                  <div className="flex items-center gap-2 text-sm font-bold text-yellow-700 dark:text-yellow-400">
+                    <HelpCircle size={14} />
+                    渐进式提示 ({hintLevel}/3)
+                  </div>
+                  {hints.map((h, i) => (
+                    <div key={i} className="flex gap-2 text-sm">
+                      <span className="shrink-0 w-5 h-5 rounded-full bg-yellow-200 dark:bg-yellow-800 text-yellow-700 dark:text-yellow-300 text-[10px] font-bold flex items-center justify-center">
+                        {i + 1}
+                      </span>
+                      <p className="text-gray-700 dark:text-gray-300 leading-relaxed">{h}</p>
+                    </div>
+                  ))}
+                  {hintLevel >= 3 && (
+                    <p className="text-xs text-gray-400 italic">已达最大提示次数，提交答案后可查看完整解析</p>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* 底部操作栏 */}
@@ -671,6 +721,19 @@ export function PracticePage() {
                     }}
                   >
                     <Lightbulb size={14} /> 解析
+                  </button>
+                )}
+                {!isAnswered && !isExam && hintLevel < 3 && (
+                  <button
+                    onClick={handleRequestHint}
+                    disabled={isHintLoading}
+                    className="flex items-center gap-1 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
+                    style={{
+                      backgroundColor: hints.length > 0 ? 'var(--card-tint-yellow)' : 'transparent',
+                      color: hints.length > 0 ? 'var(--color-charcoal)' : 'var(--color-steel)',
+                    }}
+                  >
+                    <HelpCircle size={14} /> {isHintLoading ? '加载中…' : `提示${hintLevel > 0 ? ` (${hintLevel}/3)` : ''}`}
                   </button>
                 )}
               </div>

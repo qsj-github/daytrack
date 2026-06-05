@@ -1,15 +1,15 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Sparkles, CheckCircle, AlertTriangle, FileText, Save, Loader2, PenTool, Download } from 'lucide-react';
-import { PageCover } from '../components/PageCover';
-import { useWrongNoteStore } from '../store/useWrongNoteStore';
-import { useSettingsStore } from '../store/useSettingsStore';
-import { usePageStore } from '../store/usePageStore';
-import { useMaterialStore } from '../store/useMaterialStore';
-import { SUBJECTS } from '../data/knowledgeBase';
-import { getQuestionById } from '../data/questions';
-import { summarizeWrongNotes, type WrongNoteInput } from '../services/ai';
-import { NoteOrganizer } from '../components/NoteOrganizer';
+import { PageCover } from '@/components/PageCover';
+import { useWrongNoteStore } from '@/store/useWrongNoteStore';
+import { useSettingsStore } from '@/store/useSettingsStore';
+import { usePageStore } from '@/store/usePageStore';
+import { useMaterialStore } from '@/store/useMaterialStore';
+import { SUBJECTS } from '@/data/knowledgeBase';
+import { getQuestionById } from '@/data/questions';
+import { summarizeWrongNotes, type WrongNoteInput } from '@/services/ai';
+import { NoteOrganizer } from '@/components/NoteOrganizer';
 import toast from 'react-hot-toast';
 
 export function WrongNoteSummaryPage() {

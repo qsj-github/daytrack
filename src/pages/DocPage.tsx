@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ChevronLeft, Trash2, Link2, Download } from 'lucide-react';
-import { usePageStore } from '../store/usePageStore';
-import { useTaskStore } from '../store/useTaskStore';
-import { BlockEditor } from '../components/BlockEditor';
+import { usePageStore } from '@/store/usePageStore';
+import { useTaskStore } from '@/store/useTaskStore';
+import { BlockEditor } from '@/components/BlockEditor';
 
 export function DocPage() {
   const { id } = useParams<{ id: string }>();

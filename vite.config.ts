@@ -9,11 +9,76 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      includeAssets: ['offline.html'],
       manifest: {
-        name: 'DayTrack · 行迹录',
+        name: 'DayTrack · 考研408智能刷题平台',
         short_name: 'DayTrack',
-        description: '专注个人行为监控与时间管理的桌面应用',
-        theme_color: '#0ea5e9'
+        description: '考研408智能刷题：章节练习 · 错题基因诊断 · 三轮复习闭环 · AI即时解析',
+        theme_color: '#0ea5e9',
+        background_color: '#ffffff',
+        display: 'standalone',
+        orientation: 'portrait',
+        categories: ['education', 'productivity'],
+        icons: [
+          {
+            src: '/icon-192.svg',
+            sizes: '192x192',
+            type: 'image/svg+xml',
+            purpose: 'any'
+          },
+          {
+            src: '/icon-512.svg',
+            sizes: '512x512',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          }
+        ],
+        shortcuts: [
+          {
+            name: '刷题练习',
+            short_name: '刷题',
+            url: '/practice',
+            icons: [{ src: '/icon-192.svg', sizes: '192x192', type: 'image/svg+xml' }]
+          },
+          {
+            name: '错题本',
+            short_name: '错题',
+            url: '/wrong-note-summary',
+            icons: [{ src: '/icon-192.svg', sizes: '192x192', type: 'image/svg+xml' }]
+          }
+        ]
+      },
+      workbox: {
+        navigateFallback: 'index.html',
+        navigateFallbackDenylist: [/^\/api\//],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,json}'],
+        runtimeCaching: [
+          {
+            urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp|ico|woff2?|ttf|eot)$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'static-assets',
+              expiration: { maxEntries: 200, maxAgeSeconds: 30 * 24 * 60 * 60 }
+            }
+          },
+          {
+            urlPattern: /\.(?:js|css)$/,
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'static-resources',
+              expiration: { maxEntries: 100, maxAgeSeconds: 7 * 24 * 60 * 60 }
+            }
+          },
+          {
+            urlPattern: /^https?:\/\/[^/]+\/?$/,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'navigations',
+              expiration: { maxEntries: 10, maxAgeSeconds: 24 * 60 * 60 }
+            }
+          }
+        ],
+        dontCacheBustURLsMatching: /\.[0-9a-f]{8}\./
       }
     })
   ],

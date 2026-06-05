@@ -6,6 +6,7 @@ import { BlockMath } from 'react-katex';
 import type { PracticeQuestion, AiExplanation, ContentBlock } from '../types';
 import { useQuestionNoteStore } from '../store/useQuestionNoteStore';
 import { QuestionNoteEditor } from './QuestionNoteEditor';
+import { checkMultiChoice, checkSingleChoice, isMultiChoice } from '@/utils/answerCheck';
 
 interface PracticeCardProps {
   question: PracticeQuestion;
@@ -15,28 +16,6 @@ interface PracticeCardProps {
   aiExplanation?: AiExplanation | null;
   isExplanationLoading?: boolean;
   onRequestExplanation?: () => void;
-}
-
-function normalizeAnswer(val: string): string {
-  return val.trim().toUpperCase();
-}
-
-function checkSingleChoice(userAnswer: string, correctAnswer: string): boolean {
-  return normalizeAnswer(userAnswer) === normalizeAnswer(correctAnswer);
-}
-
-function checkMultiChoice(userAnswer: string, correctAnswer: string): boolean {
-  const user = new Set(userAnswer.split(',').map(s => normalizeAnswer(s)).filter(Boolean));
-  const correct = new Set(correctAnswer.split(',').map(s => normalizeAnswer(s)).filter(Boolean));
-  if (user.size !== correct.size) return false;
-  for (const u of user) {
-    if (!correct.has(u)) return false;
-  }
-  return true;
-}
-
-function isMultiChoice(q: PracticeQuestion): boolean {
-  return q.type === 'multi-choice' || (!!q.answer && q.answer.includes(','));
 }
 
 const TYPE_LABEL: Record<string, string> = {

@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Plus, GraduationCap, FileText } from 'lucide-react';
-import { PageCover } from '../components/PageCover';
-import { useMaterialStore } from '../store/useMaterialStore';
-import { useTaskStore } from '../store/useTaskStore';
-import { MaterialCard } from '../components/MaterialCard';
-import { MaterialFilter } from '../components/MaterialFilter';
-import { MaterialFormModal } from '../components/MaterialFormModal';
-import { type StudyMaterial } from '../types';
+import { PageCover } from '@/components/PageCover';
+import { useMaterialStore } from '@/store/useMaterialStore';
+import { useTaskStore } from '@/store/useTaskStore';
+import { MaterialCard } from '@/components/MaterialCard';
+import { MaterialFilter } from '@/components/MaterialFilter';
+import { MaterialFormModal } from '@/components/MaterialFormModal';
+import { type StudyMaterial } from '@/types';
 
 export function MaterialsPage() {
   const { fetchMaterials, getFilteredMaterials, isLoading, activePathId, learningPaths, fetchLearningPaths } = useMaterialStore();

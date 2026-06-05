@@ -7,6 +7,7 @@ import { useStudyProgressStore } from './useStudyProgressStore';
 import { useQuestionMarkStore } from './useQuestionMarkStore';
 import type { PracticeQuestion, PracticeRecord } from '../types';
 import { getTextbookQuestions, getQuestionById } from '../data/questions';
+import { checkAnswer } from '@/utils/answerCheck';
 
 type PracticeMode = 'chapter' | 'exam' | 'wrong-questions' | 'weak-spot' | null;
 
@@ -244,7 +245,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     const { questions, currentIndex } = get();
     const question = questions[currentIndex];
     if (!question) return;
-    const isCorrect = userAnswer === question.answer;
+    const isCorrect = checkAnswer(userAnswer, question);
     const result: PracticeResult = { question, userAnswer, isCorrect, answeredAt: Date.now() };
 
     useWrongNoteStore.getState().recordSessionAnswer(questionId, isCorrect);

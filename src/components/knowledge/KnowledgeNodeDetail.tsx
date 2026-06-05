@@ -65,37 +65,37 @@ export function KnowledgeNodeDetail({ node, allNodes, progress = [], onClose, on
         {/* mastery */}
         <section>
           <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">掌握度</h3>
-          {practiced ? (
+          {practiced && prog ? (
             <div className="space-y-2">
               <div className="flex items-center gap-3">
-                <span className={cn('text-3xl font-bold', masteryColor(prog!.mastery))}>
-                  {prog!.mastery}%
+                <span className={cn('text-3xl font-bold', masteryColor(prog.mastery))}>
+                  {prog.mastery}%
                 </span>
                 <div className="flex-1 h-2.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                   <div
-                    className={cn('h-full rounded-full transition-all', masteryBg(prog!.mastery))}
-                    style={{ width: `${prog!.mastery}%` }}
+                    className={cn('h-full rounded-full transition-all', masteryBg(prog.mastery))}
+                    style={{ width: `${prog.mastery}%` }}
                   />
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-3 text-center">
                 <div className="bg-gray-50 dark:bg-gray-800 rounded-lg py-2">
-                  <div className="text-lg font-bold text-gray-900 dark:text-gray-100">{prog!.practiceCount}</div>
+                  <div className="text-lg font-bold text-gray-900 dark:text-gray-100">{prog.practiceCount}</div>
                   <div className="text-xs text-gray-400">练习次数</div>
                 </div>
                 <div className="bg-gray-50 dark:bg-gray-800 rounded-lg py-2">
-                  <div className="text-lg font-bold text-green-600 dark:text-green-400">{prog!.correctCount}</div>
+                  <div className="text-lg font-bold text-green-600 dark:text-green-400">{prog.correctCount}</div>
                   <div className="text-xs text-gray-400">答对</div>
                 </div>
                 <div className="bg-gray-50 dark:bg-gray-800 rounded-lg py-2">
-                  <div className="text-lg font-bold text-red-500 dark:text-red-400">{prog!.practiceCount - prog!.correctCount}</div>
+                  <div className="text-lg font-bold text-red-500 dark:text-red-400">{prog.practiceCount - prog.correctCount}</div>
                   <div className="text-xs text-gray-400">答错</div>
                 </div>
               </div>
-              {prog!.lastPracticedAt && (
+              {prog.lastPracticedAt && (
                 <p className="text-xs text-gray-400 flex items-center gap-1">
                   <Clock size={12} />
-                  上次练习 {new Date(prog!.lastPracticedAt).toLocaleDateString('zh-CN')}
+                  上次练习 {new Date(prog.lastPracticedAt).toLocaleDateString('zh-CN')}
                 </p>
               )}
             </div>

@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { BarChart3, Target, BookOpen, Brain, AlertTriangle, PieChart, TrendingUp, Layers } from 'lucide-react';
-import { PageCover } from '../components/PageCover';
+import { PageCover } from '@/components/PageCover';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { db } from '../lib/db';
-import { SUBJECTS } from '../data/knowledgeBase';
-import { DifficultyPieChart } from '../components/charts/DifficultyPieChart';
-import { SubjectBarChart } from '../components/charts/SubjectBarChart';
-import { ChapterHeatBar } from '../components/charts/ChapterHeatBar';
-import { YearTrendLineChart } from '../components/charts/YearTrendLineChart';
-import type { PracticeRecord } from '../types';
+import { db } from '@/lib/db';
+import { SUBJECTS } from '@/data/knowledgeBase';
+import { DifficultyPieChart } from '@/components/charts/DifficultyPieChart';
+import { SubjectBarChart } from '@/components/charts/SubjectBarChart';
+import { ChapterHeatBar } from '@/components/charts/ChapterHeatBar';
+import { YearTrendLineChart } from '@/components/charts/YearTrendLineChart';
+import type { PracticeRecord } from '@/types';
 
 const DAYS = 7;
 

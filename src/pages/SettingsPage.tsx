@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Key, CheckCircle, X, Eye, EyeOff, Loader2, RefreshCw, Braces, Cpu, User, LogIn, LogOut, Crown, Gift } from 'lucide-react';
-import { useSettingsStore } from '../store/useSettingsStore';
-import { useAuthStore } from '../store/useAuthStore';
-import { api } from '../services/api';
-import { type AIProvider, type CustomApiFormat } from '../types';
+import { useSettingsStore } from '@/store/useSettingsStore';
+import { useAuthStore } from '@/store/useAuthStore';
+import { api } from '@/services/api';
+import { type AIProvider, type CustomApiFormat } from '@/types';
 
 const PROVIDER_OPTIONS: { value: AIProvider; label: string; models: string[]; official: boolean }[] = [
   {

@@ -1,11 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ExternalLink, FileText, BookOpen, CheckCircle, BookMarked, StickyNote } from 'lucide-react';
-import { useMaterialStore } from '../store/useMaterialStore';
-import { type MaterialStatus } from '../types';
-import { AiSummaryPanel } from '../components/AiSummaryPanel';
-import { MermaidBlock } from '../components/MermaidBlock';
-import { PdfViewerPanel } from '../components/PdfViewerPanel';
+import {
+  ArrowLeft, ExternalLink, FileText, BookOpen, CheckCircle, BookMarked, StickyNote,
+  Highlighter, MessageSquare, Bookmark, Trash2, ChevronRight, ChevronLeft,
+} from 'lucide-react';
+import { useMaterialStore } from '@/store/useMaterialStore';
+import { useAuthStore } from '@/store/useAuthStore';
+import { type MaterialStatus, type PDFAnnotation } from '@/types';
+import { getAnnotations, addAnnotation, deleteAnnotation, getAnnotationStats } from '@/services/pdfAnnotationService';
+import { AiSummaryPanel } from '@/components/AiSummaryPanel';
+import { MermaidBlock } from '@/components/MermaidBlock';
+import { PdfViewerPanel } from '@/components/PdfViewerPanel';
 
 /**
  * 资料详情页面
@@ -38,6 +43,7 @@ export function MaterialDetailPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const pageParam = searchParams.get('page');
+  const currentUser = useAuthStore((s) => s.currentUser);
 
   // 从 store 获取资料状态和方法
   const { materials, fetchMaterials, updateMaterial } = useMaterialStore();
@@ -51,10 +57,67 @@ export function MaterialDetailPage() {
     }
   });
 
+  // 批注状态
+  const [annotations, setAnnotations] = useState<PDFAnnotation[]>([]);
+  const [showAnnotationSidebar, setShowAnnotationSidebar] = useState(false);
+  const [annotationStats, setAnnotationStats] = useState({ highlights: 0, notes: 0, bookmarks: 0, pages: 0 });
+  const [newNote, setNewNote] = useState('');
+
   // 页面加载时获取资料列表
   useEffect(() => {
     fetchMaterials();
   }, [fetchMaterials]);
+
+  // 加载批注数据
+  const loadAnnotations = useCallback(async () => {
+    if (!id || !currentUser) return;
+    try {
+      const [anns, stats] = await Promise.all([
+        getAnnotations(id, currentUser.id),
+        getAnnotationStats(id, currentUser.id),
+      ]);
+      setAnnotations(anns);
+      setAnnotationStats(stats);
+    } catch (err) {
+      console.error('[MaterialDetailPage] 加载批注失败:', err);
+    }
+  }, [id, currentUser]);
+
+  useEffect(() => {
+    loadAnnotations();
+  }, [loadAnnotations]);
+
+  // 添加笔记批注
+  const handleAddNote = useCallback(async () => {
+    if (!id || !currentUser || !newNote.trim()) return;
+    await addAnnotation({
+      userId: currentUser.id,
+      materialId: id,
+      page: 1,
+      type: 'note',
+      comment: newNote.trim(),
+    });
+    setNewNote('');
+    loadAnnotations();
+  }, [id, currentUser, newNote, loadAnnotations]);
+
+  // 添加书签
+  const handleAddBookmark = useCallback(async (page: number) => {
+    if (!id || !currentUser) return;
+    await addAnnotation({
+      userId: currentUser.id,
+      materialId: id,
+      page,
+      type: 'bookmark',
+    });
+    loadAnnotations();
+  }, [id, currentUser, loadAnnotations]);
+
+  // 删除批注
+  const handleDeleteAnnotation = useCallback(async (annId: number) => {
+    await deleteAnnotation(annId);
+    loadAnnotations();
+  }, [loadAnnotations]);
 
   // 从列表中找到当前资料
   const material = materials.find(m => m.id === id);
@@ -113,8 +176,29 @@ export function MaterialDetailPage() {
           </button>
         )}
 
-        {/* 状态切换按钮组 */}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2">
+          {/* 批注侧栏开关 */}
+          {material.type === 'pdf' && (
+            <button
+              onClick={() => setShowAnnotationSidebar(!showAnnotationSidebar)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
+                showAnnotationSidebar
+                  ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
+                  : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50 dark:hover:bg-gray-800'
+              }`}
+            >
+              <Highlighter size={12} />
+              批注
+              {annotationStats.highlights + annotationStats.notes + annotationStats.bookmarks > 0 && (
+                <span className="ml-0.5 px-1.5 py-0.5 bg-yellow-200 dark:bg-yellow-800 text-yellow-700 dark:text-yellow-300 rounded-full text-[10px]">
+                  {annotationStats.highlights + annotationStats.notes + annotationStats.bookmarks}
+                </span>
+              )}
+            </button>
+          )}
+
+          {/* 状态切换按钮组 */}
+          <div className="flex items-center gap-1">
           {STATUS_OPTIONS.map(opt => (
             <button
               key={opt.value}
@@ -131,6 +215,7 @@ export function MaterialDetailPage() {
               {opt.label}
             </button>
           ))}
+          </div>
         </div>
       </div>
 
@@ -163,29 +248,135 @@ export function MaterialDetailPage() {
 
       {/* ========== 内容预览区 ========== */}
       <section className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-800">
+        <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
           <h3 className="text-sm font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">
             内容预览
           </h3>
+          {/* PDF 批注工具栏 */}
+          {material.type === 'pdf' && (
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => handleAddBookmark(1)}
+                title="添加书签"
+                className="p-1.5 rounded-md text-gray-400 hover:text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/20 transition-colors"
+              >
+                <Bookmark size={14} />
+              </button>
+              <button
+                onClick={() => setShowAnnotationSidebar(!showAnnotationSidebar)}
+                title="笔记"
+                className="p-1.5 rounded-md text-gray-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
+              >
+                <MessageSquare size={14} />
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* 预览容器：根据资料类型渲染不同内容 */}
-        <div className="h-[600px]">
-          {material.type === 'article' && material.url ? (
-            // 文章类型：使用 iframe 加载原文
-            <iframe
-              src={material.url}
-              className="w-full h-full border-0"
-              title={material.title}
-              sandbox="allow-same-origin"
-            />
-          ) : material.type === 'pdf' && material.pdfData ? (
-            // PDF 类型：使用 PDF.js 阅读器
-            <PdfViewerPanel data={material.pdfData} className="h-full" initialPage={pageParam ? parseInt(pageParam, 10) : undefined} />
-          ) : (
-            // 其他情况：显示提示
-            <div className="flex items-center justify-center h-full text-gray-400 text-sm">
-              {material.type === 'pdf' ? 'PDF 文件预览不可用' : '无内容可预览'}
+        {/* 预览容器 + 批注侧栏 */}
+        <div className="flex">
+          <div className={showAnnotationSidebar && material.type === 'pdf' ? 'flex-1' : 'w-full'}>
+            <div className="h-[600px]">
+              {material.type === 'article' && material.url ? (
+                <iframe
+                  src={material.url}
+                  className="w-full h-full border-0"
+                  title={material.title}
+                  sandbox="allow-same-origin"
+                />
+              ) : material.type === 'pdf' && material.pdfData ? (
+                <PdfViewerPanel data={material.pdfData} className="h-full" initialPage={pageParam ? parseInt(pageParam, 10) : undefined} />
+              ) : (
+                <div className="flex items-center justify-center h-full text-gray-400 text-sm">
+                  {material.type === 'pdf' ? 'PDF 文件预览不可用' : '无内容可预览'}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* 批注侧栏 */}
+          {showAnnotationSidebar && material.type === 'pdf' && (
+            <div className="w-72 border-l border-gray-100 dark:border-gray-800 flex flex-col h-[600px]">
+              <div className="p-3 border-b border-gray-100 dark:border-gray-800">
+                <div className="flex items-center justify-between mb-2">
+                  <h4 className="text-xs font-bold text-gray-600 dark:text-gray-400">批注笔记</h4>
+                  <button
+                    onClick={() => setShowAnnotationSidebar(false)}
+                    className="p-1 rounded text-gray-400 hover:text-gray-600"
+                  >
+                    <ChevronRight size={14} />
+                  </button>
+                </div>
+                {/* 批注统计 */}
+                <div className="flex gap-3 text-[10px] text-gray-400">
+                  <span className="flex items-center gap-1"><Highlighter size={10} className="text-yellow-500" /> {annotationStats.highlights}</span>
+                  <span className="flex items-center gap-1"><MessageSquare size={10} className="text-blue-500" /> {annotationStats.notes}</span>
+                  <span className="flex items-center gap-1"><Bookmark size={10} className="text-green-500" /> {annotationStats.bookmarks}</span>
+                </div>
+              </div>
+
+              {/* 添加笔记 */}
+              <div className="p-3 border-b border-gray-100 dark:border-gray-800">
+                <textarea
+                  value={newNote}
+                  onChange={(e) => setNewNote(e.target.value)}
+                  placeholder="添加笔记..."
+                  rows={2}
+                  className="w-full text-xs rounded-md p-2 resize-none focus:outline-none focus:ring-1 focus:ring-primary-400"
+                  style={{
+                    backgroundColor: 'var(--color-canvas, #fafafa)',
+                    border: '1px solid var(--color-hairline, #e5e7eb)',
+                    color: 'var(--color-ink, #111)',
+                  }}
+                />
+                <button
+                  onClick={handleAddNote}
+                  disabled={!newNote.trim()}
+                  className="mt-1.5 w-full py-1.5 text-xs font-bold rounded-md bg-primary-500 text-white hover:bg-primary-600 disabled:opacity-40 transition-colors"
+                >
+                  添加笔记
+                </button>
+              </div>
+
+              {/* 批注列表 */}
+              <div className="flex-1 overflow-y-auto p-3 space-y-2">
+                {annotations.length === 0 ? (
+                  <p className="text-xs text-gray-400 text-center py-8">暂无批注</p>
+                ) : (
+                  annotations.map((ann) => (
+                    <div
+                      key={ann.id}
+                      className="group p-2.5 rounded-lg border border-gray-100 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700 transition-colors"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-1.5">
+                          {ann.type === 'highlight' && <Highlighter size={10} className="text-yellow-500" />}
+                          {ann.type === 'note' && <MessageSquare size={10} className="text-blue-500" />}
+                          {ann.type === 'bookmark' && <Bookmark size={10} className="text-green-500" />}
+                          <span className="text-[10px] text-gray-400">第 {ann.page} 页</span>
+                        </div>
+                        <button
+                          onClick={() => ann.id != null && handleDeleteAnnotation(ann.id)}
+                          className="opacity-0 group-hover:opacity-100 p-0.5 rounded text-gray-300 hover:text-red-500 transition-all"
+                        >
+                          <Trash2 size={10} />
+                        </button>
+                      </div>
+                      {ann.selectedText && (
+                        <p className="text-[10px] text-gray-500 mt-1 line-clamp-2 italic border-l-2 border-yellow-300 pl-1.5">
+                          {ann.selectedText}
+                        </p>
+                      )}
+                      {ann.comment && (
+                        <p className="text-xs text-gray-700 dark:text-gray-300 mt-1">{ann.comment}</p>
+                      )}
+                      <span className="text-[9px] text-gray-300 mt-1 block">
+                        {new Date(ann.createdAt).toLocaleDateString('zh-CN')}
+                      </span>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
           )}
         </div>

@@ -72,14 +72,15 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
 
   testAIConnection: async (overrides?: TestConnectionOverrides) => {
     const saved = get().settings;
+    if (!saved) { toast.error('请先保存 AI 配置'); return false; }
     const merged: AppSettings = {
-      ...saved!,
-      aiProvider: overrides?.aiProvider ?? saved!.aiProvider,
-      aiApiKey: overrides?.aiApiKey ?? saved!.aiApiKey,
-      aiCustomBaseUrl: overrides?.aiCustomBaseUrl ?? saved!.aiCustomBaseUrl,
-      aiCustomFormat: overrides?.aiCustomFormat ?? saved!.aiCustomFormat,
-      aiModel: overrides?.aiModel ?? saved!.aiModel,
-      corsProxyUrl: overrides?.corsProxyUrl ?? saved!.corsProxyUrl,
+      ...saved,
+      aiProvider: overrides?.aiProvider ?? saved.aiProvider,
+      aiApiKey: overrides?.aiApiKey ?? saved.aiApiKey,
+      aiCustomBaseUrl: overrides?.aiCustomBaseUrl ?? saved.aiCustomBaseUrl,
+      aiCustomFormat: overrides?.aiCustomFormat ?? saved.aiCustomFormat,
+      aiModel: overrides?.aiModel ?? saved.aiModel,
+      corsProxyUrl: overrides?.corsProxyUrl ?? saved.corsProxyUrl,
     };
 
     if (!merged.aiApiKey) {
@@ -179,13 +180,14 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
 
   fetchAvailableModels: async (overrides?: TestConnectionOverrides) => {
     const saved = get().settings;
+    if (!saved) { toast.error('请先保存 AI 配置'); return []; }
     const merged: AppSettings = {
-      ...saved!,
-      aiProvider: overrides?.aiProvider ?? saved!.aiProvider,
-      aiApiKey: overrides?.aiApiKey ?? saved!.aiApiKey,
-      aiCustomBaseUrl: overrides?.aiCustomBaseUrl ?? saved!.aiCustomBaseUrl,
-      aiCustomFormat: overrides?.aiCustomFormat ?? saved!.aiCustomFormat,
-      corsProxyUrl: overrides?.corsProxyUrl ?? saved!.corsProxyUrl,
+      ...saved,
+      aiProvider: overrides?.aiProvider ?? saved.aiProvider,
+      aiApiKey: overrides?.aiApiKey ?? saved.aiApiKey,
+      aiCustomBaseUrl: overrides?.aiCustomBaseUrl ?? saved.aiCustomBaseUrl,
+      aiCustomFormat: overrides?.aiCustomFormat ?? saved.aiCustomFormat,
+      corsProxyUrl: overrides?.corsProxyUrl ?? saved.corsProxyUrl,
     };
 
     if (!merged.aiApiKey) {

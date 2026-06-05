@@ -1,13 +1,14 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Network } from 'lucide-react';
-import { KnowledgeGraph } from '../components/knowledge/KnowledgeGraph';
-import { KnowledgeNodeDetail } from '../components/knowledge/KnowledgeNodeDetail';
-import { KNOWLEDGE_TREES, SUBJECT_LABELS } from '../data/knowledge';
-import { useAuthStore } from '../store/useAuthStore';
-import { db } from '../lib/db';
-import type { KnowledgeProgress, KnowledgeNode } from '../types';
-import { cn } from '../utils/cn';
+import { ArrowLeft, Network, Grid3X3, GitBranch } from 'lucide-react';
+import { KnowledgeGraph } from '@/components/knowledge/KnowledgeGraph';
+import { KnowledgeNodeDetail } from '@/components/knowledge/KnowledgeNodeDetail';
+import { MasteryHeatmap } from '@/components/knowledge/MasteryHeatmap';
+import { KNOWLEDGE_TREES, SUBJECT_LABELS } from '@/data/knowledge';
+import { useAuthStore } from '@/store/useAuthStore';
+import { db } from '@/lib/db';
+import type { KnowledgeProgress, KnowledgeNode } from '@/types';
+import { cn } from '@/utils/cn';
 
 const SUBJECTS = Object.entries(SUBJECT_LABELS);
 
@@ -21,6 +22,7 @@ export function KnowledgeGraphPage() {
   );
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [progress, setProgress] = useState<KnowledgeProgress[]>([]);
+  const [viewMode, setViewMode] = useState<'tree' | 'heatmap'>('tree');
 
   // load progress
   useEffect(() => {
@@ -89,11 +91,37 @@ export function KnowledgeGraphPage() {
           </div>
         </div>
 
-        {/* stats bar */}
-        <div className="max-w-[1600px] mx-auto px-6 pb-3 flex items-center gap-6 text-xs text-gray-400">
-          <span>知识点 <b className="text-gray-600 dark:text-gray-300">{stats.total}</b></span>
-          <span>已练习 <b className="text-gray-600 dark:text-gray-300">{stats.practiced}</b></span>
-          <span>平均掌握度 <b className="text-gray-600 dark:text-gray-300">{stats.avgMastery}%</b></span>
+        {/* stats bar + view toggle */}
+        <div className="max-w-[1600px] mx-auto px-6 pb-3 flex items-center justify-between text-xs text-gray-400">
+          <div className="flex items-center gap-6">
+            <span>知识点 <b className="text-gray-600 dark:text-gray-300">{stats.total}</b></span>
+            <span>已练习 <b className="text-gray-600 dark:text-gray-300">{stats.practiced}</b></span>
+            <span>平均掌握度 <b className="text-gray-600 dark:text-gray-300">{stats.avgMastery}%</b></span>
+          </div>
+          <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-0.5">
+            <button
+              onClick={() => setViewMode('tree')}
+              className={cn(
+                'flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold transition-all',
+                viewMode === 'tree'
+                  ? 'bg-white dark:bg-gray-700 text-primary-600 shadow-sm'
+                  : 'text-gray-500 hover:text-gray-700',
+              )}
+            >
+              <GitBranch size={12} /> 树状
+            </button>
+            <button
+              onClick={() => setViewMode('heatmap')}
+              className={cn(
+                'flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold transition-all',
+                viewMode === 'heatmap'
+                  ? 'bg-white dark:bg-gray-700 text-primary-600 shadow-sm'
+                  : 'text-gray-500 hover:text-gray-700',
+              )}
+            >
+              <Grid3X3 size={12} /> 热力图
+            </button>
+          </div>
         </div>
       </div>
 
@@ -101,13 +129,22 @@ export function KnowledgeGraphPage() {
       <div className="flex-1 flex min-h-0">
         {/* graph area */}
         <div className="flex-1 min-w-0 p-4">
-          <KnowledgeGraph
-            tree={tree}
-            progress={progress}
-            selectedNodeId={selectedNodeId}
-            onSelectNode={setSelectedNodeId}
-            className="h-full border border-gray-100 dark:border-gray-800"
-          />
+          {viewMode === 'tree' ? (
+            <KnowledgeGraph
+              tree={tree}
+              progress={progress}
+              selectedNodeId={selectedNodeId}
+              onSelectNode={setSelectedNodeId}
+              className="h-full border border-gray-100 dark:border-gray-800"
+            />
+          ) : (
+            <MasteryHeatmap
+              tree={tree}
+              progress={progress}
+              onSelectNode={setSelectedNodeId}
+              className="h-full border border-gray-100 dark:border-gray-800 rounded-xl"
+            />
+          )}
         </div>
 
         {/* detail sidebar */}

@@ -16,6 +16,10 @@ import { PracticePage } from './pages/PracticePage';
 import { WrongNoteSummaryPage } from './pages/WrongNoteSummaryPage';
 
 import { KnowledgeGraphPage } from './pages/KnowledgeGraphPage';
+import { AiQuestionGenPage } from './pages/AiQuestionGenPage';
+import { MockExamPage } from './pages/MockExamPage';
+import DashboardPage from './pages/DashboardPage';
+import FlashcardPage from './pages/FlashcardPage';
 import { useAuthStore } from './store/useAuthStore';
 
 function MasterLayout() {
@@ -82,6 +86,8 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/" element={<AuthGuard><MasterLayout /></AuthGuard>}>
           <Route index element={<Navigate to="/practice" replace />} />
+          <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="flashcard" element={<FlashcardPage />} />
           <Route path="materials" element={<MaterialsPage />} />
           <Route path="material/:id" element={<MaterialDetailPage />} />
           <Route path="stats" element={<StatsPage />} />
@@ -94,6 +100,8 @@ export default function App() {
           <Route path="weakness" element={<Navigate to="/wrong-note-summary" replace />} />
           <Route path="knowledge" element={<KnowledgeGraphPage />} />
           <Route path="knowledge/:subjectId" element={<KnowledgeGraphPage />} />
+          <Route path="ai-gen" element={<AiQuestionGenPage />} />
+          <Route path="mock-exam" element={<MockExamPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

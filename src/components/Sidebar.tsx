@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
-import { BarChart2, CheckSquare, Plus, Moon, Sun, GraduationCap, Settings, FileText, Search, X, Brain, Sparkles, Network, type LucideIcon } from 'lucide-react';
+import { BarChart2, CheckSquare, Plus, Moon, Sun, GraduationCap, Settings, FileText, Search, X, Brain, Sparkles, Network, LayoutDashboard, BookOpen, Target, type LucideIcon } from 'lucide-react';
 import { useThemeStore } from '../store/useThemeStore';
 import { usePageStore } from '../store/usePageStore';
 import { useTaskStore } from '../store/useTaskStore';
@@ -30,12 +30,16 @@ function clearSearchHistory() {
 }
 
 const navItems: { path: string; icon: LucideIcon; label: string }[] = [
+  { path: '/dashboard', icon: LayoutDashboard, label: '仪表盘' },
   { path: '/practice', icon: Brain, label: '题库' },
+  { path: '/flashcard', icon: BookOpen, label: '闪卡复习' },
   { path: '/wrong-note-summary', icon: Sparkles, label: '错题本' },
   { path: '/knowledge', icon: Network, label: '知识图谱' },
   { path: '/tasks', icon: CheckSquare, label: '任务' },
   { path: '/materials', icon: GraduationCap, label: '资料库' },
   { path: '/stats', icon: BarChart2, label: '统计' },
+  { path: '/ai-gen', icon: Sparkles, label: 'AI 出题' },
+  { path: '/mock-exam', icon: Target, label: '模拟考' },
 ];
 
 export function Sidebar() {

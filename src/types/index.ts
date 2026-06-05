@@ -145,6 +145,11 @@ export interface PracticeRecord {
   reviewedCount: number;
   lastReviewedAt?: number;
   nextReviewAt?: number;
+  // SM-2 扩展字段
+  sm2EfFactor?: number;
+  sm2Interval?: number;
+  sm2Repetitions?: number;
+  sm2LastQuality?: number;
 }
 
 export type QuestionMarkType = 'bookmark' | 'marked';
@@ -510,4 +515,45 @@ export interface ExamQuestion extends PracticeQuestion {
   passage?: string;
   /** 数学：计算步骤参考 */
   steps?: string[];
+}
+
+// ==================== SM-2 间隔重复算法 ====================
+
+/** SM-2 复习质量评分 0-5 */
+export type SM2Quality = 0 | 1 | 2 | 3 | 4 | 5;
+
+/** SM-2 单题复习状态 */
+export interface SM2Progress {
+  questionId: string;
+  efFactor: number;       // EF 因子，初始 2.5，最低 1.3
+  interval: number;       // 当前间隔天数
+  repetitions: number;    // 连续正确次数（quality >= 3）
+  nextReviewAt: number;   // 下次复习时间戳 ms
+  lastReviewAt: number;   // 上次复习时间戳 ms
+  lastQuality: SM2Quality;
+}
+
+/** 签到日历条目 */
+export interface CheckinDay {
+  id: string;             // `${userId}-${YYYY-MM-DD}`
+  userId: string;
+  date: string;           // YYYY-MM-DD
+  timestamp: number;      // 当天签到时间戳 ms
+  questionCount: number;  // 当天答题数
+  correctCount: number;   // 当天正确数
+}
+
+/** PDF 批注类型 */
+export interface PDFAnnotation {
+  id?: number;
+  userId: string;
+  materialId: string;
+  page: number;
+  type: 'highlight' | 'note' | 'bookmark';
+  color?: string;
+  text?: string;
+  selectedText?: string;
+  comment?: string;
+  position?: { x: number; y: number; width: number; height: number };
+  createdAt: number;
 }
