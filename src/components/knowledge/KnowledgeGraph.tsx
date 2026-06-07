@@ -1,6 +1,7 @@
-import { useMemo, useState, useCallback, useRef, useEffect } from 'react';
-import type { KnowledgeNode, KnowledgeProgress } from '../../types';
-import { cn } from '../../utils/cn';
+import { useEffect, useRef, useCallback } from 'react';
+import { Graph, type NodeData, type EdgeData } from '@antv/g6';
+import type { KnowledgeNode, KnowledgeProgress } from '@/types';
+import { cn } from '@/utils/cn';
 
 interface Props {
   tree: KnowledgeNode[];
@@ -10,31 +11,26 @@ interface Props {
   className?: string;
 }
 
-interface LayoutNode {
-  node: KnowledgeNode;
-  x: number;
-  y: number;
-  width: number;
+/** 掌握度 → 节点填充色 */
+function masteryFill(mastery: number, practiced: boolean): string {
+  if (!practiced) return '#94a3b8';
+  if (mastery < 60) return '#3b82f6';
+  return '#22c55e';
 }
 
-const NODE_W = 110;
-const NODE_H = 32;
-const LEVEL_GAP = 72;
-const NODE_GAP = 14;
-const SVG_BG = '#f8fafc';
+/** 掌握度 → 节点描边色 */
+function masteryStroke(mastery: number, practiced: boolean): string {
+  if (!practiced) return '#64748b';
+  if (mastery < 60) return '#2563eb';
+  return '#16a34a';
+}
 
-/** 难度 → 节点配色 */
-const DIFF_COLORS: Record<string, { fill: string; stroke: string }> = {
-  easy: { fill: '#dcfce7', stroke: '#4ade80' },
-  medium: { fill: '#e0f2fe', stroke: '#38bdf8' },
-  hard: { fill: '#fce7f3', stroke: '#f472b6' },
-};
-
-function masteryColor(mastery: number): string {
-  if (mastery >= 80) return '#16a34a';
-  if (mastery >= 60) return '#2563eb';
-  if (mastery >= 40) return '#d97706';
-  return '#dc2626';
+/** 根据关联题目数和练习次数计算节点大小 */
+function nodeSize(relatedCount: number, practiceCount: number): number {
+  const base = 30;
+  const questionBonus = Math.min(relatedCount * 2, 20);
+  const practiceBonus = Math.min(practiceCount, 20);
+  return Math.min(70, base + questionBonus + practiceBonus);
 }
 
 export function KnowledgeGraph({
@@ -44,192 +40,307 @@ export function KnowledgeGraph({
   onSelectNode,
   className,
 }: Props) {
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [hover, setHover] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const graphRef = useRef<Graph | null>(null);
+  const selectedRef = useRef<string | null>(null);
+  const onSelectRef = useRef(onSelectNode);
+  onSelectRef.current = onSelectNode;
 
-  // progress lookup
-  const progressMap = useMemo(() => {
+  // progress map for quick lookup
+  const progressMap = useCallback(() => {
     const m = new Map<string, KnowledgeProgress>();
     progress.forEach((p) => m.set(p.nodeId, p));
     return m;
   }, [progress]);
 
-  // tree index
-  const nodeMap = useMemo(() => {
-    const m = new Map<string, KnowledgeNode>();
-    tree.forEach((n) => m.set(n.id, n));
-    return m;
-  }, [tree]);
+  useEffect(() => {
+    if (!containerRef.current || tree.length === 0) return;
 
-  // layout
-  const layout = useMemo(() => {
-    const roots = tree.filter((n) => n.parentId === null);
-    const byParent = new Map<string, KnowledgeNode[]>();
+    const container = containerRef.current;
+    const { clientWidth: width, clientHeight: height } = container;
+    if (width === 0 || height === 0) return;
+
+    const pMap = progressMap();
+
+    // Build node data
+    const nodes: NodeData[] = tree.map((n): NodeData => {
+      const prog = pMap.get(n.id);
+      const practiced = !!prog && prog.practiceCount > 0;
+      const mastery = prog?.mastery ?? 0;
+      const fill = masteryFill(mastery, practiced);
+      const stroke = masteryStroke(mastery, practiced);
+      const size = nodeSize(n.relatedQuestions.length, prog?.practiceCount ?? 0);
+      const label = n.label.length > 10 ? n.label.slice(0, 9) + '..' : n.label;
+
+      return {
+        id: n.id,
+        data: { ...n, mastery, practiced },
+        style: {
+          fill,
+          stroke,
+          lineWidth: 2,
+          size,
+          labelText: label,
+          labelFontSize: n.level === 0 ? 13 : n.level === 1 ? 12 : 11,
+          labelFontWeight: n.level === 0 ? 'bold' : n.level === 1 ? '600' : '400',
+          labelFill: practiced && mastery >= 60 ? '#fff' : '#1e293b',
+          cursor: 'pointer',
+        } as Record<string, unknown>,
+      };
+    });
+
+    // Build edge data: parent-child (solid) + prerequisite (dashed arrow)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const edges: EdgeData[] = [];
+    const nodeSet = new Set(tree.map((n) => n.id));
+
     tree.forEach((n) => {
-      if (n.parentId) {
-        const arr = byParent.get(n.parentId) || [];
-        arr.push(n);
-        byParent.set(n.parentId, arr);
+      // Parent-child edges
+      if (n.parentId && nodeSet.has(n.parentId)) {
+        edges.push({
+          id: `pc-${n.parentId}-${n.id}`,
+          source: n.parentId,
+          target: n.id,
+          style: {
+            stroke: '#cbd5e1',
+            lineWidth: 2,
+            endArrow: false,
+          } as Record<string, unknown>,
+        });
+      }
+      // Prerequisite edges
+      n.prerequisites.forEach((preId) => {
+        if (nodeSet.has(preId)) {
+          edges.push({
+            id: `pre-${preId}-${n.id}`,
+            source: preId,
+            target: n.id,
+            style: {
+              stroke: '#f59e0b',
+              lineWidth: 1.5,
+              lineDash: [6, 4],
+              endArrow: {
+                type: 'vee',
+                size: 8,
+                fill: '#f59e0b',
+              },
+            } as Record<string, unknown>,
+          });
+        }
+      });
+    });
+
+    // Create graph
+    const graph = new Graph({
+      container,
+      width,
+      height,
+      autoFit: 'view',
+      layout: {
+        type: 'force',
+        preventOverlap: true,
+        nodeStrength: -250,
+        edgeStrength: 0.5,
+        collideStrength: 0.8,
+        nodeSpacing: 20,
+      },
+      node: {
+        state: {
+          hover: {
+            lineWidth: 4,
+            shadowColor: 'rgba(0,0,0,0.2)',
+            shadowBlur: 10,
+          },
+          selected: {
+            lineWidth: 4,
+            stroke: '#3b82f6',
+            shadowColor: 'rgba(59,130,246,0.4)',
+            shadowBlur: 14,
+          },
+        },
+      },
+      edge: {
+        state: {
+          highlight: {
+            lineWidth: 3,
+            strokeOpacity: 1,
+          },
+          dim: {
+            strokeOpacity: 0.15,
+          },
+        },
+      },
+      data: { nodes, edges },
+      behaviors: ['zoom-canvas', 'drag-canvas', 'drag-element'],
+    });
+
+    graph.render();
+    graphRef.current = graph;
+
+    // Highlight related edges + neighbor nodes on hover
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    graph.on('node:pointerenter', (evt: any) => {
+      const nodeId = evt.target?.id;
+      if (!nodeId) return;
+      graph.setElementState(nodeId, 'hover');
+
+      // Highlight connected edges and neighbor nodes
+      const relatedEdgeIds = edges
+        .filter((e) => e.source === nodeId || e.target === nodeId)
+        .map((e) => e.id);
+      const neighborIds = new Set<string>();
+      relatedEdgeIds.forEach((eid) => {
+        const e = edges.find((ed) => ed.id === eid);
+        if (e) {
+          if (e.source === nodeId) neighborIds.add(e.target);
+          else neighborIds.add(e.source);
+        }
+      });
+
+      relatedEdgeIds.forEach((eid) => graph.setElementState(eid as string, 'highlight'));
+      neighborIds.forEach((nid) => {
+        if (nid !== selectedRef.current) graph.setElementState(nid as string, 'highlight');
+      });
+
+      // Dim non-related
+      edges.forEach((e) => {
+        if (e.id && !relatedEdgeIds.includes(e.id as string)) graph.setElementState(e.id as string, 'dim');
+      });
+      nodes.forEach((n) => {
+        if (n.id !== nodeId && !neighborIds.has(n.id as string) && n.id !== selectedRef.current) {
+          graph.setElementState(n.id as string, 'dim');
+        }
+      });
+    });
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    graph.on('node:pointerleave', (evt: any) => {
+      const nodeId = evt.target?.id;
+      if (!nodeId) return;
+      const isSelected = nodeId === selectedRef.current;
+      graph.setElementState(nodeId, isSelected ? 'selected' : []);
+
+      // Clear all edge/node dim/highlight states
+      edges.forEach((e) => { if (e.id) graph.setElementState(e.id as string, []); });
+      nodes.forEach((n) => {
+        if (n.id !== selectedRef.current) graph.setElementState(n.id as string, []);
+      });
+    });
+
+    // Click node → select
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    graph.on('node:click', (evt: any) => {
+      const nodeId = evt.target?.id;
+      if (!nodeId) return;
+
+      // Clear previous selection
+      if (selectedRef.current && selectedRef.current !== nodeId) {
+        graph.setElementState(selectedRef.current, []);
+      }
+      selectedRef.current = nodeId;
+      graph.setElementState(nodeId, 'selected');
+      onSelectRef.current?.(nodeId);
+    });
+
+    // Click canvas → deselect
+    graph.on('canvas:click', () => {
+      if (selectedRef.current) {
+        graph.setElementState(selectedRef.current, []);
+        selectedRef.current = null;
+        onSelectRef.current?.('');
       }
     });
 
-    const subtreeW = (id: string): number => {
-      const kids = byParent.get(id);
-      if (!kids || kids.length === 0) return NODE_W;
-      return kids.reduce((s, k) => s + subtreeW(k.id), 0)
-        + (kids.length - 1) * NODE_GAP;
-    };
-
-    const nodes: LayoutNode[] = [];
-    const placed = new Map<string, LayoutNode>();
-
-    const lay = (id: string, cx: number, depth: number) => {
-      const nd = nodeMap.get(id);
-      if (!nd) return;
-      const x = cx - NODE_W / 2;
-      const y = depth * LEVEL_GAP + 20;
-      const w = subtreeW(id);
-      const ln: LayoutNode = { node: nd, x, y, width: w };
-      nodes.push(ln);
-      placed.set(id, ln);
-
-      const kids = byParent.get(id);
-      if (!kids) return;
-      let acc = cx - w / 2;
-      for (const kid of kids) {
-        const kw = subtreeW(kid.id);
-        lay(kid.id, acc + kw / 2, depth + 1);
-        acc += kw + NODE_GAP;
-      }
-    };
-
-    let startX = 0;
-    for (const r of roots) {
-      const rw = subtreeW(r.id);
-      lay(r.id, startX + rw / 2, 0);
-      startX += rw + NODE_GAP * 3;
+    // Restore selectedNodeId from props
+    if (selectedNodeId && nodeSet.has(selectedNodeId)) {
+      selectedRef.current = selectedNodeId;
+      graph.setElementState(selectedNodeId, 'selected');
     }
 
-    // prerequisite edges
-    const prereqEdges: { from: string; to: string }[] = [];
-    tree.forEach((n) => {
-      if (!n.prerequisites) return;
-      for (const pid of n.prerequisites) {
-        if (placed.has(pid) && placed.has(n.id)) {
-          prereqEdges.push({ from: pid, to: n.id });
-        }
+    // Ant-line animation for prerequisite edges
+    let offset = 0;
+    let rafId: number;
+    const preEdgeIds = edges
+      .filter((e) => typeof e.id === 'string' && e.id.startsWith('pre-'))
+      .map((e) => e.id as string);
+
+    const animate = () => {
+      offset = (offset + 1) % 12;
+      if (!graph.destroyed) {
+        graph.updateEdgeData(
+          preEdgeIds.map((id) => ({ id, style: { lineDashOffset: -offset } })),
+        );
       }
-    });
+      rafId = requestAnimationFrame(animate);
+    };
+    if (preEdgeIds.length > 0) {
+      rafId = requestAnimationFrame(animate);
+    }
 
-    return { nodes, placed, prereqEdges };
-  }, [tree, nodeMap]);
+    // Resize observer
+    const handleResize = () => {
+      if (!containerRef.current || graph.destroyed) return;
+      const { clientWidth, clientHeight } = containerRef.current;
+      graph.setSize(clientWidth, clientHeight);
+      graph.fitView();
+    };
+    window.addEventListener('resize', handleResize);
 
-  // SVG dimensions
-  const dims = useMemo(() => {
-    if (layout.nodes.length === 0) return { w: 600, h: 400 };
-    let maxX = 0, maxY = 0;
-    layout.nodes.forEach((n) => {
-      maxX = Math.max(maxX, n.x + NODE_W + 20);
-      maxY = Math.max(maxY, n.y + NODE_H + 20);
-    });
-    return { w: maxX, h: maxY };
-  }, [layout]);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      if (preEdgeIds.length > 0) cancelAnimationFrame(rafId);
+      graph.destroy();
+      graphRef.current = null;
+      selectedRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tree, progress]);
 
-  const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
-  const dragRef = useRef<{ sx: number; sy: number; px: number; py: number } | null>(null);
-
-  // auto-fit on mount / data change
+  // Sync external selectedNodeId
   useEffect(() => {
-    if (!svgRef.current) return;
-    const el = svgRef.current.parentElement;
-    if (!el) return;
-    const cw = el.clientWidth;
-    const ch = el.clientHeight;
-    if (cw <= 0 || ch <= 0) return;
-    const z = Math.min(1.2, Math.min(cw / (dims.w + 40), ch / (dims.h + 40)));
-    setZoom(z);
-    setPan({ x: Math.max(0, (cw - dims.w * z) / 2), y: 20 });
-  }, [dims]);
+    const graph = graphRef.current;
+    if (!graph || graph.destroyed) return;
+    const nodeSet = new Set(tree.map((n) => n.id));
 
-  const onWheel = useCallback((e: React.WheelEvent) => {
-    e.preventDefault();
-    const d = e.deltaY > 0 ? -0.1 : 0.1;
-    setZoom((z) => Math.min(2.5, Math.max(0.15, z + d)));
-  }, []);
-
-  const onMouseDown = useCallback((e: React.MouseEvent) => {
-    if ((e.target as Element).closest('.kg-node')) return;
-    dragRef.current = { sx: e.clientX, sy: e.clientY, px: pan.x, py: pan.y };
-  }, [pan]);
-
-  const onMouseMove = useCallback((e: React.MouseEvent) => {
-    if (!dragRef.current) return;
-    setPan({
-      x: dragRef.current.px + (e.clientX - dragRef.current.sx),
-      y: dragRef.current.py + (e.clientY - dragRef.current.sy),
-    });
-  }, []);
-
-  const onMouseUp = useCallback(() => { dragRef.current = null; }, []);
-
-  // connections: parent→child (solid) + prerequisite (dashed)
-  const edges = useMemo(() => {
-    const result: { d: string; dashed: boolean; id: string }[] = [];
-    layout.nodes.forEach((ln) => {
-      if (!ln.node.parentId) return;
-      const parent = layout.placed.get(ln.node.parentId);
-      if (!parent) return;
-      const x1 = parent.x + NODE_W / 2;
-      const y1 = parent.y + NODE_H;
-      const x2 = ln.x + NODE_W / 2;
-      const y2 = ln.y;
-      const my = (y1 + y2) / 2;
-      result.push({
-        d: `M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}`,
-        dashed: false,
-        id: `p-${parent.node.id}-${ln.node.id}`,
-      });
-    });
-    layout.prereqEdges.forEach(({ from, to }) => {
-      const a = layout.placed.get(from);
-      const b = layout.placed.get(to);
-      if (!a || !b) return;
-      const x1 = a.x + NODE_W / 2;
-      const y1 = a.y + NODE_H / 2;
-      const x2 = b.x + NODE_W / 2;
-      const y2 = b.y + NODE_H / 2;
-      const mx = (x1 + x2) / 2;
-      result.push({
-        d: `M${x1},${y1} Q${mx},${y1} ${mx},${(y1 + y2) / 2} Q${mx},${y2} ${x2},${y2}`,
-        dashed: true,
-        id: `r-${from}-${to}`,
-      });
-    });
-    return result;
-  }, [layout]);
+    if (selectedRef.current && selectedRef.current !== selectedNodeId) {
+      graph.setElementState(selectedRef.current, []);
+    }
+    if (selectedNodeId && nodeSet.has(selectedNodeId)) {
+      selectedRef.current = selectedNodeId;
+      graph.setElementState(selectedNodeId, 'selected');
+    } else {
+      selectedRef.current = null;
+    }
+  }, [selectedNodeId, tree]);
 
   if (tree.length === 0) {
     return (
-      <div className={cn('flex items-center justify-center h-64 text-gray-400 text-sm', className)}>
+      <div
+        className={cn(
+          'flex items-center justify-center h-64 text-[var(--color-ink-3)] text-sm',
+          className,
+        )}
+      >
         暂无知识节点数据
       </div>
     );
   }
 
   return (
-    <div
-      className={cn('relative w-full h-full overflow-hidden rounded-xl', className)}
-      style={{ background: SVG_BG }}
-    >
-      {/* legend */}
-      <div className="absolute top-3 right-3 bg-white/90 dark:bg-gray-800/90 rounded-lg px-3 py-2 text-xs space-y-1 z-10 border border-gray-100 dark:border-gray-700">
+    <div className={cn('relative w-full h-full rounded-xl overflow-hidden', className)}>
+      {/* G6 canvas */}
+      <div ref={containerRef} className="w-full h-full" />
+
+      {/* Legend */}
+      <div
+        className="absolute top-3 right-3 rounded-lg px-3 py-2 text-xs space-y-1 z-10
+                    bg-white/90 dark:bg-gray-800/90 border border-gray-100 dark:border-gray-700"
+      >
         <div className="font-bold text-gray-500 dark:text-gray-400 mb-1">图例</div>
         {[
-          { c: '#16a34a', l: '熟练 ≥80%' },
-          { c: '#2563eb', l: '掌握 60-79%' },
-          { c: '#d97706', l: '一般 40-59%' },
-          { c: '#dc2626', l: '薄弱 <40%' },
+          { c: '#22c55e', l: '已掌握 >=60%' },
+          { c: '#3b82f6', l: '学习中 <60%' },
+          { c: '#94a3b8', l: '未练习' },
         ].map(({ c, l }) => (
           <div key={l} className="flex items-center gap-2">
             <span className="inline-block w-3 h-3 rounded-full" style={{ background: c }} />
@@ -238,138 +349,30 @@ export function KnowledgeGraph({
         ))}
         <div className="border-t border-gray-200 dark:border-gray-600 my-1" />
         <div className="flex items-center gap-2">
-          <svg width="20" height="6"><line x1="0" y1="3" x2="20" y2="3" stroke="#94a3b8" strokeWidth="2" /></svg>
+          <svg width="20" height="6">
+            <line x1="0" y1="3" x2="20" y2="3" stroke="#cbd5e1" strokeWidth="2" />
+          </svg>
           <span className="text-gray-600 dark:text-gray-300">父子关系</span>
         </div>
         <div className="flex items-center gap-2">
-          <svg width="20" height="6"><line x1="0" y1="3" x2="20" y2="3" stroke="#f59e0b" strokeWidth="1.5" strokeDasharray="3 2" /></svg>
+          <svg width="20" height="6">
+            <line
+              x1="0"
+              y1="3"
+              x2="20"
+              y2="3"
+              stroke="#f59e0b"
+              strokeWidth="1.5"
+              strokeDasharray="3 2"
+            />
+          </svg>
           <span className="text-gray-600 dark:text-gray-300">前置依赖</span>
         </div>
+        <div className="flex items-center gap-2">
+          <span className="inline-block w-3 h-3 rounded-full border-2 border-blue-500" />
+          <span className="text-gray-600 dark:text-gray-300">节点大小=关联题量</span>
+        </div>
       </div>
-
-      {/* zoom controls */}
-      <div className="absolute bottom-3 right-3 flex items-center gap-1 z-10">
-        <button
-          onClick={() => setZoom((z) => Math.min(2.5, z + 0.15))}
-          className="w-7 h-7 rounded-md bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 text-sm"
-        >+</button>
-        <span className="text-xs text-gray-400 w-10 text-center">{Math.round(zoom * 100)}%</span>
-        <button
-          onClick={() => setZoom((z) => Math.max(0.15, z - 0.15))}
-          className="w-7 h-7 rounded-md bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 text-sm"
-        >-</button>
-        <button
-          onClick={() => { setZoom(1); setPan({ x: 0, y: 20 }); }}
-          className="w-7 h-7 rounded-md bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 text-xs"
-        >1:1</button>
-      </div>
-
-      <svg
-        ref={svgRef}
-        width="100%"
-        height="100%"
-        onWheel={onWheel}
-        onMouseDown={onMouseDown}
-        onMouseMove={onMouseMove}
-        onMouseUp={onMouseUp}
-        onMouseLeave={onMouseUp}
-        className="cursor-grab active:cursor-grabbing select-none"
-      >
-        <defs>
-          <filter id="kg-shadow" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="1" stdDeviation="2" floodOpacity="0.1" />
-          </filter>
-          <marker id="kg-arrow" viewBox="0 0 10 7" refX="10" refY="3.5" markerWidth="8" markerHeight="6" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" fill="#f59e0b" />
-          </marker>
-          <marker id="kg-arrow-sel" viewBox="0 0 10 7" refX="10" refY="3.5" markerWidth="8" markerHeight="6" orient="auto">
-            <polygon points="0 0, 10 3.5, 0 7" fill="#3b82f6" />
-          </marker>
-        </defs>
-
-        <g transform={`translate(${pan.x},${pan.y}) scale(${zoom})`}>
-          {/* edges */}
-          {edges.map((e) => (
-            <path
-              key={e.id}
-              d={e.d}
-              fill="none"
-              stroke={e.dashed ? '#f59e0b' : '#cbd5e1'}
-              strokeWidth={e.dashed ? 1.5 : 2}
-              strokeDasharray={e.dashed ? '5 3' : undefined}
-              opacity={e.dashed ? 0.55 : 0.45}
-              markerEnd={e.dashed ? 'url(#kg-arrow)' : undefined}
-            />
-          ))}
-
-          {/* nodes */}
-          {layout.nodes.map((ln) => {
-            const n = ln.node;
-            const sel = n.id === selectedNodeId;
-            const hov = n.id === hover;
-            const prog = progressMap.get(n.id);
-            const dc = DIFF_COLORS[n.difficulty] || DIFF_COLORS.medium;
-            const isLeaf = !tree.some((c) => c.parentId === n.id);
-            const fill = prog && prog.practiceCount > 0
-              ? masteryColor(prog.mastery)
-              : dc.fill;
-            const stroke = sel ? '#3b82f6' : hov ? '#6366f1' : dc.stroke;
-            const sw = sel ? 2.5 : hov ? 2 : 1.5;
-            const r = isLeaf ? 5 : 8;
-            const fs = n.level === 0 ? 13 : n.level === 1 ? 11.5 : 10.5;
-            const fw = n.level === 0 ? 700 : n.level === 1 ? 600 : 400;
-
-            return (
-              <g
-                key={n.id}
-                className="kg-node"
-                style={{ cursor: 'pointer' }}
-                onMouseEnter={() => setHover(n.id)}
-                onMouseLeave={() => setHover(null)}
-                onClick={(e) => { e.stopPropagation(); onSelectNode?.(n.id); }}
-              >
-                <rect
-                  x={ln.x}
-                  y={ln.y}
-                  width={NODE_W}
-                  height={NODE_H}
-                  rx={r}
-                  ry={r}
-                  fill={fill}
-                  stroke={stroke}
-                  strokeWidth={sw}
-                  filter={sel || hov ? 'url(#kg-shadow)' : undefined}
-                  style={{ transition: 'all 0.15s ease' }}
-                />
-                <text
-                  x={ln.x + NODE_W / 2}
-                  y={ln.y + NODE_H / 2 + 1}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  fill={sel || (prog && prog.practiceCount > 0 && prog.mastery >= 60) ? '#fff' : '#334155'}
-                  fontSize={fs}
-                  fontWeight={fw}
-                  style={{ pointerEvents: 'none', userSelect: 'none' }}
-                >
-                  {n.label.length > 9 ? n.label.slice(0, 8) + '..' : n.label}
-                </text>
-                {prog && prog.practiceCount > 0 && (
-                  <text
-                    x={ln.x + NODE_W / 2}
-                    y={ln.y + NODE_H + 12}
-                    textAnchor="middle"
-                    fontSize={9}
-                    fill="#94a3b8"
-                    style={{ pointerEvents: 'none' }}
-                  >
-                    {prog.mastery}%
-                  </text>
-                )}
-              </g>
-            );
-          })}
-        </g>
-      </svg>
     </div>
   );
 }

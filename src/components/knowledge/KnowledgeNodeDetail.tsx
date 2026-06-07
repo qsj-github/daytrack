@@ -1,7 +1,10 @@
-import { useMemo } from 'react';
-import { X, BookOpen, Target, Zap, Clock, ArrowRight } from 'lucide-react';
-import type { KnowledgeNode, KnowledgeProgress } from '../../types';
+import { useMemo, useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { X, BookOpen, Target, Zap, Clock, ArrowRight, ListChecks, CheckCircle2, XCircle } from 'lucide-react';
+import type { KnowledgeNode, KnowledgeProgress, PracticeQuestion, PracticeRecord } from '../../types';
 import { cn } from '../../utils/cn';
+import { getTextbookQuestions, getQuestionById } from '../../data/questions';
+import { db } from '../../lib/db';
 
 interface Props {
   node: KnowledgeNode;
@@ -33,6 +36,7 @@ function masteryBg(m: number) {
 }
 
 export function KnowledgeNodeDetail({ node, allNodes, progress = [], onClose, onJump }: Props) {
+  const navigate = useNavigate();
   const prog = useMemo(() => progress.find((p) => p.nodeId === node.id), [progress, node.id]);
   const children = useMemo(() => allNodes.filter((n) => n.parentId === node.id), [allNodes, node.id]);
   const prerequisites = useMemo(
@@ -45,6 +49,51 @@ export function KnowledgeNodeDetail({ node, allNodes, progress = [], onClose, on
   );
 
   const practiced = prog && prog.practiceCount > 0;
+
+  // ---- related questions ----
+  const [relatedQuestions, setRelatedQuestions] = useState<PracticeQuestion[]>([]);
+  const [recordsMap, setRecordsMap] = useState<Map<string, PracticeRecord>>(new Map());
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      let questions: PracticeQuestion[] = [];
+
+      if (node.relatedQuestions && node.relatedQuestions.length > 0) {
+        questions = node.relatedQuestions
+          .map((id) => getQuestionById(id))
+          .filter((q): q is PracticeQuestion => !!q);
+      } else if (node.subject) {
+        questions = getTextbookQuestions(node.subject, node.chapter);
+      }
+
+      questions = questions.slice(0, 20);
+
+      // fetch practice records for these questions
+      const ids = questions.map((q) => q.id);
+      const recMap = new Map<string, PracticeRecord>();
+      try {
+        const records = await db.practiceRecords.where('questionId').anyOf(ids).toArray();
+        for (const r of records) {
+          const existing = recMap.get(r.questionId);
+          if (!existing || (r.answeredAt ?? 0) > (existing.answeredAt ?? 0)) {
+            recMap.set(r.questionId, r);
+          }
+        }
+      } catch {
+        // ignore
+      }
+
+      if (!cancelled) {
+        setRelatedQuestions(questions);
+        setRecordsMap(recMap);
+      }
+    }
+
+    load();
+    return () => { cancelled = true; };
+  }, [node.id, node.relatedQuestions, node.subject, node.chapter]);
 
   return (
     <div className="w-full h-full flex flex-col bg-white dark:bg-gray-900 overflow-y-auto">
@@ -201,6 +250,40 @@ export function KnowledgeNodeDetail({ node, allNodes, progress = [], onClose, on
                   {r.chapter && <span className="text-xs text-gray-400 ml-auto shrink-0">{r.chapter}</span>}
                 </button>
               ))}
+            </div>
+          </section>
+        )}
+
+        {/* related questions */}
+        {relatedQuestions.length > 0 && (
+          <section>
+            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">
+              <ListChecks size={12} className="inline mr-1" />
+              相关题目
+            </h3>
+            <div className="space-y-1.5">
+              {relatedQuestions.map((q, idx) => {
+                const rec = recordsMap.get(q.id);
+                const preview = q.question.length > 60 ? q.question.slice(0, 60) + '...' : q.question;
+                return (
+                  <button
+                    key={q.id}
+                    onClick={() => navigate(`/practice?questionId=${q.id}`)}
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 text-sm text-left transition-colors group"
+                  >
+                    <span className="text-xs text-gray-400 font-mono w-5 shrink-0">{idx + 1}</span>
+                    <span className="text-gray-700 dark:text-gray-300 truncate flex-1">{preview}</span>
+                    {rec && (
+                      rec.isCorrect
+                        ? <CheckCircle2 size={14} className="text-green-500 shrink-0" />
+                        : <XCircle size={14} className="text-red-500 shrink-0" />
+                    )}
+                    <span className={cn('px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0', DIFF_COLOR[q.difficulty])}>
+                      {DIFF_LABEL[q.difficulty]}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </section>
         )}
