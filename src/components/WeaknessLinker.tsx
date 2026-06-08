@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link2, X } from 'lucide-react';
 import { useWrongNoteStore } from '../store/useWrongNoteStore';
-import { ERROR_GENE_META, REPAIR_PHASE_META } from '../types';
+import { ERROR_GENE_META, REPAIR_PHASE_META } from '@/constants/errorGene';
 
 interface WeaknessLinkerProps {
   linkedIds: string[];

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronUp, Target, BookOpen, TrendingUp } from 'lucide-react';
 import type { WeaknessPlan } from '../types';
-import { REPAIR_PHASE_META, ERROR_GENE_META } from '../types';
+import { REPAIR_PHASE_META, ERROR_GENE_META } from '@/constants/errorGene';
 import { ErrorGeneBadge } from './ErrorGeneBadge';
 
 interface WeaknessPlanCardProps {

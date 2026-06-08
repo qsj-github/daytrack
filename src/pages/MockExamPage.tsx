@@ -6,14 +6,17 @@ import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Timer, Play, ChevronLeft, ChevronRight, CheckCircle, XCircle,
-  BarChart2, RotateCcw, Target, Zap, Clock, Award,
+  RotateCcw, Target, Zap, Award, Sparkles,
+  ChevronDown, ChevronUp,
 } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useSettingsStore } from '@/store/useSettingsStore';
 import { PracticeCard } from '@/components/PracticeCard';
 import { TEXTBOOK_SUBJECTS } from '@/data/questions/subjectsConfig';
 import { generateExamPaper, analyzeExamResult, type ExamConfig, type ExamResult } from '@/services/mockExamService';
-import type { PracticeQuestion } from '@/types';
+import { getCachedExplanation, getOrGenerateExplanation } from '@/services/aiExplanationService';
+import type { PracticeQuestion, AiExplanation } from '@/types';
 
 type Phase = 'config' | 'exam' | 'result';
 
@@ -24,11 +27,14 @@ const DEFAULT_CONFIG: ExamConfig = {
   weaknessRatio: 0.3,
   newQuestionRatio: 0.5,
   timeLimit: 60,
+  questionSource: 'static',
+  aiQuestionRatio: 0.3,
 };
 
 export const MockExamPage: React.FC = () => {
   const navigate = useNavigate();
   const { currentUser } = useAuthStore();
+  const { settings } = useSettingsStore();
 
   const [phase, setPhase] = useState<Phase>('config');
   const [config, setConfig] = useState<ExamConfig>(DEFAULT_CONFIG);
@@ -43,6 +49,12 @@ export const MockExamPage: React.FC = () => {
   const [startTime, setStartTime] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval>>();
   const handleSubmitRef = useRef<() => void>(() => {});
+
+  // AI 解析状态
+  const [expandedQuestions, setExpandedQuestions] = useState<Set<string>>(new Set());
+  const [explanations, setExplanations] = useState<Map<string, AiExplanation>>(new Map());
+  const [loadingExplanations, setLoadingExplanations] = useState<Set<string>>(new Set());
+  const [explanationErrors, setExplanationErrors] = useState<Set<string>>(new Set());
 
   // 保持 ref 指向最新的提交函数，避免 setInterval 闭包捕获旧 state
   const handleSubmitExam = useCallback(async () => {
@@ -63,7 +75,7 @@ export const MockExamPage: React.FC = () => {
     handleSubmitRef.current = handleSubmitExam;
   }, [handleSubmitExam]);
 
-  // 倒计时
+  // 倒计时（timeLeft 通过 setInterval 回调内函数式更新，不需要加到依赖数组）
   useEffect(() => {
     if (phase !== 'exam' || timeLeft <= 0) return;
     timerRef.current = setInterval(() => {
@@ -77,6 +89,7 @@ export const MockExamPage: React.FC = () => {
       });
     }, 1000);
     return () => clearInterval(timerRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 
   const handleStartExam = useCallback(async () => {
@@ -102,9 +115,50 @@ export const MockExamPage: React.FC = () => {
     }
   }, [config, currentUser]);
 
+  // 进入结果阶段时批量检查缓存
+  useEffect(() => {
+    if (phase !== 'result' || questions.length === 0) return;
+    let cancelled = false;
+    (async () => {
+      const cached = new Map<string, AiExplanation>();
+      await Promise.all(
+        questions.map(async (q) => {
+          const exp = await getCachedExplanation(q.id);
+          if (exp && !cancelled) cached.set(q.id, exp);
+        })
+      );
+      if (!cancelled) setExplanations(cached);
+    })();
+    return () => { cancelled = true; };
+  }, [phase, questions]);
+
   const handleAnswer = useCallback((questionId: string, answer: string) => {
     setUserAnswers((prev) => ({ ...prev, [questionId]: answer }));
   }, []);
+
+  const toggleExpand = useCallback((questionId: string) => {
+    setExpandedQuestions((prev) => {
+      const next = new Set(prev);
+      if (next.has(questionId)) next.delete(questionId);
+      else next.add(questionId);
+      return next;
+    });
+  }, []);
+
+  const handleGenerateExplanation = useCallback(async (question: PracticeQuestion) => {
+    if (!settings) return;
+    const qid = question.id;
+    setLoadingExplanations((prev) => new Set(prev).add(qid));
+    setExplanationErrors((prev) => { const next = new Set(prev); next.delete(qid); return next; });
+    try {
+      const exp = await getOrGenerateExplanation(question, settings);
+      setExplanations((prev) => new Map(prev).set(qid, exp));
+    } catch {
+      setExplanationErrors((prev) => new Set(prev).add(qid));
+    } finally {
+      setLoadingExplanations((prev) => { const next = new Set(prev); next.delete(qid); return next; });
+    }
+  }, [settings]);
 
   const handleRetry = useCallback(() => {
     setPhase('config');
@@ -112,6 +166,10 @@ export const MockExamPage: React.FC = () => {
     setUserAnswers({});
     setExamResult(null);
     setCurrentIndex(0);
+    setExpandedQuestions(new Set());
+    setExplanations(new Map());
+    setLoadingExplanations(new Set());
+    setExplanationErrors(new Set());
   }, []);
 
   const answeredCount = Object.keys(userAnswers).length;
@@ -241,6 +299,61 @@ export const MockExamPage: React.FC = () => {
               <span>聚焦薄弱</span>
             </div>
           </div>
+
+          {/* 题源选择 */}
+          <div>
+            <label className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 block">题源</label>
+            <div className="flex gap-2">
+              {([
+                { value: 'static' as const, label: '静态题库' },
+                { value: 'ai' as const, label: 'AI 生成' },
+                { value: 'mixed' as const, label: '混合模式' },
+              ]).map((opt) => (
+                <button
+                  key={opt.value}
+                  onClick={() => setConfig((c) => ({ ...c, questionSource: opt.value }))}
+                  className={cn(
+                    'flex-1 py-2.5 rounded-lg text-xs font-medium border transition-all flex items-center justify-center gap-1.5',
+                    config.questionSource === opt.value
+                      ? 'border-primary-400 bg-primary-50 text-primary-700 dark:bg-primary-900/20'
+                      : 'border-gray-200 dark:border-gray-700 text-gray-500 hover:border-gray-300'
+                  )}
+                >
+                  {opt.value !== 'static' && <Sparkles size={12} />}
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* AI 题比例滑块 — 仅混合模式 */}
+          {config.questionSource === 'mixed' && (
+            <div>
+              <label className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 block">
+                AI 生成题占比：<span className="text-primary-500">{Math.round((config.aiQuestionRatio ?? 0.3) * 100)}%</span>
+              </label>
+              <input
+                type="range"
+                min={10}
+                max={90}
+                value={(config.aiQuestionRatio ?? 0.3) * 100}
+                onChange={(e) => setConfig((c) => ({ ...c, aiQuestionRatio: Number(e.target.value) / 100 }))}
+                className="w-full accent-primary-500"
+              />
+              <div className="flex justify-between text-[10px] text-gray-400 mt-1">
+                <span>10%</span>
+                <span>90%</span>
+              </div>
+            </div>
+          )}
+
+          {/* AI 模式提示 */}
+          {config.questionSource === 'ai' && (
+            <div className="flex items-start gap-2 px-4 py-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 text-xs">
+              <Sparkles size={14} className="mt-0.5 shrink-0" />
+              <span>AI 生成题需要先在「AI 出题」页面生成并保存题目</span>
+            </div>
+          )}
 
           {error && <p className="text-xs text-red-500 text-center">{error}</p>}
 
@@ -380,6 +493,105 @@ export const MockExamPage: React.FC = () => {
               </div>
             </div>
           )}
+
+          {/* 逐题解析 */}
+          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6">
+            <h3 className="text-sm font-bold mb-3" style={{ color: 'var(--color-ink, #111)' }}>逐题解析</h3>
+            <div className="space-y-2">
+              {questions.map((q, idx) => {
+                const userAns = userAnswers[q.id] || '';
+                const isCorrect = userAns && userAns.trim().toUpperCase() === q.answer.trim().toUpperCase();
+                const isExpanded = expandedQuestions.has(q.id);
+                const exp = explanations.get(q.id);
+                const isLoadingExp = loadingExplanations.has(q.id);
+                const hasError = explanationErrors.has(q.id);
+                const summary = q.question.length > 50 ? q.question.slice(0, 50) + '...' : q.question;
+
+                return (
+                  <div key={q.id} className="border border-gray-100 dark:border-gray-800 rounded-xl overflow-hidden">
+                    {/* 折叠头部 */}
+                    <button
+                      onClick={() => toggleExpand(q.id)}
+                      className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+                    >
+                      {isCorrect ? (
+                        <CheckCircle size={16} className="text-green-500 shrink-0" />
+                      ) : userAns ? (
+                        <XCircle size={16} className="text-red-500 shrink-0" />
+                      ) : (
+                        <XCircle size={16} className="text-gray-300 shrink-0" />
+                      )}
+                      <span className="text-xs font-bold text-gray-400 w-6 shrink-0">{idx + 1}</span>
+                      <span className="text-xs text-gray-600 dark:text-gray-400 flex-1 truncate">{summary}</span>
+                      {isExpanded ? <ChevronUp size={14} className="text-gray-400 shrink-0" /> : <ChevronDown size={14} className="text-gray-400 shrink-0" />}
+                    </button>
+
+                    {/* 展开内容 */}
+                    {isExpanded && (
+                      <div className="px-4 pb-4 space-y-3 border-t border-gray-100 dark:border-gray-800">
+                        {/* 完整题目 */}
+                        <div className="pt-3">
+                          <p className="text-sm leading-relaxed" style={{ color: 'var(--color-ink, #111)' }}>{q.question}</p>
+                          {q.options && q.options.length > 0 && (
+                            <div className="mt-2 space-y-1">
+                              {q.options.map((opt, oi) => (
+                                <p key={oi} className="text-xs text-gray-500 pl-2">{opt}</p>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        {/* 答案对比 */}
+                        <div className="flex items-center gap-4 text-xs">
+                          <span className="text-gray-400">
+                            你的答案：
+                            <span className={cn('font-bold ml-1', isCorrect ? 'text-green-600' : userAns ? 'text-red-600' : 'text-gray-400')}>
+                              {userAns || '未作答'}
+                            </span>
+                          </span>
+                          <span className="text-gray-400">
+                            正确答案：
+                            <span className="font-bold text-green-600 ml-1">{q.answer}</span>
+                          </span>
+                        </div>
+
+                        {/* AI 解析区域 */}
+                        {exp ? (
+                          <div className="p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20">
+                            <div className="flex items-center gap-1.5 mb-1.5">
+                              <Sparkles size={12} className="text-blue-500" />
+                              <span className="text-xs font-bold text-blue-600 dark:text-blue-400">AI 解析</span>
+                            </div>
+                            <p className="text-xs leading-relaxed text-blue-800 dark:text-blue-300">{exp.explanation}</p>
+                          </div>
+                        ) : isLoadingExp ? (
+                          <div className="space-y-2 p-3 rounded-lg bg-gray-50 dark:bg-gray-800">
+                            <div className="h-3 w-24 rounded bg-gray-200 dark:bg-gray-700 animate-pulse" />
+                            <div className="h-3 w-full rounded bg-gray-200 dark:bg-gray-700 animate-pulse" />
+                            <div className="h-3 w-3/4 rounded bg-gray-200 dark:bg-gray-700 animate-pulse" />
+                          </div>
+                        ) : (
+                          <div>
+                            {hasError && (
+                              <p className="text-xs text-red-500 mb-2">解析生成失败，请重试</p>
+                            )}
+                            <button
+                              onClick={() => handleGenerateExplanation(q)}
+                              disabled={!settings}
+                              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-purple-600 bg-purple-50 dark:bg-purple-900/20 dark:text-purple-400 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/30 disabled:opacity-40 transition-colors"
+                            >
+                              <Sparkles size={12} />
+                              生成 AI 解析
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
           {/* 薄弱点 + 强项 */}
           <div className="grid grid-cols-2 gap-4">

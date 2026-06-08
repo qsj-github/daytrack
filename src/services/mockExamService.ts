@@ -5,6 +5,7 @@
 import { db } from '@/lib/db';
 import { getTextbookQuestions } from '@/data/questions';
 import { checkAnswer } from '@/utils/answerCheck';
+import { shuffle } from '@/utils/array';
 import type { PracticeQuestion, PracticeRecord } from '@/types';
 
 // ==================== 类型 ====================
@@ -21,6 +22,10 @@ export interface ExamConfig {
   chapters?: string[];
   /** 时间限制（分钟），0=不限时 */
   timeLimit?: number;
+  /** 题源：静态题库 / AI 生成 / 混合，默认 'static' */
+  questionSource?: 'static' | 'ai' | 'mixed';
+  /** mixed 模式下 AI 题占比，默认 0.3 */
+  aiQuestionRatio?: number;
 }
 
 export interface ExamResult {
@@ -67,9 +72,16 @@ export async function generateExamPaper(
     weaknessRatio = 0.3,
     newQuestionRatio = 0.2,
     chapters = [],
+    questionSource = 'static',
+    aiQuestionRatio = 0.3,
   } = config;
 
-  // 获取用户历史记录
+  // ---------- AI 题源模式：全部从 AI 题库取题 ----------
+  if (questionSource === 'ai') {
+    return selectAiQuestions(subject, chapters, totalQuestions, difficulty);
+  }
+
+  // ---------- 获取用户历史记录（static / mixed 共用） ----------
   const records = await db.practiceRecords
     .where('userId').equals(userId)
     .filter(r => r.subject === subject)
@@ -81,27 +93,70 @@ export async function generateExamPaper(
   // 计算章节薄弱度
   const chapterWeakness = calcChapterWeakness(records);
 
-  // 候选题目池
-  let pool = chapters.length > 0
+  // ---------- 静态题库候选池 ----------
+  let staticPool = chapters.length > 0
     ? chapters.flatMap(ch => getTextbookQuestions(subject, ch))
     : getTextbookQuestions(subject);
 
-  if (pool.length === 0) return [];
-
-  // 难度过滤
-  if (difficulty !== 'mixed') {
-    const filtered = pool.filter(q => q.difficulty === difficulty);
+  // 难度过滤（静态池）
+  if (difficulty !== 'mixed' && staticPool.length > 0) {
+    const filtered = staticPool.filter(q => q.difficulty === difficulty);
     if (filtered.length >= totalQuestions * 0.5) {
-      pool = filtered;
+      staticPool = filtered;
     }
   }
 
-  // 分组选题
+  // ---------- mixed 模式：先取 AI 题，再用静态题补足 ----------
+  if (questionSource === 'mixed') {
+    const aiCount = Math.floor(totalQuestions * aiQuestionRatio);
+    const aiQuestions = selectAiQuestions(subject, chapters, aiCount, difficulty);
+    const aiIds = new Set(aiQuestions.map(q => q.id));
+    const remaining = totalQuestions - aiQuestions.length;
+
+    if (remaining <= 0) {
+      return shuffle(aiQuestions).slice(0, totalQuestions);
+    }
+
+    // 用静态题策略补足剩余
+    const staticSelected = selectStaticQuestions(
+      staticPool, remaining, weaknessRatio, newQuestionRatio,
+      chapterWeakness, attemptedIds, wrongIds, aiIds,
+    );
+
+    return shuffle([...aiQuestions, ...staticSelected]).slice(0, totalQuestions);
+  }
+
+  // ---------- static 模式：原有逻辑 ----------
+  if (staticPool.length === 0) return [];
+
+  const selected = selectStaticQuestions(
+    staticPool, totalQuestions, weaknessRatio, newQuestionRatio,
+    chapterWeakness, attemptedIds, wrongIds, new Set<string>(),
+  );
+
+  return shuffle(selected).slice(0, totalQuestions);
+}
+
+// ==================== 内部选题逻辑 ====================
+
+/**
+ * 从静态题库按策略选题（薄弱、新题、错题、补足）
+ */
+function selectStaticQuestions(
+  pool: PracticeQuestion[],
+  count: number,
+  weaknessRatio: number,
+  newQuestionRatio: number,
+  chapterWeakness: { chapter: string; score: number }[],
+  attemptedIds: Set<string>,
+  wrongIds: Set<string>,
+  excludeIds: Set<string>,
+): PracticeQuestion[] {
   const selected: PracticeQuestion[] = [];
-  const selectedIds = new Set<string>();
+  const selectedIds = new Set<string>(excludeIds);
 
   // 1. 薄弱章节题目 (weaknessRatio)
-  const weakCount = Math.floor(totalQuestions * weaknessRatio);
+  const weakCount = Math.floor(count * weaknessRatio);
   const weakChapters = chapterWeakness
     .sort((a, b) => a.score - b.score)
     .slice(0, 3)
@@ -119,7 +174,7 @@ export async function generateExamPaper(
   }
 
   // 2. 新题 (newQuestionRatio)
-  const newCount = Math.floor(totalQuestions * newQuestionRatio);
+  const newCount = Math.floor(count * newQuestionRatio);
   const newQuestions = pool.filter(q => !attemptedIds.has(q.id) && !selectedIds.has(q.id));
   const shuffledNew = shuffle(newQuestions);
   for (const q of shuffledNew) {
@@ -132,7 +187,7 @@ export async function generateExamPaper(
   const retryQuestions = pool.filter(q => wrongIds.has(q.id) && !selectedIds.has(q.id));
   const shuffledRetry = shuffle(retryQuestions);
   for (const q of shuffledRetry) {
-    if (selected.length >= totalQuestions) break;
+    if (selected.length >= count) break;
     selected.push(q);
     selectedIds.add(q.id);
   }
@@ -141,12 +196,90 @@ export async function generateExamPaper(
   const remaining = pool.filter(q => !selectedIds.has(q.id));
   const shuffledRemaining = shuffle(remaining);
   for (const q of shuffledRemaining) {
-    if (selected.length >= totalQuestions) break;
+    if (selected.length >= count) break;
     selected.push(q);
     selectedIds.add(q.id);
   }
 
-  return shuffle(selected).slice(0, totalQuestions);
+  return selected;
+}
+
+/**
+ * 从 AI 题库（localStorage）取题并转为 PracticeQuestion
+ */
+function selectAiQuestions(
+  subject: string,
+  chapters: string[],
+  count: number,
+  difficulty: 'easy' | 'medium' | 'hard' | 'mixed',
+): PracticeQuestion[] {
+  const aiPool = getSavedAiQuestions(subject, chapters);
+  if (aiPool.length === 0) return [];
+
+  let filtered = aiPool;
+  if (difficulty !== 'mixed') {
+    const diffFiltered = aiPool.filter(q => q.difficulty === difficulty);
+    if (diffFiltered.length >= count * 0.5) {
+      filtered = diffFiltered;
+    }
+  }
+
+  return shuffle(filtered).slice(0, count);
+}
+
+/** localStorage 中 AI 题目的中间格式 */
+interface SavedAiQuestion {
+  question: string;
+  options?: string[];
+  answer: string;
+  explanation: string;
+  difficulty: 'easy' | 'medium' | 'hard';
+  knowledgePoint: string;
+}
+
+/**
+ * 从 localStorage 读取用户保存的 AI 生成题目
+ */
+function getSavedAiQuestions(subject: string, chapters: string[]): PracticeQuestion[] {
+  try {
+    const raw = localStorage.getItem('ai-gen-saved-questions');
+    if (!raw) return [];
+    const saved: SavedAiQuestion[] = JSON.parse(raw);
+    if (!Array.isArray(saved)) return [];
+
+    // AI 题目在保存时无 subject/chapter 元数据，全部视为匹配
+    // 若指定了 chapters 则按 knowledgePoint 关联匹配
+    const filtered = chapters.length > 0
+      ? saved.filter(q =>
+          chapters.some(ch =>
+            q.knowledgePoint?.includes(ch) || ch.includes(q.knowledgePoint || ''),
+          ),
+        )
+      : saved;
+
+    return filtered.map(q => aiToPracticeQuestion(q, subject, chapters[0] || '综合'));
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * 将 localStorage 中的 SavedAiQuestion 转为 PracticeQuestion
+ */
+function aiToPracticeQuestion(q: SavedAiQuestion, subject: string, chapter: string): PracticeQuestion {
+  return {
+    id: `ai-gen-${q.question.slice(0, 32)}-${q.answer}`,
+    type: 'choice',
+    question: q.question,
+    options: q.options,
+    answer: q.answer,
+    explanation: q.explanation,
+    source: 'ai',
+    sourceLabel: 'AI 生成',
+    subject,
+    chapter: q.knowledgePoint || chapter,
+    difficulty: q.difficulty,
+  };
 }
 
 // ==================== 考试结果分析 ====================
@@ -260,11 +393,3 @@ function calcChapterWeakness(records: PracticeRecord[]) {
   }));
 }
 
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}

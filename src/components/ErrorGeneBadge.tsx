@@ -1,6 +1,6 @@
 import { Info } from 'lucide-react';
 import type { ErrorGeneCategory, ErrorGeneTag } from '../types';
-import { ERROR_GENE_META } from '../types';
+import { ERROR_GENE_META } from '@/constants/errorGene';
 
 interface ErrorGeneBadgeProps {
   category: ErrorGeneCategory;

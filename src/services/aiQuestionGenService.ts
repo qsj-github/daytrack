@@ -2,8 +2,9 @@
  * AI 出题服务
  * 基于错题、PDF 内容、知识点自动生成练习题
  */
-import { callAI } from './ai';
+import { callAI, extractJsonFromResponse } from './ai';
 import type { PracticeQuestion, AppSettings, QuestionType } from '@/types';
+import { canUse, recordUsage, getLimitInfo } from './usageLimitService';
 
 // ==================== 类型 ====================
 
@@ -37,13 +38,22 @@ export async function generateQuestions(
   config: QuestionGenConfig,
   settings: AppSettings,
 ): Promise<GeneratedQuestion[]> {
+  if (!canUse('question-gen')) {
+    const info = getLimitInfo('question-gen');
+    const msg = info.isPaid
+      ? 'AI 服务暂时不可用，请稍后重试'
+      : `免费用户今日 AI 出题额度已用完（${info.limit} 次/天），升级 PRO 解锁无限用量`;
+    throw new Error(msg);
+  }
+
   const prompt = buildGenPrompt(config);
 
   try {
     const response = await callAI(settings, prompt);
-    const parsed = JSON.parse(response);
-    if (Array.isArray(parsed.questions)) {
-      return parsed.questions.map((q: GeneratedQuestion) => ({
+    const parsed = extractJsonFromResponse(response);
+    if (parsed && Array.isArray(parsed.questions)) {
+      recordUsage('question-gen');
+      return (parsed.questions as GeneratedQuestion[]).map((q) => ({
         question: q.question || '',
         options: q.options,
         answer: q.answer || '',

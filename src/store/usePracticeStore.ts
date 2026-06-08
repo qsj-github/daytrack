@@ -207,22 +207,44 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     const plans = useWrongNoteStore.getState().getPlansBySubject(subject);
     if (plans.length === 0) return;
 
-    const questions: PracticeQuestion[] = [];
+    // Phase priority: earlier phases need more practice
+    const PHASE_PRIORITY: Record<string, number> = {
+      detected: 5, learning: 4, practicing: 3, reviewing: 2, mastered: 1,
+    };
+
+    // Collect questions with plan metadata for scoring
+    const questionMap = new Map<string, { q: PracticeQuestion; score: number }>();
     const seen = new Set<string>();
 
     for (const plan of plans) {
+      const phaseWeight = PHASE_PRIORITY[plan.phase] ?? 3;
+      const masteryWeight = (100 - plan.mastery) / 100; // lower mastery → higher priority
+      const wrongWeight = Math.min(plan.consecutiveWrong / 5, 1); // cap at 5
+      const baseScore = phaseWeight * 0.4 + masteryWeight * 0.4 + wrongWeight * 0.2;
+
       for (const recordId of plan.recordIds) {
         if (seen.has(recordId)) continue;
         seen.add(recordId);
         const record = await db.practiceRecords.get(recordId);
         if (record) {
           const q = getQuestionById(record.questionId);
-          if (q) questions.push(q);
+          if (q) {
+            const existing = questionMap.get(q.id);
+            // If question appears in multiple plans, take the highest score
+            if (!existing || baseScore > existing.score) {
+              questionMap.set(q.id, { q, score: baseScore });
+            }
+          }
         }
       }
     }
 
-    if (questions.length === 0) return;
+    if (questionMap.size === 0) return;
+
+    // Sort by score descending (highest priority first)
+    const sorted = [...questionMap.values()].sort((a, b) => b.score - a.score);
+    const questions = sorted.map(item => item.q);
+
     await useQuestionMarkStore.getState().fetchAll();
     const bookmarkedIds = useQuestionMarkStore.getState().getMarkedIds('bookmark');
     const markedIds = useQuestionMarkStore.getState().getMarkedIds('marked');

@@ -1,6 +1,7 @@
 import { callAI } from './ai';
 import { db } from '../lib/db';
 import type { AppSettings, PracticeQuestion, AiExplanation } from '../types';
+import { canUse, recordUsage, getLimitInfo } from './usageLimitService';
 
 function buildExplanationPrompt(question: PracticeQuestion): string {
   let prompt = `请解析这道题。
@@ -55,7 +56,17 @@ export async function getOrGenerateExplanation(
     return cached;
   }
 
+  // 没有缓存，需要调用AI生成 — 先检查用量限制
+  if (!canUse('explanation')) {
+    const info = getLimitInfo('explanation');
+    const msg = info.isPaid
+      ? 'AI 服务暂时不可用，请稍后重试'
+      : `免费用户今日 AI 解析额度已用完（${info.limit} 次/天），升级 PRO 解锁无限用量`;
+    throw new Error(msg);
+  }
+
   const exp = await generateExplanation(question, settings);
+  recordUsage('explanation');
   await saveExplanation(exp);
   return exp;
 }

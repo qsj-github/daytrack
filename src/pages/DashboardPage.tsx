@@ -3,9 +3,11 @@
  * 今日数据 + 连续签到 + 热力图 + 弱势科目 + 趋势折线
  */
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useCheckinStore } from '@/store/useCheckinStore';
-import { getStudySummary, getDailyStats, getSubjectStats, getHeatmapData, type StudySummary, type DayStat, type SubjectStat, type HeatmapDay } from '@/services/statsService';
+import { getStudySummary, getDailyStats, getSubjectStats, getHeatmapData, calcReadinessScore, type StudySummary, type DayStat, type SubjectStat, type HeatmapDay, type ReadinessScore } from '@/services/statsService';
+import { ReadinessScoreCard } from '@/components/ReadinessScoreCard';
 import { StreakBadge } from '@/components/common/StreakBadge';
 import { CheckinCalendar } from '@/components/checkin/CheckinCalendar';
 import { ActivityHeatmap } from '@/components/charts/ActivityHeatmap';
@@ -15,12 +17,14 @@ import { cn } from '@/utils/cn';
 export default function DashboardPage() {
   const { currentUser } = useAuthStore();
   const { currentStreak, maxStreak, loadCheckins } = useCheckinStore();
+  const navigate = useNavigate();
   const userId = currentUser?.id ?? '';
 
   const [summary, setSummary] = useState<StudySummary | null>(null);
   const [dailyStats, setDailyStats] = useState<DayStat[]>([]);
   const [subjectStats, setSubjectStats] = useState<SubjectStat[]>([]);
   const [heatmapData, setHeatmapData] = useState<HeatmapDay[]>([]);
+  const [readiness, setReadiness] = useState<ReadinessScore | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -32,11 +36,13 @@ export default function DashboardPage() {
       getSubjectStats(userId),
       getHeatmapData(userId, 168), // 24 周
       loadCheckins(userId),
-    ]).then(([s, d, sub, h]) => {
+      calcReadinessScore(userId),
+    ]).then(([s, d, sub, h, , r]) => {
       setSummary(s);
       setDailyStats(d);
       setSubjectStats(sub);
       setHeatmapData(h);
+      setReadiness(r);
       setIsLoading(false);
     }).catch(() => setIsLoading(false));
   }, [userId, loadCheckins]);
@@ -71,6 +77,34 @@ export default function DashboardPage() {
         <StatCard label="今日正确率" value={Math.round((summary?.todayAccuracy ?? 0) * 100)} suffix="%" color="green" />
         <StatCard label="本周答题" value={summary?.weekCount ?? 0} suffix="题" color="purple" />
         <StatCard label="总正确率" value={Math.round((summary?.overallAccuracy ?? 0) * 100)} suffix="%" color="amber" />
+      </div>
+
+      {/* 备考就绪度 + 快速入口 */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="md:col-span-2">
+          {readiness && <ReadinessScoreCard score={readiness} />}
+        </div>
+        <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-hairline)] p-4 flex flex-col gap-3">
+          <h3 className="text-sm font-medium">快速入口</h3>
+          <button
+            onClick={() => navigate('/mock-exam')}
+            className="w-full px-4 py-2.5 rounded-lg text-sm font-medium text-left transition-colors bg-sky-50 hover:bg-sky-100 dark:bg-sky-900/20 dark:hover:bg-sky-900/30 text-sky-700 dark:text-sky-300"
+          >
+            🎯 模拟考试
+          </button>
+          <button
+            onClick={() => navigate('/mistakes')}
+            className="w-full px-4 py-2.5 rounded-lg text-sm font-medium text-left transition-colors bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/20 dark:hover:bg-amber-900/30 text-amber-700 dark:text-amber-300"
+          >
+            📝 错题本
+          </button>
+          <button
+            onClick={() => navigate('/practice')}
+            className="w-full px-4 py-2.5 rounded-lg text-sm font-medium text-left transition-colors bg-green-50 hover:bg-green-100 dark:bg-green-900/20 dark:hover:bg-green-900/30 text-green-700 dark:text-green-300"
+          >
+            📖 刷题练习
+          </button>
+        </div>
       </div>
 
       {/* 连续签到 + 日历 */}

@@ -49,15 +49,19 @@ export default defineConfig({
         ]
       },
       workbox: {
+        cacheId: 'daytrack-v1',
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/^\/api\//],
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,json}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         runtimeCaching: [
           {
             urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp|ico|woff2?|ttf|eot)$/,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'static-assets',
+              cacheName: 'daytrack-images-v1',
               expiration: { maxEntries: 200, maxAgeSeconds: 30 * 24 * 60 * 60 }
             }
           },
@@ -65,7 +69,7 @@ export default defineConfig({
             urlPattern: /\.(?:js|css)$/,
             handler: 'StaleWhileRevalidate',
             options: {
-              cacheName: 'static-resources',
+              cacheName: 'daytrack-static-v1',
               expiration: { maxEntries: 100, maxAgeSeconds: 7 * 24 * 60 * 60 }
             }
           },
@@ -73,7 +77,7 @@ export default defineConfig({
             urlPattern: /^https?:\/\/[^/]+\/?$/,
             handler: 'NetworkFirst',
             options: {
-              cacheName: 'navigations',
+              cacheName: 'daytrack-navigations-v1',
               expiration: { maxEntries: 10, maxAgeSeconds: 24 * 60 * 60 }
             }
           }

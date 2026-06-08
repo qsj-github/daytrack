@@ -41,29 +41,3 @@ export interface LoginResult {
   user: { id: string; username: string; is_paid: boolean };
 }
 
-export interface ProfileResult {
-  user: { id: string; username: string; nickname: string; is_paid: boolean; paid_until: string | null };
-}
-
-export interface SyncResult {
-  synced: number;
-}
-
-export interface PaymentResult {
-  success: boolean;
-  paid_until: string;
-}
-
-export interface PracticeRecordDTO {
-  id: string;
-  questionId: string;
-  userAnswer: string;
-  correctAnswer: string;
-  isCorrect: boolean;
-  subject: string;
-  chapter?: string;
-  source: string;
-  sourceLabel?: string;
-  answeredAt: number;
-  reviewedCount: number;
-}

@@ -48,6 +48,15 @@ export function KnowledgeNodeDetail({ node, allNodes, progress = [], onClose, on
     [allNodes, node],
   );
 
+  // 反向链接：共享题目的其他节点
+  const backlinks = useMemo(() => {
+    if (!node.relatedQuestions?.length) return [];
+    const questionSet = new Set(node.relatedQuestions);
+    return allNodes
+      .filter((n) => n.id !== node.id && n.relatedQuestions?.some((qid) => questionSet.has(qid)))
+      .slice(0, 10);
+  }, [allNodes, node]);
+
   const practiced = prog && prog.practiceCount > 0;
 
   // ---- related questions ----
@@ -250,6 +259,33 @@ export function KnowledgeNodeDetail({ node, allNodes, progress = [], onClose, on
                   {r.chapter && <span className="text-xs text-gray-400 ml-auto shrink-0">{r.chapter}</span>}
                 </button>
               ))}
+            </div>
+          </section>
+        )}
+
+        {/* backlinks (nodes sharing questions) */}
+        {backlinks.length > 0 && (
+          <section>
+            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">
+              反向链接（共享题目）
+            </h3>
+            <div className="space-y-1.5">
+              {backlinks.map((b) => {
+                const sharedCount = b.relatedQuestions.filter((qid) => node.relatedQuestions.includes(qid)).length;
+                return (
+                  <button
+                    key={b.id}
+                    onClick={() => onJump?.(b.id)}
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 text-sm text-left transition-colors group"
+                  >
+                    <ArrowRight size={14} className="text-gray-400 group-hover:text-primary-500 shrink-0" />
+                    <span className="text-gray-700 dark:text-gray-300 truncate flex-1">{b.label}</span>
+                    <span className="text-[10px] text-gray-400 bg-gray-100 dark:bg-gray-700 px-1.5 py-0.5 rounded shrink-0">
+                      {sharedCount} 题共享
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </section>
         )}

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Link2, X, Plus, ExternalLink } from 'lucide-react';
-import { db } from '../lib/db';
+import { useFeatureLinkStore } from '../store/useFeatureLinkStore';
 import { useAuthStore } from '../store/useAuthStore';
 import type { FeatureLink } from '../types';
 
@@ -21,48 +21,30 @@ const LINK_PRESETS: { label: string; path: string }[] = [
 export function CrossLinker({ sourceType, sourceId }: CrossLinkerProps) {
   const navigate = useNavigate();
   const currentUser = useAuthStore((s) => s.currentUser);
-  const [links, setLinks] = useState<FeatureLink[]>([]);
+  const { links, loadLinks, addLink: storeAddLink, removeLink: storeRemoveLink } = useFeatureLinkStore();
   const [showAdd, setShowAdd] = useState(false);
   const [customPath, setCustomPath] = useState('');
   const [customLabel, setCustomLabel] = useState('');
 
-  const loadLinks = async () => {
-    try {
-      const result = await db.featureLinks
-        .where('[sourceType+sourceId]')
-        .equals([sourceType, sourceId])
-        .toArray();
-      setLinks(result);
-    } catch {
-      setLinks([]);
-    }
-  };
-
   useEffect(() => {
-    loadLinks();
-  }, [sourceType, sourceId]);
+    loadLinks(sourceType, sourceId);
+  }, [sourceType, sourceId, loadLinks]);
 
   const addLink = async (path: string, label?: string) => {
     if (!currentUser) return;
-    const id = crypto.randomUUID();
-    const link: FeatureLink = {
-      id,
+    await storeAddLink({
       sourceType,
       sourceId,
       targetPath: path,
       targetLabel: label || path,
-      createdAt: Date.now(),
-    };
-    await db.featureLinks.add(link);
-    setLinks((prev) => [...prev, link]);
+    });
     setShowAdd(false);
     setCustomPath('');
     setCustomLabel('');
   };
 
   const removeLink = async (linkId: string) => {
-    await db.featureLinks.delete(linkId);
-    setLinks((prev) => prev.filter((l) => l.id !== linkId));
+    await storeRemoveLink(linkId);
   };
 
   return (

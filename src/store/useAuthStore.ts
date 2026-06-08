@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { db } from '../lib/db';
-import { type User, type UserRole } from '../types';
+import { type User, type UserRole, type UserProfile } from '../types';
 import { api, type LoginResult } from '../services/api';
 import toast from 'react-hot-toast';
 
@@ -29,6 +29,7 @@ interface AuthState {
   checkPaymentStatus: () => Promise<void>;
   syncLogin: (username: string, password: string) => Promise<boolean>;
   syncRegister: (username: string, password: string) => Promise<boolean>;
+  updateProfile: (profile: Partial<UserProfile>) => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -191,6 +192,19 @@ export const useAuthStore = create<AuthState>()(
         } finally {
           set({ isLoading: false });
         }
+      },
+
+      updateProfile: async (profile) => {
+        const { currentUser } = get();
+        if (!currentUser) return;
+        const updated: User = {
+          ...currentUser,
+          profile: { ...currentUser.profile, ...profile },
+        };
+        // 更新 IndexedDB
+        await db.users.update(currentUser.id, { profile: updated.profile });
+        // 更新 store
+        set({ currentUser: updated });
       },
     }),
     {

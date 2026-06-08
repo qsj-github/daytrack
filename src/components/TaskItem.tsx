@@ -2,6 +2,7 @@ import { CheckCircle, Circle, Square, Trash2 } from 'lucide-react';
 import { useTaskStore } from '../store/useTaskStore';
 import { format } from 'date-fns';
 import { Task } from '../types';
+import { formatDuration } from '@/utils/format';
 
 interface TaskItemProps {
   task: Task;
@@ -22,12 +23,6 @@ export function TaskItem({ task, onEdit }: TaskItemProps) {
     if (window.confirm(`确定删除任务 "${task.title}"？`)) {
       await deleteTask(task.id);
     }
-  };
-
-  const formatDuration = (seconds: number) => {
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    return `${h}h ${m}m`;
   };
 
   const priorityColors = {

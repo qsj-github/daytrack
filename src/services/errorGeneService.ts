@@ -1,4 +1,4 @@
-import { callAI } from './ai';
+import { callAI, extractJsonFromResponse } from './ai';
 import type { AppSettings, ErrorGeneCategory, ErrorGeneTag, PracticeQuestion, PracticeRecord, WeaknessPlan } from '../types';
 
 interface ErrorGeneAnalysisResult {
@@ -61,16 +61,6 @@ ${question?.options ? `- 选项：${question.options.join(' | ')}` : ''}
 }
 
 注意：genes 数组可以有 1~3 个条目，按置信度从高到低排列。如果一道题有多个错误原因，全部列出。`;
-}
-
-function extractJsonFromResponse(text: string): Record<string, unknown> | null {
-  const jsonMatch = text.match(/\{[\s\S]*\}/);
-  if (!jsonMatch) return null;
-  try {
-    return JSON.parse(jsonMatch[0]) as Record<string, unknown>;
-  } catch {
-    return null;
-  }
 }
 
 export async function analyzeErrorGenes(

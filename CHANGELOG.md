@@ -1,6 +1,46 @@
 # Changelog
 
-## [Unreleased] — 2026-05-30
+## [Unreleased] — 2026-06-08
+
+Phase 3 完成：T10-T22 全部交付
+
+### 新增
+
+| 功能 | 文件 | 说明 |
+|------|------|------|
+| 知识图谱反向链接 | `src/components/knowledge/KnowledgeNodeDetail.tsx` | T10+T11：共享题目节点查询 + "反向链接" UI section，显示共享题数 |
+| 学习日历 | `src/pages/CalendarPage.tsx` | T12+T13：月视图 + 事件圆点 + 详情侧边栏 + 图例 |
+| 日历数据服务 | `src/services/calendarService.ts` | T13：聚合 practiceRecords/wrongNotes/checkins 为日历事件 |
+| 复习提醒 | `src/services/reminderService.ts` | T14：基于遗忘曲线的到期提醒 + Notification API + 24h 冷却 |
+| PWA 离线检测 | `src/hooks/useNetworkStatus.ts` | T15：navigator.onLine + online/offline 事件 + wasOffline 状态 |
+| AI 离线队列 | `src/services/aiOfflineQueue.ts` | T16：localStorage 队列，断网时入队，联网后自动消费 |
+| 离线横幅 | `src/components/OfflineBanner.tsx` | T15：断网时顶部 amber 提示条 |
+| SW 缓存优化 | `vite.config.ts` | T17：workbox 分层缓存（CacheFirst 图片 / SWR 静态资源 / NetworkFirst 导航） |
+| 用户资料 | `src/pages/ProfilePage.tsx` | T18：目标院校 + 考试日期 + 每日目标 + 考试倒计时 + 进度条 |
+| 排行榜 | `src/pages/LeaderboardPage.tsx` | T19：模拟用户 + 三维度排名（刷题量/正确率/连续打卡）+ 每周一重置 |
+| 排行榜服务 | `src/services/leaderboardService.ts` | T19：seeded PRNG 确定性模拟 + 真实用户数据合并 |
+| 付费门控 | `src/components/PaywallGuard.tsx` | T20：feature 包裹组件，非付费用户显示升级提示 |
+| 用量限制 | `src/services/usageLimitService.ts` | T21：每日限额（解析 10 次/出题 3 次），付费无限，localStorage 持久化 |
+| 侧边栏导航 | `src/components/Sidebar.tsx` | T22：新增日历/排行榜/个人中心入口 |
+
+### 优化
+
+| 文件 | 变更 |
+|------|------|
+| `src/services/aiExplanationService.ts` | T21：集成用量限制（canUse + recordUsage） |
+| `src/services/aiQuestionGenService.ts` | T21：集成用量限制 + 动态限额错误提示 |
+| `src/pages/AiQuestionGenPage.tsx` | T20+T21：PaywallGuard 包裹 + 动态剩余次数显示 + 限额禁用按钮 |
+| `src/store/useAuthStore.ts` | T18：新增 updateProfile 方法 |
+| `src/types/index.ts` | T18：新增 UserProfile 接口，User 扩展 profile 字段 |
+
+### 类型变更
+
+- `UserProfile`: `{ targetSchool?, examDate?, dailyGoalCount? }`
+- `User.profile?: UserProfile`
+
+---
+
+## 2026-05-30 — Phase 2
 
 ### 新增
 

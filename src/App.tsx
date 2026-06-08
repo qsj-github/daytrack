@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Outlet, Navigate } from 'react-router-dom';
 import { Calendar, LogOut, Shield } from 'lucide-react';
 import { format } from 'date-fns';
@@ -20,13 +21,27 @@ import { AiQuestionGenPage } from './pages/AiQuestionGenPage';
 import { MockExamPage } from './pages/MockExamPage';
 import DashboardPage from './pages/DashboardPage';
 import FlashcardPage from './pages/FlashcardPage';
+import CalendarPage from './pages/CalendarPage';
+import ProfilePage from './pages/ProfilePage';
+import LeaderboardPage from './pages/LeaderboardPage';
 import { useAuthStore } from './store/useAuthStore';
+import { checkAndNotify, requestNotificationPermission } from './services/reminderService';
+import { OfflineBanner } from './components/OfflineBanner';
 
 function MasterLayout() {
   const { currentUser, logout } = useAuthStore();
 
+  // 启动时检查复习提醒
+  useEffect(() => {
+    if (!currentUser) return;
+    requestNotificationPermission().then(() => {
+      checkAndNotify(currentUser.id);
+    });
+  }, [currentUser]);
+
   return (
     <div className="flex h-screen w-screen overflow-hidden font-sans transition-colors duration-300" style={{ backgroundColor: 'var(--color-surface)', color: 'var(--color-ink)' }}>
+      <OfflineBanner />
       <Sidebar />
 
       <main className="flex-1 flex flex-col overflow-hidden" style={{ backgroundColor: 'var(--color-surface-soft)' }}>
@@ -102,6 +117,9 @@ export default function App() {
           <Route path="knowledge/:subjectId" element={<KnowledgeGraphPage />} />
           <Route path="ai-gen" element={<AiQuestionGenPage />} />
           <Route path="mock-exam" element={<MockExamPage />} />
+          <Route path="calendar" element={<CalendarPage />} />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route path="leaderboard" element={<LeaderboardPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

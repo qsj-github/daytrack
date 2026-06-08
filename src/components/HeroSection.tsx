@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Flame, Zap, ChevronDown } from 'lucide-react';
-import { db } from '../lib/db';
+import { getStudySummary } from '../services/statsService';
 
 interface HeroSectionProps {
   subject: string;
@@ -20,43 +20,10 @@ export function HeroSection({ subject, subjects, onSubjectChange, round }: HeroS
   }, [subject]);
 
   async function loadTodayStats() {
-    const userId = 'main';
-    const todayStart = new Date();
-    todayStart.setHours(0, 0, 0, 0);
-    const todayTs = todayStart.getTime();
-
-    const records = await db.practiceRecords
-      .where('userId').equals(userId)
-      .and((r) => r.answeredAt >= todayTs && r.subject === subject)
-      .toArray();
-
-    const total = records.length;
-    const correct = records.filter((r) => r.isCorrect).length;
-    setTodayCount(total);
-    setTodayAccuracy(total > 0 ? Math.round((correct / total) * 100) : 0);
-
-    // 连续打卡天数
-    const allRecords = await db.practiceRecords
-      .where('userId').equals(userId)
-      .reverse()
-      .sortBy('answeredAt');
-
-    const days = new Set<string>();
-    for (const r of allRecords) {
-      days.add(new Date(r.answeredAt).toDateString());
-    }
-    const sortedDays = [...days].sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
-    let count = 0;
-    const checkDate = new Date();
-    for (const day of sortedDays) {
-      if (day === checkDate.toDateString()) {
-        count++;
-        checkDate.setDate(checkDate.getDate() - 1);
-      } else {
-        break;
-      }
-    }
-    setStreak(count);
+    const summary = await getStudySummary('main', subject);
+    setTodayCount(summary.todayCount);
+    setTodayAccuracy(summary.todayCount > 0 ? Math.round(summary.todayAccuracy * 100) : 0);
+    setStreak(summary.currentStreak);
   }
 
   const currentSubject = subjects.find((s) => s.id === subject);

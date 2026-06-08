@@ -5,6 +5,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { Task } from '../types';
 import { format, isToday, isThisWeek, isPast, parseISO } from 'date-fns';
 import { GripVertical } from 'lucide-react';
+import { formatDuration } from '@/utils/format';
 
 type GroupBy = 'status' | 'priority' | 'dueDate';
 
@@ -63,12 +64,6 @@ function SortableTaskCard({ task, onEdit }: { task: Task; onEdit: (task: Task) =
     high: 'border-l-red-500',
     medium: 'border-l-yellow-500',
     low: 'border-l-green-500',
-  };
-
-  const formatDuration = (seconds: number) => {
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    return h > 0 ? `${h}h ${m}m` : `${m}m`;
   };
 
   return (

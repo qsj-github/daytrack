@@ -22,20 +22,6 @@ export function calculateEF(ef: number, q: SM2Quality): number {
 }
 
 /**
- * 计算下次间隔天数
- * quality < 3 → 重置为 1
- * quality >= 3 → 使用 SM-2 公式
- */
-export function calculateInterval(repetitions: number, ef: number, q: SM2Quality): number {
-  if (q < 3) return 1;
-  if (repetitions <= 1) return INITIAL_INTERVALS[repetitions - 1] ?? 1;
-  if (repetitions === 2) return INITIAL_INTERVALS[1];
-  return Math.round((repetitions === 1 ? 1 : INITIAL_INTERVALS[repetitions - 1] ?? INITIAL_INTERVALS[INITIAL_INTERVALS.length - 1]) * ef);
-  // 实际上用简化的公式：
-  // n=1 → 1天, n=2 → 6天, n>=3 → prev * EF
-}
-
-/**
  * 计算简化版间隔（更实用的实现）
  */
 export function calcInterval(repetitions: number, ef: number, q: SM2Quality): number {

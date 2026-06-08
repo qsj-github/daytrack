@@ -13,7 +13,7 @@
 import { useState } from 'react';
 import { FileText, Loader2, Copy, Check, BookOpen, Network, AlertCircle } from 'lucide-react';
 import { useSettingsStore } from '../store/useSettingsStore';
-import { callAI } from '../services/ai';
+import { callAI, parseAiResponse } from '../services/ai';
 
 interface OrganizedNote {
   title: string;
@@ -70,25 +70,14 @@ ${rawNote}
 
     try {
       const response = await callAI(settings, prompt, 4096);
-      const jsonMatch = response.match(/\{[\s\S]*\}/);
-      if (jsonMatch) {
-        const parsed = JSON.parse(jsonMatch[0]) as OrganizedNote;
-        setResult({
-          title: parsed.title || '整理后的笔记',
-          markdown: parsed.markdown || response,
-          tags: parsed.tags || [],
-          keyConcepts: parsed.keyConcepts || [],
-          mermaidCode: parsed.mermaidCode || '',
-        });
-      } else {
-        setResult({
-          title: '整理后的笔记',
-          markdown: response,
-          tags: [],
-          keyConcepts: [],
-          mermaidCode: '',
-        });
-      }
+      const parsed = parseAiResponse(response) as Partial<OrganizedNote> & { analysis?: string };
+      setResult({
+        title: parsed.title || '整理后的笔记',
+        markdown: parsed.markdown || parsed.analysis || response,
+        tags: parsed.tags || [],
+        keyConcepts: parsed.keyConcepts || [],
+        mermaidCode: parsed.mermaidCode || '',
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : '整理失败');
     } finally {

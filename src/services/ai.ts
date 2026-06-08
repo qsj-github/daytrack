@@ -216,17 +216,32 @@ export async function analyzeError(error: AiError, settings: AppSettings, config
   return isAnthropic ? data.content[0].text : data.choices[0].message.content;
 }
 
-export function parseAiResponse(response: string) {
+/**
+ * 从 AI 响应文本中提取第一个 JSON 对象或数组。
+ * 支持被 ```json ... ``` 包裹的情况。
+ * 解析失败返回 null。
+ */
+export function extractJsonFromResponse(text: string): Record<string, unknown> | null {
+  // 先尝试提取 ```json ... ``` 代码块
+  const codeBlockMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const candidate = codeBlockMatch ? codeBlockMatch[1].trim() : text;
+  const jsonMatch = candidate.match(/(\{[\s\S]*\}|\[[\s\S]*\])/);
+  if (!jsonMatch) return null;
   try {
-    const jsonMatch = response.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) {
-      return { analysis: response };
-    }
-    return JSON.parse(jsonMatch[0]);
-  } catch (error) {
-    console.error('Failed to parse AI response:', error);
-    return { analysis: response };
+    return JSON.parse(jsonMatch[0]) as Record<string, unknown>;
+  } catch {
+    return null;
   }
+}
+
+/**
+ * 解析 AI 响应，失败时返回 { analysis: 原始文本 } 兜底。
+ * 适用于期望返回单个 JSON 对象的场景。
+ */
+export function parseAiResponse(response: string) {
+  const parsed = extractJsonFromResponse(response);
+  if (parsed) return parsed;
+  return { analysis: response };
 }
 
 export async function testConnection(settings: AppSettings) {
@@ -248,73 +263,6 @@ export async function testConnection(settings: AppSettings) {
     console.error('Connection test failed:', error);
     return false;
   }
-}
-
-export async function callWithRetry(
-  fn: () => Promise<any>,
-  retries: number = 2,
-  delay: number = 1000
-): Promise<any> {
-  try {
-    return await fn();
-  } catch (error) {
-    if (retries > 0) {
-      await new Promise(resolve => setTimeout(resolve, delay));
-      return callWithRetry(fn, retries - 1, delay * 2);
-    }
-    throw error;
-  }
-}
-
-export async function analyzeErrorWithCache(
-  error: AiError,
-  settings: AppSettings,
-  config: { subjects: string[]; tags: string[]; showKnowledge: boolean; showRelated: boolean }
-) {
-  return callWithRetry(() => analyzeError(error, settings, config));
-}
-
-export async function callWithTimeout(
-  fn: () => Promise<any>,
-  timeout: number = 30000
-): Promise<any> {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeout);
-
-  try {
-    const result = await fn();
-    clearTimeout(timeoutId);
-    return result;
-  } catch (error) {
-    clearTimeout(timeoutId);
-    throw error;
-  }
-}
-
-export function createTimeoutError(operation: string, timeout: number): Error {
-  return new Error(`Operation ${operation} timed out after ${timeout}ms`);
-}
-
-export function withErrorHandling(fn: () => Promise<any>, operation: string): Promise<any> {
-  return callWithTimeout(fn).catch(error => {
-    if (error.name === 'AbortError') {
-      throw createTimeoutError(operation, 30000);
-    }
-    throw error;
-  });
-}
-
-export async function handleApiError(error: any): Promise<string> {
-  if (error instanceof Error) {
-    if (error.message.includes('Failed to fetch')) {
-      return '网络请求失败，请检查网络连接';
-    }
-    if (error.message.includes('timeout')) {
-      return '请求超时，请稍后重试';
-    }
-    return error.message;
-  }
-  return '发生未知错误';
 }
 
 export async function generateAiSummary(
