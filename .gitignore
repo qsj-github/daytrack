@@ -12,6 +12,7 @@ skills-lock.json
 docs/superpowers/
 browser-extension/
 *.bak
+__pycache__/
 
 # 服务端数据
 server/data/
