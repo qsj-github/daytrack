@@ -59,11 +59,11 @@ export function getQuestionById(id: string): PracticeQuestion | undefined {
   return undefined;
 }
 
-export function getExamQuestions(_year: number): PracticeQuestion[] {
+function getExamQuestions(_year: number): PracticeQuestion[] {
   return [];
 }
 
-export function getAvailableYears(): number[] {
+function getAvailableYears(): number[] {
   return EXAM_YEARS;
 }
 
@@ -79,7 +79,7 @@ export function getAllSubjects(): { id: string; name: string }[] {
 }
 
 /** 按条件筛选题目（用于 AI 组卷等场景） */
-export function filterQuestions(opts: {
+function filterQuestions(opts: {
   subject?: string;
   chapter?: string;
   source?: QuestionSource;
@@ -109,7 +109,7 @@ export function filterQuestions(opts: {
 }
 
 /** 获取题库统计信息 */
-export function getQuestionBankStats(): {
+function getQuestionBankStats(): {
   total: number;
   bySubject: Record<string, number>;
   byDifficulty: Record<string, number>;
