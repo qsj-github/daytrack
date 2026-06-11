@@ -1,1 +1,1 @@
-export { KNOWLEDGE_ENTRIES, SUBJECTS, getChaptersBySubject, getEntriesBySubjectAndChapter, initializeKnowledgeBase } from './subjects/postgraduate-408';
+export { SUBJECTS } from './subjects/postgraduate-408';
