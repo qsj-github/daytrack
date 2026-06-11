@@ -1,13 +1,9 @@
 import { create } from 'zustand';
 import { db } from '../lib/db';
 import { type AIProvider, type CustomApiFormat, type AppSettings } from '../types';
-import { useAuthStore } from './useAuthStore';
+import { getUserId } from './utils';
 import { getBaseUrl, isAnthropicFormat } from '../services/ai';
 import toast from 'react-hot-toast';
-
-function getUserId(): string {
-  return useAuthStore.getState().currentUser?.id || 'main';
-}
 
 export interface TestConnectionOverrides {
   aiProvider?: AIProvider;

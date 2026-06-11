@@ -1,14 +1,10 @@
 import { create } from 'zustand';
 import { db } from '../lib/db';
-import { useAuthStore } from './useAuthStore';
+import { getUserId } from './utils';
 import { useSettingsStore } from './useSettingsStore';
 import { analyzeErrorGenes, createErrorGeneTags, createWeaknessPlan } from '../services/errorGeneService';
 import { getQuestionById } from '../data/questions';
 import type { PracticeRecord, WeaknessPlan, ErrorGeneTag, PracticeSession, RepairPhase, ErrorGeneCategory } from '../types';
-
-function getUserId(): string {
-  return useAuthStore.getState().currentUser?.id || 'main';
-}
 
 function calcMastery(plan: WeaknessPlan): number {
   if (plan.phase === 'mastered') return 100;
@@ -240,17 +236,20 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     if (existing) {
       await db.practiceSessions.delete(existing.id);
     }
+    const now = Date.now();
     const session: PracticeSession = {
       id: crypto.randomUUID(),
       userId: getUserId(),
       subject,
-      startedAt: Date.now(),
+      startedAt: now,
       currentDifficulty: 'medium',
       consecutiveCorrect: 0,
       consecutiveWrong: 0,
       totalAnswered: 0,
       totalCorrect: 0,
       questionIds: [],
+      updated_at: now,
+      syncStatus: 'pending',
     };
     await db.practiceSessions.add(session);
     set({ activeSession: session });
@@ -267,6 +266,8 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
       questionIds: [...activeSession.questionIds, questionId],
       consecutiveCorrect: isCorrect ? activeSession.consecutiveCorrect + 1 : 0,
       consecutiveWrong: isCorrect ? 0 : activeSession.consecutiveWrong + 1,
+      updated_at: Date.now(),
+      syncStatus: 'pending',
     };
 
     let newDifficulty = updated.currentDifficulty;
@@ -287,7 +288,7 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
   endSession: async () => {
     const { activeSession } = get();
     if (!activeSession) return;
-    await db.practiceSessions.update(activeSession.id, { endedAt: Date.now() });
+    await db.practiceSessions.update(activeSession.id, { endedAt: Date.now(), updated_at: Date.now(), syncStatus: 'pending' });
     set({ activeSession: null });
   },
 

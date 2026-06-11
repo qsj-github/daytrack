@@ -1,11 +1,7 @@
 import { create } from 'zustand';
 import { db } from '../lib/db';
-import { useAuthStore } from './useAuthStore';
+import { getUserId } from './utils';
 import type { QuestionMark, QuestionMarkType } from '../types';
-
-function getUserId(): string {
-  return useAuthStore.getState().currentUser?.id || 'main';
-}
 
 interface QuestionMarkState {
   marks: QuestionMark[];

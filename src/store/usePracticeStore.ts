@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { db } from '../lib/db';
 import { useAuthStore } from './useAuthStore';
+import { getUserId } from './utils';
 import { api } from '../services/api';
 import { useWrongNoteStore } from './useWrongNoteStore';
 import { useStudyProgressStore } from './useStudyProgressStore';
@@ -49,10 +50,6 @@ interface PracticeState {
   forceSubmit: () => Promise<void>;
   toggleBookmark: (questionId: string) => void;
   toggleMark: (questionId: string) => void;
-}
-
-function getUserId(): string {
-  return useAuthStore.getState().currentUser?.id || 'main';
 }
 
 let timerInterval: ReturnType<typeof setInterval> | null = null;

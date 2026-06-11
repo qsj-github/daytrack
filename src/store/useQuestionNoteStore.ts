@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { db } from '../lib/db';
-import { useAuthStore } from './useAuthStore';
+import { getUserId } from './utils';
 import type { QuestionNote } from '../types';
 
 interface QuestionNoteState {
@@ -8,10 +8,6 @@ interface QuestionNoteState {
   loadNote: (questionId: string) => Promise<QuestionNote | undefined>;
   saveNote: (questionId: string, content: string, extra?: Partial<Pick<QuestionNote, 'knowledgePoint' | 'pdfMaterialId' | 'pdfPage'>>) => Promise<QuestionNote>;
   deleteNote: (questionId: string) => Promise<void>;
-}
-
-function getUserId() {
-  return useAuthStore.getState().currentUser?.id || 'main';
 }
 
 export const useQuestionNoteStore = create<QuestionNoteState>((set, get) => ({
