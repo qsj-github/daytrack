@@ -42,6 +42,24 @@ def submit_parse_job(file_path: str, api_key: str) -> str:
         "useDocOrientationClassify": False,
         "useDocUnwarping": False,
         "useChartRecognition": True,  # 启用图表识别
+        # 公式识别：LaTeX 输出
+        "formula": {
+            "enable": True,
+            "model": "paddlevl-formula-v1.0",
+            "output_format": "latex",
+        },
+        # 表格识别：Markdown 输出
+        "table": {
+            "enable": True,
+            "model": "paddlevl-table-v1.0",
+            "output_format": "markdown",
+        },
+        # 图片提取：高分辨率
+        "image": {
+            "dpi": 300,
+            "format": "png",
+            "quality": 100,
+        },
     }
 
     data = {
