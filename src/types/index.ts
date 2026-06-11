@@ -379,6 +379,8 @@ export interface PracticeSession {
   totalAnswered: number;
   totalCorrect: number;
   questionIds: string[];      // 已答题目 ID 列表
+  updated_at: number;         // 最后修改时间（同步用）
+  syncStatus: 'pending' | 'synced' | 'failed'; // 同步状态
 }
 
 // ==================== 题目笔记 ====================
@@ -409,10 +411,10 @@ export interface FeatureLink {
 // ==================== 考研专属题型扩展 ====================
 
 /** 扩展题型：支持考研特有题型 */
-export type ExamQuestionType = 'single-choice' | 'multi-choice' | 'judgment' | 'fill-blank' | 'short-answer' | 'essay' | 'reading-comp' | 'math-problem';
+type ExamQuestionType = 'single-choice' | 'multi-choice' | 'judgment' | 'fill-blank' | 'short-answer' | 'essay' | 'reading-comp' | 'math-problem';
 
 /** 扩展题目类型：考研上下文 */
-export interface ExamQuestion extends PracticeQuestion {
+interface ExamQuestion extends PracticeQuestion {
   examType: ExamQuestionType;
   /** 多选题的正确答案（多选时用逗号分隔，如 "A,B,C"） */
   multiAnswers?: string;
