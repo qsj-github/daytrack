@@ -1,19 +1,2 @@
-node_modules/
-dist/
-.worktrees/
-*.log
-.vite/
-.agents/
-.claude/
-.trae/
-.vscode/
-CLAUDE.md
-skills-lock.json
-docs/superpowers/
-browser-extension/
-*.bak
-__pycache__/
-
-# 服务端数据
-server/data/
-.env
+node_modules
+.worktrees
