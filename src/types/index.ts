@@ -379,8 +379,6 @@ export interface PracticeSession {
   totalAnswered: number;
   totalCorrect: number;
   questionIds: string[];      // 已答题目 ID 列表
-  updated_at: number;         // 最后修改时间（同步用）
-  syncStatus: 'pending' | 'synced' | 'failed'; // 同步状态
 }
 
 // ==================== 题目笔记 ====================
@@ -406,6 +404,30 @@ export interface FeatureLink {
   targetPath: string;        // 目标路由路径
   targetLabel?: string;      // 显示标签
   createdAt: number;
+}
+
+// ==================== 考研专属题型扩展 ====================
+
+/** 扩展题型：支持考研特有题型 */
+export type ExamQuestionType = 'single-choice' | 'multi-choice' | 'judgment' | 'fill-blank' | 'short-answer' | 'essay' | 'reading-comp' | 'math-problem';
+
+/** 扩展题目类型：考研上下文 */
+export interface ExamQuestion extends PracticeQuestion {
+  examType: ExamQuestionType;
+  /** 多选题的正确答案（多选时用逗号分隔，如 "A,B,C"） */
+  multiAnswers?: string;
+  /** 题目分值 */
+  score?: number;
+  /** 所属考纲章节路径 */
+  syllabusPath?: string[];
+  /** 历年真题出题频率 */
+  examFrequency?: 'high' | 'medium' | 'low';
+  /** 考研政治：材料题的材料内容 */
+  material?: string;
+  /** 英语阅读：文章内容 */
+  passage?: string;
+  /** 数学：计算步骤参考 */
+  steps?: string[];
 }
 
 // ==================== SM-2 间隔重复算法 ====================
