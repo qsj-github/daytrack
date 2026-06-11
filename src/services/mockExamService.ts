@@ -42,14 +42,14 @@ export interface ExamResult {
   suggestedReview: string[]; // 建议复习的章节
 }
 
-export interface ChapterResult {
+interface ChapterResult {
   chapter: string;
   total: number;
   correct: number;
   accuracy: number;
 }
 
-export interface DifficultyResult {
+interface DifficultyResult {
   difficulty: string;
   total: number;
   correct: number;
