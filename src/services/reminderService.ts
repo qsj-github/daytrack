@@ -4,7 +4,7 @@
  */
 import { db } from '@/lib/db';
 
-export interface Reminder {
+interface Reminder {
   id: string;
   type: 'review' | 'weakness';
   title: string;
@@ -27,7 +27,7 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
 /**
  * 发送浏览器通知
  */
-export function sendBrowserNotification(title: string, body: string, tag?: string): void {
+function sendBrowserNotification(title: string, body: string, tag?: string): void {
   if (Notification.permission !== 'granted') return;
   new Notification(title, {
     body,
@@ -39,7 +39,7 @@ export function sendBrowserNotification(title: string, body: string, tag?: strin
 /**
  * 获取今日待复习提醒
  */
-export async function getTodayReminders(userId: string): Promise<Reminder[]> {
+async function getTodayReminders(userId: string): Promise<Reminder[]> {
   const today = new Date();
   const tomorrow = new Date(today);
   tomorrow.setDate(tomorrow.getDate() + 1);
