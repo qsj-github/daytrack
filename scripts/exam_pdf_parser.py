@@ -42,24 +42,6 @@ def submit_parse_job(file_path: str, api_key: str) -> str:
         "useDocOrientationClassify": False,
         "useDocUnwarping": False,
         "useChartRecognition": True,  # 启用图表识别
-        # 公式识别：LaTeX 输出
-        "formula": {
-            "enable": True,
-            "model": "paddlevl-formula-v1.0",
-            "output_format": "latex",
-        },
-        # 表格识别：Markdown 输出
-        "table": {
-            "enable": True,
-            "model": "paddlevl-table-v1.0",
-            "output_format": "markdown",
-        },
-        # 图片提取：高分辨率
-        "image": {
-            "dpi": 300,
-            "format": "png",
-            "quality": 100,
-        },
     }
 
     data = {
@@ -911,17 +893,8 @@ def _extract_explanations_from_answer_section(
             # 在文本中查找是否有新的题号出现（支持 1. 、（1） 、22) 缺左括号等格式）
             first_q = re.search(r"(?:^|\n)\(?\s*(\d{1,2})\s*[.．、]", clean_full)
             first_q_paren = re.search(r"(?:^|\n)[（(]?\s*(\d{1,2})\s*[）)]", clean_full)
-            # 取更早出现的，但排除子问题编号（如 (3) 续接上页 Q44 的子问题）
-            paren_is_subquestion = False
-            if continuation_num is not None and first_q_paren:
-                paren_num = int(first_q_paren.group(1))
-                if paren_num <= continuation_num:
-                    paren_is_subquestion = True
-
-            if paren_is_subquestion:
-                # first_q_paren 是子问题编号（如 (3)），跳过，用 first_q（如 45.）
-                use_paren_format = False
-            elif first_q_paren and (not first_q or first_q_paren.start() < first_q.start()):
+            # 取更早出现的
+            if first_q_paren and (not first_q or first_q_paren.start() < first_q.start()):
                 first_q = first_q_paren
                 use_paren_format = True
             else:
