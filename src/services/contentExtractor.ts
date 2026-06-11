@@ -26,13 +26,13 @@ type ProxyWindow = Window & {
 };
 
 /** PDF 结构化输出：按页组织 */
-export interface PdfPageContent {
+interface PdfPageContent {
   page: number;
   paragraphs: string[];
 }
 
 /** PDF 题目边界 */
-export interface QuestionBoundary {
+interface QuestionBoundary {
   index: number;
   label: string;
   startPage: number;
@@ -40,7 +40,7 @@ export interface QuestionBoundary {
 }
 
 /** extractPDFContent 返回值 */
-export interface StructuredPdfResult {
+interface StructuredPdfResult {
   pages: PdfPageContent[];
   questions: QuestionBoundary[];
   fullText: string;
@@ -310,7 +310,7 @@ function extractTextFromHTML(html: string): string {
  * @param file PDF 文件对象
  * @returns 结构化提取结果：按页组织的段落 + 识别出的题目边界
  */
-export async function extractPDFContentStructured(file: File): Promise<StructuredPdfResult> {
+async function extractPDFContentStructured(file: File): Promise<StructuredPdfResult> {
   const pages: PdfPageContent[] = [];
 
   const typedArray = await file.arrayBuffer().then(buf => new Uint8Array(buf));
