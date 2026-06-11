@@ -1,0 +1,353 @@
+[
+  {
+    "id": "exam-2020年考研数学（二）真题-001",
+    "type": "choice",
+    "question": "当  $ x \\to 0^{+} $ 时，下列无穷小量中最高阶的是（）.\n\n(",
+    "options": [
+      "A. $ \\int_{0}^{x}(e^{t^{2}}-1)dt $",
+      "B. $ \\int_{0}^{x}\\ln(1+\\sqrt{t^{3}})dt $",
+      "C. $ \\int_{0}^{\\sin x}\\sin t^{2}dt $",
+      "D. $ \\int_{0}^{1-\\cos x}\\sqrt{\\sin^{3}t}dt $"
+    ],
+    "answer": "D",
+    "explanation": "洛必达法则，如：\n\n【例1】设 $ f(x) $连续，且 $ f(0)=0,f^{\\prime}(0)=4,\\int_{0}^{x}tf(x-t)dt\\sim kx^{n}(x\\rightarrow0) $，求k,n.\n\n $$ \\int_{0}^{x}t f(x-t)dt=\\int_{0}^{x}(x-u)f(u)du=x\\int_{0}^{x}f(u)du-\\int_{0}^{x}u f(u)du $$ \n\n $$ \\begin{aligned} 由 \\lim_{x\\to0}\\frac{\\int_{0}^{x}tf(x-t)d t}{x^{n}}&=\\lim_{x\\to0}\\frac{x\\int_{0}^{x}f(u)d u-\\int_{0}^{x}uf(u)d u}{x^{n}}=\\lim_{x\\to0}\\frac{\\int_{0}^{x}f(u)d u}{nx^{n-1}}\\\\&=\\lim_{x\\to0}\\frac{f(x)-f(0)}{n(n-1)x^{n-2}} 得 n-2=1, 即 n=3,\\end{aligned} $$ \n\n由 $ \\lim_{x\\to0}\\frac{\\int_{0}^{x}tf(x-t)dt}{x^{3}}=\\frac{1}{6}\\lim_{x\\to0}\\frac{f(x)-f(0)}{x}=\\frac{1}{6}f'(0)=\\frac{2}{3} $得 $ \\int_{0}^{x}tf(x-t)dt\\sim\\frac{2}{3}x^{3}(x\\to0) $，故 $ k=\\frac{2}{3},n=3 $.",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-002",
+    "type": "choice",
+    "question": "$ f(x)=\\frac{\\mathrm{e}^{\\frac{1}{x-1}}\\ln\\left|1+x\\right|}{(\\mathrm{e}^{x}-1)(x-2)} $的第二类间断点的个数为().\n\n(",
+    "options": [
+      "A. 1",
+      "B. 2",
+      "C. 3",
+      "D. 4"
+    ],
+    "answer": "C",
+    "explanation": "显然 x = -1, x = 0, x = 1, x = 2 为  $ f(x) $ 的间断点.\n\n由 $ \\lim_{x\\to-1}f(x)=-\\infty $得x=-1为第二类间断点；",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-003",
+    "type": "choice",
+    "question": "$ \\int_{0}^{1}\\frac{\\arcsin\\sqrt{x}}{\\sqrt{x(1-x)}}dx= $ ___.\n\n(",
+    "options": [
+      "A. $ \\frac{\\pi^{2}}{4} $",
+      "B. $ \\frac{\\pi^{2}}{8} $",
+      "C. $ \\frac{\\pi}{4} $",
+      "D. $ \\frac{\\pi}{8} $"
+    ],
+    "answer": "A",
+    "explanation": "$ \\int_{0}^{1}\\frac{\\arcsin\\sqrt{x}}{\\sqrt{x}(1-x)}\\mathrm{d}x=2\\int_{0}^{1}\\arcsin\\sqrt{x}\\mathrm{d}(\\arcsin\\sqrt{x})=\\arcsin^{2}\\sqrt{x}\\bigg|_{0}^{1}=\\frac{\\pi^{2}}{4} $，应选(A).",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-004",
+    "type": "choice",
+    "question": "设 $ f(x)=x^{2}\\ln(1-x) $，当 $ n\\geqslant3 $时， $ f^{(n)}(0)=(\\quad) $.\n\n(",
+    "options": [
+      "A. $ -\\frac{n!}{n-2} $",
+      "B. $ \\frac{n!}{n-2} $",
+      "C. $ -\\frac{(n-2)!}{n} $",
+      "D. $ \\frac{(n-2)!}{n} $"
+    ],
+    "answer": "A",
+    "explanation": "由 $ \\ln(1-x)=-x-\\cdots-\\frac{1}{n-2}x^{n-2}+o(x^{n-2}) $得\n\n $$ f\\left(x\\right)=x^{2}\\ln\\left(1-x\\right)=-x^{3}-\\cdots-\\frac{1}{n-2}x^{n}+o\\left(x^{n}\\right), $$ \n\n于是 $ \\frac{f^{(n)}(0)}{n!}=-\\frac{1}{n-2} $，故 $ f^{(n)}(0)=-\\frac{n!}{n-2} $，应选(A).",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-005",
+    "type": "choice",
+    "question": "关于函数  $ f(x, y) = \\left\\{\\begin{aligned}&xy,&& xy \\neq 0,\\\\ &x,&& y = 0,\\\\ &y,&& x = 0,\\end{aligned}\\right. $ 给出如下结论\n\n① $ \\left.\\frac{\\partial f}{\\partial x}\\right|_{(0,0)}=1 $;\n\n② $ \\left.\\frac{\\partial^{2}f}{\\partial x\\partial y}\\right|_{(0,0)}=1 $;\n\n③ $ \\lim_{(x,y)\\to(0,0)}f(x,y)=0 $;\n\n④ $ \\lim_{y\\to0}\\lim_{x\\to0}f(x,y)=0 $.\n\n其中正确的个数是( ).\n\n(",
+    "options": [
+      "A. 4",
+      "B. 3",
+      "C. 2",
+      "D. 1"
+    ],
+    "answer": "B",
+    "explanation": "由 $ \\lim_{x\\to0}\\frac{f(x,0)-f(0,0)}{x}=\\lim_{x\\to0}\\frac{x}{x}=1 $得 $ \\left.\\frac{\\partial f}{\\partial x}\\right|_{(0,0)}=1 $;\n\n当  $ xy \\neq 0 $ 时， $ \\frac{\\partial f}{\\partial x} = f_{x}^{\\prime}(x, y) = y $;\n\n当 y=0 时, $ \\frac{\\partial f}{\\partial x}=1 $;\n\n当x=0时, $ \\frac{\\partial f}{\\partial x}=0 $\n\n因为 $ \\frac{\\partial f}{\\partial x} $在y=0处不连续，所以 $ \\frac{\\partial^{2}f}{\\partial x\\partial y} $不存在；\n\n显然  $ \\lim_{(x,y)\\to(0,0)}f(x,y)=0 $\n\n故在给出的4个结论中有3个是正确的，应选(B).",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-006",
+    "type": "choice",
+    "question": "设函数  $  f(x)  $ 在  $ [-2, 2] $ 上可导，且  $  f'(x) > f(x) > 0  $，则 ( ).\n\n(",
+    "options": [
+      "A. $ \\frac{f(-2)}{f(-1)}>1 $",
+      "B. $ \\frac{f(0)}{f(-1)}>e $",
+      "C. $ \\frac{f(1)}{f(-1)}<e^{2} $",
+      "D. $ \\frac{f(2)}{f(-1)}<e^{3} $"
+    ],
+    "answer": "B",
+    "explanation": "令  $ \\varphi(x)=\\mathrm{e}^{-x}f(x) $\n\n由  $ \\varphi'(x)=\\mathrm{e}^{-x}[f'(x)-f(x)]>0 $ 得  $ \\varphi(x)=\\mathrm{e}^{-x}f(x) $ 单调递增，\n\n由  $ \\mathrm{ef}(-1)0 $ 得  $ \\frac{f(0)}{f(-1)}>\\mathrm{e} $，应选(B).\n\n方法点评：本题关键在于辅助函数的构造， $ f(x) $， $ f'(x) $ 之间出现等式或不等式条件时，辅助函数构造规则为：",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-007",
+    "type": "choice",
+    "question": "设4阶矩阵 $ \\boldsymbol{A}=(a_{ij})_{4\\times4} $不可逆， $ a_{12} $的代数余子式 $ A_{12}\\neq0,\\boldsymbol{\\alpha}_{1},\\boldsymbol{\\alpha}_{2},\\boldsymbol{\\alpha}_{3},\\boldsymbol{\\alpha}_{4} $为矩阵A的列向量组， $ \\boldsymbol{A}^{*} $为A的伴随矩阵，则方程组 $ \\boldsymbol{A}^{*}\\boldsymbol{X}=\\boldsymbol{0} $的通解为（）.\n\n(",
+    "options": [
+      "A. $ X=k_{1}\\alpha_{1}+k_{2}\\alpha_{2}+k_{3}\\alpha_{3} $，其中 $ k_{1},k_{2},k_{3} $为任意常数",
+      "B. $ X=k_{1}\\alpha_{1}+k_{2}\\alpha_{2}+k_{3}\\alpha_{4} $，其中 $ k_{1},k_{2},k_{3} $为任意常数",
+      "C. $ X=k_{1}\\alpha_{1}+k_{2}\\alpha_{3}+k_{3}\\alpha_{4} $，其中 $ k_{1},k_{2},k_{3} $为任意常数",
+      "D. $ X=k_{1}\\alpha_{2}+k_{2}\\alpha_{3}+k_{3}\\alpha_{4} $，其中 $ k_{1},k_{2},k_{3} $为任意常数"
+    ],
+    "answer": "C",
+    "explanation": "令  $ A=\\begin{pmatrix}a_{11}&a_{12}&a_{13}&a_{14}\\\\a_{21}&a_{22}&a_{23}&a_{24}\\\\a_{31}&a_{32}&a_{33}&a_{34}\\\\a_{41}&a_{42}&a_{43}&a_{44}\\end{pmatrix} $\n\n因为 $ A_{12}\\neq0 $，所以 $ \\begin{pmatrix}a_{21}&a_{23}&a_{24}\\\\a_{31}&a_{33}&a_{34}\\\\a_{41}&a_{43}&a_{44}\\end{pmatrix} $可逆，从而 $ \\begin{pmatrix}a_{11}&a_{13}&a_{14}\\\\a_{21}&a_{23}&a_{24}\\\\a_{31}&a_{33}&a_{34}\\\\a_{41}&a_{43}&a_{44}\\end{pmatrix} $的秩为3，即 $ \\alpha_{1},\\alpha_{3},\\alpha_{4} $线性\n\n无关，应选(C).",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-008",
+    "type": "choice",
+    "question": "设A为3阶矩阵， $ \\alpha_{1},\\alpha_{2} $ 为A的属于特征值1的线性无关的特征向量， $ \\alpha_{3} $ 为A的属于特征值-1的特征向量，则使得 $ P^{-1}AP=\\begin{pmatrix}1&0&0\\\\0&-1&0\\\\0&0&1\\end{pmatrix} $ 的可逆矩阵P为().\n\n(",
+    "options": [
+      "A. $ (\\alpha_{1}+\\alpha_{3},\\alpha_{2},-\\alpha_{3}) $",
+      "B. $ (\\alpha_{1}+\\alpha_{2},\\alpha_{2},-\\alpha_{3}) $",
+      "C. $ (\\alpha_{1}+\\alpha_{3},-\\alpha_{3},\\alpha_{2}) $",
+      "D. $ (\\alpha_{1}+\\alpha_{2},-\\alpha_{3},\\alpha_{2}) $"
+    ],
+    "answer": "D",
+    "explanation": "由 $ A\\alpha_{1}=\\alpha_{1},A\\alpha_{2}=\\alpha_{2},A\\alpha_{3}=-\\alpha_{3} $得\n\n $$ \\mathbf{A}\\left(\\boldsymbol{\\alpha}_{1}+\\boldsymbol{\\alpha}_{2}\\right)=\\boldsymbol{\\alpha}_{1}+\\boldsymbol{\\alpha}_{2},\\mathbf{A}\\left(-\\boldsymbol{\\alpha}_{3}\\right)=-\\left(-\\boldsymbol{\\alpha}_{3}\\right),\\mathbf{A}\\boldsymbol{\\alpha}_{2}=\\boldsymbol{\\alpha}_{2}. $$ \n\n令  $ \\boldsymbol{P}=(\\boldsymbol{\\alpha}_{1}+\\boldsymbol{\\alpha}_{2},-\\boldsymbol{\\alpha}_{3},\\boldsymbol{\\alpha}_{2}) $，则  $ \\boldsymbol{A}\\boldsymbol{P}=\\boldsymbol{P}\\begin{pmatrix}1&0&0\\\\0&-1&0\\\\0&0&1\\end{pmatrix} $，即  $ \\boldsymbol{P}^{-1}\\boldsymbol{A}\\boldsymbol{P}=\\begin{pmatrix}1&0&0\\\\0&-1&0\\\\0&0&1\\end{pmatrix} $，应选(D).\n\n## 二、 填空题",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-009",
+    "type": "fill-blank",
+    "question": "设 $ \\left\\{\\begin{aligned}x&=\\sqrt{t^{2}+1},\\\\ y&=\\ln(t+\\sqrt{t^{2}+1})\\end{aligned}\\right. $，则 $ \\left.\\frac{d^{2}y}{dx^{2}}\\right|_{t=1}= $ ___.",
+    "options": null,
+    "answer": [
+      "-\\sqrt{2}"
+    ],
+    "explanation": "$ \\frac{\\mathrm{d}y}{\\mathrm{d}x}=\\frac{\\frac{1}{\\sqrt{t^{2}+1}}}{\\frac{t}{\\sqrt{t^{2}+1}}}=\\frac{1}{t} $\n\n $$ \\frac{\\mathrm{d}^{2}y}{\\mathrm{d}x^{2}}=\\frac{\\mathrm{d}\\left(\\frac{1}{t}\\right)\\bigg/\\mathrm{d}t}{\\mathrm{d}x/\\mathrm{d}t}=\\frac{-\\frac{1}{t^{2}}}{\\frac{t}{\\sqrt{t^{2}+1}}}=-\\frac{\\sqrt{t^{2}+1}}{t^{3}}, $$ \n\n故 $ \\frac{d^{2}y}{dx^{2}}\\bigg|_{t=1}=-\\sqrt{2} $",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-010",
+    "type": "fill-blank",
+    "question": "$ \\int_{0}^{1} \\mathrm{d}y \\int_{\\sqrt{y}}^{1} \\sqrt{x^{3}+1} \\mathrm{d}x =  $ ___.",
+    "options": null,
+    "answer": [
+      "\\frac{2(2\\sqrt{2}-1)}{9}"
+    ],
+    "explanation": "$$ \\begin{aligned}\\int_{0}^{1}\\mathrm{d}y\\int_{\\sqrt{y}}^{1}\\sqrt{x^{3}+1}\\mathrm{d}x=&\\int_{0}^{1}\\sqrt{x^{3}+1}\\mathrm{d}x\\int_{0}^{x^{2}}\\mathrm{d}y=\\frac{1}{3}\\int_{0}^{1}\\sqrt{x^{3}+1}\\mathrm{d}(x^{3}+1)\\\\=&\\frac{2}{9}(x^{3}+1)^{\\frac{3}{2}}\\bigg|_{0}^{1}=\\frac{2(2\\sqrt{2}-1)}{9}.\\end{aligned} $$",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-011",
+    "type": "fill-blank",
+    "question": "设  $ z = \\arctan[xy + \\sin(x + y)] $，则  $ \\mathrm{d}z \\mid_{(0,\\pi)} =  $ ___.",
+    "options": null,
+    "answer": [
+      "(\\pi-1)\\mathrm{d}x-\\mathrm{d}y"
+    ],
+    "explanation": "$ \\frac{\\partial z}{\\partial x}=\\frac{y+\\cos(x+y)}{1+\\left[xy+\\sin(x+y)\\right]^{2}},\\quad\\frac{\\partial z}{\\partial y}=\\frac{x+\\cos(x+y)}{1+\\left[xy+\\sin(x+y)\\right]^{2}}, $\n\n则 $ \\frac{\\partial z}{\\partial x}\\bigg|_{(0,\\pi)}=\\pi-1,\\frac{\\partial z}{\\partial y}\\bigg|_{(0,\\pi)}=-1 $，故 $ \\mathrm{d}z\\mid_{(0,\\pi)}=(\\pi-1)\\mathrm{d}x-\\mathrm{d}y $",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-012",
+    "type": "fill-blank",
+    "question": "斜边长为 2a 的等腰直角三角形平板铅直地沉入水中，且斜边与水面相齐，记重力加速度为 g，水密度为  $ \\rho $，则该平板一侧所受的水压力为 ___.",
+    "options": null,
+    "answer": [
+      "\\frac{1}{3}a^{3}\\rho g"
+    ],
+    "explanation": "取斜边中点为原点，x轴铅直向下，建立坐标系，\n\n取 $ [x,x+dx]\\subset[0,a] $\n\n $$ \\mathrm{d}F=\\rho g x\\cdot2(a-x)\\mathrm{d}x=2\\rho g(a x-x^{2})\\mathrm{d}x, $$ \n\n则\n\n $$ \\begin{aligned}F=&\\int_{0}^{a}\\mathrm{d}F=2\\rho g\\int_{0}^{a}(ax-x^{2})\\mathrm{d}x\\\\=&2\\rho g\\bullet\\left(\\frac{a^{3}}{2}-\\frac{a^{3}}{3}\\right)=\\frac{1}{3}a^{3}\\rho g.\\end{aligned} $$",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-013",
+    "type": "fill-blank",
+    "question": "设  $ y = y(x) $ 满足  $ y'' + 2y' + y = 0 $，且  $ y(0) = 0, y'(0) = 1 $，则  $ \\int_{0}^{+\\infty} y(x) \\, dx = $ ___.",
+    "options": null,
+    "answer": [
+      "1"
+    ],
+    "explanation": "$ y''+2y'+y=0 $ 的特征方程为  $ \\lambda^{2}+2\\lambda+1=0 $，特征根为  $ \\lambda_{1}=\\lambda_{2}=-1 $，则  $ y''+2y'+y=0 $ 的通解为  $ y=(C_{1}+C_{2}x)e^{-x}(C_{1},C_{2} $ 为任意常数），由  $ y(0)=0,y'(0)=1 $ 得  $ C_{1}=0,C_{2}=1 $，于是  $ y=xe^{-x} $\n\n $$ \\int_{0}^{+\\infty}y\\left(x\\right)\\mathrm{d}x=\\int_{0}^{+\\infty}x\\mathrm{e}^{-x}\\mathrm{d}x=\\Gamma(2)=1. $$",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-014",
+    "type": "fill-blank",
+    "question": "行列式  $ \\begin{vmatrix} a & 0 & -1 & 1 \\\\ 0 & a & 1 & -1 \\\\ -1 & 1 & a & 0 \\\\ 1 & -1 & 0 & a \\end{vmatrix} =  $ ___.",
+    "options": null,
+    "answer": [
+      "a^{4}-4a^{2}"
+    ],
+    "explanation": "$$ \\begin{aligned}\\left|\\begin{matrix}{{{a}}}&{{{0}}}&{{{-1}}}&{{{1}}} \\\\{{{0}}}&{{{a}}}&{{{1}}}&{{{-1}}} \\\\{{{-1}}}&{{{1}}}&{{{a}}}&{{{0}}} \\\\{{{1}}}&{{{-1}}}&{{{0}}}&{{{a}}}\\end{matrix}\\right|=&-\\left|\\begin{matrix}{{{1}}}&{{{0}}}&{{{-1}}}&{{{a}}} \\\\{{{-1}}}&{{{a}}}&{{{1}}}&{{{0}}} \\\\{{{0}}}&{{{1}}}&{{{a}}}&{{{-1}}} \\\\{{{a}}}&{{{-1}}}&{{{0}}}&{{{1}}}\\end{matrix}\\right|=-\\left|\\begin{matrix}{{{1}}}&{{{0}}}&{{{-1}}}&{{{a}}} \\\\{{{0}}}&{{{a}}}&{{{0}}}&{{{a}}} \\\\{{{0}}}&{{{1}}}&{{{a}}}&{{{-1}}} \\\\{{{0}}}&{{{-1}}}&{{{a}}}&{{{1-a^{2}}}}\\end{matrix}\\right|\\\\=&-\\left|\\begin{matrix}{{{a}}}&{{{0}}}&{{{a}}} \\\\{{{1}}}&{{{a}}}&{{{-1}}} \\\\{{{-1}}}&{{{a}}}&{{{1-a^{2}}}}\\end{matrix}\\right|=-a\\left|\\begin{matrix}{{{1}}}&{{{0}}}&{{{1}}} \\\\{{{1}}}&{{{a}}}&{{{-1}}} \\\\{{{-1}}}&{{{a}}}&{{{1-a^{2}}}}\\end{matrix}\\right|\\\\=&-a\\left|\\begin{matrix}{{{1}}}&{{{0}}}&{{{1}}} \\\\{{{0}}}&{{{a}}}&{{{-2}}} \\\\{{{0}}}&{{{a}}}&{{{2-a^{2}}}}\\end{matrix}\\right|=-4a^{2}+a^{4}.\\end{aligned} $$ \n\n## 三、 解答题",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-015",
+    "type": "essay",
+    "question": "（本题满分10分）\n\n求曲线  $  y = \\frac{x^{1+x}}{(1+x)^x}  $ (x > 0) 的斜渐近线方程.",
+    "options": null,
+    "answer": "$ \\lim_{x\\to+\\infty}\\frac{f(x)}{x}=\\lim_{x\\to+\\infty}\\left(\\frac{x}{1+x}\\right)^x=\\lim_{x\\to+\\infty}\\frac{1}{\\left(1+\\frac{1}{x}\\right)^x}=\\frac{1}{e} $",
+    "explanation": "$ \\lim_{x\\to+\\infty}\\frac{f(x)}{x}=\\lim_{x\\to+\\infty}\\left(\\frac{x}{1+x}\\right)^x=\\lim_{x\\to+\\infty}\\frac{1}{\\left(1+\\frac{1}{x}\\right)^x}=\\frac{1}{e} $",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-016",
+    "type": "essay",
+    "question": "（本题满分10分）\n\n已知函数  $  f(x)  $ 连续且  $ \\lim_{x\\to0}\\frac{f(x)}{x}=1, g(x)=\\int_{0}^{1}f(xt)dt $ ，求  $  g'(x)  $，并证明  $  g'(x) $ 在 x=0 处连续.",
+    "options": null,
+    "answer": "由 $ \\lim_{x\\to0}\\frac{f(x)}{x}=1 $得 $ f(0)=0,f^{\\prime}(0)=1 $\n\n当 x=0 时， $ g(0)=0 $;\n\n当  $ x \\neq 0 $ 时， $  g(x) = \\frac{\\int_{0}^{x} f(t) dt}{x}  $\n\n即  $  g(x) = \\left\\{ \\begin{aligned} & 0, & x = 0, \\\\ & \\frac{\\int_{0}^{x} f(t) dt}{x}, & x \\neq 0. \\end{aligned} \\right.  $\n\n当  $ x \\neq 0 $ 时， $  g'(x) = \\frac{xf(x) - \\int_{0}^{x} f(t) dt}{x^{2}}  $;\n\n当 x=0 时，由  $ \\lim_{x\\to0}\\frac{g(x)-g(0)}{x}=\\lim_{x\\to0}\\frac{\\int_{0}^{x}f(t)dt}{x^{2}}=\\frac{1}{2}\\lim_{x\\to0}\\frac{f(x)}{x}=\\frac{1}{2} $ 得  $ g^{\\prime}(0)=\\frac{1}{2} $\n\n $$ g^{\\prime}(x)=\\left\\{\\begin{aligned}&\\frac{xf(x)-\\int_{0}^{x}f(t)d t}{x^{2}},&x\\neq0,\\\\&\\frac{1}{2},&x=0.\\end{aligned}\\right. $$ \n\n由 $ \\lim_{x\\to0}g'(x)=\\lim_{x\\to0}\\frac{f(x)}{x}-\\lim_{x\\to0}\\frac{\\int_{0}^{x}f(t)dt}{x^{2}}=1-\\frac{1}{2}\\lim_{x\\to0}\\frac{f(x)}{x}=\\frac{1}{2}=g'(0) $得 $ g'(x) $在x=0处连续",
+    "explanation": "由 $ \\lim_{x\\to0}\\frac{f(x)}{x}=1 $得 $ f(0)=0,f^{\\prime}(0)=1 $\n\n当 x=0 时， $ g(0)=0 $;\n\n当  $ x \\neq 0 $ 时， $  g(x) = \\frac{\\int_{0}^{x} f(t) dt}{x}  $\n\n即  $  g(x) = \\left\\{ \\begin{aligned} & 0, & x = 0, \\\\ & \\frac{\\int_{0}^{x} f(t) dt}{x}, & x \\neq 0. \\end{aligned} \\right.  $\n\n当  $ x \\neq 0 $ 时， $  g'(x) = \\frac{xf(x) - \\int_{0}^{x} f(t) dt}{x^{2}}  $;\n\n当 x=0 时，由  $ \\lim_{x\\to0}\\frac{g(x)-g(0)}{x}=\\lim_{x\\to0}\\frac{\\int_{0}^{x}f(t)dt}{x^{2}}=\\frac{1}{2}\\lim_{x\\to0}\\frac{f(x)}{x}=\\frac{1}{2} $ 得  $ g^{\\prime}(0)=\\frac{1}{2} $\n\n $$ g^{\\prime}(x)=\\left\\{\\begin{aligned}&\\frac{xf(x)-\\int_{0}^{x}f(t)d t}{x^{2}},&x\\neq0,\\\\&\\frac{1}{2},&x=0.\\end{aligned}\\right. $$ \n\n由 $ \\lim_{x\\to0}g'(x)=\\lim_{x\\to0}\\frac{f(x)}{x}-\\lim_{x\\to0}\\frac{\\int_{0}^{x}f(t)dt}{x^{2}}=1-\\frac{1}{2}\\lim_{x\\to0}\\frac{f(x)}{x}=\\frac{1}{2}=g'(0) $得 $ g'(x) $在x=0处连续",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-017",
+    "type": "essay",
+    "question": "（本题满分10分）\n\n求函数  $ f(x,y)=x^{3}+8y^{3}-xy $ 的极值.",
+    "options": null,
+    "answer": "由 $ \\left\\{\\begin{aligned}\\frac{\\partial f}{\\partial x}&=3x^{2}-y=0,\\\\ \\frac{\\partial f}{\\partial y}&=24y^{2}-x=0\\end{aligned}\\right. $ 得 $ \\left\\{\\begin{aligned}x&=0,\\\\ y&=0,\\end{aligned}\\right. $  $ \\left\\{\\begin{aligned}x=\\frac{1}{6},\\\\ y=\\frac{1}{12};\\end{aligned}\\right. $\n\n $$ \\mathrm{A}=\\frac{\\partial^{2}f}{\\partial x^{2}}=6x,B=\\frac{\\partial^{2}f}{\\partial x\\partial y}=-1,C=\\frac{\\partial^{2}f}{\\partial y^{2}}=48y, $$ \n\n当 $ (x,y)=(0,0) $时，A=0，B=-1，C=0，\n\n因为  $ AC - B^{2} < 0 $，所以点（0，0）不是函数  $ f(x, y) $ 的极值点；",
+    "explanation": "由 $ \\left\\{\\begin{aligned}\\frac{\\partial f}{\\partial x}&=3x^{2}-y=0,\\\\ \\frac{\\partial f}{\\partial y}&=24y^{2}-x=0\\end{aligned}\\right. $ 得 $ \\left\\{\\begin{aligned}x&=0,\\\\ y&=0,\\end{aligned}\\right. $  $ \\left\\{\\begin{aligned}x=\\frac{1}{6},\\\\ y=\\frac{1}{12};\\end{aligned}\\right. $\n\n $$ \\mathrm{A}=\\frac{\\partial^{2}f}{\\partial x^{2}}=6x,B=\\frac{\\partial^{2}f}{\\partial x\\partial y}=-1,C=\\frac{\\partial^{2}f}{\\partial y^{2}}=48y, $$ \n\n当 $ (x,y)=(0,0) $时，A=0，B=-1，C=0，\n\n因为  $ AC - B^{2} < 0 $，所以点（0，0）不是函数  $ f(x, y) $ 的极值点；",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-018",
+    "type": "essay",
+    "question": "（本题满分10分）\n\n设函数  $ f(x) $ 的定义域为  $ (0, +\\infty) $ 且满足  $ 2f(x) + x^{2}f\\left(\\frac{1}{x}\\right) = \\frac{x^{2} + 2x}{\\sqrt{1 + x^{2}}} $，求  $ f(x) $，并求曲线  $ y = f(x) $， $ y = \\frac{1}{2} $， $ y = \\frac{\\sqrt{3}}{2} $ 及 y 轴所围图形绕 x 轴旋转所成旋转体的体积.",
+    "options": null,
+    "answer": "由  $ 2f(x)+x^{2}f\\left(\\frac{1}{x}\\right)=\\frac{x^{2}+2x}{\\sqrt{1+x^{2}}} $ 得\n\n $$ 2f\\Big(\\frac{1}{x}\\Big)+\\frac{1}{x^{2}}f(x)=\\frac{\\frac{1}{x^{2}}+\\frac{2}{x}}{\\sqrt{1+\\frac{1}{x^{2}}}}=\\frac{1+2x}{x\\sqrt{1+x^{2}}}, $$ \n\n解得  $ f(x)=\\frac{x}{\\sqrt{1+x^{2}}}(x>0) $.\n\n $$ \\begin{aligned}V&=\\pi\\cdot\\left(\\frac{\\sqrt{3}}{2}\\right)^{2}\\cdot\\sqrt{3}-\\pi\\cdot\\left(\\frac{1}{2}\\right)^{2}\\cdot\\frac{1}{\\sqrt{3}}-\\pi\\int_{\\frac{1}{\\sqrt{3}}}^{\\sqrt{3}}\\left(\\frac{x}{\\sqrt{1+x^{2}}}\\right)^{2}\\mathrm{d}x\\\\&=\\frac{3\\sqrt{3}\\pi}{4}-\\frac{\\sqrt{3}\\pi}{12}-\\pi\\int_{\\frac{1}{\\sqrt{2}}}^{\\sqrt{3}}\\frac{x^{2}}{1+x^{2}}\\mathrm{d}x=\\frac{3\\sqrt{3}\\pi}{4}-\\frac{\\sqrt{3}\\pi}{12}-\\pi\\int_{\\frac{1}{\\pi}}^{\\sqrt{3}}\\left(1-\\frac{1}{1+x^{2}}\\right)\\mathrm{d}x=\\frac{\\pi^{2}}{6}.\\end{aligned} $$",
+    "explanation": "由  $ 2f(x)+x^{2}f\\left(\\frac{1}{x}\\right)=\\frac{x^{2}+2x}{\\sqrt{1+x^{2}}} $ 得\n\n $$ 2f\\Big(\\frac{1}{x}\\Big)+\\frac{1}{x^{2}}f(x)=\\frac{\\frac{1}{x^{2}}+\\frac{2}{x}}{\\sqrt{1+\\frac{1}{x^{2}}}}=\\frac{1+2x}{x\\sqrt{1+x^{2}}}, $$ \n\n解得  $ f(x)=\\frac{x}{\\sqrt{1+x^{2}}}(x>0) $.\n\n $$ \\begin{aligned}V&=\\pi\\cdot\\left(\\frac{\\sqrt{3}}{2}\\right)^{2}\\cdot\\sqrt{3}-\\pi\\cdot\\left(\\frac{1}{2}\\right)^{2}\\cdot\\frac{1}{\\sqrt{3}}-\\pi\\int_{\\frac{1}{\\sqrt{3}}}^{\\sqrt{3}}\\left(\\frac{x}{\\sqrt{1+x^{2}}}\\right)^{2}\\mathrm{d}x\\\\&=\\frac{3\\sqrt{3}\\pi}{4}-\\frac{\\sqrt{3}\\pi}{12}-\\pi\\int_{\\frac{1}{\\sqrt{2}}}^{\\sqrt{3}}\\frac{x^{2}}{1+x^{2}}\\mathrm{d}x=\\frac{3\\sqrt{3}\\pi}{4}-\\frac{\\sqrt{3}\\pi}{12}-\\pi\\int_{\\frac{1}{\\pi}}^{\\sqrt{3}}\\left(1-\\frac{1}{1+x^{2}}\\right)\\mathrm{d}x=\\frac{\\pi^{2}}{6}.\\end{aligned} $$",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-019",
+    "type": "essay",
+    "question": "（本题满分10分）\n\n平面区域 D 由直线 x=1, x=2, y=x 与 x 轴围成，计算  $ \\iint_{D}\\frac{\\sqrt{x^{2}+y^{2}}}{x}dx dy $.",
+    "options": null,
+    "answer": "令 $ \\left\\{\\begin{aligned}x=r\\cos\\theta,\\\\ y=r\\sin\\theta\\end{aligned}\\right. $， $ \\left(0\\leqslant\\theta\\leqslant\\frac{\\pi}{4},\\sec\\theta\\leqslant r\\leqslant2\\sec\\theta\\right) $，则\n\n $$ \\iint_{D}\\frac{\\sqrt{x^{2}+y^{2}}}{x}\\mathrm{d}x\\mathrm{d}y=\\int_{0}^{\\frac{\\pi}{4}}\\mathrm{d}\\theta\\int_{\\sec\\theta}^{2\\sec\\theta}r\\sec\\theta\\mathrm{d}r=\\int_{0}^{\\frac{\\pi}{4}}\\sec\\theta\\mathrm{d}\\theta\\int_{\\sec\\theta}^{2\\sec\\theta}r\\mathrm{d}r=\\frac{3}{2}\\int_{0}^{\\frac{\\pi}{4}}\\sec^{3}\\theta\\mathrm{d}\\theta $$ \n\n $$ \\begin{aligned} 由 I=&\\int_{0}^{\\frac{\\pi}{4}}\\sec^{3}\\theta\\mathrm{d}\\theta=\\int_{0}^{\\frac{\\pi}{4}}\\sec\\theta\\mathrm{d}(\\tan\\theta)=\\sec\\theta\\tan\\theta\\left|_{0}^{\\frac{\\pi}{4}}\\right.-\\int_{0}^{\\frac{\\pi}{4}}\\sec\\theta\\tan^{2}\\theta\\mathrm{d}\\theta\\\\=&\\sqrt{2}-\\int_{0}^{\\frac{\\pi}{4}}(\\sec^{2}\\theta-1)\\sec\\theta\\mathrm{d}\\theta=\\sqrt{2}-I+\\ln\\left|\\sec\\theta+\\tan\\theta\\right|_{0}^{\\frac{\\pi}{4}}\\\\=&\\sqrt{2}-I+\\ln(1+\\sqrt{2}) 得 \\end{aligned} $$ \n\n $$ \\int_{0}^{\\frac{\\pi}{4}}\\sec^{3}\\theta\\mathrm{d}\\theta=\\frac{1}{2}\\left[\\sqrt{2}+\\ln(1+\\sqrt{2})\\right], $$ \n\n故 $ \\iint_{D}\\frac{\\sqrt{x^{2}+y^{2}}}{x}\\mathrm{d}x\\mathrm{d}y=\\frac{3}{4}\\left[\\sqrt{2}+\\ln(1+\\sqrt{2})\\right] $",
+    "explanation": "令 $ \\left\\{\\begin{aligned}x=r\\cos\\theta,\\\\ y=r\\sin\\theta\\end{aligned}\\right. $， $ \\left(0\\leqslant\\theta\\leqslant\\frac{\\pi}{4},\\sec\\theta\\leqslant r\\leqslant2\\sec\\theta\\right) $，则\n\n $$ \\iint_{D}\\frac{\\sqrt{x^{2}+y^{2}}}{x}\\mathrm{d}x\\mathrm{d}y=\\int_{0}^{\\frac{\\pi}{4}}\\mathrm{d}\\theta\\int_{\\sec\\theta}^{2\\sec\\theta}r\\sec\\theta\\mathrm{d}r=\\int_{0}^{\\frac{\\pi}{4}}\\sec\\theta\\mathrm{d}\\theta\\int_{\\sec\\theta}^{2\\sec\\theta}r\\mathrm{d}r=\\frac{3}{2}\\int_{0}^{\\frac{\\pi}{4}}\\sec^{3}\\theta\\mathrm{d}\\theta $$ \n\n $$ \\begin{aligned} 由 I=&\\int_{0}^{\\frac{\\pi}{4}}\\sec^{3}\\theta\\mathrm{d}\\theta=\\int_{0}^{\\frac{\\pi}{4}}\\sec\\theta\\mathrm{d}(\\tan\\theta)=\\sec\\theta\\tan\\theta\\left|_{0}^{\\frac{\\pi}{4}}\\right.-\\int_{0}^{\\frac{\\pi}{4}}\\sec\\theta\\tan^{2}\\theta\\mathrm{d}\\theta\\\\=&\\sqrt{2}-\\int_{0}^{\\frac{\\pi}{4}}(\\sec^{2}\\theta-1)\\sec\\theta\\mathrm{d}\\theta=\\sqrt{2}-I+\\ln\\left|\\sec\\theta+\\tan\\theta\\right|_{0}^{\\frac{\\pi}{4}}\\\\=&\\sqrt{2}-I+\\ln(1+\\sqrt{2}) 得 \\end{aligned} $$ \n\n $$ \\int_{0}^{\\frac{\\pi}{4}}\\sec^{3}\\theta\\mathrm{d}\\theta=\\frac{1}{2}\\left[\\sqrt{2}+\\ln(1+\\sqrt{2})\\right], $$ \n\n故 $ \\iint_{D}\\frac{\\sqrt{x^{2}+y^{2}}}{x}\\mathrm{d}x\\mathrm{d}y=\\frac{3}{4}\\left[\\sqrt{2}+\\ln(1+\\sqrt{2})\\right] $",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-020",
+    "type": "essay",
+    "question": "（本题满分11分）\n\n设  $  f(x) = \\int_{1}^{x} e^{t^{2}} \\, dt  $.\n\n（Ⅰ）证明：存在  $ \\xi \\in (1,2) $，使得  $ f(\\xi) = (2 - \\xi)e^{\\xi^{2}} $；\n\n（Ⅱ）证明：存在  $ \\eta \\in (1,2) $，使得  $ f(2) = \\ln 2 \\cdot \\eta e^{\\eta^2} $",
+    "options": null,
+    "answer": "（Ⅰ）令 $ \\varphi(x)=(x-2)f(x) $\n\n因为  $ \\varphi(1)=0,\\varphi(2)=0 $ ，所以存在  $ \\xi\\in(1,2) $ ，使得  $ \\varphi^{\\prime}(\\xi)=0 $\n\n而  $ \\varphi^{\\prime}(x)=f(x)+(x-2)f^{\\prime}(x) $，即  $ \\varphi^{\\prime}(x)=f(x)+(x-2)\\mathrm{e}^{x^{2}} $\n\n故  $ f(\\xi)=(2-\\xi)\\mathrm{e}^{\\xi^{2}} $\n\n（Ⅱ）令  $ g(x)=\\ln x $， $ g'(x)=\\frac{1}{x}\\neq0(1<x<2) $\n\n由柯西中值定理，存在  $ \\eta\\in(1,2) $，使得  $ \\frac{f(2)}{\\ln2}=\\frac{f(2)-f(1)}{\\ln2-\\ln1}=\\frac{f'(\\eta)}{\\frac{1}{\\eta}}=\\eta\\mathrm{e}^{\\eta^{2}} $\n\n故  $ f(2)=\\eta\\mathrm{e}^{\\eta^{2}}\\ln2 $",
+    "explanation": "（Ⅰ）令 $ \\varphi(x)=(x-2)f(x) $\n\n因为  $ \\varphi(1)=0,\\varphi(2)=0 $ ，所以存在  $ \\xi\\in(1,2) $ ，使得  $ \\varphi^{\\prime}(\\xi)=0 $\n\n而  $ \\varphi^{\\prime}(x)=f(x)+(x-2)f^{\\prime}(x) $，即  $ \\varphi^{\\prime}(x)=f(x)+(x-2)\\mathrm{e}^{x^{2}} $\n\n故  $ f(\\xi)=(2-\\xi)\\mathrm{e}^{\\xi^{2}} $\n\n（Ⅱ）令  $ g(x)=\\ln x $， $ g'(x)=\\frac{1}{x}\\neq0(1<x<2) $\n\n由柯西中值定理，存在  $ \\eta\\in(1,2) $，使得  $ \\frac{f(2)}{\\ln2}=\\frac{f(2)-f(1)}{\\ln2-\\ln1}=\\frac{f'(\\eta)}{\\frac{1}{\\eta}}=\\eta\\mathrm{e}^{\\eta^{2}} $\n\n故  $ f(2)=\\eta\\mathrm{e}^{\\eta^{2}}\\ln2 $",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-021",
+    "type": "essay",
+    "question": "（本题满分11分）\n\n设曲线  $ y=f(x) $ 可导，且  $ f^{\\prime}(x)>0 $，曲线  $ y=f(x)(x\\geqslant0) $ 经过坐标原点 O，其上任意一点 M 处的切线与 x 轴交于 T，又 MP 垂直 x 轴于点 P，已知由曲线  $ y=f(x) $，直线 MP 以及 x 轴所围图形的面积与  $ \\triangle MTP $ 的面积之比恒为 3:2，求满足上述条件的曲线方程.",
+    "options": null,
+    "answer": "设点M的坐标为 $ (x,y) $，曲线上点M处的切线为\n\n $$ Y-y=y^{^{\\prime}}(X-x), $$ \n\n令Y=0，解得 $ X=x-\\frac{y}{y^{\\prime}} $，则点T的坐标为 $ T\\left(x-\\frac{y}{y^{\\prime}},0\\right) $.\n\n由题意得\n\n $$ \\int_{0}^{x}f(t)\\mathrm{d}t:\\left(\\frac{1}{2}\\cdot\\frac{y}{y^{\\prime}}\\cdot y\\right)=3:2, $$ \n\n整理得 $ \\int_{0}^{x}f(t)dt=\\frac{3y^{2}}{4y} $，两边对x求导得 $ 3y^{2}y''-2yy'^{2}=0 $，\n\n因为 y > 0，所以  $ 3yy'' - 2y'^{2} = 0 $，\n\n令  $ y' = p $，则  $ y'' = p \\frac{dp}{dy} $，代入得 3yp  $ \\frac{dp}{dy} - 2p^{2} = 0 $，\n\n因为 p > 0，所以 3y  $ \\frac{dp}{dy} - 2p = 0 $，即  $ \\frac{dp}{dy} - \\frac{2}{3y}p = 0 $，\n\n解得  $ p = C_{1}e^{-\\left[\\frac{2}{3}y^{2}\\right]}dy = C_{1}y^{\\frac{2}{3}} $\n\n从而  $ y^{-\\frac{2}{3}}dy = C_{1}dx $，积分得  $ 3y^{\\frac{1}{3}} = C_{1}x + C_{2} $，\n\n因为曲线经过坐标原点，所以  $ C_{2}=0 $，故所求曲线为  $ y=Cx^{3}(C>0) $.",
+    "explanation": "设点M的坐标为 $ (x,y) $，曲线上点M处的切线为\n\n $$ Y-y=y^{^{\\prime}}(X-x), $$ \n\n令Y=0，解得 $ X=x-\\frac{y}{y^{\\prime}} $，则点T的坐标为 $ T\\left(x-\\frac{y}{y^{\\prime}},0\\right) $.\n\n由题意得\n\n $$ \\int_{0}^{x}f(t)\\mathrm{d}t:\\left(\\frac{1}{2}\\cdot\\frac{y}{y^{\\prime}}\\cdot y\\right)=3:2, $$ \n\n整理得 $ \\int_{0}^{x}f(t)dt=\\frac{3y^{2}}{4y} $，两边对x求导得 $ 3y^{2}y''-2yy'^{2}=0 $，\n\n因为 y > 0，所以  $ 3yy'' - 2y'^{2} = 0 $，\n\n令  $ y' = p $，则  $ y'' = p \\frac{dp}{dy} $，代入得 3yp  $ \\frac{dp}{dy} - 2p^{2} = 0 $，\n\n因为 p > 0，所以 3y  $ \\frac{dp}{dy} - 2p = 0 $，即  $ \\frac{dp}{dy} - \\frac{2}{3y}p = 0 $，\n\n解得  $ p = C_{1}e^{-\\left[\\frac{2}{3}y^{2}\\right]}dy = C_{1}y^{\\frac{2}{3}} $\n\n从而  $ y^{-\\frac{2}{3}}dy = C_{1}dx $，积分得  $ 3y^{\\frac{1}{3}} = C_{1}x + C_{2} $，\n\n因为曲线经过坐标原点，所以  $ C_{2}=0 $，故所求曲线为  $ y=Cx^{3}(C>0) $.",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-022",
+    "type": "essay",
+    "question": "（本题满分11分）\n\n设二次型  $ f(x_{1},x_{2},x_{3})=x_{1}^{2}+x_{2}^{2}+x_{3}^{2}+2ax_{1}x_{2}+2ax_{1}x_{3}+2ax_{2}x_{3} $ 经可逆线性变换  $ \\begin{pmatrix}x_{1}\\\\x_{2}\\\\x_{3}\\\\x_{4}\\end{pmatrix}=\\boldsymbol{P}\\begin{pmatrix}y_{1}\\\\y_{2}\\\\y_{3}\\\\y_{4}\\end{pmatrix} $ 化为二次型  $ g(y_{1},y_{2},y_{3})=y_{1}^{2}+y_{2}^{2}+4y_{3}^{2}+2y_{1}y_{2} $.\n\n（Ⅰ）求 a 的值：\n\n（Ⅱ）求可逆矩阵P.",
+    "options": null,
+    "answer": "（I）令  $ A=\\begin{pmatrix}1&a&a\\\\a&1&a\\\\a&a&1\\end{pmatrix},X=\\begin{pmatrix}x_{1}\\\\x_{2}\\\\x_{3}\\end{pmatrix} $，则  $ f(x_{1},x_{2},x_{3})=\\boldsymbol{X}^{\\mathrm{T}}\\boldsymbol{A}\\boldsymbol{X} $，\n\n令  $ \\boldsymbol{B}=\\begin{pmatrix}1&1&0\\\\1&1&0\\\\0&0&4\\end{pmatrix},\\boldsymbol{Y}=\\begin{pmatrix}y_{1}\\\\y_{2}\\\\y_{3}\\end{pmatrix} $，则  $ g(y_{1},y_{2},y_{3})=\\boldsymbol{Y}^{\\mathrm{T}}\\boldsymbol{B}\\boldsymbol{Y} $.\n\n因为 A 与 B 合同，所以  $ r(\\boldsymbol{A}) = r(\\boldsymbol{B}) $，\n\n由  $ r(\\boldsymbol{B})=2 $ 得  $ r(\\boldsymbol{A})=2<3 $ ，从而  $ \\left|A\\right|=0 $\n\n由  $ \\left|A\\right|=\\left|\\begin{array}{ccc}1 & a & a \\\\ a & 1 & a \\\\ a & a & 1\\end{array}\\right|=(2a+1)(a-1)^{2}=0 $ 得  $ a=-\\frac{1}{2} $ 或 a=1，\n\n当a=1时， $ r(\\boldsymbol{A})=1\\neq r(\\boldsymbol{B}) $，舍去，故 $ a=-\\frac{1}{2} $\n\n（Ⅱ） $ f(x_{1},x_{2},x_{3})=x_{1}^{2}+x_{2}^{2}+x_{3}^{2}-x_{1}x_{2}-x_{1}x_{3}-x_{2}x_{3} $\n\n $ \\left(x_{1}-\\frac{1}{2}x_{2}-\\frac{1}{2}x_{3}\\right)^{2}+\\frac{3}{4}(x_{2}-x_{3})^{2} $\n\n令  $ \\left\\{\\begin{aligned}x_{1}-\\frac{1}{2}x_{2}-\\frac{1}{2}x_{3}&=u_{1},\\\\ \\frac{\\sqrt{3}}{2}(x_{2}-x_{3})&=u_{2},\\\\ x_{3}&=u_{3}\\end{aligned}\\right. $ 或  $ \\boldsymbol{P}_{1}\\boldsymbol{X}=\\boldsymbol{U} $，其中  $ \\boldsymbol{P}_{1}=\\left|\\begin{array}{ccc}1&-\\frac{1}{2}&-\\frac{1}{2}\\\\0&\\frac{\\sqrt{3}}{2}&-\\frac{\\sqrt{3}}{2}\\\\0&0&1\\end{array}\\right| $\n\n $ f(x_{1},x_{2},x_{3})=\\boldsymbol{X}^{\\mathrm{T}}\\boldsymbol{A}\\boldsymbol{X}\\xlongequal{\\boldsymbol{X}=\\boldsymbol{P}_{1}^{-1}\\boldsymbol{U}}u_{1}^{2}+u_{2}^{2} $，即",
+    "explanation": "（I）令  $ A=\\begin{pmatrix}1&a&a\\\\a&1&a\\\\a&a&1\\end{pmatrix},X=\\begin{pmatrix}x_{1}\\\\x_{2}\\\\x_{3}\\end{pmatrix} $，则  $ f(x_{1},x_{2},x_{3})=\\boldsymbol{X}^{\\mathrm{T}}\\boldsymbol{A}\\boldsymbol{X} $，\n\n令  $ \\boldsymbol{B}=\\begin{pmatrix}1&1&0\\\\1&1&0\\\\0&0&4\\end{pmatrix},\\boldsymbol{Y}=\\begin{pmatrix}y_{1}\\\\y_{2}\\\\y_{3}\\end{pmatrix} $，则  $ g(y_{1},y_{2},y_{3})=\\boldsymbol{Y}^{\\mathrm{T}}\\boldsymbol{B}\\boldsymbol{Y} $.\n\n因为 A 与 B 合同，所以  $ r(\\boldsymbol{A}) = r(\\boldsymbol{B}) $，\n\n由  $ r(\\boldsymbol{B})=2 $ 得  $ r(\\boldsymbol{A})=2<3 $ ，从而  $ \\left|A\\right|=0 $\n\n由  $ \\left|A\\right|=\\left|\\begin{array}{ccc}1 & a & a \\\\ a & 1 & a \\\\ a & a & 1\\end{array}\\right|=(2a+1)(a-1)^{2}=0 $ 得  $ a=-\\frac{1}{2} $ 或 a=1，\n\n当a=1时， $ r(\\boldsymbol{A})=1\\neq r(\\boldsymbol{B}) $，舍去，故 $ a=-\\frac{1}{2} $\n\n（Ⅱ） $ f(x_{1},x_{2},x_{3})=x_{1}^{2}+x_{2}^{2}+x_{3}^{2}-x_{1}x_{2}-x_{1}x_{3}-x_{2}x_{3} $\n\n $ \\left(x_{1}-\\frac{1}{2}x_{2}-\\frac{1}{2}x_{3}\\right)^{2}+\\frac{3}{4}(x_{2}-x_{3})^{2} $\n\n令  $ \\left\\{\\begin{aligned}x_{1}-\\frac{1}{2}x_{2}-\\frac{1}{2}x_{3}&=u_{1},\\\\ \\frac{\\sqrt{3}}{2}(x_{2}-x_{3})&=u_{2},\\\\ x_{3}&=u_{3}\\end{aligned}\\right. $ 或  $ \\boldsymbol{P}_{1}\\boldsymbol{X}=\\boldsymbol{U} $，其中  $ \\boldsymbol{P}_{1}=\\left|\\begin{array}{ccc}1&-\\frac{1}{2}&-\\frac{1}{2}\\\\0&\\frac{\\sqrt{3}}{2}&-\\frac{\\sqrt{3}}{2}\\\\0&0&1\\end{array}\\right| $\n\n $ f(x_{1},x_{2},x_{3})=\\boldsymbol{X}^{\\mathrm{T}}\\boldsymbol{A}\\boldsymbol{X}\\xlongequal{\\boldsymbol{X}=\\boldsymbol{P}_{1}^{-1}\\boldsymbol{U}}u_{1}^{2}+u_{2}^{2} $，即",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2020年考研数学（二）真题-023",
+    "type": "essay",
+    "question": "（本题满分11分）\n\n设A为2阶矩阵, $ P=(\\alpha,A\\alpha) $，其中 $ \\alpha $是非零向量且不是A的特征向量.\n\n（Ⅰ）证明：P为可逆矩阵；\n\n（Ⅱ）若 $ A^{2}\\alpha+A\\alpha-6\\alpha=0 $，求 $ P^{-1}AP $，并判断A是否相似于对角矩阵.",
+    "options": null,
+    "answer": "方法一\n\n（反证法）设 P 不可逆，则  $ \\alpha, A\\alpha $ 线性相关，即  $ \\alpha, A\\alpha $ 成比例，\n\n于是  $ \\alpha = kA\\alpha $ 或  $ A\\alpha = l\\alpha $，\n\n因为  $ \\alpha $ 不是 A 的特征向量，所以  $ A\\alpha = l\\alpha $ 不成立；\n\n若  $ \\alpha = k\\alpha $，因为  $ \\alpha $ 为非零向量，所以  $ k \\neq 0 $，于是  $ A\\alpha = \\frac{1}{k}\\alpha $，矛盾，\n\n故 $ \\alpha,A\\alpha $ 线性无关，即P可逆.\n\n方法二\n\n（反证法）设 P 不可逆，即  $ \\alpha, A\\alpha $ 线性相关，则存在不全为零的常数  $ k_{1}, k_{2} $，使得  $ k_{1}\\alpha + k_{2}A\\alpha = 0 $。\n\n显然 $ k_{2}\\neq0 $，若 $ k_{2}=0 $，则 $ k_{1}\\alpha=0 $，由 $ \\alpha\\neq0 $得 $ k_{1}=0 $，矛盾，故 $ k_{2}\\neq0 $。由 $ k_{1}\\alpha+k_{2}A\\alpha=0 $得 $ A\\alpha=-\\frac{k_{1}}{k_{2}}\\alpha $，矛盾，故P可逆。\n\n（Ⅱ）【解】由 $ AP=A(\\boldsymbol{\\alpha},A\\boldsymbol{\\alpha})=(A\\boldsymbol{\\alpha},A^{2}\\boldsymbol{\\alpha})=(A\\boldsymbol{\\alpha},6\\boldsymbol{\\alpha}-A\\boldsymbol{\\alpha})=P\\begin{pmatrix}0&6\\\\1&-1\\end{pmatrix} $得\n\n $$ \\boldsymbol{P}^{-1}\\boldsymbol{A}\\boldsymbol{P}=\\begin{pmatrix}0&6\\\\ 1&-1\\end{pmatrix}. $$ \n\n记 $ B=\\begin{pmatrix}0&6\\\\ 1&-1\\end{pmatrix} $，由 $ \\left|\\lambda\\boldsymbol{E}-\\boldsymbol{B}\\right|=\\left|\\begin{matrix}\\lambda&-6\\\\ -1&\\lambda+1\\end{matrix}\\right|=\\lambda^{2}+\\lambda-6 $\n\n得B的特征值为2,-3，故A的特征值为2,-3.\n\n从而 A 可相似对角化.",
+    "explanation": "方法一\n\n（反证法）设 P 不可逆，则  $ \\alpha, A\\alpha $ 线性相关，即  $ \\alpha, A\\alpha $ 成比例，\n\n于是  $ \\alpha = kA\\alpha $ 或  $ A\\alpha = l\\alpha $，\n\n因为  $ \\alpha $ 不是 A 的特征向量，所以  $ A\\alpha = l\\alpha $ 不成立；\n\n若  $ \\alpha = k\\alpha $，因为  $ \\alpha $ 为非零向量，所以  $ k \\neq 0 $，于是  $ A\\alpha = \\frac{1}{k}\\alpha $，矛盾，\n\n故 $ \\alpha,A\\alpha $ 线性无关，即P可逆.\n\n方法二\n\n（反证法）设 P 不可逆，即  $ \\alpha, A\\alpha $ 线性相关，则存在不全为零的常数  $ k_{1}, k_{2} $，使得  $ k_{1}\\alpha + k_{2}A\\alpha = 0 $。\n\n显然 $ k_{2}\\neq0 $，若 $ k_{2}=0 $，则 $ k_{1}\\alpha=0 $，由 $ \\alpha\\neq0 $得 $ k_{1}=0 $，矛盾，故 $ k_{2}\\neq0 $。由 $ k_{1}\\alpha+k_{2}A\\alpha=0 $得 $ A\\alpha=-\\frac{k_{1}}{k_{2}}\\alpha $，矛盾，故P可逆。\n\n（Ⅱ）【解】由 $ AP=A(\\boldsymbol{\\alpha},A\\boldsymbol{\\alpha})=(A\\boldsymbol{\\alpha},A^{2}\\boldsymbol{\\alpha})=(A\\boldsymbol{\\alpha},6\\boldsymbol{\\alpha}-A\\boldsymbol{\\alpha})=P\\begin{pmatrix}0&6\\\\1&-1\\end{pmatrix} $得\n\n $$ \\boldsymbol{P}^{-1}\\boldsymbol{A}\\boldsymbol{P}=\\begin{pmatrix}0&6\\\\ 1&-1\\end{pmatrix}. $$ \n\n记 $ B=\\begin{pmatrix}0&6\\\\ 1&-1\\end{pmatrix} $，由 $ \\left|\\lambda\\boldsymbol{E}-\\boldsymbol{B}\\right|=\\left|\\begin{matrix}\\lambda&-6\\\\ -1&\\lambda+1\\end{matrix}\\right|=\\lambda^{2}+\\lambda-6 $\n\n得B的特征值为2,-3，故A的特征值为2,-3.\n\n从而 A 可相似对角化.",
+    "relatedImages": [],
+    "subject": "考研数学",
+    "chapter": "2020年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  }
+]

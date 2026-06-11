@@ -104,4 +104,15 @@ db.version(16).stores({
   pdfAnnotations: '++id, userId, materialId, page, type, createdAt',
 });
 
+db.version(17).stores({
+  practiceSessions: 'id, userId, subject, startedAt, syncStatus, updated_at',
+}).upgrade(async (tx) => {
+  // 为已有记录填充默认值：syncStatus='synced', updated_at=Date.now()
+  const table = tx.table('practiceSessions');
+  await table.toCollection().modify((session: { syncStatus?: string; updated_at?: number }) => {
+    if (!session.syncStatus) session.syncStatus = 'synced';
+    if (!session.updated_at) session.updated_at = Date.now();
+  });
+});
+
 export { db };
