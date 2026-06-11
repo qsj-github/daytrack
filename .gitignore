@@ -1,2 +1,5 @@
 node_modules
 .worktrees
+.vscode/
+scripts/__pycache__/
+scripts/temp_2022_raw.json
