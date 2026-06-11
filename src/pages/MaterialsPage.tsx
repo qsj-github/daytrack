@@ -1,0 +1,125 @@
+import { useEffect, useState } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { Plus, GraduationCap, FileText } from 'lucide-react';
+import { PageCover } from '@/components/PageCover';
+import { useMaterialStore } from '@/store/useMaterialStore';
+import { useTaskStore } from '@/store/useTaskStore';
+import { MaterialCard } from '@/components/MaterialCard';
+import { MaterialFilter } from '@/components/MaterialFilter';
+import { MaterialFormModal } from '@/components/MaterialFormModal';
+import { type StudyMaterial } from '@/types';
+
+export function MaterialsPage() {
+  const { fetchMaterials, getFilteredMaterials, isLoading, activePathId, learningPaths, fetchLearningPaths } = useMaterialStore();
+  const { fetchTags } = useTaskStore();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [editingMaterial, setEditingMaterial] = useState<StudyMaterial | null>(null);
+  const [quickNote, setQuickNote] = useState(() => localStorage.getItem('daytrack_knowledge_quicknote') || '');
+
+  useEffect(() => {
+    fetchMaterials();
+    fetchTags();
+    fetchLearningPaths();
+  }, [fetchMaterials, fetchTags, fetchLearningPaths]);
+
+  useEffect(() => {
+    if (searchParams.get('action') === 'add') {
+      setShowAddModal(true);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      localStorage.setItem('daytrack_knowledge_quicknote', quickNote);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [quickNote]);
+
+  const filteredMaterials = getFilteredMaterials();
+
+  return (
+    <div className="max-w-4xl mx-auto p-8 space-y-6">
+      <PageCover pageKey="materials" title="知识库" subtitle={activePathId ? `路径: ${learningPaths.find(p => p.id === activePathId)?.title ?? ''}` : `${filteredMaterials.length} 份资料`} />
+
+      <div className="flex items-center justify-end">
+        <button
+          onClick={() => setShowAddModal(true)}
+          className="btn-primary"
+        >
+          <Plus size={16} />
+          添加资料
+        </button>
+      </div>
+
+      {/* 快速笔记区 */}
+      <div className="card-base p-4">
+        <div className="flex items-center gap-2 mb-3">
+          <FileText size={14} style={{ color: 'var(--color-stone)' }} />
+          <span className="text-body-sm-medium" style={{ color: 'var(--color-ink)' }}>快速笔记</span>
+        </div>
+        <textarea
+          value={quickNote}
+          onChange={(e) => setQuickNote(e.target.value)}
+          placeholder="随时记录学习心得、知识点总结..."
+          rows={3}
+          className="w-full resize-y rounded-md p-3 text-body-sm focus:outline-none focus:ring-1"
+          style={{
+            backgroundColor: 'var(--color-canvas)',
+            border: '1px solid var(--color-hairline)',
+            color: 'var(--color-ink)',
+            minHeight: '60px',
+          }}
+        />
+      </div>
+
+      <div className="space-y-4">
+          <MaterialFilter />
+
+          {isLoading ? (
+            <div className="flex justify-center py-10">
+              <div className="w-6 h-6 border-2 border-t-transparent rounded-full animate-spin" style={{ borderColor: 'var(--color-primary)', borderTopColor: 'transparent' }} />
+            </div>
+          ) : filteredMaterials.length > 0 ? (
+            <div className="space-y-3">
+              {filteredMaterials.map(m => (
+                <MaterialCard
+                  key={m.id}
+                  material={m}
+                  onEdit={setEditingMaterial}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="card-base flex flex-col items-center justify-center py-20 !border-dashed" style={{ borderWidth: '2px' }}>
+              <div className="w-16 h-16 rounded-full flex items-center justify-center mb-4" style={{ backgroundColor: 'var(--color-hairline-soft)', color: 'var(--color-stone)' }}>
+                <GraduationCap size={32} />
+              </div>
+              <p className="text-body-sm-medium" style={{ color: 'var(--color-slate)' }}>还没有学习资料</p>
+              <p className="text-caption mt-1" style={{ color: 'var(--color-steel)' }}>点击上方按钮添加文章或 PDF</p>
+            </div>
+          )}
+      </div>
+
+      {/* 添加资料弹窗 */}
+      {showAddModal && (
+        <MaterialFormModal
+          material={null}
+          learningPathId={activePathId}
+          onClose={() => setShowAddModal(false)}
+        />
+      )}
+
+      {/* 编辑资料弹窗 */}
+      {editingMaterial && (
+        <MaterialFormModal
+          material={editingMaterial}
+          learningPathId={editingMaterial.learningPathId}
+          onClose={() => setEditingMaterial(null)}
+        />
+      )}
+    </div>
+  );
+}
