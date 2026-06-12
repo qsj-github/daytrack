@@ -14,6 +14,7 @@ import { DocPage } from './pages/DocPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { LoginPage } from './pages/LoginPage';
 import { PracticePage } from './pages/PracticePage';
+import { HomePage } from './pages/HomePage';
 import { WrongNoteSummaryPage } from './pages/WrongNoteSummaryPage';
 
 import { KnowledgeGraphPage } from './pages/KnowledgeGraphPage';
@@ -99,7 +100,8 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/" element={<AuthGuard><MasterLayout /></AuthGuard>}>
-          <Route index element={<Navigate to="/practice" replace />} />
+          <Route index element={<Navigate to="/home" replace />} />
+          <Route path="home" element={<HomePage />} />
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="flashcard" element={<FlashcardPage />} />
           <Route path="materials" element={<MaterialsPage />} />
