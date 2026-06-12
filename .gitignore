@@ -3,5 +3,12 @@ node_modules
 .vscode/
 dist/
 docs/
-scripts/__pycache__/
-scripts/temp_2022_raw.json
+scripts/
+pp_struct.py
+__pycache__/
+*.pyc
+src/data/questions/MinerU*
+src/data/questions/*_test_output.json
+.agents/
+.claude/
+.mimocode/
