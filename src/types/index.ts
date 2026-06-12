@@ -134,6 +134,7 @@ export interface PracticeQuestion {
   year?: number;
   pdfMaterialId?: string;  // 关联的 PDF 资料 ID
   pdfPage?: number;        // PDF 中的页码
+  status?: 'needs_review'; // OCR 数据质量问题标记，需人工复核
 }
 
 export interface PracticeRecord {
