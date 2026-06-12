@@ -13,7 +13,8 @@ import { useSettingsStore } from '@/store/useSettingsStore';
 import { useStudyProgressStore } from '@/store/useStudyProgressStore';
 import { useCheckinStore } from '@/store/useCheckinStore';
 import { PracticeCard } from '@/components/PracticeCard';
-import { getAvailableChapters, getAllSubjects, getTextbookQuestions } from '@/data/questions';
+import { getAvailableChapters, getTextbookQuestions, getExamQuestionsById, initQuestionBank } from '@/data/questions';
+import { TEXTBOOK_SUBJECTS, EXAM_SUBJECTS } from '@/data/questions/subjectsConfig';
 import { getCachedExplanation, getOrGenerateExplanation } from '@/services/aiExplanationService';
 import { getNextHint } from '@/services/aiHintService';
 import { db } from '@/lib/db';
@@ -96,9 +97,10 @@ export function PracticePage() {
   const [hintLevel, setHintLevel] = useState(0);
   const [isHintLoading, setIsHintLoading] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [examCounts, setExamCounts] = useState<Record<string, number>>({});
 
   useEffect(() => {
-    const all = getAllSubjects();
+    const all = TEXTBOOK_SUBJECTS.map(s => ({ id: s.id, name: s.name }));
     setSubjects(all);
     progressStore.fetchAll();
 
@@ -113,6 +115,17 @@ export function PracticePage() {
     }
 
     if (subject === '' && all.length > 0) setSubject(all[0].id);
+  }, []);
+
+  // 加载真题题目数量（等缓存初始化完成后）
+  useEffect(() => {
+    initQuestionBank().then(() => {
+      const counts: Record<string, number> = {};
+      EXAM_SUBJECTS.forEach(exam => {
+        counts[exam.id] = getExamQuestionsById(exam.id).length;
+      });
+      setExamCounts(counts);
+    });
   }, []);
 
   useEffect(() => {
@@ -337,6 +350,40 @@ export function PracticePage() {
                )
             })}
           </div>
+
+          {/* 历年真题 — 紧凑列表 */}
+          {EXAM_SUBJECTS.length > 0 && (
+            <div className="mt-6">
+              <h2 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
+                <BarChart3 size={18} className="text-amber-500"/> 历年真题
+              </h2>
+              <div className="space-y-2">
+                {EXAM_SUBJECTS.map(exam => {
+                  const count = examCounts[exam.id] ?? 0;
+                  return (
+                    <div
+                      key={exam.id}
+                      className="flex items-center justify-between px-4 py-3 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-amber-300 dark:hover:border-amber-600 transition-colors group"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="shrink-0 px-2 py-0.5 rounded-md text-xs font-bold bg-amber-50 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400">
+                          {exam.year}
+                        </span>
+                        <span className="font-medium text-gray-900 dark:text-gray-100 truncate">{exam.name}</span>
+                        <span className="shrink-0 text-xs text-gray-400">{count}题</span>
+                      </div>
+                      <button
+                        onClick={() => store.startExamPaperPractice(exam.id)}
+                        className="shrink-0 ml-3 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-600 hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-900/50 transition-colors"
+                      >
+                        开始练习
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* 选中科目的章节列表 */}
           <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm p-4">

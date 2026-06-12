@@ -214,6 +214,12 @@ export function getExamQuestions(year: number): PracticeQuestion[] {
   return results;
 }
 
+/** 按真题 ID 获取全部题目（如 'exam-408-2021'） */
+export function getExamQuestionsById(examId: string): PracticeQuestion[] {
+  ensureInit();
+  return examCache.get(examId) || [];
+}
+
 /** 获取所有真题来源列表 */
 export function getExamSources(): { id: string; name: string; year: number }[] {
   return EXAM_SUBJECTS.map(e => ({ id: e.id, name: e.name, year: e.year }));

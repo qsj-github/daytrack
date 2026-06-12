@@ -6,7 +6,7 @@ import { useWrongNoteStore } from './useWrongNoteStore';
 import { useStudyProgressStore } from './useStudyProgressStore';
 import { useQuestionMarkStore } from './useQuestionMarkStore';
 import type { PracticeQuestion, PracticeRecord } from '../types';
-import { getTextbookQuestions, getQuestionById } from '../data/questions';
+import { getTextbookQuestions, getQuestionById, getExamQuestionsById } from '../data/questions';
 import { checkAnswer } from '@/utils/answerCheck';
 
 type PracticeMode = 'chapter' | 'exam' | 'wrong-questions' | 'weak-spot' | null;
@@ -37,6 +37,7 @@ interface PracticeState {
 
   startChapterPractice: (subject: string, chapter: string) => Promise<void>;
   startExamPractice: (subject: string, timeLimitMinutes?: number) => Promise<void>;
+  startExamPaperPractice: (examId: string, timeLimitMinutes?: number) => Promise<void>;
   startWrongQuestionPractice: (subject: string) => Promise<void>;
   startWeakSpotPractice: (subject: string) => Promise<void>;
   submitAnswer: (questionId: string, userAnswer: string) => Promise<void>;
@@ -153,6 +154,50 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     set({
       mode: 'exam',
       subject,
+      chapter: null,
+      questions: shuffled,
+      currentIndex: 0,
+      results: {},
+      isFinished: false,
+      currentQuestion: shuffled[0],
+      examTimeLimit: timeLimitMinutes,
+      examStartTime: now,
+      examElapsed: 0,
+      bookmarks: bookmarkedIds,
+      markedQuestions: markedIds,
+    });
+  },
+
+  startExamPaperPractice: async (examId, timeLimitMinutes = 180) => {
+    const questions = getExamQuestionsById(examId);
+    if (questions.length === 0) return;
+
+    const shuffled = [...questions].sort(() => Math.random() - 0.5);
+
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    await useQuestionMarkStore.getState().fetchAll();
+    const bookmarkedIds = useQuestionMarkStore.getState().getMarkedIds('bookmark');
+    const markedIds = useQuestionMarkStore.getState().getMarkedIds('marked');
+    await useWrongNoteStore.getState().startSession(examId);
+    const now = Date.now();
+
+    timerInterval = setInterval(() => {
+      const { examStartTime: startTime, examTimeLimit: limit } = get();
+      if (!startTime) return;
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      set({ examElapsed: elapsed });
+      if (elapsed >= limit * 60) {
+        get().forceSubmit();
+      }
+    }, 1000);
+
+    set({
+      mode: 'exam',
+      subject: examId,
       chapter: null,
       questions: shuffled,
       currentIndex: 0,
