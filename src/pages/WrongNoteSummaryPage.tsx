@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, CheckCircle, AlertTriangle, FileText, Save, Loader2, PenTool, Download } from 'lucide-react';
+import { Sparkles, CheckCircle, AlertTriangle, FileText, Save, Loader2, PenTool, Download, BarChart2, Clock, TrendingUp, Network, ArrowRight } from 'lucide-react';
 import { PageCover } from '@/components/PageCover';
 import { useWrongNoteStore } from '@/store/useWrongNoteStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
@@ -10,6 +10,9 @@ import { SUBJECTS } from '@/data/knowledgeBase';
 import { getQuestionById } from '@/data/questions';
 import { summarizeWrongNotes, type WrongNoteInput } from '@/services/ai';
 import { NoteOrganizer } from '@/components/NoteOrganizer';
+import { db } from '@/lib/db';
+import { KNOWLEDGE_TREES } from '@/data/knowledge';
+import type { ErrorGeneTag, ErrorGeneCategory } from '@/types';
 import toast from 'react-hot-toast';
 
 export function WrongNoteSummaryPage() {
@@ -25,15 +28,104 @@ export function WrongNoteSummaryPage() {
   const [generatedBlocks, setGeneratedBlocks] = useState<object[] | null>(null);
   const [generatedTitle, setGeneratedTitle] = useState('');
   const [activeTab, setActiveTab] = useState<'summary' | 'organizer'>('summary');
+  const [errorGenes, setErrorGenes] = useState<ErrorGeneTag[]>([]);
+  const [knowledgeMasteryMap, setKnowledgeMasteryMap] = useState<Map<string, number>>(new Map());
 
   useEffect(() => {
     fetchRecords();
     fetchSettings();
+    db.errorGenes.toArray().then(setErrorGenes).catch(() => {});
+    // 加载知识点掌握度
+    db.knowledgeProgress.where('userId').equals('main').toArray().then((rows) => {
+      const map = new Map<string, number>();
+      rows.forEach((r) => { if (r.mastery > 0) map.set(r.nodeId, r.mastery); });
+      setKnowledgeMasteryMap(map);
+    }).catch(() => {});
   }, [fetchRecords, fetchSettings]);
 
   const wrongRecords = useMemo(() => {
     return filterSubject ? records.filter(r => r.subject === filterSubject) : records;
   }, [records, filterSubject]);
+
+  // 错题统计
+  const stats = useMemo(() => {
+    const now = Date.now();
+    const weekAgo = now - 7 * 24 * 60 * 60 * 1000;
+    const thisWeek = records.filter(r => r.answeredAt >= weekAgo).length;
+    const due = records.filter(r => !r.nextReviewAt || r.nextReviewAt <= now).length;
+
+    // 按科目分布
+    const bySubject = new Map<string, number>();
+    records.forEach(r => {
+      bySubject.set(r.subject, (bySubject.get(r.subject) ?? 0) + 1);
+    });
+    const subjectDist = SUBJECTS
+      .map(s => ({ name: s.name, count: bySubject.get(s.id) ?? 0 }))
+      .filter(s => s.count > 0)
+      .sort((a, b) => b.count - a.count);
+
+    // 按错误类型分布
+    const ERROR_LABELS: Record<ErrorGeneCategory, string> = {
+      'concept-forgotten': '概念遗忘',
+      'concept-misunderstood': '概念误解',
+      'application-failure': '应用困难',
+      'confusion': '知识混淆',
+      'misreading': '审题不清',
+      'careless': '粗心失误',
+      'calculation': '计算失误',
+      'method': '方法不当',
+      'time-pressure': '时间压力',
+      'logic-gap': '逻辑跳跃',
+    };
+    const byCategory = new Map<string, number>();
+    errorGenes.forEach(g => {
+      byCategory.set(g.category, (byCategory.get(g.category) ?? 0) + 1);
+    });
+    const categoryDist = Array.from(byCategory.entries())
+      .map(([cat, count]) => ({ label: ERROR_LABELS[cat as ErrorGeneCategory] ?? cat, count }))
+      .sort((a, b) => b.count - a.count);
+
+    return { total: records.length, due, thisWeek, subjectDist, categoryDist };
+  }, [records, errorGenes]);
+
+  // 知识图谱掌握度映射：knowledgePoint label → { mastery, subject, nodeId }
+  const knowledgePointMastery = useMemo(() => {
+    const result = new Map<string, { mastery: number; subject: string; nodeId: string }>();
+    if (knowledgeMasteryMap.size === 0 || errorGenes.length === 0) return result;
+    for (const [subjectId, nodes] of Object.entries(KNOWLEDGE_TREES)) {
+      for (const node of nodes as { id: string; label: string }[]) {
+        const mastery = knowledgeMasteryMap.get(node.id);
+        if (mastery !== undefined) {
+          result.set(node.label, { mastery, subject: subjectId, nodeId: node.id });
+        }
+      }
+    }
+    return result;
+  }, [knowledgeMasteryMap, errorGenes]);
+
+  // 错误基因按知识点分组 + 掌握度
+  const genesByKnowledge = useMemo(() => {
+    if (errorGenes.length === 0) return [];
+    const grouped = new Map<string, { count: number; categories: Map<string, number> }>();
+    errorGenes.forEach((g) => {
+      const kp = g.knowledgePoint || '未分类';
+      const entry = grouped.get(kp) || { count: 0, categories: new Map() };
+      entry.count++;
+      entry.categories.set(g.category, (entry.categories.get(g.category) ?? 0) + 1);
+      grouped.set(kp, entry);
+    });
+    return Array.from(grouped.entries())
+      .map(([kp, v]) => {
+        const masteryInfo = knowledgePointMastery.get(kp);
+        return { knowledgePoint: kp, count: v.count, categories: v.categories, mastery: masteryInfo?.mastery ?? -1, subject: masteryInfo?.subject ?? '' };
+      })
+      .sort((a, b) => {
+        if (a.mastery < 0 && b.mastery >= 0) return 1;
+        if (a.mastery >= 0 && b.mastery < 0) return -1;
+        if (a.mastery >= 0 && b.mastery >= 0) return a.mastery - b.mastery;
+        return b.count - a.count;
+      });
+  }, [errorGenes, knowledgePointMastery]);
 
   const toggleSelect = (id: string) => {
     setSelectedIds(prev => {
@@ -134,6 +226,142 @@ export function WrongNoteSummaryPage() {
   return (
     <div className="max-w-4xl mx-auto p-8 space-y-6">
       <PageCover pageKey="wrong-note" title="错题基因分析" subtitle="AI 诊断知识漏洞 · 智能整理归纳" />
+
+      {/* 错题统计概览 */}
+      <div className="grid grid-cols-3 gap-3">
+        <div className="card-base p-4 text-center">
+          <div className="flex items-center justify-center gap-1.5 mb-1">
+            <AlertTriangle size={14} style={{ color: 'var(--color-error)' }} />
+            <span className="text-caption" style={{ color: 'var(--color-steel)' }}>总错题</span>
+          </div>
+          <span className="text-h4" style={{ color: 'var(--color-ink)' }}>{stats.total}</span>
+        </div>
+        <div className="card-base p-4 text-center">
+          <div className="flex items-center justify-center gap-1.5 mb-1">
+            <Clock size={14} style={{ color: 'var(--color-warning)' }} />
+            <span className="text-caption" style={{ color: 'var(--color-steel)' }}>待复习</span>
+          </div>
+          <span className="text-h4" style={{ color: 'var(--color-ink)' }}>{stats.due}</span>
+        </div>
+        <div className="card-base p-4 text-center">
+          <div className="flex items-center justify-center gap-1.5 mb-1">
+            <TrendingUp size={14} style={{ color: 'var(--color-primary)' }} />
+            <span className="text-caption" style={{ color: 'var(--color-steel)' }}>本周新增</span>
+          </div>
+          <span className="text-h4" style={{ color: 'var(--color-ink)' }}>{stats.thisWeek}</span>
+        </div>
+      </div>
+
+      {/* 科目分布 + 错误类型分布 */}
+      {(stats.subjectDist.length > 0 || stats.categoryDist.length > 0) && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {stats.subjectDist.length > 0 && (
+            <div className="card-base p-4">
+              <div className="flex items-center gap-1.5 mb-3">
+                <BarChart2 size={14} style={{ color: 'var(--color-primary)' }} />
+                <span className="text-body-sm-medium" style={{ color: 'var(--color-ink)' }}>科目分布</span>
+              </div>
+              <div className="space-y-2">
+                {stats.subjectDist.map(s => (
+                  <div key={s.name} className="flex items-center gap-2">
+                    <span className="text-caption w-20 truncate" style={{ color: 'var(--color-charcoal)' }}>{s.name}</span>
+                    <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--color-hairline)' }}>
+                      <div
+                        className="h-full rounded-full transition-all"
+                        style={{
+                          width: `${Math.round((s.count / stats.total) * 100)}%`,
+                          backgroundColor: 'var(--color-primary)',
+                        }}
+                      />
+                    </div>
+                    <span className="text-caption w-8 text-right" style={{ color: 'var(--color-steel)' }}>{s.count}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {stats.categoryDist.length > 0 && (
+            <div className="card-base p-4">
+              <div className="flex items-center gap-1.5 mb-3">
+                <AlertTriangle size={14} style={{ color: 'var(--color-warning)' }} />
+                <span className="text-body-sm-medium" style={{ color: 'var(--color-ink)' }}>错误类型</span>
+              </div>
+              <div className="space-y-2">
+                {stats.categoryDist.map(c => (
+                  <div key={c.label} className="flex items-center gap-2">
+                    <span className="text-caption w-20 truncate" style={{ color: 'var(--color-charcoal)' }}>{c.label}</span>
+                    <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--color-hairline)' }}>
+                      <div
+                        className="h-full rounded-full transition-all"
+                        style={{
+                          width: `${Math.round((c.count / (stats.categoryDist.reduce((s, x) => s + x.count, 0) || 1)) * 100)}%`,
+                          backgroundColor: 'var(--color-warning)',
+                        }}
+                      />
+                    </div>
+                    <span className="text-caption w-8 text-right" style={{ color: 'var(--color-steel)' }}>{c.count}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 知识点薄弱图谱 */}
+      {genesByKnowledge.length > 0 && (
+        <div className="card-base p-4">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-1.5">
+              <Network size={14} style={{ color: 'var(--color-primary)' }} />
+              <span className="text-body-sm-medium" style={{ color: 'var(--color-ink)' }}>知识点薄弱图谱</span>
+            </div>
+            <button
+              onClick={() => navigate('/knowledge')}
+              className="text-caption flex items-center gap-0.5"
+              style={{ color: 'var(--color-primary)' }}
+            >
+              知识图谱 <ArrowRight size={10} />
+            </button>
+          </div>
+          <div className="space-y-2">
+            {genesByKnowledge.slice(0, 8).map((kp) => (
+              <button
+                key={kp.knowledgePoint}
+                onClick={() => kp.subject ? navigate(`/knowledge?subject=${kp.subject}`) : undefined}
+                className="w-full flex items-center gap-2 group"
+              >
+                <span className="text-caption w-24 truncate text-left group-hover:text-primary-500 transition-colors" style={{ color: 'var(--color-charcoal)' }} title={kp.knowledgePoint}>
+                  {kp.knowledgePoint}
+                </span>
+                <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--color-hairline)' }}>
+                  {kp.mastery >= 0 ? (
+                    <div
+                      className="h-full rounded-full transition-all"
+                      style={{
+                        width: `${kp.mastery}%`,
+                        backgroundColor: kp.mastery >= 70 ? 'var(--color-success)' : kp.mastery >= 40 ? 'var(--color-warning)' : 'var(--color-error)',
+                      }}
+                    />
+                  ) : (
+                    <div className="h-full rounded-full bg-gray-300 dark:bg-gray-600" style={{ width: '100%', opacity: 0.3 }} />
+                  )}
+                </div>
+                <span
+                  className="text-caption w-10 text-right"
+                  style={{ color: kp.mastery >= 0 ? (kp.mastery >= 70 ? 'var(--color-success)' : kp.mastery >= 40 ? 'var(--color-warning)' : 'var(--color-error)') : 'var(--color-steel)' }}
+                >
+                  {kp.mastery >= 0 ? `${kp.mastery}%` : '未练习'}
+                </span>
+                <span className="text-caption w-6 text-right" style={{ color: 'var(--color-steel)' }}>{kp.count}</span>
+              </button>
+            ))}
+          </div>
+          <p className="text-caption mt-2" style={{ color: 'var(--color-steel)' }}>
+            共 {genesByKnowledge.length} 个知识点涉及错题 · 颜色为图谱掌握度
+          </p>
+        </div>
+      )}
 
       <div className="flex gap-0.5 p-0.5 rounded-md" style={{ backgroundColor: 'var(--color-surface)' }}>
         <button

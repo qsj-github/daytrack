@@ -1,4 +1,5 @@
-import { FileText, Plus } from 'lucide-react';
+import { useState } from 'react';
+import { FileText, Plus, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { usePageStore } from '@/store/usePageStore';
 
@@ -9,6 +10,7 @@ interface RecentDocsProps {
 export function RecentDocs({ onCreated }: RecentDocsProps) {
   const { pages, addPage } = usePageStore();
   const navigate = useNavigate();
+  const [collapsed, setCollapsed] = useState(true);
   const recentPages = pages.slice(0, 3);
 
   if (recentPages.length === 0) return null;
@@ -28,17 +30,27 @@ export function RecentDocs({ onCreated }: RecentDocsProps) {
 
   return (
     <div className="pt-3 pb-1">
-      <div className="flex items-center justify-between px-3">
-        <span className="text-micro" style={{ color: 'var(--color-stone)' }}>最近文档</span>
+      <div
+        className="flex items-center justify-between px-3 cursor-pointer hover:opacity-80 select-none"
+        onClick={() => setCollapsed(c => !c)}
+      >
+        <span className="text-micro flex items-center gap-1" style={{ color: 'var(--color-stone)' }}>
+          <ChevronRight
+            size={10}
+            className="transition-transform duration-150 flex-shrink-0"
+            style={{ transform: collapsed ? 'rotate(0deg)' : 'rotate(90deg)' }}
+          />
+          最近文档
+        </span>
         <button
-          onClick={handleCreate}
+          onClick={(e) => { e.stopPropagation(); handleCreate(); }}
           className="p-0.5 rounded-sm hover:bg-[var(--color-surface)] transition-colors"
           style={{ color: 'var(--color-stone)' }}
         >
           <Plus size={12} />
         </button>
       </div>
-      {recentPages.map(page => (
+      {!collapsed && recentPages.map(page => (
         <div
           key={page.id}
           onClick={() => navigate(`/doc/${page.id}`)}

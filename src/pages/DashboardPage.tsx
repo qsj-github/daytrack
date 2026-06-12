@@ -6,13 +6,18 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useCheckinStore } from '@/store/useCheckinStore';
-import { getStudySummary, getDailyStats, getSubjectStats, getHeatmapData, calcReadinessScore, type StudySummary, type DayStat, type SubjectStat, type HeatmapDay, type ReadinessScore } from '@/services/statsService';
+import { getStudySummary, getDailyStats, getSubjectStats, getHeatmapData, calcReadinessScore, getHourlyDistribution, getWeekdayDistribution, getWeeklyTrend, getAccuracyByDifficulty, type StudySummary, type DayStat, type SubjectStat, type HeatmapDay, type ReadinessScore } from '@/services/statsService';
 import { ReadinessScoreCard } from '@/components/ReadinessScoreCard';
 import { StreakBadge } from '@/components/common/StreakBadge';
 import { CheckinCalendar } from '@/components/checkin/CheckinCalendar';
 import { ActivityHeatmap } from '@/components/charts/ActivityHeatmap';
 import { TrendLineChart } from '@/components/charts/TrendLineChart';
+import { StudyRhythmChart } from '@/components/charts/StudyRhythmChart';
+import { WeekdayChart } from '@/components/charts/WeekdayChart';
 import { cn } from '@/utils/cn';
+import { db } from '@/lib/db';
+import type { PracticeRecord } from '@/types';
+import { getQuestionById } from '@/data/questions';
 
 export default function DashboardPage() {
   const { currentUser } = useAuthStore();
@@ -25,6 +30,11 @@ export default function DashboardPage() {
   const [subjectStats, setSubjectStats] = useState<SubjectStat[]>([]);
   const [heatmapData, setHeatmapData] = useState<HeatmapDay[]>([]);
   const [readiness, setReadiness] = useState<ReadinessScore | null>(null);
+  const [recentRecords, setRecentRecords] = useState<PracticeRecord[]>([]);
+  const [hourlyData, setHourlyData] = useState<number[]>(new Array(24).fill(0));
+  const [weekdayData, setWeekdayData] = useState<number[]>(new Array(7).fill(0));
+  const [weeklyTrend, setWeeklyTrend] = useState<Array<{ week: string; count: number; correct: number; rate: number }>>([]);
+  const [difficultyStats, setDifficultyStats] = useState<Array<{ level: string; count: number; correct: number; rate: number }>>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -34,15 +44,25 @@ export default function DashboardPage() {
       getStudySummary(userId),
       getDailyStats(userId, 14),
       getSubjectStats(userId),
-      getHeatmapData(userId, 168), // 24 周
+      getHeatmapData(userId, 365),
       loadCheckins(userId),
       calcReadinessScore(userId),
-    ]).then(([s, d, sub, h, , r]) => {
+      db.practiceRecords.where('userId').equals(userId).reverse().sortBy('answeredAt').then(rs => rs.slice(0, 8)),
+      getHourlyDistribution(userId),
+      getWeekdayDistribution(userId),
+      getWeeklyTrend(userId),
+      getAccuracyByDifficulty(userId),
+    ]).then(([s, d, sub, h, , r, recent, hourly, weekday, weekly, diff]) => {
       setSummary(s);
+      setRecentRecords(recent as PracticeRecord[]);
       setDailyStats(d);
       setSubjectStats(sub);
       setHeatmapData(h);
       setReadiness(r);
+      setHourlyData(hourly);
+      setWeekdayData(weekday);
+      setWeeklyTrend(weekly);
+      setDifficultyStats(diff);
       setIsLoading(false);
     }).catch(() => setIsLoading(false));
   }, [userId, loadCheckins]);
@@ -87,13 +107,19 @@ export default function DashboardPage() {
         <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-hairline)] p-4 flex flex-col gap-3">
           <h3 className="text-sm font-medium">快速入口</h3>
           <button
+            onClick={() => navigate('/breakthrough')}
+            className="w-full px-4 py-2.5 rounded-lg text-sm font-medium text-left transition-colors bg-purple-50 hover:bg-purple-100 dark:bg-purple-900/20 dark:hover:bg-purple-900/30 text-purple-700 dark:text-purple-300"
+          >
+            ⚡ 专项突破
+          </button>
+          <button
             onClick={() => navigate('/mock-exam')}
             className="w-full px-4 py-2.5 rounded-lg text-sm font-medium text-left transition-colors bg-sky-50 hover:bg-sky-100 dark:bg-sky-900/20 dark:hover:bg-sky-900/30 text-sky-700 dark:text-sky-300"
           >
             🎯 模拟考试
           </button>
           <button
-            onClick={() => navigate('/mistakes')}
+            onClick={() => navigate('/wrong-note-summary')}
             className="w-full px-4 py-2.5 rounded-lg text-sm font-medium text-left transition-colors bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/20 dark:hover:bg-amber-900/30 text-amber-700 dark:text-amber-300"
           >
             📝 错题本
@@ -120,11 +146,131 @@ export default function DashboardPage() {
         <CheckinCalendar />
       </div>
 
-      {/* 学习热力图 */}
-      <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-hairline)] p-4">
-        <h3 className="text-sm font-medium mb-3">学习活跃度</h3>
-        <ActivityHeatmap data={heatmapData} />
+      {/* 学习深度分析 */}
+      <div>
+        <h2
+          className="text-sm font-semibold mb-3"
+          style={{ color: 'var(--color-ink)' }}
+        >
+          学习深度分析
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* 过去一年的学习轨迹 */}
+          <div
+            className="md:col-span-2 rounded-xl border p-5"
+            style={{ borderColor: 'var(--color-hairline)', backgroundColor: 'var(--color-surface)' }}
+          >
+            <h3
+              className="text-xs font-semibold mb-3"
+              style={{ color: 'var(--color-ink)' }}
+            >
+              过去一年的学习轨迹
+            </h3>
+            <ActivityHeatmap data={heatmapData} />
+          </div>
+
+          {/* 学习节奏 */}
+          <div
+            className="rounded-xl border p-5"
+            style={{ borderColor: 'var(--color-hairline)', backgroundColor: 'var(--color-surface)' }}
+          >
+            <h3
+              className="text-xs font-semibold mb-3"
+              style={{ color: 'var(--color-ink)' }}
+            >
+              学习节奏
+            </h3>
+            {isLoading ? (
+              <SkeletonRows rows={8} />
+            ) : (
+              <StudyRhythmChart data={hourlyData} />
+            )}
+          </div>
+
+          {/* 每周规律 */}
+          <div
+            className="rounded-xl border p-5"
+            style={{ borderColor: 'var(--color-hairline)', backgroundColor: 'var(--color-surface)' }}
+          >
+            <h3
+              className="text-xs font-semibold mb-3"
+              style={{ color: 'var(--color-ink)' }}
+            >
+              每周规律
+            </h3>
+            {isLoading ? (
+              <SkeletonRows rows={7} />
+            ) : (
+              <WeekdayChart data={weekdayData} />
+            )}
+          </div>
+
+          {/* 每周趋势 */}
+          <div
+            className="rounded-xl border p-5"
+            style={{ borderColor: 'var(--color-hairline)', backgroundColor: 'var(--color-surface)' }}
+          >
+            <h3
+              className="text-xs font-semibold mb-3"
+              style={{ color: 'var(--color-ink)' }}
+            >
+              近 12 周趋势
+            </h3>
+            {isLoading ? (
+              <SkeletonRows rows={4} />
+            ) : (
+              <TrendLineChart data={weeklyTrend} xKey="week" yKey="count" height={160} />
+            )}
+          </div>
+
+          {/* 按难度正确率 */}
+          <div
+            className="rounded-xl border p-5"
+            style={{ borderColor: 'var(--color-hairline)', backgroundColor: 'var(--color-surface)' }}
+          >
+            <h3
+              className="text-xs font-semibold mb-3"
+              style={{ color: 'var(--color-ink)' }}
+            >
+              按难度正确率
+            </h3>
+            {isLoading ? (
+              <SkeletonRows rows={3} />
+            ) : (
+              <DifficultyBars data={difficultyStats} />
+            )}
+          </div>
+        </div>
       </div>
+
+      {/* 最近做题 */}
+      {recentRecords.length > 0 && (
+        <div className="bg-[var(--color-surface)] rounded-xl border border-[var(--color-hairline)] p-4">
+          <h3 className="text-sm font-medium mb-3">最近做题</h3>
+          <div className="space-y-2">
+            {recentRecords.map(r => {
+              const q = getQuestionById(r.questionId);
+              const timeStr = new Date(r.answeredAt).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+              return (
+                <div key={r.id} className="flex items-center gap-3 py-1.5">
+                  <span className={cn(
+                    'w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0',
+                    r.isCorrect
+                      ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                      : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                  )}>
+                    {r.isCorrect ? '✓' : '✗'}
+                  </span>
+                  <span className="text-sm truncate flex-1" style={{ color: 'var(--color-ink)' }}>
+                    {q?.question?.slice(0, 50) || r.questionId}
+                  </span>
+                  <span className="text-xs flex-shrink-0" style={{ color: 'var(--color-steel)' }}>{timeStr}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* 弱势科目 */}
       {summary?.weakSubjects && summary.weakSubjects.length > 0 && (
@@ -196,6 +342,63 @@ function StatCard({ label, value, suffix, color }: { label: string; value: numbe
         </span>
         <span className="text-xs text-gray-400">{suffix}</span>
       </div>
+    </div>
+  );
+}
+
+/** 骨架屏行 */
+function SkeletonRows({ rows = 5 }: { rows?: number }) {
+  return (
+    <div className="space-y-2">
+      {Array.from({ length: rows }).map((_, i) => (
+        <div
+          key={i}
+          className="h-4 rounded animate-pulse"
+          style={{ backgroundColor: 'var(--color-hairline)', width: `${70 + ((i * 7 + 13) % 30)}%` }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** 难度正确率条形图 */
+function DifficultyBars({ data }: { data: Array<{ level: string; count: number; correct: number; rate: number }> }) {
+  const maxRate = 100;
+  const colorMap: Record<string, string> = {
+    '简单': 'bg-green-500',
+    '中等': 'bg-yellow-500',
+    '困难': 'bg-red-500',
+  };
+
+  if (data.every(d => d.count === 0)) {
+    return (
+      <div className="flex items-center justify-center h-20" style={{ color: 'var(--color-steel)' }}>
+        暂无数据
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {data.map(d => (
+        <div key={d.level} className="space-y-1">
+          <div className="flex items-center justify-between text-xs">
+            <span style={{ color: 'var(--color-ink)' }}>{d.level}</span>
+            <span style={{ color: 'var(--color-steel)' }}>
+              {d.rate}% ({d.count}题)
+            </span>
+          </div>
+          <div
+            className="h-3 rounded-sm overflow-hidden"
+            style={{ backgroundColor: 'var(--color-hairline)' }}
+          >
+            <div
+              className={cn('h-full rounded-sm transition-all duration-500', colorMap[d.level] ?? 'bg-gray-400')}
+              style={{ width: `${(d.rate / maxRate) * 100}%` }}
+            />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

@@ -1,18 +1,19 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  BarChart2, CheckSquare, Plus, GraduationCap, Search,
-  Brain, Sparkles, Network, LayoutDashboard, BookOpen, Target,
-  Calendar, Trophy, User,
+  Plus, GraduationCap, Search,
+  Brain, Sparkles, Network, LayoutDashboard,
+  Zap,
   type LucideIcon,
 } from 'lucide-react';
 import { usePageStore } from '../store/usePageStore';
-import { useTaskStore } from '../store/useTaskStore';
+import { useCheckinStore } from '../store/useCheckinStore';
 import { NavItem } from './sidebar/NavItem';
 import { NavGroup } from './sidebar/NavGroup';
 import { RecentDocs } from './sidebar/RecentDocs';
 import { SidebarFooter } from './sidebar/SidebarFooter';
 import { SearchModal } from './sidebar/SearchModal';
+import { StreakWidget } from './sidebar/StreakWidget';
 
 interface NavItemDef {
   path: string;
@@ -23,30 +24,22 @@ interface NavItemDef {
 const learningItems: NavItemDef[] = [
   { path: '/dashboard', icon: LayoutDashboard, label: '仪表盘' },
   { path: '/practice', icon: Brain, label: '题库' },
-  { path: '/flashcard', icon: BookOpen, label: '闪卡复习' },
+  { path: '/breakthrough', icon: Zap, label: '专项突破' },
   { path: '/wrong-note-summary', icon: Sparkles, label: '错题本' },
   { path: '/knowledge', icon: Network, label: '知识图谱' },
-];
-
-const toolItems: NavItemDef[] = [
-  { path: '/tasks', icon: CheckSquare, label: '任务' },
   { path: '/materials', icon: GraduationCap, label: '资料库' },
-  { path: '/stats', icon: BarChart2, label: '统计' },
   { path: '/ai-gen', icon: Sparkles, label: 'AI 出题' },
-  { path: '/mock-exam', icon: Target, label: '模拟考' },
-  { path: '/calendar', icon: Calendar, label: '日历' },
-  { path: '/leaderboard', icon: Trophy, label: '排行榜' },
-  { path: '/profile', icon: User, label: '个人中心' },
 ];
 
 export function Sidebar() {
   const { fetchPages, addPage } = usePageStore();
-  const { tasks, fetchTasks } = useTaskStore();
+  const { currentStreak, maxStreak, loadCheckins, getLastSevenDays } = useCheckinStore();
   const [showSearch, setShowSearch] = useState(false);
   const navigate = useNavigate();
+  const lastSevenDays = useMemo(() => getLastSevenDays(), [currentStreak]);
 
   useEffect(() => { fetchPages(); }, [fetchPages]);
-  useEffect(() => { fetchTasks(); }, [fetchTasks]);
+  useEffect(() => { loadCheckins('local'); }, [loadCheckins]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -58,10 +51,6 @@ export function Sidebar() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
-
-  const todoCount = useMemo(() => {
-    return tasks.filter(t => t.status === 'todo').length;
-  }, [tasks]);
 
   const handleCreatePage = async () => {
     const id = await addPage({
@@ -123,18 +112,6 @@ export function Sidebar() {
             ))}
           </NavGroup>
 
-          <NavGroup label="工具">
-            {toolItems.map(({ path, icon, label }) => (
-              <NavItem
-                key={path}
-                path={path}
-                icon={icon}
-                label={label}
-                badge={path === '/tasks' ? todoCount : null}
-              />
-            ))}
-          </NavGroup>
-
           <RecentDocs />
 
           {/* Quick create */}
@@ -148,6 +125,15 @@ export function Sidebar() {
               <span className="text-body-sm">新建页面</span>
             </button>
           </div>
+        </div>
+
+        {/* Streak widget */}
+        <div className="px-3 pb-2 flex-shrink-0">
+          <StreakWidget
+            currentStreak={currentStreak}
+            maxStreak={maxStreak}
+            lastSevenDays={lastSevenDays}
+          />
         </div>
 
         <SidebarFooter />

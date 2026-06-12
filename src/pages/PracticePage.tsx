@@ -1,14 +1,17 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, BookOpen, TrendingUp,
-  AlertTriangle, RotateCcw, BarChart3, Clock, Target, Timer, BookMarked, CheckCircle2,
-  Brain, Sparkles, List, Star, Flag, Lightbulb, HelpCircle
+  AlertTriangle, RotateCcw, BarChart3, Timer, CheckCircle2,
+  Brain, List, Star, Flag, Lightbulb, HelpCircle
 } from 'lucide-react';
+import { AIChatPanel } from '@/components/ai/AIChatPanel';
 import { usePracticeStore } from '@/store/usePracticeStore';
 import { useWrongNoteStore } from '@/store/useWrongNoteStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { useStudyProgressStore } from '@/store/useStudyProgressStore';
+import { useCheckinStore } from '@/store/useCheckinStore';
 import { PracticeCard } from '@/components/PracticeCard';
 import { getAvailableChapters, getAllSubjects, getTextbookQuestions } from '@/data/questions';
 import { getCachedExplanation, getOrGenerateExplanation } from '@/services/aiExplanationService';
@@ -78,6 +81,10 @@ export function PracticePage() {
   const store = usePracticeStore();
   const progressStore = useStudyProgressStore();
   const weaknessStore = useWrongNoteStore();
+  const checkinStore = useCheckinStore();
+
+  const [checkinToast, setCheckinToast] = useState<string | null>(null);
+  const autoCheckinDoneRef = useRef(false);
 
   const [subject, setSubject] = useState('');
   const [subjects, setSubjects] = useState<{ id: string; name: string }[]>([]);
@@ -88,6 +95,7 @@ export function PracticePage() {
   const [hints, setHints] = useState<string[]>([]);
   const [hintLevel, setHintLevel] = useState(0);
   const [isHintLoading, setIsHintLoading] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
 
   useEffect(() => {
     const all = getAllSubjects();
@@ -202,6 +210,31 @@ export function PracticePage() {
     }
   }, [store.currentIndex, store.results]);
 
+  // Auto-checkin when practice finishes
+  useEffect(() => {
+    if (store.isFinished && !autoCheckinDoneRef.current) {
+      autoCheckinDoneRef.current = true;
+      const results = store.results;
+      const questionCount = Object.keys(results).length;
+      const correctCount = Object.values(results).filter(r => r.isCorrect).length;
+      if (questionCount > 0) {
+        checkinStore.autoCheckin(questionCount, correctCount).then(({ isNew, streak }) => {
+          if (isNew || streak > 0) {
+            setCheckinToast(`🔥 已连续打卡 ${streak} 天！`);
+            setTimeout(() => setCheckinToast(null), 3000);
+          }
+        });
+      }
+    }
+  }, [store.isFinished]);
+
+  // Reset auto-checkin flag when starting a new practice
+  useEffect(() => {
+    if (!store.isFinished) {
+      autoCheckinDoneRef.current = false;
+    }
+  }, [store.isFinished]);
+
   const handleNext = () => store.nextQuestion();
   const handlePrev = () => store.prevQuestion();
   const handleRetry = () => store.reset();
@@ -223,6 +256,7 @@ export function PracticePage() {
       : null;
 
     return (
+      <>
       <div className="max-w-6xl mx-auto p-8 space-y-8">
         {/* Banner 与概览区域 */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -261,56 +295,6 @@ export function PracticePage() {
               <span className="text-sm text-gray-500">最高模拟分</span>
               <span className="text-lg font-bold text-blue-500">{bestScore !== null ? `${Math.round(bestScore)}%` : '-'}</span>
             </div>
-          </div>
-        </div>
-
-        {/* 专项突破 (快捷入口) */}
-        <div>
-          <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-            <Sparkles size={18} className="text-primary-500"/> 专项突破
-            <span className="text-xs font-normal text-gray-400 ml-2">({subjects.find(s => s.id === subject)?.name || ''})</span>
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <OperationCard
-              icon={<BookMarked size={18} />}
-              title="错题重做"
-              subtitle={wrongCount > 0 ? `${wrongCount} 道错题` : '暂无错题'}
-              color="var(--color-error)"
-              bgColor="var(--card-tint-rose)"
-              disabled={wrongCount === 0}
-              onClick={() => store.startWrongQuestionPractice(subject)}
-            />
-            <OperationCard
-              icon={<Target size={18} />}
-              title="二轮弱项"
-              subtitle={weakSpotCount > 0 ? `${weakSpotCount} 个弱项` : '暂无弱项'}
-              color="var(--color-primary)"
-              bgColor="var(--card-tint-lavender)"
-              disabled={weakSpotCount === 0}
-              onClick={() => store.startWeakSpotPractice(subject)}
-            />
-            <OperationCard
-              icon={<Clock size={18} />}
-              title="模拟考试"
-              subtitle="全真随机 · 计时评分"
-              color="var(--color-charcoal)"
-              bgColor="var(--card-tint-yellow)"
-              disabled={false}
-              onClick={() => store.startExamPractice(subject, 180)}
-            />
-            <OperationCard
-              icon={<BarChart3 size={18} />}
-              title="成绩趋势"
-              subtitle={bestScore !== null ? `最高 ${Math.round(bestScore)}%` : '暂无模拟'}
-              color="var(--color-link-blue)"
-              bgColor="var(--card-tint-sky)"
-              disabled={mockScores.length < 2}
-              onClick={() => {
-                if (mockScores.length > 0) {
-                  store.startExamPractice(subject, 180);
-                }
-              }}
-            />
           </div>
         </div>
 
@@ -429,6 +413,8 @@ export function PracticePage() {
           </div>
         )}
       </div>
+      <CheckinToast message={checkinToast} />
+    </>
     );
   }
 
@@ -442,6 +428,7 @@ export function PracticePage() {
     const totalCount = Object.keys(store.results).length;
 
     return (
+      <>
       <div className="max-w-2xl mx-auto p-6 space-y-4">
         <div className="flex items-center justify-between mb-2">
           <button onClick={handleRetry} className="p-1.5 rounded-md transition-colors" style={{ color: 'var(--color-steel)' }}>
@@ -484,6 +471,8 @@ export function PracticePage() {
           </div>
         </div>
       </div>
+      <CheckinToast message={checkinToast} />
+      </>
     );
   }
 
@@ -513,6 +502,7 @@ export function PracticePage() {
     const isMarked = store.markedQuestions.has(q.id);
 
     return (
+      <>
       <div className="flex flex-col" style={{ height: 'calc(100vh - 56px)' }}>
         {/* 顶部栏 */}
         <div className="flex items-center justify-between px-4 py-2 border-b" style={{ borderColor: 'var(--color-hairline)' }}>
@@ -820,7 +810,17 @@ export function PracticePage() {
             )}
           </div>
         </div>
+
+        {/* AI 辅导聊天面板 */}
+        <AIChatPanel
+          questionContext={q ? { id: q.id, question: q.question, subject: store.subject ?? undefined, chapter: q.chapter } : null}
+          isOpen={chatOpen}
+          onClose={() => setChatOpen(false)}
+          onToggle={() => setChatOpen((v) => !v)}
+        />
       </div>
+      <CheckinToast message={checkinToast} />
+      </>
     );
   }
 
@@ -863,5 +863,18 @@ function StatDisplay({ value, label, color }: { value: number; label: string; co
       <p className="text-h3" style={{ color: color || 'var(--color-ink)' }}>{value}</p>
       <p className="text-caption mt-0.5" style={{ color: 'var(--color-steel)' }}>{label}</p>
     </div>
+  );
+}
+
+function CheckinToast({ message }: { message: string | null }) {
+  if (!message) return null;
+  return createPortal(
+    <div
+      className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl text-sm font-bold text-white shadow-lg animate-fade-in-up"
+      style={{ backgroundColor: 'var(--color-success, #22c55e)' }}
+    >
+      {message}
+    </div>,
+    document.body,
   );
 }

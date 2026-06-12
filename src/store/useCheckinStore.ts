@@ -17,10 +17,12 @@ interface CheckinState {
   // Actions
   loadCheckins: (userId: string) => Promise<void>;
   checkin: (userId: string) => Promise<void>;
+  autoCheckin: (questionCount: number, correctCount: number) => Promise<{ isNew: boolean; streak: number }>;
   isCheckedInToday: () => boolean;
   getCheckinDays: () => string[];
   getCheckinDay: (date: string) => CheckinDay | undefined;
   getMonthCheckins: (year: number, month: number) => CheckinDay[];
+  getLastSevenDays: () => boolean[];
 }
 
 function getTodayStr(): string {
@@ -67,7 +69,16 @@ export const useCheckinStore = create<CheckinState>()(
           records.forEach(r => map.set(r.date, r));
           const dates = records.map(r => r.date);
           const currentStreak = calcStreak(dates);
-          const maxStreak = Math.max(currentStreak, ...records.map((_, i) => calcStreak(dates.slice(0, i + 1))));
+          // O(n) 单遍计算 maxStreak
+          const sorted = [...new Set(dates)].sort();
+          let maxStreak = 0, run = 1;
+          for (let i = 1; i < sorted.length; i++) {
+            const prev = new Date(sorted[i - 1]);
+            prev.setDate(prev.getDate() + 1);
+            const expected = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}-${String(prev.getDate()).padStart(2, '0')}`;
+            if (sorted[i] === expected) { run++; } else { maxStreak = Math.max(maxStreak, run); run = 1; }
+          }
+          maxStreak = Math.max(maxStreak, run, currentStreak);
           set({ checkins: map, currentStreak, maxStreak, isLoading: false });
         } catch {
           set({ isLoading: false });
@@ -98,6 +109,46 @@ export const useCheckinStore = create<CheckinState>()(
           currentStreak,
           maxStreak: Math.max(state.maxStreak, currentStreak),
         }));
+      },
+
+      autoCheckin: async (questionCount: number, correctCount: number) => {
+        const today = getTodayStr();
+        const existing = get().checkins.get(today);
+        const isNew = !existing;
+
+        const record: CheckinDay = {
+          id: `local-${today}`,
+          userId: 'local',
+          date: today,
+          timestamp: existing ? existing.timestamp : Date.now(),
+          questionCount: existing ? existing.questionCount + questionCount : questionCount,
+          correctCount: existing ? existing.correctCount + correctCount : correctCount,
+        };
+
+        await db.checkins.put(record);
+        const newMap = new Map(get().checkins);
+        newMap.set(today, record);
+        const dates = [...newMap.keys()];
+        const currentStreak = calcStreak(dates);
+        set(state => ({
+          checkins: newMap,
+          currentStreak,
+          maxStreak: Math.max(state.maxStreak, currentStreak),
+        }));
+
+        return { isNew, streak: currentStreak };
+      },
+
+      getLastSevenDays: () => {
+        const result: boolean[] = [];
+        const checkins = get().checkins;
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          result.push(checkins.has(dateStr));
+        }
+        return result;
       },
 
       isCheckedInToday: () => {

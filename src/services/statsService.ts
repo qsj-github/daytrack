@@ -211,6 +211,185 @@ export async function getStudySummary(userId: string, subject?: string): Promise
   };
 }
 
+// ==================== 学习深度分析 ====================
+
+/**
+ * 获取每小时答题分布（0-23 点）
+ */
+export async function getHourlyDistribution(userId: string): Promise<number[]> {
+  const records = await db.practiceRecords
+    .where('userId').equals(userId)
+    .toArray();
+
+  const hours = new Array(24).fill(0) as number[];
+  for (const r of records) {
+    const h = new Date(r.answeredAt).getHours();
+    hours[h]++;
+  }
+  return hours;
+}
+
+/**
+ * 获取每周各天答题分布（周一=0 到 周日=6）
+ */
+export async function getWeekdayDistribution(userId: string): Promise<number[]> {
+  const records = await db.practiceRecords
+    .where('userId').equals(userId)
+    .toArray();
+
+  const days = new Array(7).fill(0) as number[];
+  for (const r of records) {
+    const dow = new Date(r.answeredAt).getDay(); // 0=Sun
+    // 转换为 Mon=0 ... Sun=6
+    const idx = dow === 0 ? 6 : dow - 1;
+    days[idx]++;
+  }
+  return days;
+}
+
+/**
+ * 获取签到连续天数统计
+ */
+export async function getStreakData(userId: string): Promise<{ current: number; max: number; total: number; rate: number }> {
+  const checkins = await db.checkins.where('userId').equals(userId).toArray();
+  const dates = checkins.map(c => c.date).sort();
+
+  if (dates.length === 0) {
+    return { current: 0, max: 0, total: 0, rate: 0 };
+  }
+
+  // 当前连续天数（从今天或昨天往回数）
+  const todayStr = (() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  })();
+
+  const dateSet = new Set(dates);
+  let current = 0;
+  const cursor = new Date(todayStr);
+  // 如果今天没签到，从昨天开始算
+  if (!dateSet.has(todayStr)) {
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  let counting = true;
+  while (counting) {
+    const key = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+    if (dateSet.has(key)) {
+      current++;
+      cursor.setDate(cursor.getDate() - 1);
+    } else {
+      counting = false;
+    }
+  }
+
+  // 最大连续天数
+  const sortedUnique = [...new Set(dates)].sort();
+  let max = 1;
+  let streak = 1;
+  for (let i = 1; i < sortedUnique.length; i++) {
+    const prev = new Date(sortedUnique[i - 1]);
+    const curr = new Date(sortedUnique[i]);
+    const diff = (curr.getTime() - prev.getTime()) / (24 * 60 * 60 * 1000);
+    if (diff === 1) {
+      streak++;
+      max = Math.max(max, streak);
+    } else {
+      streak = 1;
+    }
+  }
+  if (sortedUnique.length === 0) max = 0;
+
+  // 最近 30 天签到率
+  const last30Start = new Date(todayStr);
+  last30Start.setDate(last30Start.getDate() - 29);
+  const last30StartStr = `${last30Start.getFullYear()}-${String(last30Start.getMonth() + 1).padStart(2, '0')}-${String(last30Start.getDate()).padStart(2, '0')}`;
+  const last30Checkins = dates.filter(d => d >= last30StartStr).length;
+  const rate = Math.round((last30Checkins / 30) * 100);
+
+  return { current, max, total: dates.length, rate };
+}
+
+/**
+ * 获取最近 12 周每周趋势
+ */
+export async function getWeeklyTrend(userId: string): Promise<Array<{ week: string; count: number; correct: number; rate: number }>> {
+  const weeks = 12;
+  const cutoff = Date.now() - weeks * 7 * 24 * 60 * 60 * 1000;
+  const records = await db.practiceRecords
+    .where('userId').equals(userId)
+    .filter(r => r.answeredAt >= cutoff)
+    .toArray();
+
+  // 按 ISO 周分组
+  const byWeek = new Map<string, { count: number; correct: number }>();
+  for (const r of records) {
+    const d = new Date(r.answeredAt);
+    // ISO week number
+    const jan1 = new Date(d.getFullYear(), 0, 1);
+    const dayOfYear = Math.floor((d.getTime() - jan1.getTime()) / (24 * 60 * 60 * 1000)) + 1;
+    const weekNum = Math.ceil(dayOfYear / 7);
+    const key = `${d.getFullYear()}-W${String(weekNum).padStart(2, '0')}`;
+    const entry = byWeek.get(key) ?? { count: 0, correct: 0 };
+    entry.count++;
+    if (r.isCorrect) entry.correct++;
+    byWeek.set(key, entry);
+  }
+
+  // 生成最近 N 周的 key 列表
+  const result: Array<{ week: string; count: number; correct: number; rate: number }> = [];
+  for (let i = weeks - 1; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 7 * 24 * 60 * 60 * 1000);
+    const jan1 = new Date(d.getFullYear(), 0, 1);
+    const dayOfYear = Math.floor((d.getTime() - jan1.getTime()) / (24 * 60 * 60 * 1000)) + 1;
+    const weekNum = Math.ceil(dayOfYear / 7);
+    const key = `${d.getFullYear()}-W${String(weekNum).padStart(2, '0')}`;
+    const entry = byWeek.get(key) ?? { count: 0, correct: 0 };
+    result.push({
+      week: key,
+      count: entry.count,
+      correct: entry.correct,
+      rate: entry.count > 0 ? Math.round((entry.correct / entry.count) * 100) : 0,
+    });
+  }
+  return result;
+}
+
+/**
+ * 按难度级别统计正确率
+ * 难度由答题次数推断：<3 次=简单，3-7 次=中等，>7 次=困难
+ */
+export async function getAccuracyByDifficulty(userId: string): Promise<Array<{ level: string; count: number; correct: number; rate: number }>> {
+  const records = await db.practiceRecords
+    .where('userId').equals(userId)
+    .toArray();
+
+  // 统计每题被做次数
+  const questionCount = new Map<string, number>();
+  for (const r of records) {
+    questionCount.set(r.questionId, (questionCount.get(r.questionId) ?? 0) + 1);
+  }
+
+  const buckets: Record<string, { count: number; correct: number }> = {
+    '简单': { count: 0, correct: 0 },
+    '中等': { count: 0, correct: 0 },
+    '困难': { count: 0, correct: 0 },
+  };
+
+  for (const r of records) {
+    const times = questionCount.get(r.questionId) ?? 1;
+    const level = times <= 3 ? '简单' : times <= 7 ? '中等' : '困难';
+    buckets[level].count++;
+    if (r.isCorrect) buckets[level].correct++;
+  }
+
+  return Object.entries(buckets).map(([level, b]) => ({
+    level,
+    count: b.count,
+    correct: b.correct,
+    rate: b.count > 0 ? Math.round((b.correct / b.count) * 100) : 0,
+  }));
+}
+
 // ==================== 掌握度评分 ====================
 
 export interface ReadinessScore {

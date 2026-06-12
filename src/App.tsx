@@ -19,11 +19,10 @@ import { WrongNoteSummaryPage } from './pages/WrongNoteSummaryPage';
 import { KnowledgeGraphPage } from './pages/KnowledgeGraphPage';
 import { AiQuestionGenPage } from './pages/AiQuestionGenPage';
 import { MockExamPage } from './pages/MockExamPage';
+import { BreakthroughPage } from './pages/BreakthroughPage';
 import DashboardPage from './pages/DashboardPage';
 import FlashcardPage from './pages/FlashcardPage';
-import CalendarPage from './pages/CalendarPage';
 import ProfilePage from './pages/ProfilePage';
-import LeaderboardPage from './pages/LeaderboardPage';
 import { useAuthStore } from './store/useAuthStore';
 import { checkAndNotify, requestNotificationPermission } from './services/reminderService';
 import { OfflineBanner } from './components/OfflineBanner';
@@ -115,11 +114,10 @@ export default function App() {
           <Route path="weakness" element={<Navigate to="/wrong-note-summary" replace />} />
           <Route path="knowledge" element={<KnowledgeGraphPage />} />
           <Route path="knowledge/:subjectId" element={<KnowledgeGraphPage />} />
+          <Route path="breakthrough" element={<BreakthroughPage />} />
           <Route path="ai-gen" element={<AiQuestionGenPage />} />
           <Route path="mock-exam" element={<MockExamPage />} />
-          <Route path="calendar" element={<CalendarPage />} />
           <Route path="profile" element={<ProfilePage />} />
-          <Route path="leaderboard" element={<LeaderboardPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
