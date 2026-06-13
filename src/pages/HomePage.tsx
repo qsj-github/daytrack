@@ -100,7 +100,7 @@ export function HomePage() {
 
         {/* Tab 导航 */}
         <div className="border-b border-gray-200 dark:border-gray-800">
-          <nav className="flex gap-1 overflow-x-auto scrollbar-none -mb-px">
+          <nav className="flex flex-row gap-1 overflow-x-auto scrollbar-none -mb-px">
             {TABS.map((tab) => (
               <button
                 key={tab.key}

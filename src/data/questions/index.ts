@@ -93,6 +93,51 @@ function needsReview(raw: Record<string, unknown>): boolean {
 }
 
 /**
+ * 从原始文本中解析 LaTeX 公式（$..$、$$..$$）和 <img> 标签，生成 ContentBlock[]。
+ * 若文本不含任何公式/图片则返回 null（走原有纯文本渲染路径）。
+ */
+function parseRawContentBlocks(text: string): ContentBlock[] | null {
+  if (!text) return null;
+  // 快速检测——无 $ 和 <img 则直接跳过
+  if (!text.includes('$') && !/<img\s/i.test(text)) return null;
+
+  const blocks: ContentBlock[] = [];
+  // 按 $$...$$ → <img ...> → $...$ 顺序依次切分
+  const tokenRe = /\$\$([\s\S]*?)\$\$|(<img\s[^>]*\/?>)|\$((?!\$)[\s\S]*?)\$/g;
+  let last = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = tokenRe.exec(text)) !== null) {
+    // 前面的纯文本
+    if (match.index > last) {
+      const t = text.slice(last, match.index).trim();
+      if (t) blocks.push({ type: 'text', text: t });
+    }
+    if (match[1] != null) {
+      // $$ block math $$
+      const latex = match[1].trim();
+      if (latex) blocks.push({ type: 'math', latex });
+    } else if (match[2] != null) {
+      // <img> tag
+      const srcM = match[2].match(/src=["']([^"']+)["']/);
+      const altM = match[2].match(/alt=["']([^"']*)["']/);
+      if (srcM) blocks.push({ type: 'image', src: srcM[1], alt: altM?.[1] || '' });
+    } else if (match[3] != null) {
+      // $ inline math $
+      const latex = match[3].trim();
+      if (latex) blocks.push({ type: 'math', latex });
+    }
+    last = match.index + match[0].length;
+  }
+  // 尾部纯文本
+  if (last < text.length) {
+    const t = text.slice(last).trim();
+    if (t) blocks.push({ type: 'text', text: t });
+  }
+  return blocks.length > 0 ? blocks : null;
+}
+
+/**
  * 标准化一道原始题目数据：清洗 OCR 伪影，补全缺失字段。
  * 不再丢弃题目——全部保留，问题题目标记 status='needs_review'。
  */
@@ -113,7 +158,10 @@ function enrichQuestion(raw: Record<string, unknown>, source: QuestionSource, so
   const markReview = needsReview(raw);
 
   // Preserve contentBlocks and imageDir for rich content rendering (formulas, images, tables)
-  const contentBlocks = Array.isArray(raw.contentBlocks) ? raw.contentBlocks as ContentBlock[] : undefined;
+  // 若原始数据无 contentBlocks，尝试从题干文本解析 LaTeX 公式和 <img> 标签
+  const rawContentBlocks = Array.isArray(raw.contentBlocks) ? raw.contentBlocks as ContentBlock[] : undefined;
+  const parsedBlocks = rawContentBlocks ?? parseRawContentBlocks(questionText);
+  const contentBlocks = parsedBlocks ?? undefined;
   const imageDir = typeof raw.imageDir === 'string' ? raw.imageDir : undefined;
 
   return {
@@ -235,7 +283,15 @@ export async function loadExamQuestionsById(examId: string): Promise<PracticeQue
   if (!entry) return [];
   const module = await entry.file();
   const rawQuestions = module.default as unknown as Record<string, unknown>[];
-  const questions = rawQuestions.map(q => enrichQuestion(q, 'exam', entry.name, entry.year));
+  const defaultImageDir = `/data/exams/${examId}`;
+  const questions = rawQuestions.map(q => {
+    const eq = enrichQuestion(q, 'exam', entry.name, entry.year);
+    // 若解析出图片但无 imageDir，设置默认真题图片目录
+    if (!eq.imageDir && eq.contentBlocks?.some(b => b.type === 'image')) {
+      eq.imageDir = defaultImageDir;
+    }
+    return eq;
+  });
   examCache.set(examId, questions);
   return questions;
 }

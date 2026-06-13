@@ -173,7 +173,24 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     const questions = await loadExamQuestionsById(examId);
     if (questions.length === 0) return;
 
-    const shuffled = [...questions].sort(() => Math.random() - 0.5);
+    // 题型排序优先级：单选题 → 多选题 → 判断题 → 填空题 → 简答题 → 论述题
+    const TYPE_ORDER: Record<string, number> = {
+      'single-choice': 1, 'choice': 1,
+      'multi-choice': 2,
+      'judgment': 3,
+      'fill-blank': 4,
+      'short-answer': 5,
+      'essay': 6,
+    };
+    const sorted = [...questions].sort((a, b) => {
+      const ta = TYPE_ORDER[a.type] ?? 99;
+      const tb = TYPE_ORDER[b.type] ?? 99;
+      if (ta !== tb) return ta - tb;
+      // 同题型按题号数字升序（从 ID 末尾提取数字）
+      const na = parseInt(a.id.match(/(\d+)$/)?.[1] || '0', 10);
+      const nb = parseInt(b.id.match(/(\d+)$/)?.[1] || '0', 10);
+      return na - nb;
+    });
 
     if (timerInterval) {
       clearInterval(timerInterval);
@@ -200,11 +217,11 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       mode: 'exam',
       subject: examId,
       chapter: null,
-      questions: shuffled,
+      questions: sorted,
       currentIndex: 0,
       results: {},
       isFinished: false,
-      currentQuestion: shuffled[0],
+      currentQuestion: sorted[0],
       examTimeLimit: timeLimitMinutes,
       examStartTime: now,
       examElapsed: 0,

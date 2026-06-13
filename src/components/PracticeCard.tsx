@@ -3,10 +3,37 @@ import { CheckCircle, XCircle, Sparkles, BookOpen, ExternalLink } from 'lucide-r
 import { useNavigate } from 'react-router-dom';
 import 'katex/dist/katex.min.css';
 import { BlockMath } from 'react-katex';
+import katex from 'katex';
 import type { PracticeQuestion, AiExplanation, ContentBlock } from '../types';
 import { useQuestionNoteStore } from '../store/useQuestionNoteStore';
 import { QuestionNoteEditor } from './QuestionNoteEditor';
 import { checkMultiChoice, checkSingleChoice, isMultiChoice } from '@/utils/answerCheck';
+
+/** 将含 $..$ / $$..$$ 的文本渲染为 HTML（行内/块级公式用 KaTeX） */
+function renderMathHtml(text: string): string {
+  if (!text || !text.includes('$')) return text || '';
+  // HTML 转义（防止 XSS）——但保留 $ 用于公式解析
+  let html = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+  // 先处理 $$...$$ 块级公式
+  html = html.replace(/\$\$([\s\S]*?)\$\$/g, (_, latex) => {
+    try {
+      return `<div style="text-align:center;margin:8px 0;overflow-x:auto">${katex.renderToString(latex.trim(), { displayMode: true, throwOnError: false, trust: true })}</div>`;
+    } catch { return `$$${latex}$$`; }
+  });
+  // 再处理 $...$ 行内公式
+  html = html.replace(/\$((?!\$)[\s\S]*?)\$/g, (_, latex) => {
+    try {
+      return katex.renderToString(latex.trim(), { displayMode: false, throwOnError: false, trust: true });
+    } catch { return `$${latex}$`; }
+  });
+  // 换行
+  html = html.replace(/\n/g, '<br/>');
+  return html;
+}
 
 interface PracticeCardProps {
   question: PracticeQuestion;
@@ -274,9 +301,11 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
               <p className="text-caption-bold mb-1" style={{ color: isCorrect ? 'var(--color-success)' : 'var(--color-link-blue)' }}>
                 解析
               </p>
-              <p className="text-body-sm leading-relaxed" style={{ color: 'var(--color-ink)' }}>
-                {question.explanation}
-              </p>
+              <div
+                className="text-body-sm leading-relaxed"
+                style={{ color: 'var(--color-ink)' }}
+                dangerouslySetInnerHTML={{ __html: renderMathHtml(question.explanation) }}
+              />
             </div>
           )}
 
@@ -302,9 +331,11 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
                     <p className="text-caption-bold" style={{ color: 'var(--color-link-blue)' }}>AI 解析</p>
                     <span className="text-micro" style={{ color: 'var(--color-steel)' }}>针对你的错误生成</span>
                   </div>
-                  <div className="text-body-sm leading-relaxed whitespace-pre-wrap" style={{ color: 'var(--color-ink)' }}>
-                    {aiExplanation.explanation}
-                  </div>
+                  <div
+                    className="text-body-sm leading-relaxed whitespace-pre-wrap"
+                    style={{ color: 'var(--color-ink)' }}
+                    dangerouslySetInnerHTML={{ __html: renderMathHtml(aiExplanation.explanation) }}
+                  />
                 </div>
               ) : (
                 <button
