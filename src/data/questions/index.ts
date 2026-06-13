@@ -20,13 +20,17 @@ function normalizeDifficulty(d: unknown): 'easy' | 'medium' | 'hard' {
 }
 
 /**
- * 清洗题目/解析文本中的 OCR 伪影。
- * 只移除明确的 OCR 残留，不误伤合法内容。
- * 规则：移除「独占一行」的孤立括号（如题目末尾的 `\n(`），不影响行内括号。
+ * 清洗题目/解析文本中的 OCR 伪影和原始 HTML 标签。
+ * 保留 <img> 标签（后续由 parseRawContentBlocks 提取为 image block），
+ * 将 <br> 转换为换行，剥离其他 HTML 标签只保留文本内容。
  */
 function cleanText(text: unknown): string {
   if (typeof text !== 'string') return '';
   let s = text;
+  // 将 <br> / <br/> 转为换行
+  s = s.replace(/<br\s*\/?>/gi, '\n');
+  // 剥除 HTML 标签，保留内容（<img> 会在 parseRawContentBlocks 中单独处理）
+  s = s.replace(/<\/?(?:div|p|span|font|strong|b|i|em|u|center|table|tr|td|th|thead|tbody|h[1-6])[^>]*>/gi, '');
   // 只移除独占一行的孤立 ( 或 （（OCR 扫描残留）
   s = s.replace(/\n\s*[（(]\s*(?=\n|$)/g, '');
   // 去除末尾多余换行

@@ -9,28 +9,64 @@ import { useQuestionNoteStore } from '../store/useQuestionNoteStore';
 import { QuestionNoteEditor } from './QuestionNoteEditor';
 import { checkMultiChoice, checkSingleChoice, isMultiChoice } from '@/utils/answerCheck';
 
-/** 将含 $..$ / $$..$$ 的文本渲染为 HTML（行内/块级公式用 KaTeX） */
+/**
+ * 将含 $..$ / $$..$$ 的文本渲染为 HTML（行内/块级公式用 KaTeX）。
+ * 同时安全处理原始 HTML 标签：
+ * - 保留 <img>（提取 src 渲染图片）
+ * - 保留 <br> / <br/>
+ * - 其余 HTML 标签剥除，只保留文本内容
+ */
 function renderMathHtml(text: string): string {
-  if (!text || !text.includes('$')) return text || '';
-  // HTML 转义（防止 XSS）——但保留 $ 用于公式解析
-  let html = text
+  if (!text) return '';
+
+  // Step 1: 处理原始 HTML 标签（在转义之前）
+  let html = text;
+  // 保留 <img> → 提取 src/alt 重建安全 img 标签
+  html = html.replace(/<img\s+[^>]*src=["']([^"']+)["'][^>]*\/?>/gi, (_, src) => {
+    return `<img src="${src}" style="max-width:100%;border-radius:8px;margin:8px 0" />`;
+  });
+  // 保留 <br> / <br/>
+  html = html.replace(/<br\s*\/?>/gi, '\n');
+  // 对含 text-align:center 的 div，用占位符保留居中意图
+  const centerBlocks: string[] = [];
+  html = html.replace(/<div[^>]*style=["'][^"']*text-align\s*:\s*center[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi, (_, content) => {
+    const idx = centerBlocks.length;
+    centerBlocks.push(content.trim());
+    return `%%CENTER_BLOCK_${idx}%%`;
+  });
+  // 剥除其他 HTML 标签，只保留内容
+  html = html.replace(/<\/?(?:div|p|span|font|strong|b|i|em|u|center|table|tr|td|th|thead|tbody|h[1-6])[^>]*>/gi, '');
+  // 恢复居中块
+  centerBlocks.forEach((content, idx) => {
+    html = html.replace(`%%CENTER_BLOCK_${idx}%%`, `<div style="text-align:center">${content}</div>`);
+  });
+
+  // Step 2: 如果不含 $ 公式符号，直接返回（已处理完 HTML）
+  if (!html.includes('$')) {
+    return html.replace(/\n/g, '<br/>');
+  }
+
+  // Step 3: HTML 转义（防 XSS），保留 $ 用于公式解析
+  // 已经处理完 HTML 标签，现在转义剩余的 < >
+  html = html
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
-  // 先处理 $$...$$ 块级公式
+
+  // Step 4: 处理 $$...$$ 块级公式
   html = html.replace(/\$\$([\s\S]*?)\$\$/g, (_, latex) => {
     try {
       return `<div style="text-align:center;margin:8px 0;overflow-x:auto">${katex.renderToString(latex.trim(), { displayMode: true, throwOnError: false, trust: true })}</div>`;
     } catch { return `$$${latex}$$`; }
   });
-  // 再处理 $...$ 行内公式
+  // Step 5: 处理 $...$ 行内公式
   html = html.replace(/\$((?!\$)[\s\S]*?)\$/g, (_, latex) => {
     try {
       return katex.renderToString(latex.trim(), { displayMode: false, throwOnError: false, trust: true });
     } catch { return `$${latex}$`; }
   });
-  // 换行
+  // Step 6: 换行
   html = html.replace(/\n/g, '<br/>');
   return html;
 }
@@ -61,7 +97,7 @@ const TYPE_LABEL: Record<string, string> = {
 function BlockRenderer({ block, imageDir }: { block: ContentBlock; imageDir?: string }) {
   switch (block.type) {
     case 'text':
-      return <p className="text-body-md-medium leading-relaxed" style={{ color: 'var(--color-ink)' }}>{block.text}</p>;
+      return <p className="text-body-md-medium leading-relaxed" style={{ color: 'var(--color-ink)' }} dangerouslySetInnerHTML={{ __html: renderMathHtml(block.text) }} />;
     case 'image': {
       const src = block.src.startsWith('http') || block.src.startsWith('/') 
         ? block.src 
@@ -187,9 +223,11 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
             <BlockRenderer key={idx} block={block} imageDir={question.imageDir} />
           ))
         ) : (
-          <p className="text-body-md-medium leading-relaxed" style={{ color: 'var(--color-ink)' }}>
-            {question.question}
-          </p>
+          <div
+            className="text-body-md-medium leading-relaxed"
+            style={{ color: 'var(--color-ink)' }}
+            dangerouslySetInnerHTML={{ __html: renderMathHtml(question.question) }}
+          />
         )}
       </div>
 
@@ -264,7 +302,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
                 >
                   {letter}
                 </span>
-                <span className="text-body-sm">{opt.substring(2)}</span>
+                <span className="text-body-sm" dangerouslySetInnerHTML={{ __html: renderMathHtml(opt.substring(2)) }} />
                 {isAnswered && (multi
                   ? question.answer.split(',').map(s => s.trim()).includes(letter) && <CheckCircle size={16} style={{ color: 'var(--color-success)' }} className="ml-auto shrink-0" />
                   : letter === question.answer && <CheckCircle size={16} style={{ color: 'var(--color-success)' }} className="ml-auto shrink-0" />

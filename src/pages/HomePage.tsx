@@ -19,13 +19,15 @@ type TabKey = 'subjects' | 'exams' | 'breakthrough';
 interface TabDef {
   key: TabKey;
   label: string;
+  desc: string;
   icon: React.ReactNode;
+  gradient: string;
 }
 
 const TABS: TabDef[] = [
-  { key: 'subjects', label: '科目练习', icon: <BookOpen size={15} /> },
-  { key: 'exams', label: '历年真题', icon: <BarChart3 size={15} /> },
-  { key: 'breakthrough', label: '专项突破', icon: <Zap size={15} /> },
+  { key: 'subjects', label: '科目练习', desc: '按章节系统刷题', icon: <BookOpen size={20} />, gradient: 'from-blue-500 to-indigo-600' },
+  { key: 'exams', label: '历年真题', desc: '历年真题模拟练习', icon: <BarChart3 size={20} />, gradient: 'from-emerald-500 to-teal-600' },
+  { key: 'breakthrough', label: '专项突破', desc: 'AI 定制补弱方案', icon: <Zap size={20} />, gradient: 'from-orange-500 to-amber-600' },
 ];
 
 // ──────────────────── 主页 ────────────────────
@@ -98,33 +100,47 @@ export function HomePage() {
           </button>
         </div>
 
-        {/* Tab 导航 */}
-        <div className="border-b border-gray-200 dark:border-gray-800">
-          <nav className="flex flex-row gap-1 overflow-x-auto scrollbar-none -mb-px">
-            {TABS.map((tab) => (
-              <button
-                key={tab.key}
-                onClick={() => setActiveTab(tab.key)}
-                className={cn(
-                  'flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 transition-all duration-200',
-                  activeTab === tab.key
-                    ? 'border-primary-500 text-primary-600 dark:text-primary-400'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
-                )}
-              >
+        {/* 横向卡片入口 */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {TABS.map((tab) => (
+            <button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              className={cn(
+                'relative flex items-center gap-3 p-4 rounded-xl border-2 transition-all duration-200 text-left group',
+                activeTab === tab.key
+                  ? 'border-primary-400 bg-primary-50/80 dark:bg-primary-900/20 dark:border-primary-500 shadow-sm'
+                  : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 hover:shadow-sm'
+              )}
+            >
+              <div className={cn(
+                'w-11 h-11 rounded-xl flex items-center justify-center text-white shrink-0 bg-gradient-to-br transition-transform',
+                tab.gradient,
+                activeTab === tab.key ? 'scale-105' : 'group-hover:scale-105'
+              )}>
                 {tab.icon}
-                {tab.label}
-              </button>
-            ))}
-          </nav>
+              </div>
+              <div className="min-w-0">
+                <div className={cn(
+                  'text-sm font-bold',
+                  activeTab === tab.key
+                    ? 'text-primary-700 dark:text-primary-300'
+                    : 'text-gray-900 dark:text-gray-100'
+                )}>
+                  {tab.label}
+                </div>
+                <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">{tab.desc}</div>
+              </div>
+              {activeTab === tab.key && (
+                <div className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-6 h-0.5 rounded-full bg-primary-500" />
+              )}
+            </button>
+          ))}
         </div>
 
-        {/* Tab 内容区 — 淡入淡出 */}
-        <div className="relative min-h-[200px]">
-          <div
-            key={activeTab}
-            className="animate-tab-fade-in"
-          >
+        {/* 内容区 */}
+        <div className="relative">
+          <div key={activeTab} className="animate-tab-fade-in">
             {activeTab === 'subjects' && (
               <SubjectsTab
                 subjects={subjects}
@@ -146,7 +162,7 @@ export function HomePage() {
           </div>
         </div>
 
-        {/* 底部章节目录 — 仅科目练习 Tab 显示 */}
+        {/* 章节目录 — 仅科目练习 */}
         {activeTab === 'subjects' && selectedSubject && (
           <ChapterList
             chapters={chapters}
