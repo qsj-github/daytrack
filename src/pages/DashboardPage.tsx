@@ -6,11 +6,8 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useCheckinStore } from '@/store/useCheckinStore';
-import { getStudySummary, getDailyStats, getSubjectStats, getHeatmapData, calcReadinessScore, getHourlyDistribution, getWeekdayDistribution, getWeeklyTrend, getAccuracyByDifficulty, type StudySummary, type DayStat, type SubjectStat, type HeatmapDay, type ReadinessScore } from '@/services/statsService';
-import { ActivityHeatmap } from '@/components/charts/ActivityHeatmap';
+import { getStudySummary, getDailyStats, getSubjectStats, calcReadinessScore, type StudySummary, type DayStat, type SubjectStat, type ReadinessScore } from '@/services/statsService';
 import { TrendLineChart } from '@/components/charts/TrendLineChart';
-import { StudyRhythmChart } from '@/components/charts/StudyRhythmChart';
-import { WeekdayChart } from '@/components/charts/WeekdayChart';
 import { cn } from '@/utils/cn';
 import { db } from '@/lib/db';
 import type { PracticeRecord } from '@/types';
@@ -20,7 +17,7 @@ import {
 } from 'recharts';
 import {
   Zap, Target, Flame, BookOpen, TrendingUp, Award,
-  ChevronRight, BarChart3, Clock, Calendar, AlertTriangle,
+  ChevronRight, BarChart3, AlertTriangle,
   Sparkles, Lightbulb, CheckCircle2, Brain,
 } from 'lucide-react';
 
@@ -58,13 +55,8 @@ export default function DashboardPage() {
   const [summary, setSummary] = useState<StudySummary | null>(null);
   const [dailyStats, setDailyStats] = useState<DayStat[]>([]);
   const [subjectStats, setSubjectStats] = useState<SubjectStat[]>([]);
-  const [heatmapData, setHeatmapData] = useState<HeatmapDay[]>([]);
   const [readiness, setReadiness] = useState<ReadinessScore | null>(null);
   const [recentRecords, setRecentRecords] = useState<PracticeRecord[]>([]);
-  const [hourlyData, setHourlyData] = useState<number[]>(new Array(24).fill(0));
-  const [weekdayData, setWeekdayData] = useState<number[]>(new Array(7).fill(0));
-  const [weeklyTrend, setWeeklyTrend] = useState<Array<{ week: string; count: number; correct: number; rate: number }>>([]);
-  const [difficultyStats, setDifficultyStats] = useState<Array<{ level: string; count: number; correct: number; rate: number }>>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -74,25 +66,15 @@ export default function DashboardPage() {
       getStudySummary(userId),
       getDailyStats(userId, 14),
       getSubjectStats(userId),
-      getHeatmapData(userId, 365),
       loadCheckins(userId),
       calcReadinessScore(userId),
       db.practiceRecords.where('userId').equals(userId).reverse().sortBy('answeredAt').then(rs => rs.slice(0, 8)),
-      getHourlyDistribution(userId),
-      getWeekdayDistribution(userId),
-      getWeeklyTrend(userId),
-      getAccuracyByDifficulty(userId),
-    ]).then(([s, d, sub, h, , r, recent, hourly, weekday, weekly, diff]) => {
+    ]).then(([s, d, sub, , r, recent]) => {
       setSummary(s);
       setRecentRecords(recent as PracticeRecord[]);
       setDailyStats(d);
       setSubjectStats(sub);
-      setHeatmapData(h);
       setReadiness(r);
-      setHourlyData(hourly);
-      setWeekdayData(weekday);
-      setWeeklyTrend(weekly);
-      setDifficultyStats(diff);
       setIsLoading(false);
     }).catch(() => setIsLoading(false));
   }, [userId, loadCheckins]);
@@ -327,50 +309,6 @@ export default function DashboardPage() {
             </GlassCard>
           )}
 
-          {/* 热力图 */}
-          <GlassCard delay={420} className="p-5">
-            <div className="flex items-center gap-2 mb-4">
-              <Calendar size={15} className="text-[var(--color-primary)]" />
-              <span className="text-sm font-semibold" style={{ color: 'var(--color-ink)' }}>过去一年的学习轨迹</span>
-            </div>
-            <ActivityHeatmap data={heatmapData} />
-          </GlassCard>
-
-          {/* 学习深度分析 */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <GlassCard delay={480} className="p-5">
-              <div className="flex items-center gap-2 mb-3">
-                <Clock size={15} className="text-[var(--color-primary)]" />
-                <span className="text-xs font-semibold" style={{ color: 'var(--color-ink)' }}>学习节奏</span>
-              </div>
-              <StudyRhythmChart data={hourlyData} />
-            </GlassCard>
-
-            <GlassCard delay={520} className="p-5">
-              <div className="flex items-center gap-2 mb-3">
-                <Calendar size={15} className="text-[var(--color-primary)]" />
-                <span className="text-xs font-semibold" style={{ color: 'var(--color-ink)' }}>每周规律</span>
-              </div>
-              <WeekdayChart data={weekdayData} />
-            </GlassCard>
-
-            <GlassCard delay={560} className="p-5">
-              <div className="flex items-center gap-2 mb-3">
-                <TrendingUp size={15} className="text-[var(--color-primary)]" />
-                <span className="text-xs font-semibold" style={{ color: 'var(--color-ink)' }}>近 12 周趋势</span>
-              </div>
-              <TrendLineChart data={weeklyTrend} xKey="week" yKey="count" height={140} />
-            </GlassCard>
-
-            <GlassCard delay={600} className="p-5">
-              <div className="flex items-center gap-2 mb-3">
-                <BarChart3 size={15} className="text-[var(--color-primary)]" />
-                <span className="text-xs font-semibold" style={{ color: 'var(--color-ink)' }}>按难度正确率</span>
-              </div>
-              <DifficultyBars data={difficultyStats} />
-            </GlassCard>
-          </div>
-
           {/* 最近做题 */}
           {recentRecords.length > 0 && (
             <GlassCard delay={640} className="p-5">
@@ -570,40 +508,3 @@ function DashboardSkeleton() {
   );
 }
 
-/** 难度正确率条形图 */
-function DifficultyBars({ data }: { data: Array<{ level: string; count: number; correct: number; rate: number }> }) {
-  const colorMap: Record<string, string> = {
-    '简单': 'from-emerald-400 to-green-500',
-    '中等': 'from-amber-400 to-yellow-500',
-    '困难': 'from-rose-400 to-red-500',
-  };
-
-  if (data.every(d => d.count === 0)) {
-    return (
-      <div className="flex items-center justify-center h-20" style={{ color: 'var(--color-steel)' }}>
-        暂无数据
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-3">
-      {data.map(d => (
-        <div key={d.level} className="space-y-1">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-medium" style={{ color: 'var(--color-ink)' }}>{d.level}</span>
-            <span className="tabular-nums" style={{ color: 'var(--color-steel)' }}>
-              {d.rate}% ({d.count}题)
-            </span>
-          </div>
-          <div className="h-3 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--color-hairline)' }}>
-            <div
-              className={cn('h-full rounded-full bg-gradient-to-r transition-all duration-700', colorMap[d.level] ?? 'from-gray-400 to-gray-500')}
-              style={{ width: `${d.rate}%` }}
-            />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
