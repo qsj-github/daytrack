@@ -22,7 +22,6 @@ export const EXAM_SUBJECTS: ExamEntry[] = [
   { id: 'exam-408-2021', name: '2021年计算机统考真题及解析', year: 2021, file: () => import('./2021年计算机统考真题及解析_exam.json') },
   { id: 'exam-408-2022', name: '2022年计算机统考真题及解析', year: 2022, file: () => import('./2022年计算机统考真题及解析_exam.json') },
   { id: 'exam-math2-2020', name: '2020年考研数学（二）真题', year: 2020, file: () => import('./2020年考研数学（二）真题_exam.json') },
-  // 2020数学二解析_exam.json 为空文件（0题），暂不注册
 ];
 
 export const EXAM_YEARS: number[] = [2020, 2021, 2022];

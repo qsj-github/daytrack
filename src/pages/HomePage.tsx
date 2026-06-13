@@ -6,7 +6,7 @@ import {
 import { cn } from '@/utils/cn';
 import { usePracticeStore } from '@/store/usePracticeStore';
 import { useStudyProgressStore } from '@/store/useStudyProgressStore';
-import { getAvailableChapters, getTextbookQuestions, getExamQuestionsById, initQuestionBank } from '@/data/questions';
+import { getAvailableChapters, getTextbookQuestions, getExamQuestionsById, preloadExamCounts } from '@/data/questions';
 import { TEXTBOOK_SUBJECTS, EXAM_SUBJECTS } from '@/data/questions/subjectsConfig';
 import { SubjectCard } from '@/components/SubjectCard';
 import { ChapterList } from '@/components/ChapterList';
@@ -48,15 +48,9 @@ export function HomePage() {
     }
   }, []);
 
-  // 加载真题题数
+  // 加载真题题数（只加载真题 JSON，不阻塞教材数据）
   useEffect(() => {
-    initQuestionBank().then(() => {
-      const counts: Record<string, number> = {};
-      EXAM_SUBJECTS.forEach((exam) => {
-        counts[exam.id] = getExamQuestionsById(exam.id).length;
-      });
-      setExamCounts(counts);
-    });
+    preloadExamCounts().then(setExamCounts);
   }, []);
 
   // 科目列表
@@ -184,7 +178,7 @@ function SubjectsTab({
   subjects: { id: string; name: string }[];
   selectedSubject: string;
   onSelectSubject: (id: string) => void;
-  progressStore: ReturnType<typeof useStudyProgressStore>;
+  progressStore: { getProgress: (subject: string) => any };
 }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

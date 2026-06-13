@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, Component, type ReactNode, type ErrorInfo } from 'react';
 import { BrowserRouter, Routes, Route, Outlet, Navigate } from 'react-router-dom';
 import { Calendar, LogOut, Shield } from 'lucide-react';
 import { format } from 'date-fns';
@@ -28,6 +28,44 @@ import { useAuthStore } from './store/useAuthStore';
 import { checkAndNotify, requestNotificationPermission } from './services/reminderService';
 import { OfflineBanner } from './components/OfflineBanner';
 
+// ──────────────────── Error Boundary ────────────────────
+
+class ErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean; error: Error | null }
+> {
+  state = { hasError: false, error: null as Error | null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('[ErrorBoundary]', error, info.componentStack);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div style={{ padding: 32, fontFamily: 'monospace', color: '#c00', whiteSpace: 'pre-wrap' }}>
+          <h2>💥 Runtime Error</h2>
+          <p>{this.state.error?.message}</p>
+          <p style={{ fontSize: 12, color: '#666', marginTop: 12 }}>
+            {this.state.error?.stack}
+          </p>
+          <button
+            onClick={() => { this.setState({ hasError: false, error: null }); window.location.reload(); }}
+            style={{ marginTop: 16, padding: '8px 16px', cursor: 'pointer' }}
+          >
+            Reload
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function MasterLayout() {
   const { currentUser, logout } = useAuthStore();
 
@@ -45,7 +83,7 @@ function MasterLayout() {
       <Sidebar />
 
       <main className="flex-1 flex flex-col overflow-hidden" style={{ backgroundColor: 'var(--color-surface-soft)' }}>
-        <header className="h-14 flex items-center justify-between px-8 z-10 flex-shrink-0" style={{ backgroundColor: 'var(--color-canvas)', borderBottom: '1px solid var(--color-hairline)' }}>
+        <header className="h-14 flex items-center justify-between px-8 z-10 flex-shrink-0 bg-white/60 dark:bg-white/[0.05] backdrop-blur-xl border-b border-white/30 dark:border-white/[0.06]">
           <p className="text-body-sm flex items-center gap-1.5" style={{ color: 'var(--color-steel)' }}>
             <Calendar size={13} />
             {format(new Date(), 'yyyy年MM月dd日 EEEE', { locale: zhCN })}
@@ -95,6 +133,7 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   return (
+    <ErrorBoundary>
     <BrowserRouter>
       <Toaster position="top-center" />
       <Routes>
@@ -124,5 +163,6 @@ export default function App() {
         </Route>
       </Routes>
     </BrowserRouter>
+    </ErrorBoundary>
   );
 }

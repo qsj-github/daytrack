@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -13,7 +13,7 @@ import { useSettingsStore } from '@/store/useSettingsStore';
 import { useStudyProgressStore } from '@/store/useStudyProgressStore';
 import { useCheckinStore } from '@/store/useCheckinStore';
 import { PracticeCard } from '@/components/PracticeCard';
-import { getAvailableChapters, getTextbookQuestions, getExamQuestionsById, initQuestionBank } from '@/data/questions';
+import { getAvailableChapters, getTextbookQuestions, getExamQuestionsById, preloadExamCounts } from '@/data/questions';
 import { TEXTBOOK_SUBJECTS, EXAM_SUBJECTS } from '@/data/questions/subjectsConfig';
 import { getCachedExplanation, getOrGenerateExplanation } from '@/services/aiExplanationService';
 import { getNextHint } from '@/services/aiHintService';
@@ -80,6 +80,7 @@ export function PracticePage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const store = usePracticeStore();
+  const prevModeRef = useRef(store.mode);
   const progressStore = useStudyProgressStore();
   const weaknessStore = useWrongNoteStore();
   const checkinStore = useCheckinStore();
@@ -98,6 +99,7 @@ export function PracticePage() {
   const [isHintLoading, setIsHintLoading] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [examCounts, setExamCounts] = useState<Record<string, number>>({});
+  const [loadingExamId, setLoadingExamId] = useState<string | null>(null);
 
   useEffect(() => {
     const all = TEXTBOOK_SUBJECTS.map(s => ({ id: s.id, name: s.name }));
@@ -117,15 +119,9 @@ export function PracticePage() {
     if (subject === '' && all.length > 0) setSubject(all[0].id);
   }, []);
 
-  // 加载真题题目数量（等缓存初始化完成后）
+  // 加载真题题目数量（只加载真题 JSON，不阻塞教材数据）
   useEffect(() => {
-    initQuestionBank().then(() => {
-      const counts: Record<string, number> = {};
-      EXAM_SUBJECTS.forEach(exam => {
-        counts[exam.id] = getExamQuestionsById(exam.id).length;
-      });
-      setExamCounts(counts);
-    });
+    preloadExamCounts().then(setExamCounts);
   }, []);
 
   useEffect(() => {
@@ -373,10 +369,18 @@ export function PracticePage() {
                         <span className="shrink-0 text-xs text-gray-400">{count}题</span>
                       </div>
                       <button
-                        onClick={() => store.startExamPaperPractice(exam.id)}
-                        className="shrink-0 ml-3 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-600 hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-900/50 transition-colors"
+                        onClick={async () => {
+                          setLoadingExamId(exam.id);
+                          try {
+                            await store.startExamPaperPractice(exam.id);
+                          } finally {
+                            setLoadingExamId(null);
+                          }
+                        }}
+                        disabled={loadingExamId !== null}
+                        className="shrink-0 ml-3 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-600 hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-900/50 transition-colors disabled:opacity-50"
                       >
-                        开始练习
+                        {loadingExamId === exam.id ? '加载中…' : '开始练习'}
                       </button>
                     </div>
                   );

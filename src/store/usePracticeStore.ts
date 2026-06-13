@@ -6,7 +6,7 @@ import { useWrongNoteStore } from './useWrongNoteStore';
 import { useStudyProgressStore } from './useStudyProgressStore';
 import { useQuestionMarkStore } from './useQuestionMarkStore';
 import type { PracticeQuestion, PracticeRecord } from '../types';
-import { getTextbookQuestions, getQuestionById, getExamQuestionsById } from '../data/questions';
+import { getTextbookQuestions, getQuestionById, getExamQuestionsById, loadExamQuestionsById } from '../data/questions';
 import { checkAnswer } from '@/utils/answerCheck';
 
 type PracticeMode = 'chapter' | 'exam' | 'wrong-questions' | 'weak-spot' | null;
@@ -169,7 +169,8 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
   },
 
   startExamPaperPractice: async (examId, timeLimitMinutes = 180) => {
-    const questions = getExamQuestionsById(examId);
+    // 按需加载真题数据——首次触发 JSON import，后续从缓存读取
+    const questions = await loadExamQuestionsById(examId);
     if (questions.length === 0) return;
 
     const shuffled = [...questions].sort(() => Math.random() - 0.5);

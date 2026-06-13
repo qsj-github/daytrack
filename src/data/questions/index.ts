@@ -1,4 +1,4 @@
-import type { PracticeQuestion, QuestionSource } from '../../types';
+import type { PracticeQuestion, QuestionSource, ContentBlock } from '../../types';
 import { TEXTBOOK_SUBJECTS, EXAM_SUBJECTS, EXAM_YEARS } from './subjectsConfig';
 
 let textbookCache: Map<string, PracticeQuestion[]> = new Map();
@@ -112,10 +112,16 @@ function enrichQuestion(raw: Record<string, unknown>, source: QuestionSource, so
   const answer = normalizeAnswer(raw.answer);
   const markReview = needsReview(raw);
 
+  // Preserve contentBlocks and imageDir for rich content rendering (formulas, images, tables)
+  const contentBlocks = Array.isArray(raw.contentBlocks) ? raw.contentBlocks as ContentBlock[] : undefined;
+  const imageDir = typeof raw.imageDir === 'string' ? raw.imageDir : undefined;
+
   return {
     id: raw.id as string,
     type,
     question: questionText,
+    contentBlocks,
+    imageDir,
     options,
     answer,
     explanation: raw.explanation != null ? cleanText(raw.explanation) : undefined,
@@ -218,6 +224,31 @@ export function getExamQuestions(year: number): PracticeQuestion[] {
 export function getExamQuestionsById(examId: string): PracticeQuestion[] {
   ensureInit();
   return examCache.get(examId) || [];
+}
+
+/** 按需加载并返回真题完整数据（首次触发 JSON import，后续从缓存读取） */
+export async function loadExamQuestionsById(examId: string): Promise<PracticeQuestion[]> {
+  ensureInit();
+  if (initPromise) await initPromise;
+  if (examCache.has(examId)) return examCache.get(examId)!;
+  const entry = EXAM_SUBJECTS.find(e => e.id === examId);
+  if (!entry) return [];
+  const module = await entry.file();
+  const rawQuestions = module.default as unknown as Record<string, unknown>[];
+  const questions = rawQuestions.map(q => enrichQuestion(q, 'exam', entry.name, entry.year));
+  examCache.set(examId, questions);
+  return questions;
+}
+
+/** 预加载指定真题的题目数量（异步，不阻塞渲染） */
+export async function preloadExamCounts(): Promise<Record<string, number>> {
+  ensureInit();
+  if (initPromise) await initPromise;
+  const counts: Record<string, number> = {};
+  for (const exam of EXAM_SUBJECTS) {
+    counts[exam.id] = examCache.get(exam.id)?.length ?? 0;
+  }
+  return counts;
 }
 
 /** 获取所有真题来源列表 */
