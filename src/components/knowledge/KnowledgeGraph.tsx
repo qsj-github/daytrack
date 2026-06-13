@@ -11,26 +11,37 @@ interface Props {
   className?: string;
 }
 
-/** 掌握度 → 节点填充色 */
+/** 掌握度 → 节点填充色 (6 级渐变，高饱和度) */
 function masteryFill(mastery: number, practiced: boolean): string {
-  if (!practiced) return '#94a3b8';
-  if (mastery < 60) return '#3b82f6';
-  return '#22c55e';
+  if (!practiced) return '#94a3b8';           // 灰色 — 未练习
+  if (mastery < 20) return '#dc2626';         // 红色 — 几乎不会 (更饱和)
+  if (mastery < 40) return '#ea580c';         // 橙色 — 薄弱 (更饱和)
+  if (mastery < 60) return '#ca8a04';         // 金色 — 初步掌握 (更鲜明)
+  if (mastery < 80) return '#16a34a';         // 绿色 — 较好 (更饱和)
+  return '#059669';                            // 深翠绿 — 熟练 (更鲜明)
 }
 
-/** 掌握度 → 节点描边色 */
+/** 掌握度 → 节点描边色 (更深更明显) */
 function masteryStroke(mastery: number, practiced: boolean): string {
-  if (!practiced) return '#64748b';
-  if (mastery < 60) return '#2563eb';
-  return '#16a34a';
+  if (!practiced) return '#475569';
+  if (mastery < 20) return '#991b1b';
+  if (mastery < 40) return '#9a3412';
+  if (mastery < 60) return '#854d0e';
+  if (mastery < 80) return '#166534';
+  return '#065f46';
 }
 
-/** 根据关联题目数和练习次数计算节点大小 */
-function nodeSize(relatedCount: number, practiceCount: number): number {
-  const base = 30;
-  const questionBonus = Math.min(relatedCount * 2, 20);
-  const practiceBonus = Math.min(practiceCount, 20);
-  return Math.min(70, base + questionBonus + practiceBonus);
+/** 根据层级和关联题目数计算节点大小 (加大尺寸) */
+function nodeSize(level: number, relatedCount: number): number {
+  const baseByLevel = [56, 42, 34]; // 根 → 章 → 节 (加大)
+  const base = baseByLevel[level] ?? 34;
+  const bonus = Math.min(relatedCount * 2, 16);
+  return base + bonus;
+}
+
+/** 根据层级计算 dagre rankSep — 层级越高间距越大 */
+function rankSepForLevel(_level: number): number {
+  return 100; // 统一 100px，dagre 只看 edge 跨度
 }
 
 export function KnowledgeGraph({
@@ -69,8 +80,8 @@ export function KnowledgeGraph({
       const mastery = prog?.mastery ?? 0;
       const fill = masteryFill(mastery, practiced);
       const stroke = masteryStroke(mastery, practiced);
-      const size = nodeSize(n.relatedQuestions.length, prog?.practiceCount ?? 0);
-      const label = n.label.length > 10 ? n.label.slice(0, 9) + '..' : n.label;
+      const size = nodeSize(n.level, n.relatedQuestions.length);
+      const label = n.label.length > 12 ? n.label.slice(0, 11) + '..' : n.label;
 
       return {
         id: n.id,
@@ -78,19 +89,25 @@ export function KnowledgeGraph({
         style: {
           fill,
           stroke,
-          lineWidth: 2,
+          lineWidth: 3,
           size,
           labelText: label,
-          labelFontSize: n.level === 0 ? 13 : n.level === 1 ? 12 : 11,
-          labelFontWeight: n.level === 0 ? 'bold' : n.level === 1 ? '600' : '400',
-          labelFill: practiced && mastery >= 60 ? '#fff' : '#1e293b',
+          labelFontSize: n.level === 0 ? 15 : n.level === 1 ? 13 : 12,
+          labelFontWeight: n.level === 0 ? 'bold' : n.level === 1 ? '700' : '600',
+          labelFill: '#0f172a',
+          labelPlacement: 'bottom' as const,
+          labelOffsetY: 10,
+          labelBackground: true,
+          labelBackgroundFill: '#ffffff',
+          labelBackgroundOpacity: 0.95,
+          labelBackgroundRadius: 6,
+          labelPadding: [3, 8],
           cursor: 'pointer',
         } as Record<string, unknown>,
       };
     });
 
     // Build edge data: parent-child (solid) + prerequisite (dashed arrow)
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const edges: EdgeData[] = [];
     const nodeSet = new Set(tree.map((n) => n.id));
 
@@ -105,6 +122,7 @@ export function KnowledgeGraph({
             stroke: '#cbd5e1',
             lineWidth: 2,
             endArrow: false,
+            type: 'cubic-vertical' as const,
           } as Record<string, unknown>,
         });
       }
@@ -124,49 +142,57 @@ export function KnowledgeGraph({
                 size: 8,
                 fill: '#f59e0b',
               },
+              type: 'cubic-vertical' as const,
             } as Record<string, unknown>,
           });
         }
       });
     });
 
-    // Create graph
+    // Create graph with dagre hierarchical layout
     const graph = new Graph({
       container,
       width,
       height,
       autoFit: 'view',
       layout: {
-        type: 'force',
-        preventOverlap: true,
-        nodeStrength: -250,
-        edgeStrength: 0.5,
-        collideStrength: 0.8,
-        nodeSpacing: 20,
+        type: 'dagre',
+        rankdir: 'TB',
+        align: 'UL',
+        nodesep: 60,
+        ranksep: 100,
       },
       node: {
         state: {
           hover: {
-            lineWidth: 4,
-            shadowColor: 'rgba(0,0,0,0.2)',
-            shadowBlur: 10,
+            lineWidth: 5,
+            shadowColor: 'rgba(0,0,0,0.35)',
+            shadowBlur: 16,
+            shadowOffsetX: 2,
+            shadowOffsetY: 2,
           },
           selected: {
-            lineWidth: 4,
+            lineWidth: 5,
             stroke: '#3b82f6',
-            shadowColor: 'rgba(59,130,246,0.4)',
-            shadowBlur: 14,
+            shadowColor: 'rgba(59,130,246,0.6)',
+            shadowBlur: 20,
+            shadowOffsetX: 2,
+            shadowOffsetY: 2,
+          },
+          dim: {
+            opacity: 0.15,
           },
         },
       },
       edge: {
         state: {
           highlight: {
-            lineWidth: 3,
+            lineWidth: 4,
             strokeOpacity: 1,
           },
           dim: {
-            strokeOpacity: 0.15,
+            strokeOpacity: 0.08,
+            opacity: 0.08,
           },
         },
       },
@@ -177,57 +203,67 @@ export function KnowledgeGraph({
     graph.render();
     graphRef.current = graph;
 
-    // Highlight related edges + neighbor nodes on hover
+    /** 将 focus+context 状态应用到所有节点/边 */
+    const applyFocusContext = (focusNodeId: string | null) => {
+      if (!focusNodeId) {
+        // Clear all states
+        edges.forEach((e) => { if (e.id) graph.setElementState(e.id as string, []); });
+        nodes.forEach((n) => {
+          if (n.id !== selectedRef.current) graph.setElementState(n.id as string, []);
+        });
+        return;
+      }
+
+      // Find connected edges and neighbor nodes
+      const connectedEdgeIds = new Set<string>();
+      const neighborIds = new Set<string>();
+
+      edges.forEach((e) => {
+        if (e.source === focusNodeId || e.target === focusNodeId) {
+          connectedEdgeIds.add(e.id as string);
+          const other = e.source === focusNodeId ? e.target : e.source;
+          neighborIds.add(other as string);
+        }
+      });
+
+      // Apply states
+      edges.forEach((e) => {
+        if (!e.id) return;
+        graph.setElementState(e.id as string, connectedEdgeIds.has(e.id as string) ? 'highlight' : 'dim');
+      });
+      nodes.forEach((n) => {
+        if (!n.id) return;
+        if (n.id === focusNodeId) {
+          graph.setElementState(n.id as string, 'hover');
+        } else if (neighborIds.has(n.id as string)) {
+          // neighbor — keep visible
+          graph.setElementState(n.id as string, []);
+        } else if (n.id === selectedRef.current) {
+          graph.setElementState(n.id as string, 'selected');
+        } else {
+          graph.setElementState(n.id as string, 'dim');
+        }
+      });
+    };
+
+    // Hover node → focus+context
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     graph.on('node:pointerenter', (evt: any) => {
       const nodeId = evt.target?.id;
       if (!nodeId) return;
-      graph.setElementState(nodeId, 'hover');
-
-      // Highlight connected edges and neighbor nodes
-      const relatedEdgeIds = edges
-        .filter((e) => e.source === nodeId || e.target === nodeId)
-        .map((e) => e.id);
-      const neighborIds = new Set<string>();
-      relatedEdgeIds.forEach((eid) => {
-        const e = edges.find((ed) => ed.id === eid);
-        if (e) {
-          if (e.source === nodeId) neighborIds.add(e.target);
-          else neighborIds.add(e.source);
-        }
-      });
-
-      relatedEdgeIds.forEach((eid) => graph.setElementState(eid as string, 'highlight'));
-      neighborIds.forEach((nid) => {
-        if (nid !== selectedRef.current) graph.setElementState(nid as string, 'highlight');
-      });
-
-      // Dim non-related
-      edges.forEach((e) => {
-        if (e.id && !relatedEdgeIds.includes(e.id as string)) graph.setElementState(e.id as string, 'dim');
-      });
-      nodes.forEach((n) => {
-        if (n.id !== nodeId && !neighborIds.has(n.id as string) && n.id !== selectedRef.current) {
-          graph.setElementState(n.id as string, 'dim');
-        }
-      });
+      applyFocusContext(nodeId);
     });
 
+    // Leave node → restore
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     graph.on('node:pointerleave', (evt: any) => {
       const nodeId = evt.target?.id;
       if (!nodeId) return;
-      const isSelected = nodeId === selectedRef.current;
-      graph.setElementState(nodeId, isSelected ? 'selected' : []);
-
-      // Clear all edge/node dim/highlight states
-      edges.forEach((e) => { if (e.id) graph.setElementState(e.id as string, []); });
-      nodes.forEach((n) => {
-        if (n.id !== selectedRef.current) graph.setElementState(n.id as string, []);
-      });
+      // If there's a selected node, restore focus to it; otherwise clear
+      applyFocusContext(selectedRef.current);
     });
 
-    // Click node → select
+    // Click node → select + focus
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     graph.on('node:click', (evt: any) => {
       const nodeId = evt.target?.id;
@@ -239,6 +275,7 @@ export function KnowledgeGraph({
       }
       selectedRef.current = nodeId;
       graph.setElementState(nodeId, 'selected');
+      applyFocusContext(nodeId);
       onSelectRef.current?.(nodeId);
     });
 
@@ -247,6 +284,7 @@ export function KnowledgeGraph({
       if (selectedRef.current) {
         graph.setElementState(selectedRef.current, []);
         selectedRef.current = null;
+        applyFocusContext(null);
         onSelectRef.current?.('');
       }
     });
@@ -255,6 +293,7 @@ export function KnowledgeGraph({
     if (selectedNodeId && nodeSet.has(selectedNodeId)) {
       selectedRef.current = selectedNodeId;
       graph.setElementState(selectedNodeId, 'selected');
+      applyFocusContext(selectedNodeId);
     }
 
     // Ant-line animation for prerequisite edges
@@ -338,8 +377,11 @@ export function KnowledgeGraph({
       >
         <div className="font-bold text-gray-500 dark:text-gray-400 mb-1">图例</div>
         {[
-          { c: '#22c55e', l: '已掌握 >=60%' },
-          { c: '#3b82f6', l: '学习中 <60%' },
+          { c: '#10b981', l: '熟练 >=80%' },
+          { c: '#22c55e', l: '较好 60-79%' },
+          { c: '#eab308', l: '初步 40-59%' },
+          { c: '#f97316', l: '薄弱 20-39%' },
+          { c: '#ef4444', l: '不会 <20%' },
           { c: '#94a3b8', l: '未练习' },
         ].map(({ c, l }) => (
           <div key={l} className="flex items-center gap-2">
@@ -372,6 +414,11 @@ export function KnowledgeGraph({
           <span className="inline-block w-3 h-3 rounded-full border-2 border-blue-500" />
           <span className="text-gray-600 dark:text-gray-300">节点大小=关联题量</span>
         </div>
+      </div>
+
+      {/* Interaction hint */}
+      <div className="absolute bottom-3 left-3 text-xs text-gray-400 z-10">
+        悬停节点高亮关联 · 点击节点查看详情 · 滚轮缩放 · 拖拽平移
       </div>
     </div>
   );

@@ -15,16 +15,18 @@ interface Props {
 /* ------------------------------------------------------------------ */
 
 function masteryColor(m: number) {
-  if (m >= 80) return 'text-green-600 dark:text-green-400';
-  if (m >= 60) return 'text-blue-600 dark:text-blue-400';
-  if (m >= 40) return 'text-amber-600 dark:text-amber-400';
+  if (m >= 80) return 'text-emerald-600 dark:text-emerald-400';
+  if (m >= 60) return 'text-green-600 dark:text-green-400';
+  if (m >= 40) return 'text-yellow-600 dark:text-yellow-400';
+  if (m >= 20) return 'text-orange-600 dark:text-orange-400';
   return 'text-red-600 dark:text-red-400';
 }
 
 function masteryBg(m: number) {
-  if (m >= 80) return 'bg-green-500';
-  if (m >= 60) return 'bg-blue-500';
-  if (m >= 40) return 'bg-amber-500';
+  if (m >= 80) return 'bg-emerald-500';
+  if (m >= 60) return 'bg-green-500';
+  if (m >= 40) return 'bg-yellow-500';
+  if (m >= 20) return 'bg-orange-500';
   return 'bg-red-500';
 }
 
