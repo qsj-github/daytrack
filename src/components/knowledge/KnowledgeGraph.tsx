@@ -11,31 +11,31 @@ interface Props {
   className?: string;
 }
 
-/** 掌握度 → 节点填充色 (6 级渐变) */
+/** 掌握度 → 节点填充色 (6 级渐变，高饱和度) */
 function masteryFill(mastery: number, practiced: boolean): string {
   if (!practiced) return '#94a3b8';           // 灰色 — 未练习
-  if (mastery < 20) return '#ef4444';         // 红色 — 几乎不会
-  if (mastery < 40) return '#f97316';         // 橙色 — 薄弱
-  if (mastery < 60) return '#eab308';         // 黄色 — 初步掌握
-  if (mastery < 80) return '#22c55e';         // 绿色 — 较好
-  return '#10b981';                            // 翠绿 — 熟练
+  if (mastery < 20) return '#dc2626';         // 红色 — 几乎不会 (更饱和)
+  if (mastery < 40) return '#ea580c';         // 橙色 — 薄弱 (更饱和)
+  if (mastery < 60) return '#ca8a04';         // 金色 — 初步掌握 (更鲜明)
+  if (mastery < 80) return '#16a34a';         // 绿色 — 较好 (更饱和)
+  return '#059669';                            // 深翠绿 — 熟练 (更鲜明)
 }
 
-/** 掌握度 → 节点描边色 */
+/** 掌握度 → 节点描边色 (更深更明显) */
 function masteryStroke(mastery: number, practiced: boolean): string {
-  if (!practiced) return '#64748b';
-  if (mastery < 20) return '#dc2626';
-  if (mastery < 40) return '#ea580c';
-  if (mastery < 60) return '#ca8a04';
-  if (mastery < 80) return '#16a34a';
-  return '#059669';
+  if (!practiced) return '#475569';
+  if (mastery < 20) return '#991b1b';
+  if (mastery < 40) return '#9a3412';
+  if (mastery < 60) return '#854d0e';
+  if (mastery < 80) return '#166534';
+  return '#065f46';
 }
 
-/** 根据层级和关联题目数计算节点大小 */
+/** 根据层级和关联题目数计算节点大小 (加大尺寸) */
 function nodeSize(level: number, relatedCount: number): number {
-  const baseByLevel = [48, 36, 28]; // 根 → 章 → 节
-  const base = baseByLevel[level] ?? 28;
-  const bonus = Math.min(relatedCount * 1.5, 12);
+  const baseByLevel = [56, 42, 34]; // 根 → 章 → 节 (加大)
+  const base = baseByLevel[level] ?? 34;
+  const bonus = Math.min(relatedCount * 2, 16);
   return base + bonus;
 }
 
@@ -89,19 +89,19 @@ export function KnowledgeGraph({
         style: {
           fill,
           stroke,
-          lineWidth: 2,
+          lineWidth: 3,
           size,
           labelText: label,
-          labelFontSize: n.level === 0 ? 14 : n.level === 1 ? 12 : 11,
-          labelFontWeight: n.level === 0 ? 'bold' : n.level === 1 ? '600' : '400',
-          labelFill: '#1e293b',
+          labelFontSize: n.level === 0 ? 15 : n.level === 1 ? 13 : 12,
+          labelFontWeight: n.level === 0 ? 'bold' : n.level === 1 ? '700' : '600',
+          labelFill: '#0f172a',
           labelPlacement: 'bottom' as const,
-          labelOffsetY: 8,
+          labelOffsetY: 10,
           labelBackground: true,
           labelBackgroundFill: '#ffffff',
-          labelBackgroundOpacity: 0.92,
-          labelBackgroundRadius: 4,
-          labelPadding: [2, 6],
+          labelBackgroundOpacity: 0.95,
+          labelBackgroundRadius: 6,
+          labelPadding: [3, 8],
           cursor: 'pointer',
         } as Record<string, unknown>,
       };
@@ -165,30 +165,34 @@ export function KnowledgeGraph({
       node: {
         state: {
           hover: {
-            lineWidth: 4,
-            shadowColor: 'rgba(0,0,0,0.25)',
-            shadowBlur: 12,
+            lineWidth: 5,
+            shadowColor: 'rgba(0,0,0,0.35)',
+            shadowBlur: 16,
+            shadowOffsetX: 2,
+            shadowOffsetY: 2,
           },
           selected: {
-            lineWidth: 4,
+            lineWidth: 5,
             stroke: '#3b82f6',
-            shadowColor: 'rgba(59,130,246,0.5)',
-            shadowBlur: 16,
+            shadowColor: 'rgba(59,130,246,0.6)',
+            shadowBlur: 20,
+            shadowOffsetX: 2,
+            shadowOffsetY: 2,
           },
           dim: {
-            opacity: 0.2,
+            opacity: 0.15,
           },
         },
       },
       edge: {
         state: {
           highlight: {
-            lineWidth: 3,
+            lineWidth: 4,
             strokeOpacity: 1,
           },
           dim: {
-            strokeOpacity: 0.1,
-            opacity: 0.1,
+            strokeOpacity: 0.08,
+            opacity: 0.08,
           },
         },
       },
