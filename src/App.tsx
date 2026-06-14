@@ -16,6 +16,7 @@ import { LoginPage } from './pages/LoginPage';
 import { PracticePage } from './pages/PracticePage';
 import { HomePage } from './pages/HomePage';
 import { WrongNoteSummaryPage } from './pages/WrongNoteSummaryPage';
+import WrongQuestionAnalysis from './pages/WrongQuestionAnalysis';
 
 import { KnowledgeGraphPage } from './pages/KnowledgeGraphPage';
 import { AiQuestionGenPage } from './pages/AiQuestionGenPage';
@@ -152,6 +153,7 @@ export default function App() {
           <Route path="practice" element={<PracticePage />} />
           <Route path="wrong-notes" element={<Navigate to="/wrong-note-summary" replace />} />
           <Route path="wrong-note-summary" element={<WrongNoteSummaryPage />} />
+          <Route path="wrong-analysis" element={<WrongQuestionAnalysis />} />
           <Route path="weakness" element={<Navigate to="/wrong-note-summary" replace />} />
           <Route path="knowledge" element={<KnowledgeGraphPage />} />
           <Route path="knowledge/:subjectId" element={<KnowledgeGraphPage />} />

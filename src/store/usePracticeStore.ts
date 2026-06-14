@@ -11,6 +11,12 @@ import { checkAnswer } from '@/utils/answerCheck';
 
 type PracticeMode = 'chapter' | 'exam' | 'wrong-questions' | 'weak-spot' | null;
 
+/** 练习流程子状态——用于错题重做/弱项模式下的动画反馈 */
+type PracticeFlowPhase =
+  | 'idle'          // 等待作答
+  | 'submitted'     // 刚提交，播放正确/错误动画
+  | 'reviewing';    // 动画结束，展示解析
+
 interface PracticeResult {
   question: PracticeQuestion;
   userAnswer: string;
@@ -35,12 +41,18 @@ interface PracticeState {
   bookmarks: Set<string>;
   markedQuestions: Set<string>;
 
+  /** 流程子状态：错题重做模式下控制动画→解析的过渡 */
+  flowPhase: PracticeFlowPhase;
+  /** 最近一次提交的正确性，驱动动画方向 */
+  lastSubmitCorrect: boolean | null;
+
   startChapterPractice: (subject: string, chapter: string) => Promise<void>;
   startExamPractice: (subject: string, timeLimitMinutes?: number) => Promise<void>;
   startExamPaperPractice: (examId: string, timeLimitMinutes?: number) => Promise<void>;
   startWrongQuestionPractice: (subject: string) => Promise<void>;
   startWeakSpotPractice: (subject: string) => Promise<void>;
   submitAnswer: (questionId: string, userAnswer: string) => Promise<void>;
+  advanceToReviewing: () => void;
   nextQuestion: () => void;
   prevQuestion: () => void;
   goToQuestion: (index: number) => void;
@@ -74,10 +86,13 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
   bookmarks: new Set<string>(),
   markedQuestions: new Set<string>(),
 
+  flowPhase: 'idle',
+  lastSubmitCorrect: null,
+
   goToQuestion: (index) => {
     const { questions } = get();
     if (index >= 0 && index < questions.length) {
-      set({ currentIndex: index, currentQuestion: questions[index] });
+      set({ currentIndex: index, currentQuestion: questions[index], flowPhase: 'idle', lastSubmitCorrect: null });
     }
   },
 
@@ -351,14 +366,27 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       }
     }
 
-    set((state) => ({ results: { ...state.results, [questionId]: result } }));
+    const { mode } = get();
+    if (mode === 'wrong-questions' || mode === 'weak-spot') {
+      set((state) => ({
+        results: { ...state.results, [questionId]: result },
+        flowPhase: 'submitted',
+        lastSubmitCorrect: isCorrect,
+      }));
+    } else {
+      set((state) => ({ results: { ...state.results, [questionId]: result } }));
+    }
+  },
+
+  advanceToReviewing: () => {
+    set({ flowPhase: 'reviewing' });
   },
 
   nextQuestion: () => {
     const { questions, currentIndex } = get();
     const nextIndex = currentIndex + 1;
-    if (nextIndex < questions.length) set({ currentIndex: nextIndex, currentQuestion: questions[nextIndex] });
-    else set({ isFinished: true, currentQuestion: null });
+    if (nextIndex < questions.length) set({ currentIndex: nextIndex, currentQuestion: questions[nextIndex], flowPhase: 'idle', lastSubmitCorrect: null });
+    else set({ isFinished: true, currentQuestion: null, flowPhase: 'idle', lastSubmitCorrect: null });
   },
 
   prevQuestion: () => {
@@ -423,6 +451,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       results: {}, isFinished: false, currentQuestion: null,
       examTimeLimit: 180, examStartTime: null, examElapsed: 0,
       bookmarks: new Set<string>(), markedQuestions: new Set<string>(),
+      flowPhase: 'idle', lastSubmitCorrect: null,
     });
   },
 

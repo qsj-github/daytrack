@@ -1,8 +1,10 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, CheckCircle, AlertTriangle, FileText, Save, Loader2, PenTool, Download, BarChart2, Clock, TrendingUp, Network, ArrowRight } from 'lucide-react';
+import { Sparkles, CheckCircle, AlertTriangle, FileText, Save, Loader2, PenTool, Download, BarChart2, Clock, TrendingUp, Network, ArrowRight, Redo2, RotateCcw, ChevronRight } from 'lucide-react';
 import { PageCover } from '@/components/PageCover';
+import { WrongRecordCard } from '@/components/WrongRecordCard';
 import { useWrongNoteStore } from '@/store/useWrongNoteStore';
+import { usePracticeStore } from '@/store/usePracticeStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { usePageStore } from '@/store/usePageStore';
 import { useMaterialStore } from '@/store/useMaterialStore';
@@ -17,7 +19,8 @@ import toast from 'react-hot-toast';
 
 export function WrongNoteSummaryPage() {
   const navigate = useNavigate();
-  const { records, isLoading, fetchRecords } = useWrongNoteStore();
+  const { records, isLoading, fetchRecords, getTodayReviewQueue } = useWrongNoteStore();
+  const practiceStore = usePracticeStore();
   const { settings, fetchSettings } = useSettingsStore();
   const { addPage, savePageContent } = usePageStore();
   const { addMaterial } = useMaterialStore();
@@ -46,6 +49,20 @@ export function WrongNoteSummaryPage() {
   const wrongRecords = useMemo(() => {
     return filterSubject ? records.filter(r => r.subject === filterSubject) : records;
   }, [records, filterSubject]);
+
+  // 今日复习队列
+  const reviewQueue = useMemo(() => getTodayReviewQueue(), [records]);
+
+  // 按科目分组的复习队列
+  const reviewBySubject = useMemo(() => {
+    const map = new Map<string, number>();
+    reviewQueue.forEach(r => {
+      map.set(r.subject, (map.get(r.subject) ?? 0) + 1);
+    });
+    return Array.from(map.entries())
+      .map(([subject, count]) => ({ subject, count }))
+      .sort((a, b) => b.count - a.count);
+  }, [reviewQueue]);
 
   // 错题统计
   const stats = useMemo(() => {
@@ -127,6 +144,17 @@ export function WrongNoteSummaryPage() {
       });
   }, [errorGenes, knowledgePointMastery]);
 
+  // 错题基因 map: recordId → genes
+  const genesByRecordId = useMemo(() => {
+    const map = new Map<string, { id: string; category: string }[]>();
+    errorGenes.forEach(g => {
+      const list = map.get(g.recordId) || [];
+      list.push({ id: g.id, category: g.category });
+      map.set(g.recordId, list);
+    });
+    return map;
+  }, [errorGenes]);
+
   const toggleSelect = (id: string) => {
     setSelectedIds(prev => {
       const next = new Set(prev);
@@ -141,6 +169,26 @@ export function WrongNoteSummaryPage() {
       setSelectedIds(new Set());
     } else {
       setSelectedIds(new Set(wrongRecords.map(r => r.id)));
+    }
+  };
+
+  // 重做错题：按科目启动练习
+  const handleStartRedo = async (subject: string) => {
+    if (!subject) {
+      toast.error('请先选择科目');
+      return;
+    }
+    await practiceStore.startWrongQuestionPractice(subject);
+    navigate('/practice');
+  };
+
+  // 单题重做：跳转到该科目练习
+  const handleRedoSingle = (questionId: string) => {
+    const q = getQuestionById(questionId);
+    if (q?.subject) {
+      practiceStore.startWrongQuestionPractice(q.subject).then(() => {
+        navigate('/practice');
+      });
     }
   };
 
@@ -226,6 +274,94 @@ export function WrongNoteSummaryPage() {
   return (
     <div className="max-w-4xl mx-auto p-8 space-y-6">
       <PageCover pageKey="wrong-note" title="错题基因分析" subtitle="AI 诊断知识漏洞 · 智能整理归纳" />
+
+      {/* 深度分析入口 */}
+      <button
+        onClick={() => navigate('/wrong-analysis')}
+        className="card-base !p-4 w-full flex items-center justify-between group transition-all hover:scale-[1.005]"
+        style={{ cursor: 'pointer' }}
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'var(--card-tint-lavender)' }}>
+            <BarChart2 size={18} style={{ color: 'var(--color-primary)' }} />
+          </div>
+          <div className="text-left">
+            <p className="text-body-sm-bold" style={{ color: 'var(--color-ink)' }}>深度错题分析</p>
+            <p className="text-caption" style={{ color: 'var(--color-steel)' }}>错误类型分布 · 知识点弱点热力图 · 7日趋势</p>
+          </div>
+        </div>
+        <ChevronRight size={18} className="transition-transform group-hover:translate-x-0.5" style={{ color: 'var(--color-steel)' }} />
+      </button>
+
+      {/* 今日复习队列 */}
+      {reviewQueue.length > 0 && (
+        <div
+          className="card-base p-4"
+          style={{
+            borderColor: 'var(--color-error)',
+            borderWidth: '1px',
+            backgroundColor: 'var(--card-tint-rose)',
+          }}
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <RotateCcw size={16} style={{ color: 'var(--color-error)' }} />
+              <span className="text-body-sm-medium" style={{ color: 'var(--color-ink)' }}>
+                今日复习
+              </span>
+              <span
+                className="text-micro px-1.5 py-0.5 rounded-full font-bold"
+                style={{ backgroundColor: 'var(--color-error)', color: 'var(--color-on-dark)' }}
+              >
+                {reviewQueue.length} 题
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2 mb-3">
+            {reviewBySubject.map(({ subject, count }) => (
+              <button
+                key={subject}
+                onClick={() => handleStartRedo(subject)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-caption-bold transition-all hover:scale-[1.02] active:scale-[0.98]"
+                style={{
+                  backgroundColor: 'var(--color-canvas)',
+                  color: 'var(--color-ink)',
+                  border: '1px solid var(--color-hairline)',
+                }}
+              >
+                <Redo2 size={13} />
+                {subject}
+                <span
+                  className="text-micro px-1 py-0.5 rounded-full"
+                  style={{ backgroundColor: 'var(--color-error)', color: 'var(--color-on-dark)' }}
+                >
+                  {count}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {/* 全部科目一键重做 */}
+          <button
+            onClick={() => {
+              // 取 reviewQueue 中最多的科目
+              if (reviewBySubject.length > 0) {
+                handleStartRedo(reviewBySubject[0].subject);
+              }
+            }}
+            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-caption-bold transition-all hover:scale-[1.01] active:scale-[0.99]"
+            style={{
+              backgroundColor: 'var(--color-error)',
+              color: 'var(--color-on-dark)',
+            }}
+          >
+            <Redo2 size={14} />
+            开始重做
+            <ChevronRight size={14} />
+          </button>
+        </div>
+      )}
 
       {/* 错题统计概览 */}
       <div className="grid grid-cols-3 gap-3">
@@ -459,50 +595,21 @@ export function WrongNoteSummaryPage() {
               <div
                 key={record.id}
                 onClick={() => toggleSelect(record.id)}
-                className="card-base cursor-pointer"
+                className="cursor-pointer"
                 style={{
-                  padding: '16px',
                   borderColor: selectedIds.has(record.id) ? 'var(--color-primary)' : undefined,
                   borderWidth: selectedIds.has(record.id) ? '2px' : undefined,
+                  borderRadius: selectedIds.has(record.id) ? '12px' : undefined,
                   backgroundColor: selectedIds.has(record.id) ? 'var(--card-tint-lavender)' : undefined,
+                  padding: selectedIds.has(record.id) ? '2px' : undefined,
                 }}
               >
-                <div className="flex items-start gap-3">
-                  <div className="w-5 h-5 rounded-sm border-2 flex items-center justify-center flex-shrink-0 mt-0.5 transition-all"
-                    style={{
-                      borderColor: selectedIds.has(record.id) ? 'var(--color-primary)' : 'var(--color-hairline-strong)',
-                      backgroundColor: selectedIds.has(record.id) ? 'var(--color-primary)' : 'transparent',
-                    }}
-                  >
-                    {selectedIds.has(record.id) && (
-                      <CheckCircle size={12} className="text-white" />
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <AlertTriangle size={12} style={{ color: 'var(--color-error)' }} />
-                      <span className="text-caption" style={{ color: 'var(--color-steel)' }}>{record.sourceLabel || record.subject}</span>
-                    </div>
-                    <p className="text-body-md font-semibold truncate" style={{ color: 'var(--color-ink)' }}>
-                      {(() => {
-                        const q = getQuestionById(record.questionId);
-                        return q?.question || `题目 ID: ${record.questionId}`;
-                      })()}
-                    </p>
-                    <div className="flex items-center gap-4 mt-1">
-                      <span className="text-caption" style={{ color: 'var(--color-steel)' }}>你的:{' '}
-                        <span style={{ color: 'var(--color-error)', textDecoration: 'line-through', textDecorationColor: 'var(--color-error)', fontWeight: 600 }}>
-                          {record.userAnswer}
-                        </span>
-                      </span>
-                      <span className="text-caption" style={{ color: 'var(--color-steel)' }}>正确:{' '}
-                        <span className="px-1 rounded" style={{ color: 'var(--color-success)', backgroundColor: 'var(--card-tint-mint)', fontWeight: 600 }}>
-                          {record.correctAnswer}
-                        </span>
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                <WrongRecordCard
+                  record={record}
+                  genes={genesByRecordId.get(record.id)}
+                  onReview={() => {}}
+                  onRedo={handleRedoSingle}
+                />
               </div>
             ))}
           </div>
