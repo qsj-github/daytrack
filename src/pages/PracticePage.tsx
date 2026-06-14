@@ -1,23 +1,19 @@
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, BookOpen, TrendingUp,
-  AlertTriangle, RotateCcw, BarChart3, Timer, CheckCircle2,
-  Brain, List, Star, Flag, Lightbulb, HelpCircle
+  ArrowLeft, ArrowRight, TrendingUp,
+  AlertTriangle, RotateCcw, BarChart3, Timer,
+  Star, Flag, Lightbulb, HelpCircle
 } from 'lucide-react';
 import { AIChatPanel } from '@/components/ai/AIChatPanel';
 import { usePracticeStore } from '@/store/usePracticeStore';
 import { useWrongNoteStore } from '@/store/useWrongNoteStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
-import { useStudyProgressStore } from '@/store/useStudyProgressStore';
 import { useCheckinStore } from '@/store/useCheckinStore';
 import { PracticeCard } from '@/components/PracticeCard';
-import { getAvailableChapters, getTextbookQuestions, getExamQuestionsById, preloadExamCounts } from '@/data/questions';
-import { TEXTBOOK_SUBJECTS, EXAM_SUBJECTS } from '@/data/questions/subjectsConfig';
 import { getCachedExplanation, getOrGenerateExplanation } from '@/services/aiExplanationService';
 import { getNextHint } from '@/services/aiHintService';
-import { db } from '@/lib/db';
 import type { AiExplanation, PracticeQuestion } from '@/types';
 
 function formatTime(seconds: number): string {
@@ -50,14 +46,6 @@ const TYPE_LABEL: Record<string, string> = {
   'math-problem': '计算题',
 };
 
-/** 章节短名：去掉"第X章"前缀和"- X 节"后缀，只保留核心标题 */
-function shortChapterName(ch: string): string {
-  // "第一章 操作系统概述 - 1 操作系统的基本概念" → "操作系统概述"
-  let name = ch.replace(/^第[一二三四五六七八九十\d]+章\s*/, '');
-  name = name.split(' - ')[0].trim();
-  return name || ch;
-}
-
 function groupQuestionsByType(questions: PracticeQuestion[]) {
   const groups: { key: string; label: string; items: { question: PracticeQuestion; globalIndex: number }[] }[] = [];
   const groupMap = new Map<string, { key: string; label: string; items: { question: PracticeQuestion; globalIndex: number }[] }>();
@@ -78,69 +66,57 @@ function groupQuestionsByType(questions: PracticeQuestion[]) {
 
 export function PracticePage() {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
   const store = usePracticeStore();
-  const prevModeRef = useRef(store.mode);
-  const progressStore = useStudyProgressStore();
   const weaknessStore = useWrongNoteStore();
   const checkinStore = useCheckinStore();
 
   const [checkinToast, setCheckinToast] = useState<string | null>(null);
   const autoCheckinDoneRef = useRef(false);
 
-  const [subject, setSubject] = useState('');
-  const [subjects, setSubjects] = useState<{ id: string; name: string }[]>([]);
   const [aiExplanation, setAiExplanation] = useState<AiExplanation | null>(null);
   const [isExplanationLoading, setIsExplanationLoading] = useState(false);
-  const [wrongCount, setWrongCount] = useState(0);
-  const [weakSpotCount, setWeakSpotCount] = useState(0);
   const [hints, setHints] = useState<string[]>([]);
   const [hintLevel, setHintLevel] = useState(0);
   const [isHintLoading, setIsHintLoading] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
-  const [examCounts, setExamCounts] = useState<Record<string, number>>({});
-  const [loadingExamId, setLoadingExamId] = useState<string | null>(null);
 
+  // 没有进行中的练习时，跳转回首页
   useEffect(() => {
-    const all = TEXTBOOK_SUBJECTS.map(s => ({ id: s.id, name: s.name }));
-    setSubjects(all);
-    progressStore.fetchAll();
-
-    const urlSubject = searchParams.get('subject');
-    const urlChapter = searchParams.get('chapter');
-
-    if (urlSubject && urlChapter && all.length > 0) {
-      setSubject(urlSubject);
-      store.startChapterPractice(urlSubject, urlChapter);
-      setSearchParams({});
-      return;
+    if (!store.mode) {
+      navigate('/home', { replace: true });
     }
+  }, [store.mode, navigate]);
 
-    if (subject === '' && all.length > 0) setSubject(all[0].id);
-  }, []);
-
-  // 加载真题题目数量（只加载真题 JSON，不阻塞教材数据）
+  // Auto-checkin when practice finishes
   useEffect(() => {
-    preloadExamCounts().then(setExamCounts);
-  }, []);
+    if (store.isFinished && !autoCheckinDoneRef.current) {
+      autoCheckinDoneRef.current = true;
+      const results = store.results;
+      const questionCount = Object.keys(results).length;
+      const correctCount = Object.values(results).filter(r => r.isCorrect).length;
+      if (questionCount > 0) {
+        checkinStore.autoCheckin(questionCount, correctCount).then(({ isNew, streak }) => {
+          if (isNew || streak > 0) {
+            setCheckinToast(`🔥 已连续打卡 ${streak} 天！`);
+            setTimeout(() => setCheckinToast(null), 3000);
+          }
+        });
+      }
+    }
+  }, [store.isFinished]);
 
+  // Reset auto-checkin flag when starting a new practice
   useEffect(() => {
-    if (!subject) return;
-    const userId = 'main';
-    db.practiceRecords
-      .where('userId').equals(userId)
-      .and((r) => r.isCorrect === false && r.subject === subject)
-      .count()
-      .then(setWrongCount);
+    if (!store.isFinished) {
+      autoCheckinDoneRef.current = false;
+    }
+  }, [store.isFinished]);
 
-    setWeakSpotCount(weaknessStore.getPlansBySubject(subject).filter((p: { phase: string }) => p.phase !== 'mastered').length);
-  }, [subject, progressStore.progressList, weaknessStore.plans]);
+  const handleNext = () => store.nextQuestion();
+  const handlePrev = () => store.prevQuestion();
+  const handleRetry = () => { store.reset(); navigate('/home', { replace: true }); };
 
-  const chapters = getAvailableChapters(subject);
-  const progress = progressStore.getProgress(subject);
-  const currentRound = progress?.currentRound || 'round1';
-
-  const chapterQuestionsCount = (ch: string) => getTextbookQuestions(subject, ch).length;
+  const isAnswered = store.currentQuestion ? !!store.results[store.currentQuestion.id] : false;
 
   const triggerExplanation = useCallback(async (question: PracticeQuestion) => {
     setIsExplanationLoading(true);
@@ -201,6 +177,15 @@ export function PracticePage() {
     await store.submitAnswer(questionId, answer);
   };
 
+  // submitted 状态 1.5s 自动跳到 reviewing
+  useEffect(() => {
+    if (store.flowPhase !== 'submitted') return;
+    const timer = setTimeout(() => {
+      store.advanceToReviewing();
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [store.flowPhase]);
+
   useEffect(() => {
     const q = store.currentQuestion;
     if (!q) return;
@@ -218,256 +203,6 @@ export function PracticePage() {
       });
     }
   }, [store.currentIndex, store.results]);
-
-  // Auto-checkin when practice finishes
-  useEffect(() => {
-    if (store.isFinished && !autoCheckinDoneRef.current) {
-      autoCheckinDoneRef.current = true;
-      const results = store.results;
-      const questionCount = Object.keys(results).length;
-      const correctCount = Object.values(results).filter(r => r.isCorrect).length;
-      if (questionCount > 0) {
-        checkinStore.autoCheckin(questionCount, correctCount).then(({ isNew, streak }) => {
-          if (isNew || streak > 0) {
-            setCheckinToast(`🔥 已连续打卡 ${streak} 天！`);
-            setTimeout(() => setCheckinToast(null), 3000);
-          }
-        });
-      }
-    }
-  }, [store.isFinished]);
-
-  // Reset auto-checkin flag when starting a new practice
-  useEffect(() => {
-    if (!store.isFinished) {
-      autoCheckinDoneRef.current = false;
-    }
-  }, [store.isFinished]);
-
-  const handleNext = () => store.nextQuestion();
-  const handlePrev = () => store.prevQuestion();
-  const handleRetry = () => store.reset();
-
-  const isAnswered = store.currentQuestion ? !!store.results[store.currentQuestion.id] : false;
-
-  // ==================== 首页：仪表盘布局 ====================
-  if (!store.mode) {
-    const completedChapters = progress?.chaptersCompleted || [];
-    const totalChapters = chapters.length;
-    const completedCount = chapters.filter((ch) => completedChapters.includes(ch)).length;
-
-    const mockScores = progress?.mockExamScores || [];
-    const bestScore = mockScores.length > 0
-      ? Math.max(...mockScores.map((s) => s.accuracy * 100))
-      : null;
-    const latestScore = mockScores.length > 0
-      ? mockScores[mockScores.length - 1]
-      : null;
-
-    return (
-      <>
-      <div className="max-w-6xl mx-auto p-8 space-y-8">
-        {/* Banner 与概览区域 */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* 左侧：欢迎与插图占位 */}
-          <div className="md:col-span-2 card-base bg-gradient-to-br from-primary-50 to-primary-100/30 p-8 flex items-center justify-between relative overflow-hidden border border-primary-100">
-            <div className="z-10 relative">
-              <div className="flex items-center gap-2 mb-3">
-                <span className="px-2.5 py-1 bg-white/80 text-primary-600 text-xs font-bold rounded shadow-sm">2025 考研 408</span>
-                <span className="text-primary-600 text-xs font-medium">每天进步一点点</span>
-              </div>
-              <h1 className="text-2xl font-bold text-gray-900 mb-2">智能刷题中心</h1>
-              <p className="text-gray-600 text-sm max-w-sm leading-relaxed">基于 AI 的知识漏洞诊断与个性化补弱，支持真题、教材习题与全真模拟考试。</p>
-            </div>
-            {/* 3D插画占位 */}
-            <div className="w-40 h-32 bg-white/40 border-2 border-dashed border-primary-200 rounded-2xl flex flex-col items-center justify-center text-primary-400 text-sm shadow-sm rotate-3 hover:rotate-0 transition-transform">
-              <Brain size={28} className="mb-2 opacity-60" />
-              <span className="font-medium">3D 插画占位</span>
-            </div>
-          </div>
-          
-          {/* 右侧：当前科目数据概览 */}
-          <div className="card-base p-6 flex flex-col justify-center gap-4">
-            <h3 className="text-sm font-bold text-gray-700 flex items-center gap-2">
-              <BarChart3 size={16} className="text-primary-500" /> 
-              当前科目概览
-            </h3>
-            <div className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-gray-800">
-              <span className="text-sm text-gray-500">待复习错题</span>
-              <span className="text-lg font-bold text-red-500">{wrongCount}</span>
-            </div>
-            <div className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-gray-800">
-              <span className="text-sm text-gray-500">攻坚弱项</span>
-              <span className="text-lg font-bold text-orange-500">{weakSpotCount}</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-500">最高模拟分</span>
-              <span className="text-lg font-bold text-blue-500">{bestScore !== null ? `${Math.round(bestScore)}%` : '-'}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* 科目练习 */}
-        <div>
-          <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-            <BookOpen size={18} className="text-primary-500"/> 科目练习
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            {subjects.map(s => {
-               const p = progressStore.getProgress(s.id);
-               const chs = getAvailableChapters(s.id);
-               const t = chs.length;
-               const c = chs.filter(ch => p?.chaptersCompleted?.includes(ch)).length;
-               const pct = t > 0 ? Math.round((c / t) * 100) : 0;
-               const isSelected = subject === s.id;
-
-               return (
-                 <div 
-                   key={s.id} 
-                   onClick={() => setSubject(s.id)}
-                   className={`card-base p-5 cursor-pointer transition-all border-2 ${isSelected ? 'border-primary-500 shadow-md transform -translate-y-1 bg-white dark:bg-gray-900' : 'border-transparent hover:border-primary-200 hover:bg-gray-50 dark:hover:bg-gray-800'}`}
-                 >
-                   <div className="flex items-start justify-between mb-4">
-                     <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${isSelected ? 'bg-primary-100 text-primary-600' : 'bg-gray-100 text-gray-400'}`}>
-                       <BookOpen size={24} />
-                     </div>
-                     <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${p?.currentRound === 'round2' ? 'bg-primary-50 text-primary-600' : 'bg-gray-100 text-gray-500'}`}>
-                       {p?.currentRound === 'round2' ? '二轮' : '一轮'}
-                     </span>
-                   </div>
-                   <h3 className="font-bold text-gray-900 text-base mb-1">{s.name}</h3>
-                   <p className="text-xs text-gray-500 mb-4">{c} / {t} 章节已完成</p>
-                   
-                   <div className="w-full bg-gray-100 dark:bg-gray-800 rounded-full h-1.5 mb-1.5">
-                     <div className="bg-primary-500 h-1.5 rounded-full transition-all" style={{ width: `${pct}%` }}></div>
-                   </div>
-                   <div className="text-right text-[10px] text-gray-400 font-bold">{pct}%</div>
-                 </div>
-               )
-            })}
-          </div>
-
-          {/* 历年真题 — 紧凑列表 */}
-          {EXAM_SUBJECTS.length > 0 && (
-            <div className="mt-6">
-              <h2 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
-                <BarChart3 size={18} className="text-amber-500"/> 历年真题
-              </h2>
-              <div className="space-y-2">
-                {EXAM_SUBJECTS.map(exam => {
-                  const count = examCounts[exam.id] ?? 0;
-                  return (
-                    <div
-                      key={exam.id}
-                      className="flex items-center justify-between px-4 py-3 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-amber-300 dark:hover:border-amber-600 transition-colors group"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span className="shrink-0 px-2 py-0.5 rounded-md text-xs font-bold bg-amber-50 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400">
-                          {exam.year}
-                        </span>
-                        <span className="font-medium text-gray-900 dark:text-gray-100 truncate">{exam.name}</span>
-                        <span className="shrink-0 text-xs text-gray-400">{count}题</span>
-                      </div>
-                      <button
-                        onClick={async () => {
-                          setLoadingExamId(exam.id);
-                          try {
-                            await store.startExamPaperPractice(exam.id);
-                          } finally {
-                            setLoadingExamId(null);
-                          }
-                        }}
-                        disabled={loadingExamId !== null}
-                        className="shrink-0 ml-3 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-600 hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-900/50 transition-colors disabled:opacity-50"
-                      >
-                        {loadingExamId === exam.id ? '加载中…' : '开始练习'}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* 选中科目的章节列表 */}
-          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm p-4">
-            <div className="flex justify-between items-center mb-3">
-              <h3 className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
-                 <List size={14} className="text-gray-400" />
-                 章节目录
-                 <span className="text-xs font-normal text-gray-400">{completedCount}/{totalChapters}</span>
-              </h3>
-              <div className="flex items-center gap-2">
-                {completedCount === totalChapters && totalChapters > 0 && currentRound === 'round1' && (
-                  <button
-                    onClick={() => progressStore.startRound2(subject)}
-                    className="px-2 py-1 rounded text-[11px] font-bold transition-colors bg-primary-50 text-primary-600 hover:bg-primary-100"
-                  >
-                    🎯 开启二轮
-                  </button>
-                )}
-              </div>
-            </div>
-            
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-              {chapters.map((ch, idx) => {
-                const completed = completedChapters.includes(ch);
-                const questionCount = chapterQuestionsCount(ch);
-                return (
-                  <button
-                    key={ch}
-                    title={ch}
-                    onClick={() => store.startChapterPractice(subject, ch)}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-lg border transition-all text-left group ${completed ? 'border-green-200 bg-green-50/30' : 'border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 dark:border-gray-800 dark:hover:bg-gray-800'}`}
-                  >
-                    <div className={`w-5 h-5 rounded flex items-center justify-center shrink-0 text-[10px] font-bold transition-colors ${completed ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-500 group-hover:bg-primary-100 group-hover:text-primary-600 dark:bg-gray-800'}`}>
-                      {completed ? <CheckCircle2 size={12} /> : idx + 1}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <span className={`text-xs truncate block ${completed ? 'text-gray-500 dark:text-gray-400' : 'text-gray-800 dark:text-gray-200 font-medium group-hover:text-primary-700 dark:group-hover:text-primary-400'}`}>{shortChapterName(ch)}</span>
-                      <span className="text-[10px] text-gray-400">{questionCount}题</span>
-                    </div>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* 模拟考成绩趋势图 */}
-        {mockScores.length > 0 && (
-          <div className="card-base p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <BarChart3 size={18} className="text-link-blue" />
-              <span className="font-bold text-gray-900">模拟考成绩趋势</span>
-              {latestScore && (
-                <span className="ml-auto text-sm text-gray-500">
-                  最近一次: {latestScore.score}/{latestScore.total} (<span className="font-bold">{Math.round(latestScore.accuracy * 100)}%</span>)
-                </span>
-              )}
-            </div>
-            <div className="flex items-end gap-3 h-24 mt-4">
-              {mockScores.slice(-12).map((s, i) => {
-                const pct = Math.round(s.accuracy * 100);
-                const barColor = pct >= 80 ? 'bg-green-500' : pct >= 60 ? 'bg-primary-500' : 'bg-red-500';
-                return (
-                  <div key={i} className="flex-1 flex flex-col items-center gap-1.5 group">
-                    <span className="text-xs text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity">{pct}%</span>
-                    <div
-                      className={`w-full rounded-t-md transition-all ${barColor} hover:opacity-80`}
-                      style={{ height: `${Math.max(pct, 8)}%`, minHeight: 8 }}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </div>
-      <CheckinToast message={checkinToast} />
-    </>
-    );
-  }
 
   // ==================== 完成页 ====================
   if (store.isFinished) {
@@ -558,7 +293,7 @@ export function PracticePage() {
         {/* 顶部栏 */}
         <div className="flex items-center justify-between px-4 py-2 border-b" style={{ borderColor: 'var(--color-hairline)' }}>
           <div className="flex items-center gap-2">
-            <button onClick={() => store.reset()} className="p-1.5 rounded-md transition-colors hover:opacity-80" style={{ color: 'var(--color-steel)' }}>
+            <button onClick={() => { store.reset(); navigate('/home'); }} className="p-1.5 rounded-md transition-colors hover:opacity-80" style={{ color: 'var(--color-steel)' }}>
               <ArrowLeft size={16} />
             </button>
             <span className="text-body-sm-medium" style={{ color: 'var(--color-ink)' }}>刷题中心</span>
@@ -695,6 +430,9 @@ export function PracticePage() {
                 aiExplanation={aiExplanation}
                 isExplanationLoading={isExplanationLoading}
                 onRequestExplanation={handleRequestExplanation}
+                flowPhase={store.flowPhase}
+                lastSubmitCorrect={store.lastSubmitCorrect}
+                onAdvanceToReviewing={store.advanceToReviewing}
               />
 
               {/* 渐进式提示面板 */}
@@ -787,7 +525,7 @@ export function PracticePage() {
                 >
                   提前交卷
                 </button>
-              ) : isAnswered ? (
+              ) : isAnswered && store.flowPhase !== 'submitted' ? (
                 store.currentIndex < total - 1 ? (
                   <button onClick={handleNext} className="flex items-center gap-1.5 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80" style={{ color: 'var(--color-primary)' }}>
                     下一题 <ArrowRight size={14} />
@@ -879,35 +617,6 @@ export function PracticePage() {
 }
 
 // ==================== 子组件 ====================
-function OperationCard({
-  icon, title, subtitle, color, bgColor, disabled, onClick,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  subtitle: string;
-  color: string;
-  bgColor: string;
-  disabled: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={disabled}
-      className="card-base flex flex-col gap-2 cursor-pointer transition-all"
-      style={{ padding: '14px 16px', opacity: disabled ? 0.4 : 1 }}
-    >
-      <div className="flex items-center gap-2">
-        <div className="w-8 h-8 rounded-md flex items-center justify-center" style={{ backgroundColor: bgColor, color }}>
-          {icon}
-        </div>
-        <span className="text-body-sm-medium" style={{ color }}>{title}</span>
-      </div>
-      <span className="text-caption" style={{ color: 'var(--color-steel)' }}>{subtitle}</span>
-    </button>
-  );
-}
-
 function StatDisplay({ value, label, color }: { value: number; label: string; color?: string }) {
   return (
     <div className="text-center">

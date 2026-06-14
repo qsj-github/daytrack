@@ -13,6 +13,47 @@
 .animate-fade-in { animation: fadeIn 0.3s ease-out both; }
 .animate-fade-in-up { animation: fadeInUp 0.4s ease-out both; }
 
+/* ==================== 答题提交反馈动画 ==================== */
+
+@keyframes flashCorrect {
+  0%, 100% { background-color: transparent; }
+  30% { background-color: var(--card-tint-mint); }
+}
+@keyframes flashWrong {
+  0%, 100% { background-color: transparent; }
+  30% { background-color: var(--card-tint-rose); }
+}
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+@keyframes iconPop {
+  0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+  60% { transform: scale(1.2) rotate(5deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes resultBadgeIn {
+  0% { transform: scale(0.5) translateY(8px); opacity: 0; }
+  70% { transform: scale(1.05) translateY(-2px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.anim-flash-correct {
+  animation: flashCorrect 0.6s ease-out both;
+}
+.anim-flash-wrong {
+  animation: flashWrong 0.5s ease-out both, shakeX 0.5s ease-out both;
+}
+.anim-icon-pop {
+  animation: iconPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.anim-result-badge {
+  animation: resultBadgeIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
 /* Tab 切换淡入淡出动画 200ms */
 @keyframes tabFadeIn {
   from { opacity: 0; transform: translateY(4px); }

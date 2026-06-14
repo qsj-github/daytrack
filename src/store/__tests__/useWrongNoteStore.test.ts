@@ -1,0 +1,354 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import type { PracticeRecord, WeaknessPlan, MasteryLevel } from '../../types';
+import { deriveMasteryLevel, useWrongNoteStore } from '../useWrongNoteStore';
+
+// ── helpers ──
+
+function makeRecord(overrides: Partial<PracticeRecord> = {}): PracticeRecord {
+  return {
+    id: 'rec-1',
+    questionId: 'q-1',
+    userId: 'main',
+    userAnswer: 'B',
+    correctAnswer: 'A',
+    isCorrect: false,
+    subject: '数据结构',
+    source: 'textbook',
+    answeredAt: Date.now(),
+    reviewedCount: 0,
+    ...overrides,
+  };
+}
+
+function makePlan(overrides: Partial<WeaknessPlan> = {}): WeaknessPlan {
+  return {
+    id: 'plan-1',
+    userId: 'main',
+    subject: '数据结构',
+    knowledgePoint: '二叉树',
+    errorCategory: 'concept-forgotten',
+    phase: 'learning',
+    mastery: 50,
+    consecutiveCorrect: 0,
+    consecutiveWrong: 1,
+    recordIds: ['rec-1'],
+    practiceCount: 3,
+    correctCount: 1,
+    detectedAt: Date.now() - 86400000,
+    lastPracticedAt: Date.now() - 3600000,
+    nextReviewAt: Date.now() - 1000,
+    ...overrides,
+  };
+}
+
+// ═══════════════════════════════════════════════
+// deriveMasteryLevel
+// ═══════════════════════════════════════════════
+
+describe('deriveMasteryLevel', () => {
+  it('returns "new" when no plan and reviewedCount === 0', () => {
+    const record = makeRecord({ reviewedCount: 0 });
+    expect(deriveMasteryLevel(record)).toBe('new');
+  });
+
+  it('returns "failing" when no plan and reviewedCount > 0', () => {
+    const record = makeRecord({ reviewedCount: 2 });
+    expect(deriveMasteryLevel(record)).toBe('failing');
+  });
+
+  it('returns "mastered" when plan phase is mastered', () => {
+    const record = makeRecord({ reviewedCount: 3 });
+    const plan = makePlan({ phase: 'mastered', mastery: 100 });
+    expect(deriveMasteryLevel(record, plan)).toBe('mastered');
+  });
+
+  it('returns "learning" when plan mastery >= 80', () => {
+    const record = makeRecord({ reviewedCount: 2 });
+    const plan = makePlan({ mastery: 85, phase: 'reviewing' });
+    expect(deriveMasteryLevel(record, plan)).toBe('learning');
+  });
+
+  it('returns "learning" when plan mastery is exactly 80', () => {
+    const record = makeRecord({ reviewedCount: 1 });
+    const plan = makePlan({ mastery: 80, phase: 'practicing' });
+    expect(deriveMasteryLevel(record, plan)).toBe('learning');
+  });
+
+  it('returns "struggling" when plan mastery >= 50 and < 80', () => {
+    const record = makeRecord({ reviewedCount: 2 });
+    const plan = makePlan({ mastery: 60, phase: 'learning' });
+    expect(deriveMasteryLevel(record, plan)).toBe('struggling');
+  });
+
+  it('returns "struggling" when plan mastery is exactly 50', () => {
+    const record = makeRecord({ reviewedCount: 1 });
+    const plan = makePlan({ mastery: 50, phase: 'learning' });
+    expect(deriveMasteryLevel(record, plan)).toBe('struggling');
+  });
+
+  it('returns "failing" when plan mastery < 50', () => {
+    const record = makeRecord({ reviewedCount: 2 });
+    const plan = makePlan({ mastery: 30, phase: 'detected' });
+    expect(deriveMasteryLevel(record, plan)).toBe('failing');
+  });
+
+  it('returns "failing" when plan mastery is 0', () => {
+    const record = makeRecord({ reviewedCount: 1 });
+    const plan = makePlan({ mastery: 0, phase: 'detected' });
+    expect(deriveMasteryLevel(record, plan)).toBe('failing');
+  });
+
+  it('always returns "mastered" regardless of mastery when phase is mastered', () => {
+    const record = makeRecord({ reviewedCount: 5 });
+    const plan = makePlan({ phase: 'mastered', mastery: 50 });
+    expect(deriveMasteryLevel(record, plan)).toBe('mastered');
+  });
+
+  it('returns correct level across all mastery thresholds', () => {
+    const record = makeRecord({ reviewedCount: 1 });
+    const levels: [number, MasteryLevel][] = [
+      [0, 'failing'],
+      [25, 'failing'],
+      [49, 'failing'],
+      [50, 'struggling'],
+      [65, 'struggling'],
+      [79, 'struggling'],
+      [80, 'learning'],
+      [90, 'learning'],
+      [99, 'learning'],
+    ];
+    for (const [mastery, expected] of levels) {
+      const plan = makePlan({ mastery, phase: 'practicing' });
+      expect(deriveMasteryLevel(record, plan)).toBe(expected);
+    }
+  });
+});
+
+// ═══════════════════════════════════════════════
+// getTodayReviewQueue
+// ═══════════════════════════════════════════════
+
+describe('getTodayReviewQueue', () => {
+  beforeEach(() => {
+    useWrongNoteStore.setState({ records: [], plans: [] });
+  });
+
+  it('returns empty when no wrong records', () => {
+    useWrongNoteStore.setState({ records: [], plans: [] });
+    const queue = useWrongNoteStore.getState().getTodayReviewQueue();
+    expect(queue).toEqual([]);
+  });
+
+  it('includes records with no plan and reviewedCount === 0', () => {
+    const record = makeRecord({ id: 'r1', reviewedCount: 0 });
+    useWrongNoteStore.setState({ records: [record], plans: [] });
+    const queue = useWrongNoteStore.getState().getTodayReviewQueue();
+    expect(queue).toHaveLength(1);
+    expect(queue[0].id).toBe('r1');
+  });
+
+  it('excludes records with no plan and reviewedCount > 0', () => {
+    const record = makeRecord({ id: 'r1', reviewedCount: 1 });
+    useWrongNoteStore.setState({ records: [record], plans: [] });
+    const queue = useWrongNoteStore.getState().getTodayReviewQueue();
+    expect(queue).toHaveLength(0);
+  });
+
+  it('includes records where plan.nextReviewAt <= now', () => {
+    const now = Date.now();
+    const record = makeRecord({ id: 'r1' });
+    const plan = makePlan({
+      recordIds: ['r1'],
+      phase: 'learning',
+      mastery: 40,
+      nextReviewAt: now - 1000,
+    });
+    useWrongNoteStore.setState({ records: [record], plans: [plan] });
+    const queue = useWrongNoteStore.getState().getTodayReviewQueue();
+    expect(queue).toHaveLength(1);
+    expect(queue[0].id).toBe('r1');
+  });
+
+  it('excludes records where plan.nextReviewAt > now', () => {
+    const now = Date.now();
+    const record = makeRecord({ id: 'r1' });
+    const plan = makePlan({
+      recordIds: ['r1'],
+      phase: 'learning',
+      mastery: 40,
+      nextReviewAt: now + 86400000,
+    });
+    useWrongNoteStore.setState({ records: [record], plans: [plan] });
+    const queue = useWrongNoteStore.getState().getTodayReviewQueue();
+    expect(queue).toHaveLength(0);
+  });
+
+  it('excludes mastered records', () => {
+    const now = Date.now();
+    const record = makeRecord({ id: 'r1' });
+    const plan = makePlan({
+      recordIds: ['r1'],
+      phase: 'mastered',
+      mastery: 100,
+      nextReviewAt: now - 1000,
+    });
+    useWrongNoteStore.setState({ records: [record], plans: [plan] });
+    const queue = useWrongNoteStore.getState().getTodayReviewQueue();
+    expect(queue).toHaveLength(0);
+  });
+
+  it('sorts by overdue duration descending', () => {
+    const now = Date.now();
+    const r1 = makeRecord({ id: 'r1', answeredAt: now - 100000 });
+    const r2 = makeRecord({ id: 'r2', answeredAt: now - 200000 });
+    const r3 = makeRecord({ id: 'r3', answeredAt: now - 300000 });
+
+    // r1: overdue by 10s, r2: overdue by 20s, r3: no plan, uses answeredAt
+    const p1 = makePlan({ id: 'p1', recordIds: ['r1'], nextReviewAt: now - 10000, phase: 'learning', mastery: 40 });
+    const p2 = makePlan({ id: 'p2', recordIds: ['r2'], nextReviewAt: now - 20000, phase: 'learning', mastery: 40 });
+
+    useWrongNoteStore.setState({ records: [r1, r2, r3], plans: [p1, p2] });
+    const queue = useWrongNoteStore.getState().getTodayReviewQueue();
+    expect(queue).toHaveLength(3);
+    // r2 most overdue (20s), then r1 (10s), then r3 (no plan, uses answeredAt which is 300s ago — most overdue)
+    // Actually r3 has no plan so overdue = now - answeredAt = 300000, which is the largest
+    expect(queue[0].id).toBe('r3');
+    expect(queue[1].id).toBe('r2');
+    expect(queue[2].id).toBe('r1');
+  });
+
+  it('enriches records with masteryLevel', () => {
+    const now = Date.now();
+    const record = makeRecord({ id: 'r1', reviewedCount: 0 });
+    const plan = makePlan({ recordIds: ['r1'], mastery: 85, phase: 'reviewing', nextReviewAt: now - 1000 });
+    useWrongNoteStore.setState({ records: [record], plans: [plan] });
+    const queue = useWrongNoteStore.getState().getTodayReviewQueue();
+    expect(queue).toHaveLength(1);
+    expect(queue[0].masteryLevel).toBe('learning');
+  });
+
+  it('enriches records with masteryLevel "new" when no plan', () => {
+    const record = makeRecord({ id: 'r1', reviewedCount: 0 });
+    useWrongNoteStore.setState({ records: [record], plans: [] });
+    const queue = useWrongNoteStore.getState().getTodayReviewQueue();
+    expect(queue[0].masteryLevel).toBe('new');
+  });
+
+  it('marks records with reviewedCount >= 3 as isStubborn', () => {
+    const record = makeRecord({ id: 'r1', reviewedCount: 3, isCorrect: false });
+    useWrongNoteStore.setState({ records: [record], plans: [] });
+    // Won't be in queue (no plan, reviewedCount > 0). Use a plan instead.
+    const now = Date.now();
+    const plan = makePlan({ recordIds: ['r1'], mastery: 30, phase: 'detected', nextReviewAt: now - 1000 });
+    useWrongNoteStore.setState({ records: [record], plans: [plan] });
+    const queue = useWrongNoteStore.getState().getTodayReviewQueue();
+    expect(queue).toHaveLength(1);
+    expect(queue[0].isStubborn).toBe(true);
+  });
+
+  it('does not mark records with reviewedCount < 3 as isStubborn', () => {
+    const now = Date.now();
+    const record = makeRecord({ id: 'r1', reviewedCount: 2, isCorrect: false });
+    const plan = makePlan({ recordIds: ['r1'], mastery: 30, phase: 'detected', nextReviewAt: now - 1000 });
+    useWrongNoteStore.setState({ records: [record], plans: [plan] });
+    const queue = useWrongNoteStore.getState().getTodayReviewQueue();
+    expect(queue).toHaveLength(1);
+    expect(queue[0].isStubborn).toBe(false);
+  });
+
+  it('enriches stubborn records with correct masteryLevel', () => {
+    const now = Date.now();
+    const record = makeRecord({ id: 'r1', reviewedCount: 4, isCorrect: false });
+    const plan = makePlan({ recordIds: ['r1'], mastery: 25, phase: 'learning', nextReviewAt: now - 1000 });
+    useWrongNoteStore.setState({ records: [record], plans: [plan] });
+    const queue = useWrongNoteStore.getState().getTodayReviewQueue();
+    expect(queue[0].isStubborn).toBe(true);
+    expect(queue[0].masteryLevel).toBe('failing');
+  });
+});
+
+// ═══════════════════════════════════════════════
+// PracticeRecord backward compatibility
+// ═══════════════════════════════════════════════
+
+describe('PracticeRecord backward compatibility', () => {
+  it('existing records without masteryLevel still work with deriveMasteryLevel', () => {
+    // Simulate a legacy record that predates the masteryLevel field
+    const legacyRecord: PracticeRecord = {
+      id: 'legacy-1',
+      questionId: 'q-old',
+      userId: 'main',
+      userAnswer: 'C',
+      correctAnswer: 'A',
+      isCorrect: false,
+      subject: '数学',
+      source: 'textbook',
+      answeredAt: Date.now() - 86400000 * 30,
+      reviewedCount: 2,
+      // masteryLevel and isStubborn are absent (undefined)
+    };
+
+    // Should not throw
+    expect(() => deriveMasteryLevel(legacyRecord)).not.toThrow();
+    expect(deriveMasteryLevel(legacyRecord)).toBe('failing');
+  });
+
+  it('existing records without isStubborn default to false in getTodayReviewQueue', () => {
+    const now = Date.now();
+    const legacyRecord: PracticeRecord = {
+      id: 'legacy-1',
+      questionId: 'q-old',
+      userId: 'main',
+      userAnswer: 'C',
+      correctAnswer: 'A',
+      isCorrect: false,
+      subject: '数学',
+      source: 'textbook',
+      answeredAt: now - 86400000,
+      reviewedCount: 0,
+      // isStubborn absent
+    };
+    useWrongNoteStore.setState({ records: [legacyRecord], plans: [] });
+    const queue = useWrongNoteStore.getState().getTodayReviewQueue();
+    expect(queue).toHaveLength(1);
+    expect(queue[0].isStubborn).toBe(false);
+  });
+
+  it('existing records without sm2 fields still work', () => {
+    const record: PracticeRecord = {
+      id: 'no-sm2',
+      questionId: 'q-1',
+      userId: 'main',
+      userAnswer: 'B',
+      correctAnswer: 'A',
+      isCorrect: false,
+      subject: '数据结构',
+      source: 'textbook',
+      answeredAt: Date.now(),
+      reviewedCount: 0,
+      // No sm2EfFactor, sm2Interval, sm2Repetitions, sm2LastQuality
+    };
+
+    expect(() => deriveMasteryLevel(record)).not.toThrow();
+    expect(deriveMasteryLevel(record)).toBe('new');
+  });
+
+  it('existing records without nextReviewAt still work in getTodayReviewQueue', () => {
+    const record: PracticeRecord = {
+      id: 'no-next',
+      questionId: 'q-1',
+      userId: 'main',
+      userAnswer: 'B',
+      correctAnswer: 'A',
+      isCorrect: false,
+      subject: '数据结构',
+      source: 'textbook',
+      answeredAt: Date.now(),
+      reviewedCount: 0,
+      // nextReviewAt absent
+    };
+    useWrongNoteStore.setState({ records: [record], plans: [] });
+    const queue = useWrongNoteStore.getState().getTodayReviewQueue();
+    expect(queue).toHaveLength(1);
+  });
+});

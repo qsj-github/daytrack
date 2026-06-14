@@ -122,6 +122,7 @@ export interface PracticeQuestion {
   question: string;
   contentBlocks?: ContentBlock[]; // 支持富文本题干（图表、公式、代码）
   imageDir?: string;              // 题目关联的图片目录
+  relatedImages?: string[];       // 题目关联的图片 URL 列表
   options?: string[];        // 选择题选项
   answer: string;            // 正确答案
   explanation?: string;      // 答案解析
@@ -158,7 +159,12 @@ export interface PracticeRecord {
   sm2Interval?: number;
   sm2Repetitions?: number;
   sm2LastQuality?: number;
+  // 掌握度扩展
+  masteryLevel?: MasteryLevel;
+  isStubborn?: boolean;        // 纠错顽固: 3+ 次重练仍错
 }
+
+export type MasteryLevel = 'new' | 'failing' | 'struggling' | 'learning' | 'mastered';
 
 export type QuestionMarkType = 'bookmark' | 'marked';
 

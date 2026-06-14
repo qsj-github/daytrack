@@ -4,7 +4,7 @@ import { useAuthStore } from './useAuthStore';
 import { useSettingsStore } from './useSettingsStore';
 import { analyzeErrorGenes, createErrorGeneTags, createWeaknessPlan } from '../services/errorGeneService';
 import { getQuestionById } from '../data/questions';
-import type { PracticeRecord, WeaknessPlan, ErrorGeneTag, PracticeSession, RepairPhase, ErrorGeneCategory } from '../types';
+import type { PracticeRecord, WeaknessPlan, ErrorGeneTag, PracticeSession, RepairPhase, ErrorGeneCategory, MasteryLevel } from '../types';
 
 function getUserId(): string {
   return useAuthStore.getState().currentUser?.id || 'main';
@@ -26,6 +26,14 @@ function nextPhase(current: RepairPhase): RepairPhase {
 }
 
 const REVIEW_INTERVALS = [1, 3, 7, 14, 30];
+
+export function deriveMasteryLevel(record: PracticeRecord, plan?: WeaknessPlan): MasteryLevel {
+  if (!plan) return record.reviewedCount === 0 ? 'new' : 'failing';
+  if (plan.phase === 'mastered') return 'mastered';
+  if (plan.mastery >= 80) return 'learning';
+  if (plan.mastery >= 50) return 'struggling';
+  return 'failing';
+}
 
 interface WrongNoteState {
   // 错题
@@ -54,6 +62,7 @@ interface WrongNoteState {
   processCorrectAnswer: (subject: string, knowledgePoint: string, errorCategory: ErrorGeneCategory) => Promise<void>;
   advancePhase: (planId: string) => Promise<void>;
   getDueReviews: () => WeaknessPlan[];
+  getTodayReviewQueue: () => PracticeRecord[];
   getPlansBySubject: (subject: string) => WeaknessPlan[];
 
   // 会话方法
@@ -227,6 +236,53 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     const now = Date.now();
     return plans.filter(p => p.phase !== 'mastered' && p.nextReviewAt <= now)
       .sort((a, b) => a.nextReviewAt - b.nextReviewAt);
+  },
+
+  getTodayReviewQueue: () => {
+    const { records, plans } = get();
+    const now = Date.now();
+
+    // Build a map from recordId to plan (plans link via recordIds)
+    const planByRecordId = new Map<string, WeaknessPlan>();
+    for (const plan of plans) {
+      for (const rid of plan.recordIds) {
+        planByRecordId.set(rid, plan);
+      }
+    }
+
+    // Filter: all wrong records that are "due"
+    const wrongRecords = records.filter(r => !r.isCorrect);
+    const dueRecords = wrongRecords.filter(record => {
+      const plan = planByRecordId.get(record.id);
+      if (plan) {
+        return plan.phase !== 'mastered' && plan.nextReviewAt <= now;
+      }
+      // No plan exists: due if never reviewed
+      return record.reviewedCount === 0;
+    });
+
+    // Enrich with masteryLevel and isStubborn, then sort
+    const enriched = dueRecords.map(record => {
+      const plan = planByRecordId.get(record.id);
+      const masteryLevel = deriveMasteryLevel(record, plan);
+
+      // isStubborn: reviewedCount >= 3 AND last re-practice was still wrong
+      const isStubborn = record.reviewedCount >= 3 && !record.isCorrect;
+
+      return { ...record, masteryLevel, isStubborn };
+    });
+
+    // Sort: overdue days descending, then reviewedCount ascending
+    enriched.sort((a, b) => {
+      const aPlan = planByRecordId.get(a.id);
+      const bPlan = planByRecordId.get(b.id);
+      const aOverdue = aPlan ? now - aPlan.nextReviewAt : now - a.answeredAt;
+      const bOverdue = bPlan ? now - bPlan.nextReviewAt : now - b.answeredAt;
+      if (bOverdue !== aOverdue) return bOverdue - aOverdue;
+      return a.reviewedCount - b.reviewedCount;
+    });
+
+    return enriched;
   },
 
   getPlansBySubject: (subject) => {
