@@ -101,6 +101,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
     new Set(userAnswer ? userAnswer.split(',').map(s => s.trim()) : [])
   );
   const [showNote, setShowNote] = useState(false);
+  const [showAnswer, setShowAnswer] = useState(false);
   const navigate = useNavigate();
   const { notes, loadNote } = useQuestionNoteStore();
   const hasNote = notes.has(question.id);
@@ -371,6 +372,42 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
             </div>
           )}
         </>
+      )}
+
+      {/* 查看解析按钮（测试阶段灵活查看） */}
+      {!isAnswered && (
+        <button
+          onClick={() => setShowAnswer(!showAnswer)}
+          className="w-full flex items-center justify-center gap-2 py-2 mt-3 rounded-md text-caption transition-all"
+          style={{
+            backgroundColor: showAnswer ? 'var(--card-tint-lavender)' : 'var(--color-hairline-soft)',
+            color: showAnswer ? 'var(--color-primary)' : 'var(--color-steel)',
+          }}
+        >
+          <BookOpen size={13} />
+          {showAnswer ? '收起解析' : '查看解析'}
+        </button>
+      )}
+
+      {showAnswer && !isAnswered && (
+        <div className="mt-3 space-y-2">
+          {question.answer && (
+            <div className="p-3 rounded-md" style={{ backgroundColor: 'var(--card-tint-mint)', border: '1px solid var(--card-tint-mint)' }}>
+              <p className="text-caption-bold mb-1" style={{ color: 'var(--color-success)' }}>正确答案</p>
+              <p className="text-body-sm" style={{ color: 'var(--color-ink)' }}>{question.answer}</p>
+            </div>
+          )}
+          {question.explanation && (
+            <div className="p-3 rounded-md" style={{ backgroundColor: 'var(--card-tint-sky)', border: '1px solid var(--card-tint-sky)' }}>
+              <p className="text-caption-bold mb-1" style={{ color: 'var(--color-link-blue)' }}>解析</p>
+              <div
+                className="text-body-sm leading-relaxed"
+                style={{ color: 'var(--color-ink)' }}
+                dangerouslySetInnerHTML={{ __html: renderMathHtml(question.explanation) }}
+              />
+            </div>
+          )}
+        </div>
       )}
 
       {/* PDF 教材溯源链接 */}

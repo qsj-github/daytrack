@@ -2,7 +2,7 @@
   {
     "id": "exam-2022年计算机统考真题及解析-001",
     "type": "choice",
-    "question": "下列程序段的时间复杂度是()\n\nint sum=0;\n\nfor (int i=1: i<n: i*2)\n\n    for (in* i-0; j<i; j++)\n\n        sum++",
+    "question": "下列程序段的时间复杂度是()\n\nint sum=0;\n\nfor (int i=1; i<n; i*=2)\n\n    for (int j=0; j<i; j++)\n\n        sum++",
     "options": [
       "A. 0(logn)",
       "B. 0(n)",
