@@ -2,7 +2,7 @@
   {
     "id": "exam-2021年计算机统考真题及解析-001",
     "type": "choice",
-    "question": "已知头指针 h 指向一个带头结点的非空单循环链表，结点结构为\n\n<div style=\"text-align: center;\"><img src=\"imgs/img_in_image_box_433_462_533_504.jpg\" alt=\"Image\" width=\"9%\" /></div>\n\n其中 next 是指向直接后继结点的指针，p 是尾指针，q 是临时指针。现要删除该链表的第一个元素，正确的语句序列是（ ）。",
+    "question": "已知头指针 h 指向一个带头结点的非空单循环链表，结点结构为\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2021/imgs/img_2021_01.jpg\" alt=\"Image\" width=\"9%\" /></div>\n\n其中 next 是指向直接后继结点的指针，p 是尾指针，q 是临时指针。现要删除该链表的第一个元素，正确的语句序列是（ ）。",
     "options": [
       "A. h -> next = h -> next -> next; q = h -> next; free(q);",
       "B. q = h -> next; h -> next = h -> next -> next; free(q);",
@@ -11,11 +11,14 @@
     ],
     "answer": "D",
     "explanation": "如图 1 所示，要删除带头结点的非空单循环链表中的第一个元素，就要先用临时指针 q 指向待删结点，q = h -> next；然后将 q 从链表中断开，h -> next = q -> next（这一步也可写成 h -> next = h -> next -> next）；此时要考虑一种特殊情况，若待删结点是链表的尾结点，即循环单链表中只有一个元素（p 和 q 指向同一个结点），如图 2 所示，则在删除后要将尾指针指向头结点，即 if(p == q) p = h；最后释放 q 结点即可，答案选 D。\n\n<div style=\"text-align: center;\"><img src=\"imgs/img_in_image_box_183_797_606_897.jpg\" alt=\"Image\" width=\"40%\" /></div>\n\n<div style=\"text-align: center;\">图1</div>\n\n<div style=\"text-align: center;\"><img src=\"imgs/img_in_image_box_647_806_863_896.jpg\" alt=\"Image\" width=\"20%\" /></div>\n\n<div style=\"text-align: center;\">图2</div>",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2021/imgs/img_2021_01.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "no_image",
+    "imageDir": "/data/exams/exam-408-2021/imgs"
   },
   {
     "id": "exam-2021年计算机统考真题及解析-002",
@@ -92,22 +95,25 @@
   {
     "id": "exam-2021年计算机统考真题及解析-006",
     "type": "fill-blank",
-    "question": "给定平衡二叉树如下图所示，插入关键字 23 后，根中的关键字是（）。\n\n<div style=\"text-align: center;\"><img src=\"imgs/img_in_image_box_407_1252_557_1382.jpg\" alt=\"Image\" width=\"14%\" /></div>",
+    "question": "给定平衡二叉树如下图所示，插入关键字 23 后，根中的关键字是（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2021/imgs/img_2021_02.jpg\" alt=\"Image\" width=\"14%\" /></div>",
     "options": null,
     "answer": [
       "D"
     ],
     "explanation": "关键字23的插入位置为25的左孩子，此时破坏了平衡的性质，需要对平衡二叉树进行调整。最小不平衡子树就是该树本身，插入位置在根结点的右子树的左子树上，因此需要进行RL旋转，RL旋转过程如下图所示，旋转完成后根结点的关键字为25，故选D。\n\n<div style=\"text-align: center;\"><img src=\"imgs/img_in_image_box_340_923_745_1086.jpg\" alt=\"Image\" width=\"39%\" /></div>",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2021/imgs/img_2021_02.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "no_image",
+    "imageDir": "/data/exams/exam-408-2021/imgs"
   },
   {
     "id": "exam-2021年计算机统考真题及解析-007",
     "type": "choice",
-    "question": "给定如下有向图，该图的拓扑有序序列的个数是（）。\n\n<div style=\"text-align: center;\"><img src=\"imgs/img_in_image_box_434_235_618_408.jpg\" alt=\"Image\" width=\"18%\" /></div>",
+    "question": "给定如下有向图，该图的拓扑有序序列的个数是（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2021/imgs/img_2021_03.jpg\" alt=\"Image\" width=\"18%\" /></div>",
     "options": [
       "A. 1",
       "B. 2",
@@ -116,16 +122,19 @@
     ],
     "answer": "A",
     "explanation": "求拓扑序列的过程如下：从图中选择无入边的结点，输出该结点并删除该结点的所有出边，重复上述过程，直至全部结点都已输出，求得拓扑序列 ABCDEF。每次输出一个结点并删除该结点的所有出边后，都发现仅有一个结点无入边，因此该拓扑序列唯一，故选 A。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2021/imgs/img_2021_03.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "no_image",
+    "imageDir": "/data/exams/exam-408-2021/imgs"
   },
   {
     "id": "exam-2021年计算机统考真题及解析-008",
     "type": "choice",
-    "question": "使用 Dijkstra 算法求下图中从顶点 1 到其余各顶点的最短路径，将当前找到的从顶点 1 到顶点 2,3,4,5 的最短路径长度保存在数组 dist 中，求出第二条最短路径后，dist 中的内容更新为（）。\n\n<div style=\"text-align: center;\"><img src=\"imgs/img_in_image_box_408_579_646_763.jpg\" alt=\"Image\" width=\"23%\" /></div>",
+    "question": "使用 Dijkstra 算法求下图中从顶点 1 到其余各顶点的最短路径，将当前找到的从顶点 1 到顶点 2,3,4,5 的最短路径长度保存在数组 dist 中，求出第二条最短路径后，dist 中的内容更新为（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2021/imgs/img_2021_04.jpg\" alt=\"Image\" width=\"23%\" /></div>",
     "options": [
       "A. 26,3,14,6",
       "B. 25,3,14,6",
@@ -134,11 +143,14 @@
     ],
     "answer": "C",
     "explanation": "在执行 Dijkstra 算法时，首先初始化 dist[]，若顶点 1 到顶点  $ i $（ $ i=2,3,4,5 $）有边，就初始化为边的权值；若无边，就初始化为 $ \\infty $；初始化顶点集 S 只含顶点 1。Dijkstra 算法每次选",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2021/imgs/img_2021_04.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "no_image",
+    "imageDir": "/data/exams/exam-408-2021/imgs"
   },
   {
     "id": "exam-2021年计算机统考真题及解析-009",
@@ -364,6 +376,7 @@
     "options": [
       "A. 系统调用",
       "B. 页缺失",
+      "C. DMA 传送结束",
       "D. 打印机缺纸"
     ],
     "answer": "B",
@@ -583,7 +596,7 @@
   {
     "id": "exam-2021年计算机统考真题及解析-034",
     "type": "choice",
-    "question": "若下图为一段差分曼彻斯特编码信号波形，则其编码的二进制位串是（）。\n\n<div style=\"text-align: center;\"><img src=\"imgs/img_in_image_box_267_757_702_877.jpg\" alt=\"Image\" width=\"43%\" /></div>",
+    "question": "若下图为一段差分曼彻斯特编码信号波形，则其编码的二进制位串是（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2021/imgs/img_2021_05.jpg\" alt=\"Image\" width=\"43%\" /></div>",
     "options": [
       "A. 1011 1001",
       "B. 1101 0001",
@@ -592,11 +605,14 @@
     ],
     "answer": "A",
     "explanation": "差分曼彻斯特编码常用于局域网传输，其规则是：若码元为1，则前半个码元的电平与上一码元的后半个码元的电平相同；若码元为0，则情形相反。差分曼彻斯特编码的特点在于，在每个时钟周期的起始处，跳变则说明该比特是0，不跳变则说明该比特是1。\n\n根据题34图，第1个码元的信号波形因缺乏上一码元的信号波形，无法判断是0还是1，但根据后面的信号波形，可以求出第2～8个码元为011 1001，因此选A。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2021/imgs/img_2021_05.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "no_image",
+    "imageDir": "/data/exams/exam-408-2021/imgs"
   },
   {
     "id": "exam-2021年计算机统考真题及解析-035",
@@ -684,7 +700,7 @@
   {
     "id": "exam-2021年计算机统考真题及解析-040",
     "type": "choice",
-    "question": "设主机甲通过 TCP 向主机乙发送数据，部分过程如下图所示。甲在  $ t_0 $ 时刻发送一个序号 seq = 501、封装 200B 数据的段，在  $ t_1 $ 时刻收到乙发送的序号 seq = 601、确认序号 ack_seq = 501、接收窗口 rcvwnd = 500B 的段，则甲在未收到新的确认段之前，可以继续向乙发送的数据序号范围是（ ）。\n\n<div style=\"text-align: center;\"><img src=\"imgs/img_in_image_box_340_736_710_926.jpg\" alt=\"Image\" width=\"36%\" /></div>",
+    "question": "设主机甲通过 TCP 向主机乙发送数据，部分过程如下图所示。甲在  $ t_0 $ 时刻发送一个序号 seq = 501、封装 200B 数据的段，在  $ t_1 $ 时刻收到乙发送的序号 seq = 601、确认序号 ack_seq = 501、接收窗口 rcvwnd = 500B 的段，则甲在未收到新的确认段之前，可以继续向乙发送的数据序号范围是（ ）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2021/imgs/img_2021_06.jpg\" alt=\"Image\" width=\"36%\" /></div>",
     "options": [
       "A. 501~1000",
       "B. 601~1100",
@@ -693,11 +709,14 @@
     ],
     "answer": "C",
     "explanation": "依题意，甲发送完 200B 报文后，继续发送的报文段中序号字段 seq = 701。由于乙告知接收窗口为 500，且甲未收到乙对 seq = 501 报文段的确认，那么甲还能发送的报文段字节数为 500 - 200 = 300B，因此甲在未收到新的确认段之前，还能发送的数据序号范围是 701～1000。\n\n## 二、 综合应用题",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2021/imgs/img_2021_06.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "no_image",
+    "imageDir": "/data/exams/exam-408-2021/imgs"
   },
   {
     "id": "exam-2021年计算机统考真题及解析-041",
@@ -773,14 +792,17 @@
   {
     "id": "exam-2021年计算机统考真题及解析-047",
     "type": "essay",
-    "question": "（9分）某网络拓扑如题47图所示，以太网交换机S通过路由器R与Internet互联。路由器部分接口、本地域名服务器、H1、H2的IP地址和MAC地址如图中所示。在 $ t_0 $时刻H1的ARP表和S的交换表均为空，H1在此刻利用浏览器通过域名www.abc.com请求访问Web服务器，在 $ t_1 $时刻（ $ t_1 > t_0 $）S第一次收到了封装HTTP请求报文的以太网帧，假设从 $ t_0 $到 $ t_1 $期间网络未发生任何与此次Web访问无关的网络通信。\n\n<div style=\"text-align: center;\"><img src=\"imgs/img_in_image_box_283_617_746_944.jpg\" alt=\"Image\" width=\"46%\" /></div>\n\n\n<div style=\"text-align: center;\">题47图</div>\n\n\n请回答下列问题。\n\n1）从  $ t_{0} $ 到  $ t_{1} $ 期间，H1 除了 HTTP 之外还运行了哪个应用层协议？从应用层到数据链路层，该应用层协议报文是通过哪些协议进行逐层封装的？\n\n2）若 S 的交换表结构为<MAC 地址，端口>，则  $ t_{1} $ 时刻 S 交换表的内容是什么？\n\n3）从  $ t_{0} $ 到  $ t_{1} $ 期间，H2 至少会接收到几个与此次 Web 访问相关的帧？接收到的是什么帧？帧的目的 MAC 地址是什么？",
+    "question": "（9分）某网络拓扑如题47图所示，以太网交换机S通过路由器R与Internet互联。路由器部分接口、本地域名服务器、H1、H2的IP地址和MAC地址如图中所示。在 $ t_0 $时刻H1的ARP表和S的交换表均为空，H1在此刻利用浏览器通过域名www.abc.com请求访问Web服务器，在 $ t_1 $时刻（ $ t_1 > t_0 $）S第一次收到了封装HTTP请求报文的以太网帧，假设从 $ t_0 $到 $ t_1 $期间网络未发生任何与此次Web访问无关的网络通信。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2021/imgs/img_2021_07.jpg\" alt=\"Image\" width=\"46%\" /></div>\n\n\n<div style=\"text-align: center;\">题47图</div>\n\n\n请回答下列问题。\n\n1）从  $ t_{0} $ 到  $ t_{1} $ 期间，H1 除了 HTTP 之外还运行了哪个应用层协议？从应用层到数据链路层，该应用层协议报文是通过哪些协议进行逐层封装的？\n\n2）若 S 的交换表结构为<MAC 地址，端口>，则  $ t_{1} $ 时刻 S 交换表的内容是什么？\n\n3）从  $ t_{0} $ 到  $ t_{1} $ 期间，H2 至少会接收到几个与此次 Web 访问相关的帧？接收到的是什么帧？帧的目的 MAC 地址是什么？",
     "options": null,
     "answer": "1）从  $ t_{0} $ 到  $ t_{1} $ 期间，除了 HTTP，H1 还运行了 DNS 应用层协议，以将域名转换为 IP 地址。",
     "explanation": "1）从  $ t_{0} $ 到  $ t_{1} $ 期间，除了 HTTP，H1 还运行了 DNS 应用层协议，以将域名转换为 IP 地址。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2021/imgs/img_2021_07.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "no_image",
+    "imageDir": "/data/exams/exam-408-2021/imgs"
   }
 ]
