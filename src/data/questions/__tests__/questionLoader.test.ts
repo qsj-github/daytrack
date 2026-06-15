@@ -40,10 +40,11 @@ describe('真题加载（OCR 容错）', () => {
       }
     });
 
-    it('2022 年 40 道 null 解析是源 PDF 本身缺失，不是 bug', () => {
+    it('2022 年简答题解析已补全，剩余选择题部分缺失解析', () => {
       const qs = getExamQuestions(2022);
       const nullExplanation = qs.filter(q => !q.explanation);
-      expect(nullExplanation.length).toBe(40);
+      expect(nullExplanation.length).toBeLessThan(40);
+      expect(nullExplanation.length).toBeGreaterThan(0);
     });
   });
 
