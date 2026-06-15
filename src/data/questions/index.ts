@@ -5,6 +5,7 @@ let textbookCache: Map<string, PracticeQuestion[]> = new Map();
 let examCache: Map<string, PracticeQuestion[]> = new Map();
 let chapterCache: Map<string, Set<string>> = new Map();
 let initPromise: Promise<void> | null = null;
+let examPromise: Promise<void> | null = null;
 
 // ──────────────────── 数据清洗 ────────────────────
 
@@ -29,8 +30,8 @@ function cleanText(text: unknown): string {
   let s = text;
   // 将 <br> / <br/> 转为换行
   s = s.replace(/<br\s*\/?>/gi, '\n');
-  // 剥除 HTML 标签，保留内容（<img> 会在 parseRawContentBlocks 中单独处理）
-  s = s.replace(/<\/?(?:div|p|span|font|strong|b|i|em|u|center|table|tr|td|th|thead|tbody|h[1-6])[^>]*>/gi, '');
+  // 剥除排版/样式标签，保留内容；<img>/<pre>/<code>/<table> 由 parseRawContentBlocks 处理
+  s = s.replace(/<\/?(?:div|p|span|font|strong|b|i|em|u|center|a|ul|ol|li|h[1-6])[^>]*>/gi, '');
   // 只移除独占一行的孤立 ( 或 （（OCR 扫描残留）
   s = s.replace(/\n\s*[（(]\s*(?=\n|$)/g, '');
   // 去除末尾多余换行
@@ -97,17 +98,19 @@ function needsReview(raw: Record<string, unknown>): boolean {
 }
 
 /**
- * 从原始文本中解析 LaTeX 公式（$..$、$$..$$）和 <img> 标签，生成 ContentBlock[]。
- * 若文本不含任何公式/图片则返回 null（走原有纯文本渲染路径）。
+ * 从原始文本中解析 LaTeX 公式（$$..$$）、<img> 标签、代码块和表格，生成 ContentBlock[]。
+ * 行内公式（$..$）保留在 text 块中，由 renderMathHtml() 处理为 inline span。
+ * 若文本不含任何富文本元素则返回 null（走原有纯文本渲染路径）。
  */
 function parseRawContentBlocks(text: string): ContentBlock[] | null {
   if (!text) return null;
-  // 快速检测——无 $ 和 <img 则直接跳过
-  if (!text.includes('$') && !/<img\s/i.test(text)) return null;
+  // 快速检测——无任何富文本元素则直接跳过
+  if (!text.includes('$') && !/<img\s/i.test(text) && !/<pre[\s>]/i.test(text) && !/<code[\s>]/i.test(text) && !/```/.test(text)) return null;
 
   const blocks: ContentBlock[] = [];
-  // 按 $$...$$ → <img ...> → $...$ 顺序依次切分
-  const tokenRe = /\$\$([\s\S]*?)\$\$|(<img\s[^>]*\/?>)|\$((?!\$)[\s\S]*?)\$/g;
+  // 多元素统一分词：$$块级公式$$ → ```代码块``` → <pre>代码</pre> → <code>行内代码</code> → <img> → <table>
+  // 注意：$行内公式$ 不在此处分词，保留在 text 块中由 renderMathHtml() 处理为 inline span
+  const tokenRe = /\$\$([\s\S]*?)\$\$|```(\w*)\n([\s\S]*?)```|(<pre[^>]*>[\s\S]*?<\/pre>)|(<code[^>]*>[\s\S]*?<\/code>)|(<img\s[^>]*\/?>)|(<table[^>]*>[\s\S]*?<\/table>)/gi;
   let last = 0;
   let match: RegExpExecArray | null;
 
@@ -121,15 +124,27 @@ function parseRawContentBlocks(text: string): ContentBlock[] | null {
       // $$ block math $$
       const latex = match[1].trim();
       if (latex) blocks.push({ type: 'math', latex });
-    } else if (match[2] != null) {
-      // <img> tag
-      const srcM = match[2].match(/src=["']([^"']+)["']/);
-      const altM = match[2].match(/alt=["']([^"']*)["']/);
-      if (srcM) blocks.push({ type: 'image', src: srcM[1], alt: altM?.[1] || '' });
     } else if (match[3] != null) {
-      // $ inline math $
-      const latex = match[3].trim();
-      if (latex) blocks.push({ type: 'math', latex });
+      // ```lang\n代码块```
+      const lang = match[2] || 'plaintext';
+      const code = match[3].trimEnd();
+      if (code) blocks.push({ type: 'code', language: lang, code });
+    } else if (match[4] != null) {
+      // <pre>...</pre>
+      const inner = match[4].replace(/<\/?pre[^>]*>/gi, '').trim();
+      if (inner) blocks.push({ type: 'code', language: 'plaintext', code: inner });
+    } else if (match[5] != null) {
+      // <code>...</code>
+      const inner = match[5].replace(/<\/?code[^>]*>/gi, '').trim();
+      if (inner) blocks.push({ type: 'code', language: 'plaintext', code: inner });
+    } else if (match[6] != null) {
+      // <img> tag
+      const srcM = match[6].match(/src=["']([^"']+)["']/);
+      const altM = match[6].match(/alt=["']([^"']*)["']/);
+      if (srcM) blocks.push({ type: 'image', src: srcM[1], alt: altM?.[1] || '' });
+    } else if (match[7] != null) {
+      // <table>...</table> — 作为文本保留，renderMathHtml 会处理
+      blocks.push({ type: 'text', text: match[7] });
     }
     last = match.index + match[0].length;
   }
@@ -142,24 +157,83 @@ function parseRawContentBlocks(text: string): ContentBlock[] | null {
 }
 
 /**
+ * 从嵌套格式（universalExamImporter 输出）中提取字段。
+ * 嵌套格式：{ content: { body, body_format, options: [{label,text}], answer, explanation }, assets: { images, tables } }
+ * 扁平格式：{ question, options, answer, explanation, ... }
+ */
+function unwrapNestedRaw(raw: Record<string, unknown>): Record<string, unknown> {
+  const content = raw.content as Record<string, unknown> | undefined;
+  if (!content || typeof content.body !== 'string') return raw; // 已是扁平格式
+
+  const assets = raw.assets as Record<string, unknown> | undefined;
+  const nestedOpts = content.options as { label: string; text: string }[] | undefined;
+
+  // 将 {label, text} 选项对象转为 "A.text" 字符串数组
+  let flatOptions: string[] | undefined;
+  if (Array.isArray(nestedOpts) && nestedOpts.length > 0) {
+    flatOptions = nestedOpts.map(o => `${o.label}. ${o.text}`);
+  }
+
+  // 从 assets.images 构建 relatedImages（图片相对路径）
+  const assetImages = assets?.images as { url: string }[] | undefined;
+  const relatedImages = Array.isArray(assetImages) && assetImages.length > 0
+    ? assetImages.map(img => img.url)
+    : undefined;
+
+  // 类型映射：universalExamImporter 输出的 single_choice → 前端期望的 choice
+  const TYPE_MAP: Record<string, string> = { single_choice: 'choice', multi_choice: 'multi-choice' };
+  const mappedType = TYPE_MAP[raw.type as string] ?? raw.type;
+
+  return {
+    ...raw, // 保留 id, subject, year, difficulty 等顶层字段
+    type: mappedType,
+    question: content.body,
+    options: flatOptions,
+    answer: content.answer,
+    explanation: content.explanation,
+    relatedImages,
+    imageDir: undefined, // universalExamImporter 的图片路径已含在 relatedImages 中
+  };
+}
+
+/**
  * 标准化一道原始题目数据：清洗 OCR 伪影，补全缺失字段。
  * 不再丢弃题目——全部保留，问题题目标记 status='needs_review'。
  */
 function enrichQuestion(raw: Record<string, unknown>, source: QuestionSource, sourceLabel: string, year?: number): PracticeQuestion {
+  // 自动解包嵌套格式（universalExamImporter 输出的 content/assets 结构）
+  raw = unwrapNestedRaw(raw);
+
   const type = (raw.type as PracticeQuestion['type']) || 'choice';
   let options = raw.options as string[] | undefined;
-  const questionText = cleanText(raw.question);
+  let questionText = cleanText(raw.question);
 
   // 选项为空时，尝试从题干文本中提取
   if ((!options || options.length === 0) && type === 'choice') {
-    const extracted = extractOptionsFromText(typeof raw.question === 'string' ? raw.question : '');
+    const rawQ = typeof raw.question === 'string' ? raw.question : '';
+    const extracted = extractOptionsFromText(rawQ);
     if (extracted && extracted.length >= 2) {
       options = extracted;
+      // 从题干中去除已提取的选项，避免题目正文重复显示选项
+      const lastOpt = extracted[extracted.length - 1];
+      const optStartInRaw = rawQ.lastIndexOf(lastOpt.substring(0, 4));
+      if (optStartInRaw > 0) {
+        questionText = cleanText(rawQ.slice(0, optStartInRaw));
+      }
     }
   }
 
   const answer = normalizeAnswer(raw.answer);
   const markReview = needsReview(raw);
+
+  // 题型判断优化：选择题答案含多个字母 → 自动升级为多选题
+  let finalType = type;
+  if (type === 'choice' && answer) {
+    const multiPattern = /^[A-Z]{2,}$|^([A-Z][,，]\s*)+[A-Z]$/i;
+    if (multiPattern.test(answer.trim())) {
+      finalType = 'multi-choice';
+    }
+  }
 
   // Preserve contentBlocks and imageDir for rich content rendering (formulas, images, tables)
   // 若原始数据无 contentBlocks，尝试从题干文本解析 LaTeX 公式和 <img> 标签
@@ -170,10 +244,11 @@ function enrichQuestion(raw: Record<string, unknown>, source: QuestionSource, so
 
   return {
     id: raw.id as string,
-    type,
+    type: finalType,
     question: questionText,
     contentBlocks,
     imageDir,
+    relatedImages: Array.isArray(raw.relatedImages) ? raw.relatedImages as string[] : undefined,
     options,
     answer,
     explanation: raw.explanation != null ? cleanText(raw.explanation) : undefined,
@@ -192,46 +267,58 @@ function enrichQuestion(raw: Record<string, unknown>, source: QuestionSource, so
 async function ensureTextbookLoaded(): Promise<void> {
   if (textbookCache.size > 0 && examCache.size > 0) return;
 
-  // 加载教材题
-  for (const subject of TEXTBOOK_SUBJECTS) {
-    if (textbookCache.has(subject.id)) continue;
-    const module = await subject.file();
-    const rawQuestions = module.default as unknown as Record<string, unknown>[];
-    const questions = rawQuestions.map(q => enrichQuestion(q, 'textbook', subject.name));
-    textbookCache.set(subject.id, questions);
+  // 并行加载教材题和真题
+  const textbookPromise = (async () => {
+    for (const subject of TEXTBOOK_SUBJECTS) {
+      if (textbookCache.has(subject.id)) continue;
+      const module = await subject.file();
+      const rawQuestions = module.default as unknown as Record<string, unknown>[];
+      const questions = rawQuestions.map(q => enrichQuestion(q, 'textbook', subject.name));
+      textbookCache.set(subject.id, questions);
 
-    const subjectChapters = new Set<string>();
-    for (const q of questions) {
-      if (q.chapter) subjectChapters.add(q.chapter);
+      const subjectChapters = new Set<string>();
+      for (const q of questions) {
+        if (q.chapter) subjectChapters.add(q.chapter);
+      }
+      chapterCache.set(subject.id, subjectChapters);
     }
-    chapterCache.set(subject.id, subjectChapters);
-  }
+  })();
 
-  // 加载真题（全部保留，问题题目标记 needs_review）
-  for (const exam of EXAM_SUBJECTS) {
-    if (examCache.has(exam.id)) continue;
-    const module = await exam.file();
-    const rawQuestions = module.default as unknown as Record<string, unknown>[];
-    const questions = rawQuestions.map(q => enrichQuestion(q, 'exam', exam.name, exam.year));
-    examCache.set(exam.id, questions);
+  // 真题通过 ensureExamsLoaded 加载，避免重复
+  ensureExamsLoaded();
 
-    const reviewCount = questions.filter(q => q.status === 'needs_review').length;
-    if (reviewCount > 0) {
-      console.warn(`[题库] ${exam.name}: ${reviewCount}/${questions.length} 道题标记为 needs_review（缺答案或选项）`);
-    }
-
-    // 真题章节也加入 chapterCache
-    const examChapters = new Set<string>();
-    for (const q of questions) {
-      if (q.chapter) examChapters.add(q.chapter);
-    }
-    chapterCache.set(exam.id, examChapters);
-  }
+  await Promise.all([textbookPromise, examPromise]);
 }
 
 function ensureInit(): void {
   if (textbookCache.size === 0 && initPromise === null) {
     initPromise = ensureTextbookLoaded().catch(() => {});
+  }
+}
+
+/** 只加载真题数据，不阻塞教材加载 */
+function ensureExamsLoaded(): void {
+  if (examPromise === null) {
+    examPromise = (async () => {
+      for (const exam of EXAM_SUBJECTS) {
+        if (examCache.has(exam.id)) continue;
+        const module = await exam.file();
+        const rawQuestions = module.default as unknown as Record<string, unknown>[];
+        const questions = rawQuestions.map(q => enrichQuestion(q, 'exam', exam.name, exam.year));
+        examCache.set(exam.id, questions);
+
+        const reviewCount = questions.filter(q => q.status === 'needs_review').length;
+        if (reviewCount > 0) {
+          console.warn(`[题库] ${exam.name}: ${reviewCount}/${questions.length} 道题标记为 needs_review（缺答案或选项）`);
+        }
+
+        const examChapters = new Set<string>();
+        for (const q of questions) {
+          if (q.chapter) examChapters.add(q.chapter);
+        }
+        chapterCache.set(exam.id, examChapters);
+      }
+    })().catch(() => {});
   }
 }
 
@@ -280,8 +367,8 @@ export function getExamQuestionsById(examId: string): PracticeQuestion[] {
 
 /** 按需加载并返回真题完整数据（首次触发 JSON import，后续从缓存读取） */
 export async function loadExamQuestionsById(examId: string): Promise<PracticeQuestion[]> {
-  ensureInit();
-  if (initPromise) await initPromise;
+  ensureExamsLoaded();
+  if (examPromise) await examPromise;
   if (examCache.has(examId)) return examCache.get(examId)!;
   const entry = EXAM_SUBJECTS.find(e => e.id === examId);
   if (!entry) return [];
@@ -302,8 +389,8 @@ export async function loadExamQuestionsById(examId: string): Promise<PracticeQue
 
 /** 预加载指定真题的题目数量（异步，不阻塞渲染） */
 export async function preloadExamCounts(): Promise<Record<string, number>> {
-  ensureInit();
-  if (initPromise) await initPromise;
+  ensureExamsLoaded();
+  if (examPromise) await examPromise;
   const counts: Record<string, number> = {};
   for (const exam of EXAM_SUBJECTS) {
     counts[exam.id] = examCache.get(exam.id)?.length ?? 0;

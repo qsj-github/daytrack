@@ -22,11 +22,12 @@ describe('真题加载（OCR 容错）', () => {
       expect(q!.status).toBe('needs_review');
     });
 
-    it('2022-026（选项嵌入题干，仅 A 选项可见）应标记 needs_review', () => {
+    it('2022-026（选项已修复）应有4个选项', () => {
       const q = getQuestionById(ID_2022(26));
       expect(q).toBeDefined();
       expect(q!.answer).toBe('B');
-      expect(q!.status).toBe('needs_review');
+      expect(q!.options).toBeDefined();
+      expect(q!.options!.length).toBe(4);
     });
 
     it('2022-045/046/047（论述题）应正常加载，允许空答案', () => {

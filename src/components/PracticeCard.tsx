@@ -1,94 +1,13 @@
 import { useState, useEffect } from 'react';
-import { CheckCircle, XCircle, Sparkles, BookOpen, ExternalLink } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { CheckCircle, XCircle, Sparkles, BookOpen, ExternalLink } from 'lucide-react';
 import 'katex/dist/katex.min.css';
 import { BlockMath } from 'react-katex';
-import katex from 'katex';
 import type { PracticeQuestion, AiExplanation, ContentBlock } from '../types';
 import { useQuestionNoteStore } from '../store/useQuestionNoteStore';
 import { QuestionNoteEditor } from './QuestionNoteEditor';
 import { checkMultiChoice, checkSingleChoice, isMultiChoice } from '@/utils/answerCheck';
-
-/**
- * 将含 $..$ / $$..$$ 的文本渲染为 HTML（行内/块级公式用 KaTeX）。
- * 白名单策略保护安全 HTML 标签，其余一律转义：
- * - <img> 图片标签
- * - <pre>/<code> 代码块
- * - <table>/<thead>/<tbody>/<tr>/<th>/<td> 表格
- * - <br>/<hr>
- */
-function renderMathHtml(text: string): string {
-  if (!text) return '';
-
-  let html = text;
-
-  // ── Step 0: 标准化 img 标签 ──
-  html = html.replace(/<img\s+[^>]*src=["']([^"']+)["'][^>]*\/?>/gi, (_, src) => {
-    return `<img src="${src}" style="max-width:100%;border-radius:8px;margin:8px 0" />`;
-  });
-  html = html.replace(/<br\s*\/?>/gi, '\n');
-
-  // ── Step 1: 用占位符保护白名单标签（pre/code/img/table），防止转义破坏 ──
-  const preserved: string[] = [];
-  const preserve = (tagHtml: string) => {
-    preserved.push(tagHtml);
-    return `%%PRESERVED_${preserved.length - 1}%%`;
-  };
-
-  // 保护 <pre>...</pre> 代码块
-  html = html.replace(/<pre[^>]*>([\s\S]*?)<\/pre>/gi, (_, inner) =>
-    preserve(`<pre class="p-3 overflow-x-auto text-sm font-mono rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200">${inner}</pre>`)
-  );
-  // 保护 <code>...</code> 行内代码
-  html = html.replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, (_, inner) =>
-    preserve(`<code class="px-1.5 py-0.5 rounded text-sm font-mono bg-gray-100 dark:bg-gray-800 text-pink-600 dark:text-pink-400">${inner}</code>`)
-  );
-  // 保护 <img> 标签
-  html = html.replace(/<img\s+[^>]*\/?>/gi, (match) => preserve(match));
-  // 保护 <table>...</table> 完整表格
-  html = html.replace(/<table[^>]*>([\s\S]*?)<\/table>/gi, (_, inner) =>
-    preserve(`<div class="my-4 overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800"><table class="w-full text-left border-collapse text-sm">${inner}</table></div>`)
-  );
-  // 保护 text-align:center 的 div
-  html = html.replace(/<div[^>]*style=["'][^"']*text-align\s*:\s*center[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi, (_, content) =>
-    preserve(`<div style="text-align:center">${content.trim()}</div>`)
-  );
-
-  // ── Step 2: 剥除其余 HTML 标签 ──
-  html = html.replace(/<\/?(?:div|p|span|font|strong|b|i|em|u|center|a|ul|ol|li|h[1-6])[^>]*>/gi, '');
-
-  // ── Step 3: HTML 转义（占位符保护的内容不受影响）──
-  html = html
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-
-  // ── Step 4: 恢复白名单标签 ──
-  preserved.forEach((tag, i) => {
-    html = html.replace(`%%PRESERVED_${i}%%`, tag);
-  });
-
-  // ── Step 5: KaTeX 公式渲染 ──
-  if (html.includes('$')) {
-    // $$...$$ 块级公式
-    html = html.replace(/\$\$([\s\S]*?)\$\$/g, (_, latex) => {
-      try {
-        return `<div style="text-align:center;margin:8px 0;overflow-x:auto">${katex.renderToString(latex.trim(), { displayMode: true, throwOnError: false, trust: true })}</div>`;
-      } catch { return `$$${latex}$$`; }
-    });
-    // $...$ 行内公式
-    html = html.replace(/\$((?!\$)[\s\S]*?)\$/g, (_, latex) => {
-      try {
-        return katex.renderToString(latex.trim(), { displayMode: false, throwOnError: false, trust: true });
-      } catch { return `$${latex}$`; }
-    });
-  }
-
-  // ── Step 6: 换行 ──
-  html = html.replace(/\n/g, '<br/>');
-  return html;
-}
+import { renderMathHtml } from '@/utils/mathHtml';
 
 interface PracticeCardProps {
   question: PracticeQuestion;

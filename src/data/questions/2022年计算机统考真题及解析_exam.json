@@ -20,7 +20,7 @@
   {
     "id": "exam-2022年计算机统考真题及解析-002",
     "type": "choice",
-    "question": "2, 给定有限符号集 S，in 和 out 均为 S 中所有素的任意排列。对于初始为空的栈 ST，下列叙述中，正确的是()",
+    "question": "2, 给定有限符号集 S，in 和 out 均为 S 中所有所有元素的任意排列。对于初始为空的栈 ST，下列叙述中，正确的是()",
     "options": [
       "A. 若 in 是 ST 的入栈序列，则不能判断 out 是否为其可能的出栈序列",
       "B. 若 out 是 ST 的出栈序列，则不能判断 in 是否为式可能的入栈序列",
@@ -38,8 +38,9 @@
   {
     "id": "exam-2022年计算机统考真题及解析-003",
     "type": "choice",
-    "question": "若结点 p 与 q 在二叉树 T 的中序遍历序列中相邻，且 p 在 q 之前，则下列 p 与 q 的关系中，不可能的是（）\n\nI. q 是 p 的双亲 II. q 是 p 的右孩子\n\nIII. q 是 p 的右兄弟 IV. q 是 p 的双亲的双亲\n\nA 仅 I",
+    "question": "若结点 p 与 q 在二叉树 T 的中序遍历序列中相邻，且 p 在 q 之前，则下列 p 与 q 的关系中，不可能的是（）\n\nI. q 是 p 的双亲 II. q 是 p 的右孩子\n\nIII. q 是 p 的右兄弟 IV. q 是 p 的双亲的双亲",
     "options": [
+      "A. 仅 I",
       "B. 仅 II",
       "C. 仅 I、III",
       "D. 仅 II、IV"
@@ -109,7 +110,7 @@
   {
     "id": "exam-2022年计算机统考真题及解析-007",
     "type": "choice",
-    "question": "下图是一个有 10 个活动的 AOE 网，时间余量最大的活动是（）\n\n<div style=\"text-align: center;\"><img src=\"imgs/img_in_image_box_184_213_937_667.jpg\" alt=\"Image\" width=\"63%\" /></div>",
+    "question": "下图是一个有 10 个活动的 AOE 网，时间余量最大的活动是（）\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2022/imgs/img_q7_1.jpg\" alt=\"Image\" width=\"63%\" /></div>",
     "options": [
       "A. c",
       "B. g",
@@ -118,28 +119,35 @@
     ],
     "answer": "B",
     "explanation": null,
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2022/imgs/img_q7_1.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "no_image",
+    "imageDir": "/data/exams/exam-408-2022/imgs"
   },
   {
     "id": "exam-2022年计算机统考真题及解析-008",
     "type": "choice",
-    "question": "在下图所示的 5 阶 B 树 T 中，删除关键字 260 之后需要进行必要的调整，得到新的 B 树 T1。下列选项中，不可能是 T1 根结点中关键字序列的是（）\n\n<div style=\"text-align: center;\"><img src=\"imgs/img_in_image_box_181_847_980_1163.jpg\" alt=\"Image\" width=\"67%\" /></div>",
+    "question": "在下图所示的 5 阶 B 树 T 中，删除关键字 260 之后需要进行必要的调整，得到新的 B 树 T1。下列选项中，不可能是 T1 根结点中关键字序列的是（）\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2022/imgs/img_q8_2.jpg\" alt=\"Image\" width=\"67%\" /></div>",
     "options": [
       "A. 60, 90, 280",
       "B. 60, 90, 350",
-      "C. 60, 85, 110, 350"
+      "C. 60, 85, 110, 350",
+      "D. 60, 90, 110, 350"
     ],
     "answer": "D",
     "explanation": null,
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2022/imgs/img_q8_2.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "no_image",
+    "imageDir": "/data/exams/exam-408-2022/imgs"
   },
   {
     "id": "exam-2022年计算机统考真题及解析-009",
@@ -252,19 +260,23 @@
   {
     "id": "exam-2022年计算机统考真题及解析-015",
     "type": "choice",
-    "question": "某计算机主存地址为 24 位，采用分页虚拟存储管理方式，虚拟址空间大小为 4GB，页大小为 4KB，按字节编址。某进程的页表部分内容如下表所示。\n\n<div style=\"text-align: center;\"><img src=\"imgs/img_in_image_box_194_934_304_1213.jpg\" alt=\"Image\" width=\"9%\" /></div>\n\n<table border=1 style='margin: auto; word-wrap: break-word;'><tr><td style='text-align: center; word-wrap: break-word;'>实页号（页框号）</td><td style='text-align: center; word-wrap: break-word;'>存在位皮皮灰</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>024H</td><td style='text-align: center; word-wrap: break-word;'>0</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>...</td><td style='text-align: center; word-wrap: break-word;'>...</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>180H</td><td style='text-align: center; word-wrap: break-word;'>1</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>018H</td><td style='text-align: center; word-wrap: break-word;'>1</td></tr></table>\n\n当 CPU 访问虚拟地址 0008 2840H 时，虚-实地址转换的结果是()\n\nA 得到主存地址 02 4840H",
+    "question": "某计算机主存地址为 24 位，采用分页虚拟存储管理方式，虚拟址空间大小为 4GB，页大小为 4KB，按字节编址。某进程的页表部分内容如下表所示。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2022/imgs/img_q15_3.jpg\" alt=\"Image\" width=\"9%\" /></div>\n\n<table border=1 style='margin: auto; word-wrap: break-word;'><tr><td style='text-align: center; word-wrap: break-word;'>实页号（页框号）</td><td style='text-align: center; word-wrap: break-word;'>存在位</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>024H</td><td style='text-align: center; word-wrap: break-word;'>0</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>...</td><td style='text-align: center; word-wrap: break-word;'>...</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>180H</td><td style='text-align: center; word-wrap: break-word;'>1</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>018H</td><td style='text-align: center; word-wrap: break-word;'>1</td></tr></table>\n\n当 CPU 访问虚拟地址 0008 2840H 时，虚-实地址转换的结果是()",
     "options": [
+      "A. 得到主存地址 02 4840H",
       "B. 得到主存地址 18 0840H",
       "C. 得到主存地址 018840H",
       "D. 检测到缺页异常"
     ],
     "answer": "C",
     "explanation": null,
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2022/imgs/img_q15_3.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "no_image",
+    "imageDir": "/data/exams/exam-408-2022/imgs"
   },
   {
     "id": "exam-2022年计算机统考真题及解析-016",
@@ -305,7 +317,7 @@
   {
     "id": "exam-2022年计算机统考真题及解析-018",
     "type": "choice",
-    "question": "下列选项中，属于指令集体系结构（IS",
+    "question": "下列选项中，属于指令集体系结构（ISA）的规定是（）\n\nⅠ. 指令字格式和指令类型\n\nⅡ. CPU时钟周期\n\nⅢ. 通用寄存器个数和位数\n\nⅣ. 加法器的进位方式",
     "options": [
       "A. 仅 I、II",
       "B. 仅 I、III",
@@ -377,8 +389,9 @@
   {
     "id": "exam-2022年计算机统考真题及解析-022",
     "type": "choice",
-    "question": "下列关于并行处理技术的叙述中，不正确的是（）\n\nA 多核处理器属于 MIMD 结构",
+    "question": "下列关于并行处理技术的叙述中，不正确的是（）",
     "options": [
+      "A. 多核处理器属于 MIMD 结构",
       "B. 向量处理器属于 SIMD 结构",
       "C. 硬件多线程技术只可用于多核处理器",
       "D. SMP 中所有处理器共享单一物理选计空间"
@@ -448,8 +461,13 @@
   {
     "id": "exam-2022年计算机统考真题及解析-026",
     "type": "choice",
-    "question": "系统中有三个进程 P0、P1、P2 及三类资源 A、B、C。若某时刻系统分配资源的情况如下表所示，则此时系统中存在的安全序列的个数为()\n\n<table border=1 style='margin: auto; word-wrap: break-word;'><tr><td rowspan=\"2\">进程</td><td colspan=\"3\">已分配资源数</td><td colspan=\"3\">尚需资源数</td><td colspan=\"3\">可用资源数</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>A</td><td style='text-align: center; word-wrap: break-word;'>B</td><td style='text-align: center; word-wrap: break-word;'>C</td><td style='text-align: center; word-wrap: break-word;'>A</td><td style='text-align: center; word-wrap: break-word;'>B</td><td style='text-align: center; word-wrap: break-word;'>C</td><td style='text-align: center; word-wrap: break-word;'>A</td><td style='text-align: center; word-wrap: break-word;'>B</td><td style='text-align: center; word-wrap: break-word;'>C</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>P0</td><td style='text-align: center; word-wrap: break-word;'>2</td><td style='text-align: center; word-wrap: break-word;'>0</td><td style='text-align: center; word-wrap: break-word;'>1</td><td style='text-align: center; word-wrap: break-word;'>0</td><td style='text-align: center; word-wrap: break-word;'>2</td><td style='text-align: center; word-wrap: break-word;'>1</td><td rowspan=\"3\">1</td><td rowspan=\"3\">3</td><td rowspan=\"3\">2</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>P1</td><td style='text-align: center; word-wrap: break-word;'>0</td><td style='text-align: center; word-wrap: break-word;'>2</td><td style='text-align: center; word-wrap: break-word;'>0</td><td style='text-align: center; word-wrap: break-word;'>1</td><td style='text-align: center; word-wrap: break-word;'>2</td><td style='text-align: center; word-wrap: break-word;'>3</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>P2</td><td style='text-align: center; word-wrap: break-word;'>1</td><td style='text-align: center; word-wrap: break-word;'>0</td><td style='text-align: center; word-wrap: break-word;'>1</td><td style='text-align: center; word-wrap: break-word;'>0</td><td style='text-align: center; word-wrap: break-word;'>1</td><td style='text-align: center; word-wrap: break-word;'>3</td></tr></table>\n\nA.1",
-    "options": null,
+    "question": "系统中有三个进程 P0、P1、P2 及三类资源 A、B、C。若某时刻系统分配资源的情况如下表所示，则此时系统中存在的安全序列的个数为()\n\n<table border=1 style='margin: auto; word-wrap: break-word;'><tr><td rowspan=\"2\">进程</td><td colspan=\"3\">已分配资源数</td><td colspan=\"3\">尚需资源数</td><td colspan=\"3\">可用资源数</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>A</td><td style='text-align: center; word-wrap: break-word;'>B</td><td style='text-align: center; word-wrap: break-word;'>C</td><td style='text-align: center; word-wrap: break-word;'>A</td><td style='text-align: center; word-wrap: break-word;'>B</td><td style='text-align: center; word-wrap: break-word;'>C</td><td style='text-align: center; word-wrap: break-word;'>A</td><td style='text-align: center; word-wrap: break-word;'>B</td><td style='text-align: center; word-wrap: break-word;'>C</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>P0</td><td style='text-align: center; word-wrap: break-word;'>2</td><td style='text-align: center; word-wrap: break-word;'>0</td><td style='text-align: center; word-wrap: break-word;'>1</td><td style='text-align: center; word-wrap: break-word;'>0</td><td style='text-align: center; word-wrap: break-word;'>2</td><td style='text-align: center; word-wrap: break-word;'>1</td><td rowspan=\"3\">1</td><td rowspan=\"3\">3</td><td rowspan=\"3\">2</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>P1</td><td style='text-align: center; word-wrap: break-word;'>0</td><td style='text-align: center; word-wrap: break-word;'>2</td><td style='text-align: center; word-wrap: break-word;'>0</td><td style='text-align: center; word-wrap: break-word;'>1</td><td style='text-align: center; word-wrap: break-word;'>2</td><td style='text-align: center; word-wrap: break-word;'>3</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>P2</td><td style='text-align: center; word-wrap: break-word;'>1</td><td style='text-align: center; word-wrap: break-word;'>0</td><td style='text-align: center; word-wrap: break-word;'>1</td><td style='text-align: center; word-wrap: break-word;'>0</td><td style='text-align: center; word-wrap: break-word;'>1</td><td style='text-align: center; word-wrap: break-word;'>3</td></tr></table>",
+    "options": [
+      "A. 1",
+      "B. 2",
+      "C. 3",
+      "D. 4"
+    ],
     "answer": "B",
     "explanation": null,
     "relatedImages": [],
@@ -497,7 +515,7 @@
   {
     "id": "exam-2022年计算机统考真题及解析-029",
     "type": "choice",
-    "question": "某进程访问的页 b 不在内存中，导致产生缺页异常，改缺页异常处理过程中不一定包含的操作是（）",
+    "question": "某进程访问的页 b 不在内存中，导致产生缺页异常，该缺页异常处理过程中不一定包含的操作是（）",
     "options": [
       "A. 淘汰内存中的页",
       "B. 建立页号与页框号的对应关系",
@@ -517,8 +535,10 @@
     "type": "choice",
     "question": "下列选项中，不会影响系统缺页率的是（）",
     "options": [
-      "A. 灭置换算法 B. 工作集的大小",
-      "C. 进程的数量 D. 页缓冲队列的长度"
+      "A. 页置换算法",
+      "B. 工作集的大小",
+      "C. 进程的数量",
+      "D. 页缓冲队列的长度"
     ],
     "answer": "D",
     "explanation": null,
@@ -567,8 +587,9 @@
   {
     "id": "exam-2022年计算机统考真题及解析-033",
     "type": "choice",
-    "question": "在 ISO/OSI 参考模型中，实现两个相邻结点间流量控制功能的是（）\n\nA 物理层",
+    "question": "在 ISO/OSI 参考模型中，实现两个相邻结点间流量控制功能的是（）",
     "options": [
+      "A. 物理层",
       "B. 数据链路层",
       "C. 网络层",
       "D. 传输层"
@@ -620,7 +641,7 @@
   {
     "id": "exam-2022年计算机统考真题及解析-036",
     "type": "choice",
-    "question": "下图所示网络中的主机 H 的子网掩码与默认网关分别是（）\n\n<div style=\"text-align: center;\"><img src=\"imgs/img_in_image_box_179_1036_980_1304.jpg\" alt=\"Image\" width=\"67%\" /></div>",
+    "question": "下图所示网络中的主机 H 的子网掩码与默认网关分别是（）\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2022/imgs/img_q36_3.jpg\" alt=\"Image\" width=\"67%\" /></div>",
     "options": [
       "A. 255.255.255.192, 192.168.1.1",
       "B. 255.255.255.192, 192, 168.1.62",
@@ -629,11 +650,14 @@
     ],
     "answer": "D",
     "explanation": null,
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2022/imgs/img_q36_3.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "no_image",
+    "imageDir": "/data/exams/exam-408-2022/imgs"
   },
   {
     "id": "exam-2022年计算机统考真题及解析-037",
@@ -710,11 +734,13 @@
   {
     "id": "exam-2022年计算机统考真题及解析-041",
     "type": "essay",
-    "question": "(13分) 已知非空二叉树 T 的结点值均为正整数, 采用顺序存储方式保存, 数据结构定义如下: Typedef struet { //MAX SIZE 为已定义常量 int SqBiTNode[MAX SIZE]: //保存二叉树结点值的数组 int ElemNum; //实际占用的数组元素个数\n\nT 中不存在的结点在数组 SqBiTNode 中用 -1 表示。例如，对于下图所示的两棵非空二叉树 T1 和 T2，\n\n<div style=\"text-align: center;\"><img src=\"imgs/img_in_image_box_181_1024_994_1438.jpg\" alt=\"Image\" width=\"68%\" /></div>\n(13分) 已知非空二叉树 T 的结点值均为正整数, 采用顺序存储方式保存, 数据结构定义如下: Typedef struet { //MAX SIZE 为已定义常量 int SqBiTNode[MAX SIZE]: //保存二叉树结点值的数组 int ElemNum; //实际占用的数组元素个数\n\nT 中不存在的结点在数组 SqBiTNode 中用 -1 表示。例如，对于下图所示的两棵非空二叉树 T1 和 T2，\n\n<div style=\"text-align: center;\"><img src=\"imgs/img_in_image_box_181_1024_994_1438.jpg\" alt=\"Image\" width=\"68%\" /></div>",
+    "question": "(13分) 已知非空二叉树 T 的结点值均为正整数, 采用顺序存储方式保存, 数据结构定义如下: Typedef struct { //MAX SIZE 为已定义常量 int SqBiTNode[MAX SIZE]: //保存二叉树结点值的数组 int ElemNum; //实际占用的数组元素个数\n\nT 中不存在的结点在数组 SqBiTNode 中用 -1 表示。例如，对于下图所示的两棵非空二叉树 T1 和 T2，\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2022/imgs/img_q41_4.jpg\" alt=\"Image\" width=\"68%\" /></div>",
     "options": null,
     "answer": "算法的基本设计思想\n\n对于采用顺序存储方式保存的二叉树，根结点保存在 SqBiTNode(0)中；当某结点保存在 SqBiTNode[]中时，若有左孩子，则其值保存在 SqBiTNode[2i+1]中；若有右孩子，则其值保存在 SqBiTNode[2i+2]中；若有双亲结点，则其值保存在 SqBiTNode1(i-1)/21中。\n\n二叉搜索树需要满足的条件是:任一结点值大于其左子树中的全部结点值，小于其右子树中的全部结点值。中序遍历二叉搜索树得到一个升序序列。使用整型变量 val 记录中序遍历过程中已遍历结点的最大值，初值为一个负整数若当前遍历的结点值小于等于 val，则算法返回 false，否则，将 val 的值更新为当前结点的值。\n\n## [解法二]\n\n对于采用顺序存储方式保存的二叉树，根结点保存在 SqBiTNode10] 中: 当某结点保存在 SqBiTNodei] 中时，若有左孩子，则其值保存在 SaBiTNode12i1] 中: 著有右孩子，则其值保存在 SqBiTNode 21+2] 中; 若有双亲结点，则其值保存在 SqBiTNode（i-1）/2] 中。\n\n二叉搜索树需要满足的条件是:任一结点值大于其左子树中的全部结点值，小于其右子树中的全部结点值。设置两个数组 pmax 和 pmin。根据二叉搜索树的定义 SqBiTNode 日]中的值应该大于以 SqBiTNode[2i+1]为根的子树中的最大值(保存在 pmax[2i+1]中)，小于以 SqBiTNode[2i2]为根的子树中的最小值(保存在 pmin(2i+1)中)。初始时，用数组 SqBiTNode 中前 ElemNum 个元素的值对数组 pmax 和 pmin 初始化。\n\n在数组 SqBiTNode 中从后向前扫描，扫描过程中逐一验证结点与子树之间是否满足上述的大小关系。",
     "explanation": "算法的基本设计思想\n\n对于采用顺序存储方式保存的二叉树，根结点保存在 SqBiTNode(0)中；当某结点保存在 SqBiTNode[]中时，若有左孩子，则其值保存在 SqBiTNode[2i+1]中；若有右孩子，则其值保存在 SqBiTNode[2i+2]中；若有双亲结点，则其值保存在 SqBiTNode1(i-1)/21中。\n\n二叉搜索树需要满足的条件是:任一结点值大于其左子树中的全部结点值，小于其右子树中的全部结点值。中序遍历二叉搜索树得到一个升序序列。使用整型变量 val 记录中序遍历过程中已遍历结点的最大值，初值为一个负整数若当前遍历的结点值小于等于 val，则算法返回 false，否则，将 val 的值更新为当前结点的值。\n\n## [解法二]\n\n对于采用顺序存储方式保存的二叉树，根结点保存在 SqBiTNode10] 中: 当某结点保存在 SqBiTNodei] 中时，若有左孩子，则其值保存在 SaBiTNode12i1] 中: 著有右孩子，则其值保存在 SqBiTNode 21+2] 中; 若有双亲结点，则其值保存在 SqBiTNode（i-1）/2] 中。\n\n二叉搜索树需要满足的条件是:任一结点值大于其左子树中的全部结点值，小于其右子树中的全部结点值。设置两个数组 pmax 和 pmin。根据二叉搜索树的定义 SqBiTNode 日]中的值应该大于以 SqBiTNode[2i+1]为根的子树中的最大值(保存在 pmax[2i+1]中)，小于以 SqBiTNode[2i2]为根的子树中的最小值(保存在 pmin(2i+1)中)。初始时，用数组 SqBiTNode 中前 ElemNum 个元素的值对数组 pmax 和 pmin 初始化。\n\n在数组 SqBiTNode 中从后向前扫描，扫描过程中逐一验证结点与子树之间是否满足上述的大小关系。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2022/imgs/img_q41_4.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
     "difficulty": 3,
@@ -724,7 +750,8 @@
         "point": "41. ",
         "score": 13
       }
-    ]
+    ],
+    "imageDir": "/data/exams/exam-408-2022/imgs"
   },
   {
     "id": "exam-2022年计算机统考真题及解析-042",
@@ -742,20 +769,23 @@
   {
     "id": "exam-2022年计算机统考真题及解析-043",
     "type": "essay",
-    "question": "(15 分) 某 CPU 中部分数据通路如题 43 图所示，其中，GPRs 为通用寄存器组: FR 为标志寄存器，用于存放 ALU 产生的标志信息：带箭头虚线表示控制信号，如控制信号 Read、Write 分别表示主存读、主存写，MDRin 表示内部总线上数据写入 MDR，MDRout 表示 MDR 的内容送内部总线。\n\n<div style=\"text-align: center;\"><img src=\"imgs/img_in_image_box_187_855_966_1409.jpg\" alt=\"Image\" width=\"65%\" /></div>",
+    "question": "(15 分) 某 CPU 中部分数据通路如题 43 图所示，其中，GPRs 为通用寄存器组: FR 为标志寄存器，用于存放 ALU 产生的标志信息：带箭头虚线表示控制信号，如控制信号 Read、Write 分别表示主存读、主存写，MDRin 表示内部总线上数据写入 MDR，MDRout 表示 MDR 的内容送内部总线。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2022/imgs/img_q43_5.jpg\" alt=\"Image\" width=\"65%\" /></div>",
     "options": null,
     "answer": "（1）$\\mathrm{SF}=F_{15}$：加运算时，$\\mathrm{OF}=\\overline{A_{15}}\\cdot\\overline{B_{15}}\\cdot F_{15}+A_{15}\\cdot B_{15}\\cdot\\overline{F_{15}}$；\n\n减运算时， $ OF = \\overline{A_{15}} \\cdot B_{15} \\cdot F_{15} + A_{15} \\cdot \\overline{B_{15}} \\cdot \\overline{F_{15}} $\n\n（2）因为单总线结构中每一时刻总线上只有一个数据有效，而ALU有两个输入端和一个输出端，因而需要设置Y和Z两个暂存器，以缓存ALU的一个输入端和输出端数据。\n\n（3）GPRs中最多 $ 2^{4}=16 $个通用寄存器：rs和rd来自指令寄存器IR；rd应连接地址译码器。\n\n（4）取指阶段的控制信号序列为：①P.Cout，MARin ②Read③MDRout，IRin。取指令阶段至少需要7个时钟周期。\n\n（5）图中控制信号由控制部件（CU）产生。指令寄存器IR和标志寄存器FR的输出信号会连到控制部件的输入端。",
     "explanation": "（1）$\\mathrm{SF}=F_{15}$：加运算时，$\\mathrm{OF}=\\overline{A_{15}}\\cdot\\overline{B_{15}}\\cdot F_{15}+A_{15}\\cdot B_{15}\\cdot\\overline{F_{15}}$；\n\n减运算时， $ OF = \\overline{A_{15}} \\cdot B_{15} \\cdot F_{15} + A_{15} \\cdot \\overline{B_{15}} \\cdot \\overline{F_{15}} $\n\n（2）因为单总线结构中每一时刻总线上只有一个数据有效，而ALU有两个输入端和一个输出端，因而需要设置Y和Z两个暂存器，以缓存ALU的一个输入端和输出端数据。\n\n（3）GPRs中最多 $ 2^{4}=16 $个通用寄存器：rs和rd来自指令寄存器IR；rd应连接地址译码器。\n\n（4）取指阶段的控制信号序列为：①P.Cout，MARin ②Read③MDRout，IRin。取指令阶段至少需要7个时钟周期。\n\n（5）图中控制信号由控制部件（CU）产生。指令寄存器IR和标志寄存器FR的输出信号会连到控制部件的输入端。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2022/imgs/img_q43_5.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "no_image",
+    "imageDir": "/data/exams/exam-408-2022/imgs"
   },
   {
     "id": "exam-2022年计算机统考真题及解析-044",
     "type": "essay",
-    "question": "（8分)假设某磁盘驱动器中有4个双面盘片，每个盘面有20000个磁道，每个磁道有500个扇区，每个扇区可记录512字节的数据，盘片转速为7200r/m(转/分).平均寻道时间为5ms。请回答下列问题。\n\n(1) 每个扇区包含数据及其地址信息，地址信息分为 3 个字段。这 3 个子段的名称各是什么？对于该磁盘，各字段至少占多少位？\n\n(2)一个扇区的平均访问时间约为多少?\n\n(3) 若采用周期挪用 DMA 方式进行磁盘与主机之间的数据传送，磁盘控制器中的数据缓冲区大小为 64 位，则在一个扇区读写过程中，DMA 控制器向 CPU 发送了多少次总线请求？若 CPU 检测到 DMA 控制器的总线请求信号时也需要访问主存，则 DMA 控制器是否可以获得总线使用权？为什么？",
+    "question": "（8分)假设某磁盘驱动器中有4个双面盘片，每个盘面有20000个磁道，每个磁道有500个扇区，每个扇区可记录512字节的数据，盘片转速为7200r/m(转/分).平均寻道时间为5ms。请回答下列问题。\n\n(1) 每个扇区包含数据及其地址信息，地址信息分为 3 个字段。这 3 个字段的名称各是什么？对于该磁盘，各字段至少占多少位？\n\n(2)一个扇区的平均访问时间约为多少?\n\n(3) 若采用周期挪用 DMA 方式进行磁盘与主机之间的数据传送，磁盘控制器中的数据缓冲区大小为 64 位，则在一个扇区读写过程中，DMA 控制器向 CPU 发送了多少次总线请求？若 CPU 检测到 DMA 控制器的总线请求信号时也需要访问主存，则 DMA 控制器是否可以获得总线使用权？为什么？",
     "options": null,
     "answer": "（1）3个字段的名称为柱面号（或磁道号）、磁头号（或盘面号）、扇区号：该磁盘的柱面号、磁头号、扇区号字段至少分别占 $ \\left[\\log_{2}20000\\right] $及 $ \\left[1=15\\right] $位、 $ \\left[\\log_{2}4\\times2\\right] $及 $ \\left[1=3\\right] $位、 $ \\left[\\log_{2}500\\right] $及 $ \\left[1=9\\right] $位\n\n（2）该磁盘转一圈的时间为 $ 60 \\times 10^3 / 7200 \\approx 8.33\\text{ms} $，一个扇区的平均访问时间约为 $ 5 + 8.33 / 2 + 8.3 / 500 \\approx 9.18\\text{ms} $。",
     "explanation": "（1）3个字段的名称为柱面号（或磁道号）、磁头号（或盘面号）、扇区号：该磁盘的柱面号、磁头号、扇区号字段至少分别占 $ \\left[\\log_{2}20000\\right] $及 $ \\left[1=15\\right] $位、 $ \\left[\\log_{2}4\\times2\\right] $及 $ \\left[1=3\\right] $位、 $ \\left[\\log_{2}500\\right] $及 $ \\left[1=9\\right] $位\n\n（2）该磁盘转一圈的时间为 $ 60 \\times 10^3 / 7200 \\approx 8.33\\text{ms} $，一个扇区的平均访问时间约为 $ 5 + 8.33 / 2 + 8.3 / 500 \\approx 9.18\\text{ms} $。",
@@ -768,43 +798,49 @@
   {
     "id": "exam-2022年计算机统考真题及解析-045",
     "type": "essay",
-    "question": "（7分）某文件系统的磁盘块大小为4KB，目录项由文件名和索引节点号构成，每个索引节点占256字节，其中包含直接地址项10个，一级、二级和三级间接地址项各1个，每个地址项占4字节。该文件系统中子目录stu的结构如题45（a）图所示，stu包含子目录course和文件doc course子目录包含文件course1和course2。各文件的文件名、索引节点号、占用磁盘块的块号如题45(b)图所示。\n\n<div style=\"text-align: center;\"><img src=\"imgs/img_in_image_box_184_999_936_1524.jpg\" alt=\"Image\" width=\"63%\" /></div>",
+    "question": "（7分）某文件系统的磁盘块大小为4KB，目录项由文件名和索引节点号构成，每个索引节点占256字节，其中包含直接地址项10个，一级、二级和三级间接地址项各1个，每个地址项占4字节。该文件系统中子目录stu的结构如题45（a）图所示，stu包含子目录course和文件doc course子目录包含文件course1和course2。各文件的文件名、索引节点号、占用磁盘块的块号如题45(b)图所示。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2022/imgs/img_q45_6.jpg\" alt=\"Image\" width=\"63%\" /></div>",
     "options": null,
     "answer": "",
     "explanation": null,
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2022/imgs/img_q45_6.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "no_image",
+    "imageDir": "/data/exams/exam-408-2022/imgs"
   },
   {
     "id": "exam-2022年计算机统考真题及解析-046",
     "type": "essay",
-    "question": "(8分)某进程的两个线程 TI 和 T2 并发执行",
-    "options": [
-      "D. E 和 F 共 6 个操作，其中 T1 执行",
-      "A. E 和 F，T2 执行"
-    ],
+    "question": "(8分)某进程的两个线程T1和T2并发执行A、B、C、D、E和F共6个操作，其中T1执行A、E和F，T2执行B、C和D。图46表示上述6个操作的执行顺序所必须满足的约束：C在A和B完成后执行，D和E在C完成后执行，F在E完成后执行。请使用信号量的wait()、signal()操作描述T1和T2之间的同步关系，并画出相应的甘特图。",
+    "options": null,
     "answer": "",
     "explanation": null,
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2022/imgs/img_q46_7.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "no_image",
+    "imageDir": "/data/exams/exam-408-2022/imgs"
   },
   {
     "id": "exam-2022年计算机统考真题及解析-047",
     "type": "essay",
-    "question": "（9分）某网络拓扑如题47图所示，R为路由器，S为以太网交换机，AP是802.11接入点，路由器的EO接口和DHCP服务器的IP地址配置如图中所示；H1与H2属于同一个广播域，但不属于同一个冲突域；H2和H3属于同一个冲突域；H4和H5已经接入网络，并通过DHCP动态获取了IP地址。现有路由器、100BaseT以太网交换机和100BaseT集线器（Hub）三类设备各着干台。",
+    "question": "（9分）某网络拓扑如题47图所示，R为路由器，S为以太网交换机，AP是802.11接入点，路由器的EO接口和DHCP服务器的IP地址配置如图中所示；H1与H2属于同一个广播域，但不属于同一个冲突域；H2和H3属于同一个冲突域；H4和H5已经接入网络，并通过DHCP动态获取了IP地址。现有路由器、100BaseT以太网交换机和100BaseT集线器（Hub）三类设备各若干台。",
     "options": null,
     "answer": "",
     "explanation": null,
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2022/imgs/img_q47_8.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "no_image",
+    "imageDir": "/data/exams/exam-408-2022/imgs"
   }
 ]

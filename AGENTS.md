@@ -60,6 +60,50 @@ npm run test:watch   # Vitest watch mode
 - **PWA**: Configured via `vite-plugin-pwa` (auto-update, offline support)
 - **Static serve**: `npx serve -s dist -l 3000` (see `DayTrack.bat`)
 
+## LaTeX Math Rendering Rules
+
+**Tool**: `src/utils/mathHtml.ts` — import `renderMathHtml()` for all math rendering.
+
+### Data Layer (`src/data/questions/index.ts`)
+
+- `$...$` inline math: **DO NOT** extract into `{type:'math'}` blocks. Keep in text blocks.
+- `$$...$$` block math: Extract into `{type:'math'}` blocks for `BlockRenderer`.
+
+### Rendering Layer (`src/utils/mathHtml.ts`)
+
+Pipeline order (strict):
+1. Extract `$$...$$` and `$...$` into placeholders
+2. Protect whitelist HTML tags (`<pre>`, `<code>`, `<img>`, `<table>`, centered `<div>`)
+3. Strip other HTML tags
+4. HTML-escape `&`, `<`, `>`, `"`
+5. Restore whitelist tags
+6. Render KaTeX from placeholders
+7. Convert newlines to `<br/>`
+
+**NEVER** escape before extracting formulas — causes `&gt;`/`&amp;` corruption.
+
+### Component Layer
+
+- `BlockRenderer` in `PracticeCard.tsx`: `{type:'math'}` → `<BlockMath>` (centered div)
+- Text blocks: `renderMathHtml()` → inline `$...$` as `<span class="katex">`, block `$$...$$` as centered div
+
+**CRITICAL**: Restoring whitelist placeholders (`%%PRESERVED_*%%`) MUST use reverse order (last→first), otherwise nested placeholders inside restored HTML won't match.
+
+## Image Rendering Rules
+
+### Data Layer
+
+- Questions with images: set BOTH `<img src="...">` in question text AND `relatedImages` array in JSON
+- Image files: `public/data/exams/{examId}/imgs/img_q{n}_{idx}.jpg`
+- `relatedImages` paths: full absolute paths like `/data/exams/exam-408-2022/imgs/img_q7_1.jpg`
+- `imageDir`: set to `/data/exams/{examId}/imgs` for questions with images
+
+### Rendering Layer
+
+- `<img>` tags in question text: preserved by `renderMathHtml()` whitelist mechanism (not stripped by HTML escaping)
+- `relatedImages` array: rendered separately in `PracticeCard.tsx` as `<img src={src} alt="题目配图">`
+- Two rendering paths coexist: question text `<img>` + `relatedImages` backup
+
 ## Gotchas
 
 - ESLint: `@typescript-eslint/no-unused-vars` enforced (prefix unused args with `_`)
