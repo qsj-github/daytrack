@@ -94,12 +94,15 @@
   },
   {
     "id": "exam-2021年计算机统考真题及解析-006",
-    "type": "fill-blank",
+    "type": "choice",
     "question": "给定平衡二叉树如下图所示，插入关键字 23 后，根中的关键字是（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2021/imgs/img_2021_02.jpg\" alt=\"Image\" width=\"14%\" /></div>",
-    "options": null,
-    "answer": [
-      "D"
+    "options": [
+      "A. 16",
+      "B. 20",
+      "C. 23",
+      "D. 25"
     ],
+    "answer": "D",
     "explanation": "关键字23的插入位置为25的左孩子，此时破坏了平衡的性质，需要对平衡二叉树进行调整。最小不平衡子树就是该树本身，插入位置在根结点的右子树的左子树上，因此需要进行RL旋转，RL旋转过程如下图所示，旋转完成后根结点的关键字为25，故选D。\n\n<div style=\"text-align: center;\"><img src=\"imgs/img_in_image_box_340_923_745_1086.jpg\" alt=\"Image\" width=\"39%\" /></div>",
     "relatedImages": [
       "/data/exams/exam-408-2021/imgs/img_2021_02.jpg"
@@ -173,13 +176,12 @@
   {
     "id": "exam-2021年计算机统考真题及解析-010",
     "type": "choice",
-    "question": "设数组 S[1] = {93, 946, 372, 9, 146, 151, 301, 485, 236, 327, 43, 892}，采用最低位优先（LS",
+    "question": "设数组 S[] = {93, 946, 372, 9, 146, 151, 301, 485, 236, 327, 43, 892}, 采用最低位优先（LSD）基数排序将 S 排列成升序序列。第 1 趟分配、收集后，元素 372 之前、之后紧邻的元素分别是（）。",
     "options": [
-      "D. 基数排序将 S 排列成升序序列。第 1 趟分配、收集后，元素 372 之前、之后紧邻的元素分别是（）。",
       "A. 43,892",
-      "B. 236,301",
+      "B. 236, 301",
       "C. 301,892",
-      "D. 485,301"
+      "D. 485, 301"
     ],
     "answer": "C",
     "explanation": "基数排序是一种稳定的排序方法。由于采用最低位优先（LSD）的基数排序，即第1趟对个位进行分配和收集的操作，因此第一趟分配和收集后的结果是{151,301,372,892,93,43,485,946,146,236,327,9}，元素372之前、之后紧邻的元素分别是301和892，故选C。",
@@ -498,8 +500,13 @@
   {
     "id": "exam-2021年计算机统考真题及解析-028",
     "type": "choice",
-    "question": "某请求分页存储系统的页大小为 4KB，按字节编址。系统给进程 P 分配 2 个固定的页框，并采用改进型 Clock 置换算法，进程 P 页表的部分内容如下表所示。\n\n<table border=1 style='margin: auto; word-wrap: break-word;'><tr><td style='text-align: center; word-wrap: break-word;'>页号</td><td style='text-align: center; word-wrap: break-word;'>页框号</td><td style='text-align: center; word-wrap: break-word;'>存在位\\n1：存在，0：不存在</td><td style='text-align: center; word-wrap: break-word;'>访问位\\n1：访问，0：未访问</td><td style='text-align: center; word-wrap: break-word;'>修改位\\n1：修改，0：未修改</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>...</td><td style='text-align: center; word-wrap: break-word;'>...</td><td style='text-align: center; word-wrap: break-word;'>...</td><td style='text-align: center; word-wrap: break-word;'>...</td><td style='text-align: center; word-wrap: break-word;'>...</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>2</td><td style='text-align: center; word-wrap: break-word;'>20 H</td><td style='text-align: center; word-wrap: break-word;'>0</td><td style='text-align: center; word-wrap: break-word;'>0</td><td style='text-align: center; word-wrap: break-word;'>0</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>3</td><td style='text-align: center; word-wrap: break-word;'>60 H</td><td style='text-align: center; word-wrap: break-word;'>1</td><td style='text-align: center; word-wrap: break-word;'>1</td><td style='text-align: center; word-wrap: break-word;'>0</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>4</td><td style='text-align: center; word-wrap: break-word;'>80 H</td><td style='text-align: center; word-wrap: break-word;'>1</td><td style='text-align: center; word-wrap: break-word;'>1</td><td style='text-align: center; word-wrap: break-word;'>1</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>...</td><td style='text-align: center; word-wrap: break-word;'>...</td><td style='text-align: center; word-wrap: break-word;'>...</td><td style='text-align: center; word-wrap: break-word;'>...</td><td style='text-align: center; word-wrap: break-word;'>...</td></tr></table>\n\n若 P 访问虚拟地址为 02A01H 的存储单元，则经地址变换后得到的物理地址是（）。\n\nA. 00A01H B. 20A01H C. 60A01H D. 80A01H",
-    "options": null,
+    "question": "某请求分页存储系统的页大小为 4KB，按字节编址。系统给进程 P 分配 2 个固定的页框，并采用改进型 Clock 置换算法，进程 P 页表的部分内容如下表所示。\n\n<table border=1 style='margin: auto; word-wrap: break-word;'><tr><td style='text-align: center; word-wrap: break-word;'>页号</td><td style='text-align: center; word-wrap: break-word;'>页框号</td><td style='text-align: center; word-wrap: break-word;'>存在位\\n1：存在，0：不存在</td><td style='text-align: center; word-wrap: break-word;'>访问位\\n1：访问，0：未访问</td><td style='text-align: center; word-wrap: break-word;'>修改位\\n1：修改，0：未修改</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>...</td><td style='text-align: center; word-wrap: break-word;'>...</td><td style='text-align: center; word-wrap: break-word;'>...</td><td style='text-align: center; word-wrap: break-word;'>...</td><td style='text-align: center; word-wrap: break-word;'>...</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>2</td><td style='text-align: center; word-wrap: break-word;'>20 H</td><td style='text-align: center; word-wrap: break-word;'>0</td><td style='text-align: center; word-wrap: break-word;'>0</td><td style='text-align: center; word-wrap: break-word;'>0</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>3</td><td style='text-align: center; word-wrap: break-word;'>60 H</td><td style='text-align: center; word-wrap: break-word;'>1</td><td style='text-align: center; word-wrap: break-word;'>1</td><td style='text-align: center; word-wrap: break-word;'>0</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>4</td><td style='text-align: center; word-wrap: break-word;'>80 H</td><td style='text-align: center; word-wrap: break-word;'>1</td><td style='text-align: center; word-wrap: break-word;'>1</td><td style='text-align: center; word-wrap: break-word;'>1</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>...</td><td style='text-align: center; word-wrap: break-word;'>...</td><td style='text-align: center; word-wrap: break-word;'>...</td><td style='text-align: center; word-wrap: break-word;'>...</td><td style='text-align: center; word-wrap: break-word;'>...</td></tr></table>\n\n若 P 访问虚拟地址为 02A01H 的存储单元，则经地址变换后得到的物理地址是（）。",
+    "options": [
+      "A. 00A01H",
+      "B. 20A01H",
+      "C. 60A01H",
+      "D. 80A01H"
+    ],
     "answer": "C",
     "explanation": "页面大小为 4KB，低 12 位是页内偏移。虚拟地址为 02A01II，页号为 02H，02H 页对应的页表项中存在位为 0，进程 P 分配的页框固定为 2，且内存中已有两个页面存在。根据 CLOCK 算法，选择将 3 号页换出，将 2 号页放入 60H 页框，经过地址变换后得到的物理地址是 60A01H。",
     "relatedImages": [],
@@ -512,7 +519,12 @@
     "id": "exam-2021年计算机统考真题及解析-029",
     "type": "choice",
     "question": "在采用二级页表的分页系统中，CPU 页表基址寄存器中的内容是（）。\n\nA. 当前进程的一级页表的起始虚拟地址",
-    "options": null,
+    "options": [
+      "A. 当前进程的一级页表的起始虚拟地址",
+      "B. 当前进程的一级页表的起始物理地址",
+      "C. 当前进程的二级页表的起始虚拟地址",
+      "D. 当前进程的二级页表的起始物理地址"
+    ],
     "answer": "B",
     "explanation": "在多级页表中，页表基址寄存器存放的是顶级页表的起始物理地址，故存放的是一级页表的起始物理地址。",
     "relatedImages": [],
@@ -635,9 +647,8 @@
   {
     "id": "exam-2021年计算机统考真题及解析-036",
     "type": "choice",
-    "question": "若路由器向 MTU=800B 的链路转发一个总长度为 1580B 的 IP 数据报（首部长度为 20",
+    "question": "若路由器向 MTU = 800B 的链路转发一个总长度为 1580B 的 IP 数据报（首部长度为 20B）时，进行了分片，且每个分片尽可能大，则第 2 个分片的总长度字段和 MF 标志位的值分别是（）。",
     "options": [
-      "B. 时，进行了分片，且每个分片尽可能大，则第 2 个分片的总长度字段和 MF 标志位的值分别是（）。",
       "A. 796,0",
       "B. 796,1",
       "C. 800,0",
@@ -653,12 +664,15 @@
   },
   {
     "id": "exam-2021年计算机统考真题及解析-037",
-    "type": "fill-blank",
+    "type": "choice",
     "question": "某网络中的所有路由器均采用距离向量路由算法计算路由。若路由器 E 与邻居路由器 A, B, C 和 D 之间的直接链路距离分别是 8, 10, 12 和 6，且 E 收到邻居路由器的距离向量如下所示，则路由器 E 更新后的到达目的网络 Net1～Net4 的距离分别是（）。",
-    "options": null,
-    "answer": [
-      "D"
+    "options": [
+      "A. 9, 10, 12, 6",
+      "B. 9, 10, 28, 20",
+      "C. 9, 20, 12, 20",
+      "D. 9, 20, 28, 20"
     ],
+    "answer": "D",
     "explanation": "根据距离向量路由算法，E 收到相邻路由器的距离向量后，更新它的路由表：\n\n① 当原路由表中没有目的网络时，把该项目添加到路由表中。\n\n② 发来的路由信息中有一条到达某个目的网络的路由，该路由与当前使用的路由相比，有较短的距离，就用经过发送路由信息的结点的新路由替换。\n\n分析题意可知，E 与邻居路由器 A、B、C 和 D 之间的直接链路距离分别是 8, 10, 12 和 6。到达 Net1～Net4 没有直接链路，需要通过邻居路由器。从上述算法可知，E 到达目的网络一定是经过 A，B，C 和 D 中距离最小的。根据题中所给的距离信息，计算 E 经邻居路由器到达目的网络 Net1～Net4 的距离，如下表所示，选择到达每个目的网络距离的最短值。\n\n<table border=1 style='margin: auto; word-wrap: break-word;'><tr><td style='text-align: center; word-wrap: break-word;'>目的网络</td><td style='text-align: center; word-wrap: break-word;'>经过A需要的距离</td><td style='text-align: center; word-wrap: break-word;'>经过B需要的距离</td><td style='text-align: center; word-wrap: break-word;'>经过C需要的距离</td><td style='text-align: center; word-wrap: break-word;'>经过D需要的距离</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>Net1</td><td style='text-align: center; word-wrap: break-word;'>$ \\underline{9} $</td><td style='text-align: center; word-wrap: break-word;'>33</td><td style='text-align: center; word-wrap: break-word;'>32</td><td style='text-align: center; word-wrap: break-word;'>28</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>Net2</td><td style='text-align: center; word-wrap: break-word;'>$ \\underline{\\text{20}} $</td><td style='text-align: center; word-wrap: break-word;'>45</td><td style='text-align: center; word-wrap: break-word;'>42</td><td style='text-align: center; word-wrap: break-word;'>34</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>Net3</td><td style='text-align: center; word-wrap: break-word;'>32</td><td style='text-align: center; word-wrap: break-word;'>$ \\underline{\\text{28}} $</td><td style='text-align: center; word-wrap: break-word;'>$ \\underline{\\text{28}} $</td><td style='text-align: center; word-wrap: break-word;'>42</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>Net4</td><td style='text-align: center; word-wrap: break-word;'>44</td><td style='text-align: center; word-wrap: break-word;'>40</td><td style='text-align: center; word-wrap: break-word;'>$ \\underline{\\text{20}} $</td><td style='text-align: center; word-wrap: break-word;'>30</td></tr></table>\n\n所以距离分别是9,20,28,20。",
     "relatedImages": [],
     "subject": "408计算机统考",
@@ -669,8 +683,13 @@
   {
     "id": "exam-2021年计算机统考真题及解析-038",
     "type": "choice",
-    "question": "若客户首先向服务器发送 FIN 段请求断开 TCP 连接，则当客户收到服务器发送的 FIN 段并向服务器发送了 ACK 段后，客户的 TCP 状态转换为（）。\n\nA. CLOSE_WAIT B. TIME_WAIT C. FIN_WAIT_1 D. FIN_WAIT_2",
-    "options": null,
+    "question": "若客户首先向服务器发送 FIN 段请求断开 TCP 连接，则当客户收到服务器发送的 FIN 段并向服务器发送了 ACK 段后，客户的 TCP 状态转换为（）。",
+    "options": [
+      "A. CLOSE_WAIT",
+      "B. TIME_WAIT",
+      "C. FIN_WAIT_1",
+      "D. FIN_WAIT_2"
+    ],
     "answer": "B",
     "explanation": "TCP 连接释放的过程如下图所示。当客户机收到服务器发送的 FIN 段并向服务器发送 ACK 段后，客户机的 TCP 状态变为 TIME_WAIT，此时 TCP 连接还未释放，必须经过时间等待计时器设置的时间 2MSL（最长报文段寿命）后，客户机才进入 CLOSED（连接关闭）状态。\n\n<div style=\"text-align: center;\"><img src=\"imgs/img_in_image_box_245_260_848_666.jpg\" alt=\"Image\" width=\"58%\" /></div>",
     "relatedImages": [],
@@ -724,7 +743,7 @@
     "question": "（15分）已知无向连通图G由顶点集V和边集E组成， $ |E|>0 $，当G中度为奇数的顶点个数为不大于2的偶数时，G存在包含所有边且长度为 $ |E| $的路径（称为EL路径）。设图G采用邻接矩阵存储，类型定义如下：\n\ntypedef struct{    //图的定义\n\n    int numVertices,numEdges;\n\n    //图中实际的顶点数和边数\n\n    char VerticesList[MAXV];\n\n    //顶点表。MAXV 为已定义常量\n\n    int Edge[MAXV][MAXV];\n（15分）已知无向连通图G由顶点集V和边集E组成， $ |E|>0 $，当G中度为奇数的顶点个数为不大于2的偶数时，G存在包含所有边且长度为 $ |E| $的路径（称为EL路径）。设图G采用邻接矩阵存储，类型定义如下：\n\ntypedef struct{    //图的定义\n\n    int numVertices,numEdges;\n\n    //图中实际的顶点数和边数\n\n    char VerticesList[MAXV];\n\n    //顶点表。MAXV 为已定义常量\n\n    int Edge[MAXV][MAXV];",
     "options": null,
     "answer": "## 1 ）算法的基本设计思想\n\n本算法题属于送分题，题干已经告诉我们算法的思想。对于采用邻接矩阵存储的无向图，在邻接矩阵的每一行（列）中，非零元素的个数为本行（列）对应顶点的度。可以依次计算连通图 G 中各顶点的度，并记录度为奇数的顶点个数，若个数为 0 或 2，则返回 1，否则返回 0。\n\n## 2 ）算法实现\n\nint IsExistEL(MGraph G){\n    //采用邻接矩阵存储，判断图是否存在EL路径\n    int degree, i, j, count=0;\n    for(i=0; i<G.numVertices; i++) {",
-    "explanation": "## 1 ）算法的基本设计思想\n\n本算法题属于送分题，题干已经告诉我们算法的思想。对于采用邻接矩阵存储的无向图，在邻接矩阵的每一行（列）中，非零元素的个数为本行（列）对应顶点的度。可以依次计算连通图 G 中各顶点的度，并记录度为奇数的顶点个数，若个数为 0 或 2，则返回 1，否则返回 0。\n\n## 2 ）算法实现\n\nint IsExistEL(MGraph G){\n    //采用邻接矩阵存储，判断图是否存在EL路径\n    int degree, i, j, count=0;\n    for(i=0; i<G.numVertices; i++) {",
+    "explanation": null,
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
@@ -740,10 +759,10 @@
   {
     "id": "exam-2021年计算机统考真题及解析-043",
     "type": "essay",
-    "question": "（15分）假定计算机M字长为16位，按字节编址，连接CPU和主存的系统总线中地址线为20位、数据线为8位，采用16位定长指令字，指令格式及其说明如下：\n\n\n<table border=1 style='margin: auto; word-wrap: break-word;'><tr><td rowspan=\"3\">R 型\\nI 型\\nJ 型</td><td style='text-align: center; word-wrap: break-word;'>000000</td><td style='text-align: center; word-wrap: break-word;'>rs</td><td style='text-align: center; word-wrap: break-word;'>rt</td><td style='text-align: center; word-wrap: break-word;'>rd</td><td style='text-align: center; word-wrap: break-word;'>opl</td><td style='text-align: center; word-wrap: break-word;'>R[rd] ← R[rs] op1 R[rt]</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>op2</td><td style='text-align: center; word-wrap: break-word;'>rs</td><td style='text-align: center; word-wrap: break-word;'>rt</td><td colspan=\"2\">imm</td><td style='text-align: center; word-wrap: break-word;'>含ALU运算、条件转移和访存操作3类指令</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>op3</td><td colspan=\"4\">target</td><td style='text-align: center; word-wrap: break-word;'>PC 的低 10 位 ← target</td></tr></table>\n\n其中，op1～op3 为操作码，rs, rt 和 rd 为通用寄存器编号，R[r]表示寄存器 r 的内容，imm 为立即数，target 为转移目标的形式地址。请回答下列问题。\n\n1）ALU 的宽度是多少位？可寻址主存空间大小为多少字节？指令寄存器、主存地址寄存器（MAR）和主存数据寄存器（MDR）分别应有多少位？\n\n2）R型格式最多可定义多少种操作？I型和J型格式总共最多可定义多少种操作？通用寄",
+    "question": "（15分）假定计算机M字长为16位，按字节编址，连接CPU和主存的系统总线中地址线为20位、数据线为8位，采用16位定长指令字，指令格式及其说明如下：\n\n<table border=1 style='margin: auto; word-wrap: break-word;'><tr><td rowspan=\"3\">R 型\\nI 型\\nJ 型</td><td style='text-align: center; word-wrap: break-word;'>000000</td><td style='text-align: center; word-wrap: break-word;'>rs</td><td style='text-align: center; word-wrap: break-word;'>rt</td><td style='text-align: center; word-wrap: break-word;'>rd</td><td style='text-align: center; word-wrap: break-word;'>opl</td><td style='text-align: center; word-wrap: break-word;'>R[rd] ← R[rs] op1 R[rt]</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>op2</td><td style='text-align: center; word-wrap: break-word;'>rs</td><td style='text-align: center; word-wrap: break-word;'>rt</td><td colspan=\"2\">imm</td><td style='text-align: center; word-wrap: break-word;'>含ALU运算、条件转移和访存操作3类指令</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>op3</td><td colspan=\"4\">target</td><td style='text-align: center; word-wrap: break-word;'>PC 的低 10 位 ← target</td></tr></table>\n\n其中，op1～op3 为操作码，rs, rt 和 rd 为通用寄存器编号，R[r]表示寄存器 r 的内容，imm 为立即数，target 为转移目标的形式地址。请回答下列问题。\n\n1）ALU 的宽度是多少位？可寻址主存空间大小为多少字节？指令寄存器、主存地址寄存器（MAR）和主存数据寄存器（MDR）分别应有多少位？\n\n2）R型格式最多可定义多少种操作？I型和J型格式总共最多可定义多少种操作？通用寄",
     "options": null,
     "answer": "1）ALU的宽度为16位，ALU的宽度即ALU运算对象的宽度，通常与字长相同。地址线为20位，按字节编址，可寻址主存空间大小为2 $ ^{20} $字节（或1MB）。指令寄存器有16位，和单条指令长度相同。MAR有20位，和地址线位数相同。MDR有8位，和数据线宽度相同。\n\n2）R型格式的操作码有4位，最多有 $ 2^{4} $（或16）种操作。I型和J型格式的操作码有6位，因为它们的操作码部分重叠，所以共享这6位的操作码空间，且前6位全0的编码已被R型格式占用，因此I和J型格式最多有 $ 2^{8}-1=63 $种操作。从R型和I型格式的寄存器编号部分可知，只用2位对寄存器编码，因此通用寄存器最多有4个。\n\n3）指令 01B2H = 000000 01 10 11 0010B 为一条 R 型指令，操作码 0010 表示带符号整数减法指令，其功能为 R[3]←R[1]−R[2]。执行指令 01B2H 后，R[3] = B052H − 0008H = B04AH，结果未溢出。指令 01B3H = 000000 01 10 11 0011B，操作码 0011 表示带符号整数乘法指令，执行指令 01B3H 后，R[3] = R[1]×R[2] = B052H×0008H = 8290H，结果溢出。\n\n4）在进行指令的跳转时，可能向前跳转，也可能向后跳转，偏移量是一个带符号整数，因此在地址计算时，应对 imm 进行符号扩展。\n\n5）无条件转移指令可以采用J型格式，将target部分写入PC的低10位，完成跳转。",
-    "explanation": "1）ALU的宽度为16位，ALU的宽度即ALU运算对象的宽度，通常与字长相同。地址线为20位，按字节编址，可寻址主存空间大小为2 $ ^{20} $字节（或1MB）。指令寄存器有16位，和单条指令长度相同。MAR有20位，和地址线位数相同。MDR有8位，和数据线宽度相同。\n\n2）R型格式的操作码有4位，最多有 $ 2^{4} $（或16）种操作。I型和J型格式的操作码有6位，因为它们的操作码部分重叠，所以共享这6位的操作码空间，且前6位全0的编码已被R型格式占用，因此I和J型格式最多有 $ 2^{8}-1=63 $种操作。从R型和I型格式的寄存器编号部分可知，只用2位对寄存器编码，因此通用寄存器最多有4个。\n\n3）指令 01B2H = 000000 01 10 11 0010B 为一条 R 型指令，操作码 0010 表示带符号整数减法指令，其功能为 R[3]←R[1]−R[2]。执行指令 01B2H 后，R[3] = B052H − 0008H = B04AH，结果未溢出。指令 01B3H = 000000 01 10 11 0011B，操作码 0011 表示带符号整数乘法指令，执行指令 01B3H 后，R[3] = R[1]×R[2] = B052H×0008H = 8290H，结果溢出。\n\n4）在进行指令的跳转时，可能向前跳转，也可能向后跳转，偏移量是一个带符号整数，因此在地址计算时，应对 imm 进行符号扩展。\n\n5）无条件转移指令可以采用J型格式，将target部分写入PC的低10位，完成跳转。",
+    "explanation": null,
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
@@ -756,7 +775,7 @@
     "question": "（8分）假设计算机 M 的主存地址为 24 位，按字节编址；采用分页存储管理方式，虚拟地址为 30 位，页大小为 4 KB；TLB 采用 2 路组相联方式和 LRU 替换策略，共 8 组。请回答下列问题。\n\n1）虚拟地址中哪几位表示虚页号？哪几位表示页内地址？\n\n2）已知访问 TLB 时虚页号高位部分用作 TLB 标记，低位部分用作 TLB 组号，M 的虚拟地址中哪几位是 TLB 标记？哪几位是 TLB 组号？\n\n3）假设 TLB 初始时为空，访问的虚页号依次为 10, 12, 16, 7, 26, 4, 12 和 20，在此过程中，哪一个虚页号对应的 TLB 表项被替换？说明理由。\n\n4）若将 M 中的虚拟地址位数增加到 32 位，则 TLB 表项的位数增加几位？",
     "options": null,
     "answer": "注意：对于本题的 TLB，需要采用处理 Cache 的方式求解。\n\n1）按字节编址，页面大小为 4 KB =  $ 2^{12} $B，页内地址为 12 位。虚拟地址中高 30-12 = 18 位表示虚页号，虚拟地址中低 12 位表示页内地址。\n\n2）TLB采用2路组相联方式，共 $ 8=2^{3} $组，用3位来标记组号。虚拟地址（或虚页号）中高18-3=15位为TLB标记，虚拟地址中随后3位（或虚页号中低3位）为TLB组号。\n\n3）虚页号4对应的TLB表项被替换。因为虚页号与TLB组号的映射关系为TLB组号=虚页号modTLB组数=虚页号mod8，因此，虚页号10,12,16,7,26,4,12,20映射到的TLB组号依次为2,4,0,7,2,4,4,4。TLB采用2路组相联方式，从上述映射到的TLB组号序列可以看出，只有映射到4号组的虚页号数量大于2，相应虚页号依次是12,4,12和20。根据LRU替换策略，当访问第20页时，虚页号4对应的TLB表项被替换出来。\n\n4）虚拟地址位数增加到32位时，虚页号增加了32-30=2位，使得每个TLB表项中的标记字段增加2位，因此，每个TLB表项的位数增加2位。",
-    "explanation": "注意：对于本题的 TLB，需要采用处理 Cache 的方式求解。\n\n1）按字节编址，页面大小为 4 KB =  $ 2^{12} $B，页内地址为 12 位。虚拟地址中高 30-12 = 18 位表示虚页号，虚拟地址中低 12 位表示页内地址。\n\n2）TLB采用2路组相联方式，共 $ 8=2^{3} $组，用3位来标记组号。虚拟地址（或虚页号）中高18-3=15位为TLB标记，虚拟地址中随后3位（或虚页号中低3位）为TLB组号。\n\n3）虚页号4对应的TLB表项被替换。因为虚页号与TLB组号的映射关系为TLB组号=虚页号modTLB组数=虚页号mod8，因此，虚页号10,12,16,7,26,4,12,20映射到的TLB组号依次为2,4,0,7,2,4,4,4。TLB采用2路组相联方式，从上述映射到的TLB组号序列可以看出，只有映射到4号组的虚页号数量大于2，相应虚页号依次是12,4,12和20。根据LRU替换策略，当访问第20页时，虚页号4对应的TLB表项被替换出来。\n\n4）虚拟地址位数增加到32位时，虚页号增加了32-30=2位，使得每个TLB表项中的标记字段增加2位，因此，每个TLB表项的位数增加2位。",
+    "explanation": null,
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
@@ -766,10 +785,10 @@
   {
     "id": "exam-2021年计算机统考真题及解析-045",
     "type": "essay",
-    "question": "（7分）下表给出了整型信号量 S 的 wait() 和 signal() 操作的功能描述，以及采用开关中断指令实现信号量操作互斥的两种方法。\n\n\n<table border=1 style='margin: auto; word-wrap: break-word;'><tr><td style='text-align: center; word-wrap: break-word;'>功能描述</td><td style='text-align: center; word-wrap: break-word;'>方法1</td><td style='text-align: center; word-wrap: break-word;'>方法2</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>Semaphore S;\\nwait(S){\\nwhile(S&lt;=0);\\nS=S-1;\\n}</td><td style='text-align: center; word-wrap: break-word;'>Semaphore S;\\nwait(S){\\n关中断;\\nwhile(S&lt;=0);\\nS=S-1;\\n开中断;\\n}</td><td style='text-align: center; word-wrap: break-word;'>Semaphore S;\\nwait(S){\\n关中断;\\nwhile(S&lt;=0);\\n开中断;\\n关中断;\\n}</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>signal(S){\\nS=S+1;\\n}</td><td style='text-align: center; word-wrap: break-word;'>signal(S){\\n关中断;\\nS=S+1;\\n开中断;\\n}</td><td style='text-align: center; word-wrap: break-word;'>signal(S){\\n关中断;\\nS=S+1;\\n开中断;\\n}</td></tr></table>\n\n请回答下列问题。\n\n1）为什么在 wait() 和 signal() 操作中对信号量 S 的访问必须互斥执行？\n\n2）分别说明方法1和方法2是否正确。若不正确，请说明理由。\n\n3）用户程序能否使用开/关中断指令实现临界区互斥？为什么？",
+    "question": "（7分）下表给出了整型信号量 S 的 wait() 和 signal() 操作的功能描述，以及采用开关中断指令实现信号量操作互斥的两种方法。\n\n<table border=1 style='margin: auto; word-wrap: break-word;'><tr><td style='text-align: center; word-wrap: break-word;'>功能描述</td><td style='text-align: center; word-wrap: break-word;'>方法1</td><td style='text-align: center; word-wrap: break-word;'>方法2</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>Semaphore S;\\nwait(S){\\nwhile(S&lt;=0);\\nS=S-1;\\n}</td><td style='text-align: center; word-wrap: break-word;'>Semaphore S;\\nwait(S){\\n关中断;\\nwhile(S&lt;=0);\\nS=S-1;\\n开中断;\\n}</td><td style='text-align: center; word-wrap: break-word;'>Semaphore S;\\nwait(S){\\n关中断;\\nwhile(S&lt;=0);\\n开中断;\\n关中断;\\n}</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>signal(S){\\nS=S+1;\\n}</td><td style='text-align: center; word-wrap: break-word;'>signal(S){\\n关中断;\\nS=S+1;\\n开中断;\\n}</td><td style='text-align: center; word-wrap: break-word;'>signal(S){\\n关中断;\\nS=S+1;\\n开中断;\\n}</td></tr></table>\n\n请回答下列问题。\n\n1）为什么在 wait() 和 signal() 操作中对信号量 S 的访问必须互斥执行？\n\n2）分别说明方法1和方法2是否正确。若不正确，请说明理由。\n\n3）用户程序能否使用开/关中断指令实现临界区互斥？为什么？",
     "options": null,
     "answer": "1）信号量 S 是能被多个进程共享的变量，多个进程都可通过 wait() 和 signal() 对 S 进行读、写操作。所以，wait() 和 signal() 操作中对 S 的访问必须是互斥的。\n\n2) 方法1 错误。在 wait()中，当  $ S \\leq 0 $ 时，关中断后，其他进程无法修改 S 的值，while 语句陷入死循环。方法2 正确。方法2 在循环体中有一个开中断操作，这样就可以使其他进程修改 S 的值，从而避免 while 语句陷入死循环。\n\n3）用户程序不能使用开/关中断指令实现临界区互斥。因为开中断和关中断指令都是特权指令，不能在用户态下执行，只能在内核态下执行。",
-    "explanation": "1）信号量 S 是能被多个进程共享的变量，多个进程都可通过 wait() 和 signal() 对 S 进行读、写操作。所以，wait() 和 signal() 操作中对 S 的访问必须是互斥的。\n\n2) 方法1 错误。在 wait()中，当  $ S \\leq 0 $ 时，关中断后，其他进程无法修改 S 的值，while 语句陷入死循环。方法2 正确。方法2 在循环体中有一个开中断操作，这样就可以使其他进程修改 S 的值，从而避免 while 语句陷入死循环。\n\n3）用户程序不能使用开/关中断指令实现临界区互斥。因为开中断和关中断指令都是特权指令，不能在用户态下执行，只能在内核态下执行。",
+    "explanation": null,
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
@@ -782,7 +801,7 @@
     "question": "（8分）某计算机用硬盘作为启动盘，硬盘第一个扇区存放主引导记录，其中包含磁盘引导程序和分区表。磁盘引导程序用于选择要引导哪个分区的操作系统，分区表记录硬盘上各分区的位置等描述信息。硬盘被划分成若干个分区，每个分区的第一个扇区存放分区引导程序，用于引导该分区中的操作系统。系统采用多阶段引导方式，除了执行磁盘引导程序和分区引导程序外，还需要执行ROM中的引导程序。请回答下列问题。\n\n1）系统启动过程中操作系统的初始化程序、分区引导程序、ROM中的引导程序、磁盘引导程序的执行顺序是什么？\n\n2）把硬盘制作为启动盘时，需要完成操作系统的安装、磁盘的物理格式化、逻辑格式化、对磁盘进行分区，执行这4个操作的正确顺序是什么？\n\n3）磁盘扇区的划分和文件系统根目录的建立分别是在第2）问的哪个操作中完成的？",
     "options": null,
     "answer": "1）执行顺序依次是 ROM 中的引导程序、磁盘引导程序、分区引导程序、操作系统的初始化程序。启动系统时，首先运行 ROM 中的引导代码（bootstrap）。为执行某个分区的操作系统的初始化程序，需要先执行磁盘引导程序以指示引导到哪个分区，然后执行该分区的引导程序，用于引导该分区的操作系统。\n\n2）4个操作的执行顺序依次是磁盘的物理格式化、对磁盘进行分区、逻辑格式化、操作系统的安装。磁盘只有通过分区和逻辑格式化后才能安装系统和存储信息。物理格式化（又称低级格式化，通常出厂时就已完成）的作用是为每个磁道划分扇区，安排扇区在磁道中的排列顺序，并对已损坏的磁道和扇区做“坏”标记等。随后将磁盘的整体存储空间划分为相互独立的多个分区（如Windows中划分C盘、D盘等），这些分区可以用作多种用途，如安装不同的操作系统和应用程序、存储文件等。然后进行逻辑格式化（又称高级格式化），其作用是对扇区进行逻辑编号、建立逻辑盘的引导记录、文件分配表、文件目录表和数据区等。最后才是操作系统的安装。\n\n3）由上述解析知，磁盘扇区的划分是在磁盘的物理格式化操作中完成的，文件系统根目录的建立是在逻辑格式化操作中完成的。",
-    "explanation": "1）执行顺序依次是 ROM 中的引导程序、磁盘引导程序、分区引导程序、操作系统的初始化程序。启动系统时，首先运行 ROM 中的引导代码（bootstrap）。为执行某个分区的操作系统的初始化程序，需要先执行磁盘引导程序以指示引导到哪个分区，然后执行该分区的引导程序，用于引导该分区的操作系统。\n\n2）4个操作的执行顺序依次是磁盘的物理格式化、对磁盘进行分区、逻辑格式化、操作系统的安装。磁盘只有通过分区和逻辑格式化后才能安装系统和存储信息。物理格式化（又称低级格式化，通常出厂时就已完成）的作用是为每个磁道划分扇区，安排扇区在磁道中的排列顺序，并对已损坏的磁道和扇区做“坏”标记等。随后将磁盘的整体存储空间划分为相互独立的多个分区（如Windows中划分C盘、D盘等），这些分区可以用作多种用途，如安装不同的操作系统和应用程序、存储文件等。然后进行逻辑格式化（又称高级格式化），其作用是对扇区进行逻辑编号、建立逻辑盘的引导记录、文件分配表、文件目录表和数据区等。最后才是操作系统的安装。\n\n3）由上述解析知，磁盘扇区的划分是在磁盘的物理格式化操作中完成的，文件系统根目录的建立是在逻辑格式化操作中完成的。",
+    "explanation": null,
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
@@ -792,10 +811,10 @@
   {
     "id": "exam-2021年计算机统考真题及解析-047",
     "type": "essay",
-    "question": "（9分）某网络拓扑如题47图所示，以太网交换机S通过路由器R与Internet互联。路由器部分接口、本地域名服务器、H1、H2的IP地址和MAC地址如图中所示。在 $ t_0 $时刻H1的ARP表和S的交换表均为空，H1在此刻利用浏览器通过域名www.abc.com请求访问Web服务器，在 $ t_1 $时刻（ $ t_1 > t_0 $）S第一次收到了封装HTTP请求报文的以太网帧，假设从 $ t_0 $到 $ t_1 $期间网络未发生任何与此次Web访问无关的网络通信。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2021/imgs/img_2021_07.jpg\" alt=\"Image\" width=\"46%\" /></div>\n\n\n<div style=\"text-align: center;\">题47图</div>\n\n\n请回答下列问题。\n\n1）从  $ t_{0} $ 到  $ t_{1} $ 期间，H1 除了 HTTP 之外还运行了哪个应用层协议？从应用层到数据链路层，该应用层协议报文是通过哪些协议进行逐层封装的？\n\n2）若 S 的交换表结构为<MAC 地址，端口>，则  $ t_{1} $ 时刻 S 交换表的内容是什么？\n\n3）从  $ t_{0} $ 到  $ t_{1} $ 期间，H2 至少会接收到几个与此次 Web 访问相关的帧？接收到的是什么帧？帧的目的 MAC 地址是什么？",
+    "question": "（9分）某网络拓扑如题47图所示，以太网交换机S通过路由器R与Internet互联。路由器部分接口、本地域名服务器、H1、H2的IP地址和MAC地址如图中所示。在 $ t_0 $时刻H1的ARP表和S的交换表均为空，H1在此刻利用浏览器通过域名www.abc.com请求访问Web服务器，在 $ t_1 $时刻（ $ t_1 > t_0 $）S第一次收到了封装HTTP请求报文的以太网帧，假设从 $ t_0 $到 $ t_1 $期间网络未发生任何与此次Web访问无关的网络通信。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2021/imgs/img_2021_07.jpg\" alt=\"Image\" width=\"46%\" /></div>\n\n<div style=\"text-align: center;\">题47图</div>\n\n请回答下列问题。\n\n1）从  $ t_{0} $ 到  $ t_{1} $ 期间，H1 除了 HTTP 之外还运行了哪个应用层协议？从应用层到数据链路层，该应用层协议报文是通过哪些协议进行逐层封装的？\n\n2）若 S 的交换表结构为<MAC 地址，端口>，则  $ t_{1} $ 时刻 S 交换表的内容是什么？\n\n3）从  $ t_{0} $ 到  $ t_{1} $ 期间，H2 至少会接收到几个与此次 Web 访问相关的帧？接收到的是什么帧？帧的目的 MAC 地址是什么？",
     "options": null,
     "answer": "1）从  $ t_{0} $ 到  $ t_{1} $ 期间，除了 HTTP，H1 还运行了 DNS 应用层协议，以将域名转换为 IP 地址。",
-    "explanation": "1）从  $ t_{0} $ 到  $ t_{1} $ 期间，除了 HTTP，H1 还运行了 DNS 应用层协议，以将域名转换为 IP 地址。",
+    "explanation": null,
     "relatedImages": [
       "/data/exams/exam-408-2021/imgs/img_2021_07.jpg"
     ],

@@ -64,11 +64,13 @@ describe('真题加载（OCR 容错）', () => {
       expect(q!.status).toBeUndefined(); // 已提取选项，不需要复核
     });
 
-    it('2021-029（仅 A 选项可见）应标记 needs_review', () => {
+    it('2021-029（选项已从 MinerU 恢复）应有4个选项', () => {
       const q = getQuestionById(ID_2021(29));
       expect(q).toBeDefined();
       expect(q!.answer).toBe('B');
-      expect(q!.status).toBe('needs_review');
+      expect(q!.options).toBeDefined();
+      expect(q!.options!.length).toBe(4);
+      expect(q!.status).toBeUndefined(); // 选项已恢复，不需要复核
     });
 
     it('2021-038（选项嵌入题干）应从题干提取选项', () => {
