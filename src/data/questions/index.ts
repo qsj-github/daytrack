@@ -1,9 +1,9 @@
 import type { PracticeQuestion, QuestionSource, ContentBlock } from '../../types';
 import { TEXTBOOK_SUBJECTS, EXAM_SUBJECTS, EXAM_YEARS } from './subjectsConfig';
 
-let textbookCache: Map<string, PracticeQuestion[]> = new Map();
-let examCache: Map<string, PracticeQuestion[]> = new Map();
-let chapterCache: Map<string, Set<string>> = new Map();
+const textbookCache: Map<string, PracticeQuestion[]> = new Map();
+const examCache: Map<string, PracticeQuestion[]> = new Map();
+const chapterCache: Map<string, Set<string>> = new Map();
 let initPromise: Promise<void> | null = null;
 let examPromise: Promise<void> | null = null;
 
@@ -31,7 +31,8 @@ function cleanText(text: unknown): string {
   // 将 <br> / <br/> 转为换行
   s = s.replace(/<br\s*\/?>/gi, '\n');
   // 剥除排版/样式标签，保留内容；<img>/<pre>/<code>/<table> 由 parseRawContentBlocks 处理
-  s = s.replace(/<\/?(?:div|p|span|font|strong|b|i|em|u|center|a|ul|ol|li|h[1-6])[^>]*>/gi, '');
+  // 注意：使用 \b 词边界防止 i 匹配 <img>、a 匹配 <article> 等
+  s = s.replace(/<\/?(?:div|p|span|font|strong|b|i|em|u|center|a|ul|ol|li|h[1-6])\b[^>]*>/gi, '');
   // 只移除独占一行的孤立 ( 或 （（OCR 扫描残留）
   s = s.replace(/\n\s*[（(]\s*(?=\n|$)/g, '');
   // 去除末尾多余换行
@@ -138,7 +139,7 @@ function parseRawContentBlocks(text: string): ContentBlock[] | null {
       const inner = match[5].replace(/<\/?code[^>]*>/gi, '').trim();
       if (inner) blocks.push({ type: 'code', language: 'plaintext', code: inner });
     } else if (match[6] != null) {
-      // <img> tag
+      // <img> — 图片（cleanText 已剥离外层 div，此处为裸 img）
       const srcM = match[6].match(/src=["']([^"']+)["']/);
       const altM = match[6].match(/alt=["']([^"']*)["']/);
       if (srcM) blocks.push({ type: 'image', src: srcM[1], alt: altM?.[1] || '' });
@@ -200,6 +201,105 @@ function unwrapNestedRaw(raw: Record<string, unknown>): Record<string, unknown> 
  * 标准化一道原始题目数据：清洗 OCR 伪影，补全缺失字段。
  * 不再丢弃题目——全部保留，问题题目标记 status='needs_review'。
  */
+/**
+ * 将 HTML 中相对路径的 <img src="imgs/..."> 解析为绝对路径。
+ * 解析/答案中的图片常为相对路径，需拼接真题图片目录才能正确加载。
+ */
+function resolveRelativeImgPaths(html: string | undefined, imageDir: string): string | undefined {
+  if (!html || !imageDir) return html;
+  return html.replace(/<img\s+([^>]*?)src=["'](imgs\/[^"']+)["']/gi, (_match, attrs, src) => {
+    return `<img ${attrs}src="${imageDir}/${src}"`;
+  });
+}
+
+/**
+ * 当 relatedImages 已包含某图片 URL 时，移除题干文本中对应的 <img> 标签，
+ * 避免 contentBlocks 和 relatedImages 重复渲染同一张图片。
+ */
+function stripDuplicateImgTags(text: string, relatedImages: string[] | undefined): string {
+  if (!relatedImages || relatedImages.length === 0) return text;
+  const imgSrcPattern = /<img[^>]+src=["']([^"']+)["'][^>]*\/?>/gi;
+  let result = text;
+  let match: RegExpExecArray | null;
+  while ((match = imgSrcPattern.exec(text)) !== null) {
+    const src = match[1];
+    if (relatedImages.some(ri => src === ri || src.endsWith(ri) || ri.endsWith(src))) {
+      // 移除整个 <img> 标签及其包裹的 <div>（如果有）
+      const imgTag = match[0];
+      // 尝试移除包裹的 <div style="text-align: center;">...</div>
+      const wrappedDivPattern = new RegExp(
+        `<div[^>]*>\\s*${escapeRegExp(imgTag)}\\s*</div>`, 'gi'
+      );
+      if (wrappedDivPattern.test(result)) {
+        result = result.replace(wrappedDivPattern, '');
+      } else {
+        result = result.replace(imgTag, '');
+      }
+    }
+  }
+  return result.trim();
+}
+
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * 检测题干文本是否被整段重复（OCR 扫描常见问题），
+ * 若 text ≈ A + A 则只保留前半段。
+ */
+function deduplicateRepeatedText(text: string): string {
+  const trimmed = text.trim();
+  if (trimmed.length < 40) return text; // 太短不处理
+
+  // 策略1: 精确对半重复  "AAAAAA" → "AAA"
+  const halfLen = Math.floor(trimmed.length / 2);
+  // 在中间位置附近寻找换行分界点
+  for (let offset = 0; offset <= 20; offset++) {
+    for (const pos of [halfLen + offset, halfLen - offset]) {
+      if (pos < 20 || pos > trimmed.length - 20) continue;
+      const before = trimmed.slice(0, pos).trim();
+      const after = trimmed.slice(pos).trim();
+      if (before.length < 20) continue;
+      // 完全相同
+      if (before === after) return before;
+      // 仅差尾部标点
+      if (before.replace(/[。.，,；;：:）)】】\s]+$/, '') === after.replace(/[。.，,；;：:）)】】\s]+$/, '')) return before;
+    }
+  }
+
+  // 策略2: 基于换行的整段重复
+  const lines = trimmed.split(/\n+/).filter(l => l.trim().length > 0);
+  if (lines.length >= 4 && lines.length % 2 === 0) {
+    const mid = lines.length / 2;
+    const firstHalf = lines.slice(0, mid).join('\n').trim();
+    const secondHalf = lines.slice(mid).join('\n').trim();
+    if (firstHalf === secondHalf && firstHalf.length >= 20) return firstHalf;
+  }
+
+  return text;
+}
+
+/**
+ * 当简答题的题干缺少小问但 answer 中有 ## 1）/ ## 1. 等小问标记时，
+ * 从 answer 中提取小问标题追加到题干末尾（仅作提示，不修改 answer 本身）。
+ * 例：answer="## 1）算法的基本设计思想\n## 2）算法实现" → 追加 "1）算法的基本设计思想\n2）算法实现"
+ */
+function promoteSubQuestionsFromAnswer(questionText: string, answer: string | undefined, type: string): string {
+  if (type !== 'essay' || !answer || !questionText) return questionText;
+  // 如果题干已有 (1) / 1） / 1. 等小问标记，不追加
+  if (/[（(]\s*\d+\s*[)）]|\d+\s*[）)]\s*[一-鿿]/.test(questionText)) return questionText;
+  // 匹配 answer 中的 ## 1）xxx / ## 1.xxx / ## 1、xxx 等标记
+  const subQPattern = /^##\s*(\d+\s*[）).、]\s*[^\n]+)/gm;
+  const subQuestions: string[] = [];
+  let m: RegExpExecArray | null;
+  while ((m = subQPattern.exec(answer)) !== null) {
+    subQuestions.push(m[1].trim());
+  }
+  if (subQuestions.length < 2) return questionText;
+  return questionText.trimEnd() + '\n' + subQuestions.join('\n');
+}
+
 function enrichQuestion(raw: Record<string, unknown>, source: QuestionSource, sourceLabel: string, year?: number): PracticeQuestion {
   // 自动解包嵌套格式（universalExamImporter 输出的 content/assets 结构）
   raw = unwrapNestedRaw(raw);
@@ -207,6 +307,7 @@ function enrichQuestion(raw: Record<string, unknown>, source: QuestionSource, so
   const type = (raw.type as PracticeQuestion['type']) || 'choice';
   let options = raw.options as string[] | undefined;
   let questionText = cleanText(raw.question);
+  const relatedImages = Array.isArray(raw.relatedImages) ? raw.relatedImages as string[] : undefined;
 
   // 选项为空时，尝试从题干文本中提取
   if ((!options || options.length === 0) && type === 'choice') {
@@ -223,8 +324,20 @@ function enrichQuestion(raw: Record<string, unknown>, source: QuestionSource, so
     }
   }
 
+  // 去重：简答题移除题干中与 relatedImages 重复的 <img> 标签（由 relatedImages 渲染）
+  // 非简答题保留 img 在题干中，由 contentBlocks 内联渲染
+  if (type === 'essay') {
+    questionText = stripDuplicateImgTags(questionText, relatedImages);
+  }
+
+  // 去重：检测并移除整段重复的题干文本（OCR 扫描问题）
+  questionText = deduplicateRepeatedText(questionText);
+
   const answer = normalizeAnswer(raw.answer);
   const markReview = needsReview(raw);
+
+  // 简答题：若题干缺少小问但 answer 中有 ## 1）等标记，追加小问到题干
+  questionText = promoteSubQuestionsFromAnswer(questionText, answer, type);
 
   // 题型判断优化：选择题答案含多个字母 → 自动升级为多选题
   let finalType = type;
@@ -248,7 +361,8 @@ function enrichQuestion(raw: Record<string, unknown>, source: QuestionSource, so
     question: questionText,
     contentBlocks,
     imageDir,
-    relatedImages: Array.isArray(raw.relatedImages) ? raw.relatedImages as string[] : undefined,
+    // 非简答题：图片已保留在 stem 中作为 contentBlocks 内联渲染，清空 relatedImages 避免重复
+    relatedImages: type === 'essay' ? relatedImages : undefined,
     options,
     answer,
     explanation: raw.explanation != null ? cleanText(raw.explanation) : undefined,
@@ -302,23 +416,36 @@ function ensureExamsLoaded(): void {
     examPromise = (async () => {
       for (const exam of EXAM_SUBJECTS) {
         if (examCache.has(exam.id)) continue;
-        const module = await exam.file();
-        const rawQuestions = module.default as unknown as Record<string, unknown>[];
-        const questions = rawQuestions.map(q => enrichQuestion(q, 'exam', exam.name, exam.year));
-        examCache.set(exam.id, questions);
+        try {
+          console.log(`[题库] 加载真题: ${exam.id} (${exam.name})`);
+          const module = await exam.file();
+          const rawQuestions = module.default as unknown as Record<string, unknown>[];
+          const questions: PracticeQuestion[] = [];
+          for (const q of rawQuestions) {
+            try {
+              questions.push(enrichQuestion(q, 'exam', exam.name, exam.year));
+            } catch (e) {
+              console.error(`[题库] ${exam.name} 单题 enrichment 失败:`, (q as Record<string, unknown>).id, e);
+            }
+          }
+          examCache.set(exam.id, questions);
+          console.log(`[题库] ${exam.id} 加载完成: ${questions.length} 题`);
 
-        const reviewCount = questions.filter(q => q.status === 'needs_review').length;
-        if (reviewCount > 0) {
-          console.warn(`[题库] ${exam.name}: ${reviewCount}/${questions.length} 道题标记为 needs_review（缺答案或选项）`);
-        }
+          const reviewCount = questions.filter(q => q.status === 'needs_review').length;
+          if (reviewCount > 0) {
+            console.warn(`[题库] ${exam.name}: ${reviewCount}/${questions.length} 道题标记为 needs_review（缺答案或选项）`);
+          }
 
-        const examChapters = new Set<string>();
-        for (const q of questions) {
-          if (q.chapter) examChapters.add(q.chapter);
+          const examChapters = new Set<string>();
+          for (const q of questions) {
+            if (q.chapter) examChapters.add(q.chapter);
+          }
+          chapterCache.set(exam.id, examChapters);
+        } catch (e) {
+          console.error(`[题库] ${exam.name} 整体加载失败:`, e);
         }
-        chapterCache.set(exam.id, examChapters);
       }
-    })().catch(() => {});
+    })().catch((err) => { console.error('[题库] ensureExamsLoaded 失败:', err); });
   }
 }
 
@@ -375,14 +502,22 @@ export async function loadExamQuestionsById(examId: string): Promise<PracticeQue
   const module = await entry.file();
   const rawQuestions = module.default as unknown as Record<string, unknown>[];
   const defaultImageDir = `/data/exams/${examId}`;
-  const questions = rawQuestions.map(q => {
-    const eq = enrichQuestion(q, 'exam', entry.name, entry.year);
-    // 若解析出图片但无 imageDir，设置默认真题图片目录
-    if (!eq.imageDir && eq.contentBlocks?.some(b => b.type === 'image')) {
-      eq.imageDir = defaultImageDir;
+  const questions: PracticeQuestion[] = [];
+  for (const q of rawQuestions) {
+    try {
+      const eq = enrichQuestion(q, 'exam', entry.name, entry.year);
+      // 若解析出图片但无 imageDir，设置默认真题图片目录
+      if (!eq.imageDir && eq.contentBlocks?.some(b => b.type === 'image')) {
+        eq.imageDir = defaultImageDir;
+      }
+      // 解析/答案中的相对图片路径（imgs/...）→ 绝对路径
+      if (eq.explanation) eq.explanation = resolveRelativeImgPaths(eq.explanation, defaultImageDir) ?? eq.explanation;
+      if (eq.answer) eq.answer = resolveRelativeImgPaths(eq.answer, defaultImageDir) ?? eq.answer;
+      questions.push(eq);
+    } catch (e) {
+      console.error(`[loadExamQuestionsById] enrich failed: ${examId}`, e);
     }
-    return eq;
-  });
+  }
   examCache.set(examId, questions);
   return questions;
 }
