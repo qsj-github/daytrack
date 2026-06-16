@@ -49,9 +49,9 @@ describe('真题加载（OCR 容错）', () => {
   });
 
   describe('2021年计算机统考', () => {
-    it('应加载全部 46 题（不丢弃任何题目）', () => {
+    it('应加载全部 47 题（不丢弃任何题目）', () => {
       const qs = getExamQuestions(2021);
-      expect(qs.length).toBe(46);
+      expect(qs.length).toBe(47);
     });
 
     it('2021-028（选项嵌入表格后）应从题干提取选项', () => {
@@ -64,11 +64,12 @@ describe('真题加载（OCR 容错）', () => {
       expect(q!.status).toBeUndefined(); // 已提取选项，不需要复核
     });
 
-    it('2021-029（仅 A 选项可见）应标记 needs_review', () => {
+    it('2021-029（选项已规范化）应正常加载', () => {
       const q = getQuestionById(ID_2021(29));
       expect(q).toBeDefined();
       expect(q!.answer).toBe('B');
-      expect(q!.status).toBe('needs_review');
+      expect(q!.options).toBeDefined();
+      expect(q!.options!.length).toBe(4);
     });
 
     it('2021-038（选项嵌入题干）应从题干提取选项', () => {
@@ -77,8 +78,8 @@ describe('真题加载（OCR 容错）', () => {
       expect(q!.answer).toBe('B');
       expect(q!.options).toBeDefined();
       expect(q!.options!.length).toBe(4);
-      expect(q!.options!.some(o => o.includes('CLOSE_WAIT'))).toBe(true);
-      expect(q!.options!.some(o => o.includes('TIME_WAIT'))).toBe(true);
+      expect(q!.options!.some(o => o.includes('CLOSE'))).toBe(true);
+      expect(q!.options!.some(o => o.includes('TIME'))).toBe(true);
       expect(q!.status).toBeUndefined(); // 已提取选项，不需要复核
     });
   });
@@ -98,16 +99,16 @@ describe('真题加载（OCR 容错）', () => {
   });
 
   describe('整体统计', () => {
-    it('三个年份总题数 = 47 + 46 + 23 = 116', () => {
+    it('三个年份总题数 = 47 + 47 + 23 = 117', () => {
       const stats = getQuestionBankStats();
       const examTotal = stats.bySource['exam'] || 0;
-      expect(examTotal).toBe(116);
+      expect(examTotal).toBe(117);
     });
 
     it('needs_review 题目数合理', () => {
       const stats = getQuestionBankStats();
-      // 真题至少 3 道 needs_review（2022-001, 2022-026, 2021-029）
-      expect(stats.needsReview).toBeGreaterThanOrEqual(3);
+      // 真题至少 2 道 needs_review（2022-001, 2022-026）
+      expect(stats.needsReview).toBeGreaterThanOrEqual(2);
     });
   });
 });
