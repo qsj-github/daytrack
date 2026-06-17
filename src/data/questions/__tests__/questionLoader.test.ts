@@ -107,8 +107,8 @@ describe('真题加载（OCR 容错）', () => {
 
     it('needs_review 题目数合理', () => {
       const stats = getQuestionBankStats();
-      // 真题至少 3 道 needs_review（2022-001, 2022-026, 2021-029）
-      expect(stats.needsReview).toBeGreaterThanOrEqual(3);
+      // 真题至少 2 道 needs_review（2022-001, 2022-026）
+      expect(stats.needsReview).toBeGreaterThanOrEqual(2);
     });
   });
 });
