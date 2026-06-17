@@ -83,7 +83,9 @@
     ],
     "answer": "D",
     "explanation": "画出该有向图图形如下。\n采用图的深度优先遍历，共5种可能：<v0, v1, v3, v2>, <v0, v2, v3, v1>, <v0, v2, v1, v3>, <v0, v3, v2, v1>, <v0, v3, v1>, 选D。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2015/imgs/img_2015_10.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2015年真题",
     "difficulty": 3,
@@ -609,7 +611,7 @@
     "answer": "A",
     "explanation": "NRZ 是最简单的串行编码技术，用两个电压来代表两个二进制数，如高电平表示 1，低电平表示 0，题中编码 1 符合。NRZI 则是用电平的一次翻转来表示 1，与前一个 NRZI 电平相同的电平表示 0。曼彻斯特编码将一个码元分成两个相等的间隔，前一个间隔为低电平后一个间隔为高电平表示 1；0 的表示正好相反，题中编码 2 符合。",
     "relatedImages": [
-      "/data/exams/exam-408-2015/imgs/img_2015_01.jpg"
+      "/data/exams/exam-408-2015/imgs/img_2015_02.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2015年真题",
@@ -733,8 +735,13 @@
     "answer": "## 1）算法的基本设计思想\n\n算法的核心思想是用空间换时间。使用辅助数组记录链表中已出现的数值，从而只需对链表进行一趟扫描。 \n\n因为 $|\\mathrm{data}| \\leqslant n$ ，故辅助数组 $q$ 的大小为 $n + 1$ ，各元素的初值均为0。依次扫描链表中的各结点，同时检查 $q[|data|]$ 的值，如果为0，则保留该结点，并令 $q[|data|] = 1$ ；否则，将该结点从链表中删除。 \n\n## 2）使用 C 语言描述的单链表结点的数据类型定义\n\n```c\ntypedef struct node {\n    int data;\n    struct node *link;\n}NODE;\ntypedef NODE *PNODE; \n```\n\n## 3）算法实现\n\n```c\nvoid func (PNODE h, int n)\n{\n    PNODE p = h, r;\n    int *q, m;\n    q = (int *)malloc(sizeof(int) * (n + 1)); // 申请 n + 1 个位置的辅助空间\n    for (int i = 0; i < n + 1; i++) // 数组元素初值置 0\n    *(q + i) = 0;\n    while (p->link != NULL)\n    {\n    m = p->link->data > 0? p->link->data: -p->link->data;\n    if (* (q + m) == 0) // 判断该结点的 data 是否已出现过\n    {\n    *(q + m) = 1; // 首次出现\n    p = p->link; // 保留\n    }\n    else // 重复出现\n    { r = p->link; // 删除\n    p->link = r->link\n    free(r);\n    }\n    }\n    free(q);\n} \n```\n\n【评分说明】若考生设计的算法满足题目的功能要求且正确，则酌情给分。 \n\n4）参考答案所给算法的时间复杂度为 $O(m)$ ，空间复杂度为 $O(n)$ 。 \n\n【评分说明】若考生所估计的时间复杂度和空间复杂度与考生实现的算法一致，可给分。",
     "explanation": "## 1）算法的基本设计思想\n\n算法的核心思想是用空间换时间。使用辅助数组记录链表中已出现的数值，从而只需对链表进行一趟扫描。 \n\n因为 $|\\mathrm{data}| \\leqslant n$ ，故辅助数组 $q$ 的大小为 $n + 1$ ，各元素的初值均为0。依次扫描链表中的各结点，同时检查 $q[|data|]$ 的值，如果为0，则保留该结点，并令 $q[|data|] = 1$ ；否则，将该结点从链表中删除。 \n\n## 2）使用 C 语言描述的单链表结点的数据类型定义\n\n```c\ntypedef struct node {\n    int data;\n    struct node *link;\n}NODE;\ntypedef NODE *PNODE; \n```\n\n## 3）算法实现\n\n```c\nvoid func (PNODE h, int n)\n{\n    PNODE p = h, r;\n    int *q, m;\n    q = (int *)malloc(sizeof(int) * (n + 1)); // 申请 n + 1 个位置的辅助空间\n    for (int i = 0; i < n + 1; i++) // 数组元素初值置 0\n    *(q + i) = 0;\n    while (p->link != NULL)\n    {\n    m = p->link->data > 0? p->link->data: -p->link->data;\n    if (* (q + m) == 0) // 判断该结点的 data 是否已出现过\n    {\n    *(q + m) = 1; // 首次出现\n    p = p->link; // 保留\n    }\n    else // 重复出现\n    { r = p->link; // 删除\n    p->link = r->link\n    free(r);\n    }\n    }\n    free(q);\n} \n```\n\n【评分说明】若考生设计的算法满足题目的功能要求且正确，则酌情给分。 \n\n4）参考答案所给算法的时间复杂度为 $O(m)$ ，空间复杂度为 $O(n)$ 。 \n\n【评分说明】若考生所估计的时间复杂度和空间复杂度与考生实现的算法一致，可给分。",
     "relatedImages": [
-      "/data/exams/exam-408-2015/imgs/img_2015_01.jpg",
-      "/data/exams/exam-408-2015/imgs/img_2015_02.jpg"
+      "/data/exams/exam-408-2015/imgs/img_2015_03.jpg",
+      "/data/exams/exam-408-2015/imgs/img_2015_04.jpg",
+      "/data/exams/exam-408-2015/imgs/img_2015_05.jpg",
+      "/data/exams/exam-408-2015/imgs/img_2015_06.jpg",
+      "/data/exams/exam-408-2015/imgs/img_2015_07.jpg",
+      "/data/exams/exam-408-2015/imgs/img_2015_08.jpg",
+      "/data/exams/exam-408-2015/imgs/img_2015_09.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2015年真题",

@@ -47,7 +47,9 @@
     ],
     "answer": "D",
     "explanation": "利用 7 个关键字构建平衡二叉树 T，平衡因子为 0 的分支结点个数为 3，构建的平衡二叉树如下图所示。构造及调整的过程如下：",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2013/imgs/img_2013_08.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2013年真题",
     "difficulty": 3,
@@ -65,7 +67,15 @@
     ],
     "answer": "B",
     "explanation": "将哈夫曼树的思想推广到三叉树的情形。为了构成严格的三叉树，需添加权为0的虚叶结点，对于严格的三叉树 $(n_0 - 1)\\% (3 - 1) = u = 1 \\neq 0$ ，需要添加 $m - u - 1 = 3 - 1 - 1$ 个叶结点，说明7个叶结点刚好可以构成一个严格的三叉树。按照哈夫曼树的原则，权为0的叶结点应离树根最远，构造最小带权生成树的过程如下：\n关注“计算机考研408”公众号获取更多学习资料\n最小的带权路径长度为 $(2+3)\\times3+(4+5)\\times2+(6+7)\\times1=46$ 。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2013/imgs/img_2013_09.jpg",
+      "/data/exams/exam-408-2013/imgs/img_2013_10.jpg",
+      "/data/exams/exam-408-2013/imgs/img_2013_11.jpg",
+      "/data/exams/exam-408-2013/imgs/img_2013_12.jpg",
+      "/data/exams/exam-408-2013/imgs/img_2013_13.jpg",
+      "/data/exams/exam-408-2013/imgs/img_2013_14.jpg",
+      "/data/exams/exam-408-2013/imgs/img_2013_15.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2013年真题",
     "difficulty": 3,
@@ -159,7 +169,7 @@
     "answer": "C",
     "explanation": "找出 AOE 网的全部关键路径为 $(b, d, c, g)$ 、 $(b, d, e, h)$ 和 $(b, f, h)$ 。根据定义，只有关键路径上的活动时间同时减少时，才能缩短工期，即正确选项中的两条路径必须涵盖在所有关键路径之中。利用关键路径算法可求出图中的关键路径共有三条： $(b, d, c, g)$ 、 $(b, d, e, h)$ 和 $(b, f, h)$ 。由此可知，选项 A 和 B 中并不能包含 $(b, f, h)$ 这条路径，选项 C 中，并不能包含 $(b, d, c, g)$ 和 $(b, d, e, h)$ 这两条路径，只有 C 包含了所有的关键路径，因此只有加快 f 和 d 的进度才能缩短工期（建\n2013年计算机学科专业基础综合试题参考答案\n· 123 ·\n关注“计算机考研408”公众号获取更多学习资料\n议考生在图中检验）。",
     "relatedImages": [
-      "/data/exams/exam-408-2013/imgs/img_2013_01.jpg"
+      "/data/exams/exam-408-2013/imgs/img_2013_02.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2013年真题",
@@ -486,7 +496,7 @@
     "answer": "C",
     "explanation": "数据块 1 从外设到用户工作区的总时间为 105，在这段时间中，数据块 2 没有进行操作。在数据块 1 进行分析处理时，数据块 2 从外设到用户工作区的总时间为 105，这段时间是并行的。再加上处理数据块 2 的时间 90，总时间为 300，答案为 C。",
     "relatedImages": [
-      "/data/exams/exam-408-2013/imgs/img_2013_01.jpg"
+      "/data/exams/exam-408-2013/imgs/img_2013_03.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2013年真题",
@@ -615,7 +625,7 @@
     "answer": "A",
     "explanation": "10BaseT 即 10Mb/s 的以太网，采用曼彻斯特编码，将一个码元分成两个相等的间隔，前一个间隔为低电平后一个间隔为高电平表示码元1；码元0正好相反，也可以采用相反的规定。故对应比特串可以是00110110或11001001。\n2020 年\n计算机专业基础综合考试真题思路分析\n· 126 ·\n关注“计算机考研408”公众号获取更多学习资料",
     "relatedImages": [
-      "/data/exams/exam-408-2013/imgs/img_2013_01.jpg"
+      "/data/exams/exam-408-2013/imgs/img_2013_04.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2013年真题",
@@ -725,7 +735,11 @@
     ],
     "answer": "A",
     "explanation": "根据下图可知，SMTP 协议用于用户代理向邮件服务器发送邮件，或在邮件服务器之间发送邮件。SMTP 协议只支持传输 7 比特的 ASCII 码内容。\n二、综合应用题",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2013/imgs/img_2013_05.jpg",
+      "/data/exams/exam-408-2013/imgs/img_2013_06.jpg",
+      "/data/exams/exam-408-2013/imgs/img_2013_07.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2013年真题",
     "difficulty": 3,

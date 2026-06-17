@@ -72,7 +72,12 @@
     "answer": "C",
     "explanation": "插入 48 以后，该二叉树根结点的平衡因子由-1 变为-2，在最小不平衡子树根结点的右子树（R）的左子树（L）中插入新结点引起的不平衡属于 RL 型平衡旋转，需要做两次旋转操作（先右旋后左旋）。\n调整后，关键字 37 所在结点的左、右子结点中保存的关键字分别是 24、53。",
     "relatedImages": [
-      "/data/exams/exam-408-2010/imgs/img_2010_01.jpg"
+      "/data/exams/exam-408-2010/imgs/img_2010_10.jpg",
+      "/data/exams/exam-408-2010/imgs/img_2010_11.jpg",
+      "/data/exams/exam-408-2010/imgs/img_2010_12.jpg",
+      "/data/exams/exam-408-2010/imgs/img_2010_13.jpg",
+      "/data/exams/exam-408-2010/imgs/img_2010_14.jpg",
+      "/data/exams/exam-408-2010/imgs/img_2010_15.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2010年真题",
@@ -147,7 +152,7 @@
     "answer": "B",
     "explanation": "拓扑排序的过程如下图所示。\n可以得到 3 个不同的拓扑序列，分别为 abced、abecd、aebcd。",
     "relatedImages": [
-      "/data/exams/exam-408-2010/imgs/img_2010_01.jpg"
+      "/data/exams/exam-408-2010/imgs/img_2010_06.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2010年真题",
@@ -618,7 +623,7 @@
     "answer": "C",
     "explanation": "分组大小为 1000B，其中分组头大小为 20B，则分组携带的数据大小为 980B，文件长度为 980000B，需拆分为 1000 个分组，加上头部后，每个分组大小为 1000B，总共需要传送的数据量大小为 1MB。由于所有链路的数据传输速度相同，因此文件传输经过最短路径时所需时间最少，最短路径经过 2 个分组交换机。\n当 $t = 1 \\mathrm{M} \\times 8 / (100 \\mathrm{Mb/s}) = 80 \\mathrm{ms}$ 时，H1 发送完最后一个比特。\n当 H1 发送完最后一个分组时，该分组需要经过 2 个分组交换机的转发，在 2 次转发完成后，所有分组均到达 H2。每次转发的时间为 $t_{0}=1\\mathrm{K}\\times8/(100\\mathrm{Mb/s})=0.08\\mathrm{ms}$ 。\n所以，在不考虑分组拆装时间和传播延迟的情况下，当 $t = 80 \\, ms + 2t_{0} = 80.16 \\, ms$ 时，H2 接收完文件，即所需的时间至少为 80.16ms。",
     "relatedImages": [
-      "/data/exams/exam-408-2010/imgs/img_2010_01.jpg"
+      "/data/exams/exam-408-2010/imgs/img_2010_07.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2010年真题",
@@ -728,7 +733,10 @@
     ],
     "answer": "A",
     "explanation": "当采用递归查询时，如果主机所询问的本地域名服务器不知道被查询域名的 IP 地址，那么本地域名服务器就以 DNS 客户的身份，向其他根域名服务器继续发出查询请求报文，而不是让该主机自己进行下一步的查询。因此，这种方法用户主机和本地域名服务器发送的域名请求条数均为 1 条。因此选 A。\n2010年计算机学科专业基础综合试题参考答案\n· 187 ·\n二、综合应用题",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2010/imgs/img_2010_08.jpg",
+      "/data/exams/exam-408-2010/imgs/img_2010_09.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2010年真题",
     "difficulty": 3,
