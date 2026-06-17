@@ -3,6 +3,7 @@ import { db } from '../lib/db';
 import { useAuthStore } from './useAuthStore';
 import { useSettingsStore } from './useSettingsStore';
 import { analyzeErrorGenes, createErrorGeneTags, createWeaknessPlan } from '../services/errorGeneService';
+import { calculateNextReview, mapToQuality, type SM2Quality } from '../services/sm2Service';
 import { getQuestionById } from '../data/questions';
 import type { PracticeRecord, WeaknessPlan, ErrorGeneTag, PracticeSession, RepairPhase, ErrorGeneCategory, MasteryLevel } from '../types';
 
@@ -51,7 +52,7 @@ interface WrongNoteState {
 
   // 错题方法
   fetchRecords: (subject?: string) => Promise<void>;
-  markAsReviewed: (recordId: string) => Promise<void>;
+  markAsReviewed: (recordId: string, quality?: SM2Quality) => Promise<void>;
   deleteRecord: (recordId: string) => Promise<void>;
   getStats: () => { total: number; due: number; thisWeek: number };
 
@@ -64,6 +65,8 @@ interface WrongNoteState {
   getDueReviews: () => WeaknessPlan[];
   getTodayReviewQueue: () => PracticeRecord[];
   getPlansBySubject: (subject: string) => WeaknessPlan[];
+  getWrongNotesByPaper: () => Map<string, PracticeRecord[]>;
+  getWrongNotesByKnowledgePoint: () => Map<string, PracticeRecord[]>;
 
   // 会话方法
   startSession: (subject: string) => Promise<void>;
@@ -100,15 +103,41 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     set({ records: wrongOnly.sort((a, b) => b.answeredAt - a.answeredAt), isLoading: false });
   },
 
-  markAsReviewed: async (recordId) => {
+  markAsReviewed: async (recordId, quality?: SM2Quality) => {
     const record = get().records.find(r => r.id === recordId);
     if (!record) return;
     const now = Date.now();
-    const nextInterval = REVIEW_INTERVALS[Math.min(record.reviewedCount, REVIEW_INTERVALS.length - 1)];
+
+    // SM-2: 构建当前进度
+    const currentProgress = record.sm2EfFactor != null
+      ? {
+          questionId: record.questionId,
+          efFactor: record.sm2EfFactor,
+          interval: record.sm2Interval ?? 1,
+          repetitions: record.sm2Repetitions ?? 0,
+          nextReviewAt: record.nextReviewAt ?? now,
+          lastReviewAt: record.lastReviewedAt ?? record.answeredAt,
+          lastQuality: (record.sm2LastQuality ?? 3) as SM2Quality,
+        }
+      : null;
+
+    // 如果没有传 quality，根据是否正确自动推断
+    const q: SM2Quality = quality ?? mapToQuality(
+      record.isCorrect,
+      record.userAnswer,
+      record.correctAnswer,
+    );
+
+    const sm2 = calculateNextReview(currentProgress, record.questionId, q);
+
     await db.practiceRecords.update(recordId, {
       reviewedCount: record.reviewedCount + 1,
       lastReviewedAt: now,
-      nextReviewAt: now + nextInterval * 24 * 60 * 60 * 1000,
+      nextReviewAt: sm2.nextReviewAt,
+      sm2EfFactor: sm2.efFactor,
+      sm2Interval: sm2.interval,
+      sm2Repetitions: sm2.repetitions,
+      sm2LastQuality: sm2.lastQuality,
     });
     await get().fetchRecords(get().selectedSubject || undefined);
   },
@@ -272,8 +301,9 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
       return { ...record, masteryLevel, isStubborn };
     });
 
-    // Sort: overdue days descending, then reviewedCount ascending
+    // Sort: 同科目聚集 → 逾期天数降序 → 复习次数升序
     enriched.sort((a, b) => {
+      if (a.subject !== b.subject) return a.subject.localeCompare(b.subject);
       const aPlan = planByRecordId.get(a.id);
       const bPlan = planByRecordId.get(b.id);
       const aOverdue = aPlan ? now - aPlan.nextReviewAt : now - a.answeredAt;
@@ -287,6 +317,71 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
 
   getPlansBySubject: (subject) => {
     return get().plans.filter(p => p.subject === subject);
+  },
+
+  getWrongNotesByPaper: () => {
+    const { records } = get();
+    const wrongOnly = records.filter(r => !r.isCorrect);
+    const byPaper = new Map<string, PracticeRecord[]>();
+
+    for (const record of wrongOnly) {
+      const key = record.sourceLabel || record.source || '未知来源';
+      const list = byPaper.get(key) || [];
+      list.push(record);
+      byPaper.set(key, list);
+    }
+
+    // 组内按题号排序（questionId 末尾数字）
+    for (const list of byPaper.values()) {
+      list.sort((a, b) => {
+        const aNum = parseInt(a.questionId.match(/(\d+)$/)?.[1] || '0', 10);
+        const bNum = parseInt(b.questionId.match(/(\d+)$/)?.[1] || '0', 10);
+        return aNum - bNum;
+      });
+    }
+
+    const sorted = new Map(
+      [...byPaper.entries()].sort((a, b) => {
+        const aYear = parseInt(a[0].match(/\d{4}/)?.[0] || '0');
+        const bYear = parseInt(b[0].match(/\d{4}/)?.[0] || '0');
+        return bYear - aYear;
+      })
+    );
+    return sorted;
+  },
+
+  getWrongNotesByKnowledgePoint: () => {
+    const { records, plans } = get();
+    const wrongOnly = records.filter(r => !r.isCorrect);
+
+    const kpByRecordId = new Map<string, string>();
+    for (const plan of plans) {
+      for (const rid of plan.recordIds) {
+        kpByRecordId.set(rid, plan.knowledgePoint);
+      }
+    }
+
+    const byKP = new Map<string, PracticeRecord[]>();
+    for (const record of wrongOnly) {
+      const kp = kpByRecordId.get(record.id) || record.chapter || '未分类';
+      const list = byKP.get(kp) || [];
+      list.push(record);
+      byKP.set(kp, list);
+    }
+
+    // 组内按题号排序
+    for (const list of byKP.values()) {
+      list.sort((a, b) => {
+        const aNum = parseInt(a.questionId.match(/(\d+)$/)?.[1] || '0', 10);
+        const bNum = parseInt(b.questionId.match(/(\d+)$/)?.[1] || '0', 10);
+        return aNum - bNum;
+      });
+    }
+
+    const sorted = new Map(
+      [...byKP.entries()].sort((a, b) => b[1].length - a[1].length)
+    );
+    return sorted;
   },
 
   // ==================== 会话方法 ====================

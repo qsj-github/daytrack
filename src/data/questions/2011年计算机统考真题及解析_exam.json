@@ -1,0 +1,820 @@
+[
+  {
+    "id": "exam-2011年计算机统考真题及解析-001",
+    "type": "choice",
+    "question": "设 $n$ 是描述问题规模的非负整数，下面程序片段的时间复杂度是（）。\n```javascript\nx=2;\nwhile (x<n/2)\nx=2*x;\n```",
+    "options": [
+      "A. $O(\\log_{2}n)$",
+      "B. $O(n)$",
+      "C. $O(n \\log_{2} n)$",
+      "D. $O(n^{2})$"
+    ],
+    "answer": "A",
+    "explanation": "在程序中，执行频率最高的语句为“ $x=2*x$ ”。设该语句共执行了 $T(n)$ 次，则 $2^{T(n)+1}\\leqslant n/2$ ，故 $T(n)=\\log_{2}(n/2)-1=\\log_{2}n-2$ ，得 $T(n)=O(\\log_{2}n)$ 。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-002",
+    "type": "choice",
+    "question": "元素 a, b, c, d, e 依次进入初始为空的栈中，若元素进栈后可停留、可出栈，直到所有元素都出栈，则在所有可能的出栈序列中，以元素 d 开头的序列个数是 （）。",
+    "options": [
+      "A. 3",
+      "B. 4",
+      "C. 5",
+      "D. 6"
+    ],
+    "answer": "B",
+    "explanation": "d 为第 1 个出栈元素, 则 d 之前的元素必定是进栈后在栈中停留。因而出栈顺序必为 d\\_c\\_b\\_a\\_, e 的顺序不定, 在任一 “\\_” 上都有可能, 一共有 4 种可能。\n【另解】d 首先出栈，则 abc 停留在栈中，此时栈的状态如右图所示。\n此时可以有如下 4 种操作：①e 进栈后出栈，则出栈序列为 decba；②c 出栈，e 进栈后出栈，出栈序列为 dceba；③cb 出栈，e 进栈后出栈，出栈序列为 dcbea；④cba 出栈，e 进栈后出栈，出栈序列为 dcbae。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-003",
+    "type": "choice",
+    "question": "已知循环队列存储在一维数组 A[0...n-1] 中，且队列非空时 front 和 rear 分别指向队头元素和队尾元素。若初始时队列为空，且要求第 1 个进入队列的元素存储在 A[0] 处，则初始时 front 和 rear 的值分别是 （）。",
+    "options": [
+      "A. 0,0",
+      "B. 0, n-1",
+      "C. n-1,0",
+      "D. $n^{-1}, n^{-1}$"
+    ],
+    "answer": "B",
+    "explanation": "根据题意，第一个元素进入队列后存储在 A[0] 处，此时 front 和 rear 值都为 0。入队时由于要执行 $(\\text{rear} + 1)\\%$ n 操作，所以如果入队后指针指向 0，则 rear 初值为 n-1，而由于第一个元素在 A[0] 中，插入操作只改变 rear 指针，所以 front 为 0 不变。\n注意: ①循环队列是指顺序存储的队列, 而不是指逻辑上的循环, 如循环单链表表示的队列不能称为循环队列。②front 和 rear 的初值并不是固定的。\n【排除法】如果 front 和 rear 的初值相等，则无法判断队列空和队列满，排除 A、D。第 1 个进入队列的元素存储在 A[0] 处，进队操作不会改变 front 的值，由题意可知队列非空时 front 指向队头元素，故 front 初值为 0，只能选 B。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-004",
+    "type": "choice",
+    "question": "若一棵完全二叉树有 768 个结点，则该二叉树中叶结点的个数是",
+    "options": [
+      "A. 257",
+      "B. 258",
+      "C. 384",
+      "D. 385"
+    ],
+    "answer": "C",
+    "explanation": "根据完全二叉树的性质，最后一个分支结点的序号为 $\\lfloor n / 2\\rfloor = \\lfloor 768 / 2\\rfloor = 384$ ，故叶子结点的个数为 $768 - 384 = 384$ 。\n【另解1】由二叉树的性质 $n = n_0 + n_1 + n_2$ 和 $n_0 = n_2 + 1$ 可知， $n = 2n_0 - 1 + n_1, 2n_0 - 1 + n_1 = 768$ 显然 $n_1 = 1, 2n_0 = 768$ ，则 $n_0 = 384$ 。\n【另解 2】完全二叉树的叶子结点只可能出现在最下两层，由题可计算完全二叉树的高度为10。第10层的叶子结点数为 $768-(2^{9}-1)=257$ ；第10层的叶子结点在第9层共有 $\\left[257/2\\right]=129$ 个父结点，第9层的叶子结点数为 $(2^{9}-1)-129=127$ ，则叶子结点的总数为 $257+127=384$ 。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-005",
+    "type": "choice",
+    "question": "若一棵二叉树的前序遍历序列和后序遍历序列分别为 1, 2, 3, 4 和 4, 3, 2, 1，则该二叉树的中序遍历序列不会是（）。",
+    "options": [
+      "A. 1,2,3,4",
+      "B. 2, 3, 4, 1",
+      "C. 3,2,4,1",
+      "D. 4,3,2,1"
+    ],
+    "answer": "C",
+    "explanation": "前序序列为 NLR，后序序列为 LRN，由于前序序列和后序序列刚好相反，故不可能存在一个结点同时存在左右孩子，即二叉树的高度为 4。1 为根结点，由于根结点只能有左孩子（或右\n关注“计算机考研408”公众号获取更多学习资料\n计算机专业基础综合考试真题思路分析\n孩子), 因此, 在中序序列中, 1 或在序列首或在序列尾, ABCD 皆满足要求。仅考虑以 1 的孩子结点 2 为根结点的子树, 它也只能有左孩子 (或右孩子), 因此, 在中序序列中, 2 或在序列首或序列尾, ABD 皆满足要求。\n【另解】画出各选项与题干信息所对应的二叉树如下，故 ABD 均满足。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-006",
+    "type": "choice",
+    "question": "已知一棵有 2011 个结点的树, 其叶结点个数为 116, 该树对应的二叉树中无右孩子的结点个数是（）。",
+    "options": [
+      "A. 115",
+      "B. 116",
+      "C. 1895",
+      "D. 1896"
+    ],
+    "answer": "D",
+    "explanation": "树转换为二叉树时，树中每一个分支结点的所有子结点中的最右子结点无右孩子，根结点转换后也没有右孩子，因此，对应的二叉树中无右孩子的结点个数 = 分支结点数 + 1 = 2011 - 116 + 1 =\n1896。通常本题应采用特殊法解，设题意中的树是如右图所示的结构，则对应的二叉树中仅有前115个叶结点有右孩子，故无右孩子的结点个数 = 2011 - 115 = 1896。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-007",
+    "type": "choice",
+    "question": "对于下列关键字序列，不可能构成某二叉排序树中一条查找路径的序列是（）。",
+    "options": [
+      "A. 95, 22, 91, 24, 94, 71",
+      "B. 92, 20, 91, 34, 88, 35",
+      "C. 21,89,77,29,36,38",
+      "D. 12, 25, 71, 68, 33, 34"
+    ],
+    "answer": "A",
+    "explanation": "在二叉排序树中，左子树结点值小于根结点，右子树结点值大于根结点。在选项 A 中，当查找到 91 后再向 24 查找，说明这一条路径（左子树）之后查找的数都要比 91 小，而后面却查找到了 94（解题过程中，建议配合画图），因此错误。\n【画图法】各选项对应的查找过如下图，BCD 对应的查找树都是二叉排序树，A 对应的查找树不是二叉排序树，因为在 91 为根的左子树中出现了比 91 大点的结点 94。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-008",
+    "type": "choice",
+    "question": "下列关于图的叙述中，正确的是（）。\nI. 回路是简单路径\nII. 存储稀疏图，用邻接矩阵比邻接表更省空间\nIII. 若有向图中存在拓扑序列，则该图不存在回路",
+    "options": [
+      "A. 仅II",
+      "B. 仅 I、II",
+      "C. 仅 III",
+      "D. 仅 I、III"
+    ],
+    "answer": "C",
+    "explanation": "第一个顶点和最后一个顶点相同的路径称为回路；序列中顶点不重复出现的路径称为简单路径；回路显然不是简单路径，故 I 错误；稀疏图是边比较少的情况，此时用邻接矩阵的空间复杂度为 $O(n^{2})$ ，必将浪费大量的空间，而邻接表的空间复杂度为 $O(n+e)$ ，应该选用邻接表，故 II 错误。存在回路的有向图不存在拓扑序列，若拓扑排序输出结束后所余下的顶点都有前驱，则说明只得到了部分顶点的拓扑有序序列，图中存在回路，故 III 正确。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-009",
+    "type": "choice",
+    "question": "为提高散列（Hash）表的查找效率，可以采取的正确措施是（）。\nI. 增大装填（载）因子\nII. 设计冲突（碰撞）少的散列函数\n## 计算机专业基础综合考试真题思路分析\nIII. 处理冲突（碰撞）时避免产生聚集（堆积）现象",
+    "options": [
+      "A. 仅I",
+      "B. 仅 II",
+      "C. 仅 I、II",
+      "D. 仅 II、III"
+    ],
+    "answer": "D",
+    "explanation": "Hash 表的查找效率取决于散列函数、处理冲突的方法和装填因子。显然，冲突的产生概率与装填因子（表中记录数与表长之比）的大小成正比，即装填得越满越容易发生冲突，I 错误。II显然正确。采用合适的处理冲突的方式避免产生聚集现象，也将提高查找效率，例如用拉链法解决冲突时就不存在聚集现象，用线性探测法解决冲突时易引起聚集现象，III 正确。\n2020 年\n· 162 ·\n关注“计算机考研408”公众号获取更多学习资料",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-010",
+    "type": "choice",
+    "question": "为实现快速排序算法，待排序序列宜采用的存储方式是（）。",
+    "options": [
+      "A. 顺序存储",
+      "B. 散列存储",
+      "C. 链式存储",
+      "D. 索引存储"
+    ],
+    "answer": "A",
+    "explanation": "对绝大部分内部排序而言，只适用于顺序存储结构。快速排序在排序的过程中，既要从后向前查找，也要从前向后查找，因此宜采用顺序存储。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-011",
+    "type": "choice",
+    "question": "已知序列 25, 13, 10, 12, 9 是大根堆，在序列尾部插入新元素 18，将其再调整为大根堆，调整过程中元素之间进行的比较次数是（）。",
+    "options": [
+      "A. 1",
+      "B. 2",
+      "C. 4",
+      "D. 5"
+    ],
+    "answer": "B",
+    "explanation": "插入 18 后，首先将 18 与 10 比较，交换位置，再将 18 与 25 比较，不交换位置。共比较了 2 次，调整的过程如下图所示。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-012",
+    "type": "choice",
+    "question": "下列选项中，描述浮点数操作速度指标的是（）。",
+    "options": [
+      "A. MIPS",
+      "B. CPI",
+      "C. IPC",
+      "D. MFLOPS"
+    ],
+    "answer": "D",
+    "explanation": "MIPS 是每秒执行多少百万条指令，适用于衡量标量机的性能。CPI 是平均每条指令的时钟周期数。IPC 是 CPI 的倒数，即每个时钟周期执行的指令数。MFLOPS 是每秒执行多少百万条浮点数运算，用来描述浮点数运算速度，适用于衡量向量机的性能。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-013",
+    "type": "choice",
+    "question": "float 型数据通常用 IEEE 754 单精度浮点数格式表示。若编译器将 float 型变量 x 分配到一个 32 位浮点寄存器 FR1 中，且 x = -8.25，则 FR1 的内容是 （）。",
+    "options": [
+      "A. C104 0000H",
+      "B. C242 0000H",
+      "C. C184 0000H",
+      "D. C1C2 0000H"
+    ],
+    "answer": "A",
+    "explanation": "本题题意即考查 IEEE 754 单精度浮点数的表示。先将 x 转换成二进制为 $-1000.01 = -1.00001 \\times 2^{3}$ ，其次计算阶码 E，根据 IEEE 754 单精度浮点数格式，有 E - 127 = 3，故 E = 130，转换成二进制为 10000010。最后，根据 IEEE 754 标准，最高位的 “1” 是被隐藏的。\nIEEE 754 单精度浮点数格式：数符（1 位）+阶码（8 位）+尾数（23 位）。\n故，FR1 内容为 1; 1000 0010; 0000 10000 0000 0000 0000 000。\n即，1100 0001 0000 0100 0000 0000 0000 0000 = C104000H。\n本题易误选 D，未考虑 IEEE 754 标准隐含最高位 1 的情况，偏置值是 128。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-014",
+    "type": "choice",
+    "question": "下列各类存储器中，不采用随机存取方式的是（）。",
+    "options": [
+      "A. EPROM",
+      "B. CDROM",
+      "C. DRAM",
+      "D. SRAM"
+    ],
+    "answer": "B",
+    "explanation": "随机存取方式是指 CPU 可以对存储器的任一存储单元中的内容随机存取，而且存取时间与存储单元的物理位置无关。选项 A、C、D 均采用随机存取方式，CD-ROM 即光盘，采用串行存取方式。\n注意: CD-ROM 是只读型光盘存储器, 而不属于只读存储器 (ROM)。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-015",
+    "type": "choice",
+    "question": "某计算机存储器按字节编址，主存地址空间大小为 64MB，现用 $4MB \\times 8$ 位的 RAM 芯片组成 32MB 的主存储器，则存储器地址寄存器 MAR 的位数至少是 （）。",
+    "options": [
+      "A. 22 位",
+      "B. 23 位",
+      "C. 25 位",
+      "D. 26位"
+    ],
+    "answer": "D",
+    "explanation": "主存按字节编址，地址空间大小为 64MB，MAR 的寻址范围为 $64M = 2^{26}$ ，故为 26 位。实际的主存容量 32MB 不能代表 MAR 的位数，考虑到存储器扩展的需要，MAR 应保证访问到整个主存地址空间，反过来，MAR 的位数决定了主存地址空间的大小。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-016",
+    "type": "choice",
+    "question": "偏移寻址通过将某个寄存器内容与一个形式地址相加而生成有效地址。下列寻址方式中，不属于偏移寻址方式的是（）。",
+    "options": [
+      "A. 间接寻址",
+      "B. 基址寻址",
+      "C. 相对寻址",
+      "D. 变址寻址"
+    ],
+    "answer": "A",
+    "explanation": "间接寻址不需要寄存器，EA=(A)。基址寻址 EA=A+ 基址寄存器 BR 内容；相对寻址 EA=A+ 程序计数器 PC 内容；变址寻址 EA=A+ 变址寄存器 IX 内容。后三者都是将某个寄存器内容与一个形式地址相加而形成有效地址，故选 A。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-017",
+    "type": "choice",
+    "question": "某机器有一个标志寄存器, 其中有进位/借位标志 CF、零标志 ZF、符号标志 SF 和溢出标志 OF, 条件转移指令 bgt (无符号整数比较大于时转移) 的转移条件是（）。",
+    "options": [
+      "A. $\\mathrm{CF} + \\mathrm{OF} = 1$",
+      "B. $\\mathrm{SF} + \\mathrm{ZF} = 1$",
+      "C. $\\mathrm{CF} + \\mathrm{ZF} = 1$",
+      "D. $\\mathrm{CF} + \\mathrm{SF} = 1$"
+    ],
+    "answer": "C",
+    "explanation": "假设两个无符号整数 A 和 B, bgt 指令会将 A 和 B 进行比较, 也就是将 A 和 B 相减。如果 A > B,\n2011年计算机学科专业基础综合试题参考答案\n· 163 ·\n关注“计算机考研408”公众号获取更多学习资料\n计算机专业基础综合考试真题思路分析\n则 A - B 肯定无进位/借位，也不为 0（为 0 时表示两数相同），故而 CF 和 ZF 均为 0，选 C。其余选项中用到了符号标志 SF 和溢出标志 OF，显然应当排除。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-018",
+    "type": "choice",
+    "question": "下列给出的指令系统特点中，有利于实现指令流水线的是（）。\nI. 指令格式规整且长度一致\nII. 指令和数据按边界对齐存放\nIII. 只有 Load/Store 指令才能对操作数进行存储访问",
+    "options": [
+      "A. 仅 I、II",
+      "B. 仅 II、III",
+      "C. 仅 I、III",
+      "D. I、II、III"
+    ],
+    "answer": "D",
+    "explanation": "指令定长、对齐和仅 Load/Store 指令访存，这 3 个都是 RISC 的特征，指令格式规整且长度一致能大大简化指令译码的复杂度，有利于实现流水线。指令和数据按边界对齐存放能保证在一个存取周期内取到需要的数据和指令，不用多余的延迟等待，也有利于实现流水线。只有 Load/Store 指令才能对操作数进行存储访问使取指令、取操作数操作简化且时间长度固定，能够有效地简化流水线的复杂度。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-019",
+    "type": "choice",
+    "question": "假定不采用 Cache 和指令预取技术，且机器处于 “开中断” 状态。在下列有关指令执行的叙述中，错误的是 （）。",
+    "options": [
+      "A. 每个指令周期中 CPU 都至少访问内存一次",
+      "B. 每个指令周期一定大于等于一个 CPU 时钟周期",
+      "C. 空操作指令的指令周期中任何寄存器的内容都不会被改变",
+      "D. 当前程序在每条指令执行结束时都可能被外部中断打断"
+    ],
+    "answer": "C",
+    "explanation": "由于不采用指令预取技术，每个指令周期都需要取指令，而不采用 Cache 技术，则每次取指令都至少要访问内存一次（当指令字长与存储字长相等且按边界对齐时），A 正确。时钟周期是 CPU 的最小时间单位，每个指令周期一定大于等于一个 CPU 时钟周期，B 正确。即使是空操作指令，在取指操作后，PC 也会自动加 1，C 错误。由于机器处于 “开中断” 状态，在每条指令执行结束时都可能被外部中断而打断。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-020",
+    "type": "choice",
+    "question": "在系统总线的数据线上，不可能传输的是（）。",
+    "options": [
+      "A. 指令",
+      "B. 操作数",
+      "C. 握手（应答）信号",
+      "D. 中断类型号"
+    ],
+    "answer": "C",
+    "explanation": "在取指令时，指令便是在数据线上传输的。操作数显然在数据线上传输。中断类型号用以指出中断向量的地址，CPU响应中断请求后，将中断应答信号（INTR）发回到数据总线上，CPU从数据总线上读取中断类型号后，查找中断向量表，找到相应的中断处理程序入口。而握手（应答）信号属于通信联络控制信号，应在通信总线上传输。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-021",
+    "type": "choice",
+    "question": "某计算机有五级中断 $\\mathrm{L}_4 \\sim \\mathrm{L}_0$ ，中断屏蔽字为 $\\mathrm{M}_4\\mathrm{M}_3\\mathrm{M}_2\\mathrm{M}_1\\mathrm{M}_0$ ， $\\mathrm{M}_i = 1 (0 \\leqslant i \\leqslant 4)$ 表示对 $\\mathrm{L}_i$ 级中断进行屏蔽。若中断响应优先级从高到低的顺序是 $\\mathrm{L}_4 \\rightarrow \\mathrm{L}_0 \\rightarrow \\mathrm{L}_2 \\rightarrow \\mathrm{L}_1 \\rightarrow \\mathrm{L}_3$ ，则 $\\mathrm{L}_1$ 的中断处理程序中设置的中断屏蔽字是 （）。",
+    "options": [
+      "A. 11110",
+      "B. 01101",
+      "C. 00011",
+      "D. 01010"
+    ],
+    "answer": "D",
+    "explanation": "高优先级置 0 表示可被中断，比该中断优先级低（或相等）的置 1 表示不可被中断， $L_{1}$ 只能屏蔽 $L_{3}$ 和其自身，故 $M_{3}$ 和 $M_{1}$ 置 1，中断屏蔽字 $M_{4}M_{3}M_{2}M_{1}M_{0}=01010$ 。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-022",
+    "type": "choice",
+    "question": "某计算机处理器主频为 $50 \\mathrm{MHz}$ , 采用定时查询方式控制设备 A 的 I/O, 查询程序运行一次所用的时钟周期数至少为 500。在设备 A 工作期间, 为保证数据不丢失, 每秒需对其查询至少 200 次, 则 CPU 用于设备 A 的 I/O 的时间占整个 CPU 时间的百分比至少是（）。",
+    "options": [
+      "A. 0.02%",
+      "B. 0.05%",
+      "C. 0.20%",
+      "D. 0.50%"
+    ],
+    "answer": "C",
+    "explanation": "每秒至少查询 200 次，每次查询至少 500 个时钟周期，总的时钟周期数为 $200 \\times 500 = 100000$ ，因此 CPU 用于设备 A 的 I/O 的时间占 CPU 时间比为 $100000/50M = 0.20\\%$ .",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-023",
+    "type": "choice",
+    "question": "下列选项中，满足短任务优先且不会发生饥饿现象的调度算法是（）。",
+    "options": [
+      "A. 先来先服务",
+      "B. 高响应比优先",
+      "C. 时间片轮转",
+      "D. 非抢占式短任务优先"
+    ],
+    "answer": "B",
+    "explanation": "高响应比优先算法是一种综合考虑任务长度和等待时间的调度算法，响应比 = (等待时间 + 执行时间)/执行时间。高响应比优先算法在等待时间相同的情况下，作业执行时间越短则响应比越高，满足短任务优先。随着长任务的等待时间增加，响应比也会变大，执行机会也就增大，所以不会发生饥饿现象。先来先服务和时间片轮转不符合短任务优先，非抢占式短任务优先会产生饥饿现象。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-024",
+    "type": "choice",
+    "question": "下列选项中，在用户态执行的是（）。",
+    "options": [
+      "A. 命令解释程序",
+      "B. 缺页处理程序",
+      "C. 进程调度程序",
+      "D. 时钟中断处理程序"
+    ],
+    "answer": "A",
+    "explanation": "缺页处理和时钟中断都属于中断，在核心态执行；进程调度是操作系统内核进程，无须用户干预，在核心态执行；命令解释程序属于命令接口，是四个选项中唯一能面对用户的，它在用户态执行。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-025",
+    "type": "choice",
+    "question": "在支持多线程的系统中，进程 P 创建的若干线程不能共享的是（）。",
+    "options": [
+      "A. 进程 $\\mathbf{P}$ 的代码段",
+      "B. 进程 P 中打开的文件",
+      "C. 进程 P 的全局变量",
+      "D. 进程 P 中某线程的栈指针"
+    ],
+    "answer": "D",
+    "explanation": "进程是资源分配的基本单位，线程是处理机调度的基本单位。因此，进程的代码段、进程打开的文件、进程的全局变量等都是进程的资源，唯有进程中某线程的栈指针是属于线程的，属于进程的资源可以共享，属于线程的栈是独享的，对其他线程透明。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-026",
+    "type": "choice",
+    "question": "用户程序发出磁盘 I/O 请求后，系统的正确处理流程是（）。",
+    "options": [
+      "A. 用户程序→系统调用处理程序→中断处理程序→设备驱动程序",
+      "B. 用户程序→系统调用处理程序→设备驱动程序→中断处理程序",
+      "C. 用户程序→设备驱动程序→系统调用处理程序→中断处理程序",
+      "D. 用户程序→设备驱动程序→中断处理程序→系统调用处理程序"
+    ],
+    "answer": "B",
+    "explanation": "输入/输出软件一般从上到下分为四个层次：用户层、与设备无关的软件层、设备驱动程序以\n2020 年\n· 164 ·\n关注“计算机考研408”公众号获取更多学习资料\n及中断处理程序。与设备无关的软件层也就是系统调用的处理程序。\n当用户使用设备时，首先在用户程序中发起一次系统调用，操作系统的内核接到该调用请求后请求调用处理程序进行处理，再转到相应的设备驱动程序，当设备准备好或所需数据到达后设备硬件发出中断，将数据按上述调用顺序逆向回传到用户程序中。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-027",
+    "type": "choice",
+    "question": "某时刻进程的资源使用情况如下表所示。\n<table><tr><td rowspan=\"2\">进程</td><td colspan=\"3\">已分配资源</td><td colspan=\"3\">尚需分配</td><td colspan=\"3\">可用资源</td></tr><tr><td><eq>R_1</eq></td><td><eq>R_2</eq></td><td><eq>R_3</eq></td><td><eq>R_1</eq></td><td><eq>R_2</eq></td><td><eq>R_3</eq></td><td><eq>R_1</eq></td><td><eq>R_2</eq></td><td><eq>R_3</eq></td></tr><tr><td><eq>P_1</eq></td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td rowspan=\"4\">0</td><td rowspan=\"4\">2</td><td rowspan=\"4\">1</td></tr><tr><td><eq>P_2</eq></td><td>1</td><td>2</td><td>0</td><td>1</td><td>3</td><td>2</td></tr><tr><td><eq>P_3</eq></td><td>0</td><td>1</td><td>1</td><td>1</td><td>3</td><td>1</td></tr><tr><td><eq>P_4</eq></td><td>0</td><td>0</td><td>1</td><td>2</td><td>0</td><td>0</td></tr></table>\n此时的安全序列是（）。",
+    "options": [
+      "A. $P_{1}, P_{2}, P_{3}, P_{4}$",
+      "B. $P_{1}, P_{3}, P_{2}, P_{4}$",
+      "C. $P_{1}, P_{4}, P_{3}, P_{2}$",
+      "D. 不存在的"
+    ],
+    "answer": "D",
+    "explanation": "本题应采用排除法, 逐个代入分析。当剩余资源分配给 $\\mathrm{P}_{1}$ , 待 $\\mathrm{P}_{1}$ 执行完后, 可用资源数为(2, 2, 1), 此时仅能满足 $\\mathrm{P}_{4}$ 的需求, 排除 AB; 接着分配给 $\\mathrm{P}_{4}$ , 待 $\\mathrm{P}_{4}$ 执行完后, 可用资源数为(2, 2, 2), 此时已无法满足任何进程的需求, 排除 C。此外, 本题还可以使用银行家算法求解 (对于选择题来说, 显得过于复杂)。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-028",
+    "type": "choice",
+    "question": "在缺页处理过程中，操作系统执行的操作可能是（）。\nI. 修改页表\nII. 磁盘 I/O\nIII. 分配页框",
+    "options": [
+      "A. 仅 I、II",
+      "B. 仅 II",
+      "C. 仅 III",
+      "D. I、II 和 III"
+    ],
+    "answer": "D",
+    "explanation": "缺页中断产生后，需要在内存中找到空闲页框并分配给需要访问的页（可能涉及页面置换），之后缺页中断处理程序调用设备驱动程序做磁盘 I/O，将位于外存上的页面调入内存，调入后需要修改页表，将页表中代表该页是否在内存的标志位（或有效位）置为 1，并将物理页框号填入相应位置，若必要还需修改其他相关表项等。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-029",
+    "type": "choice",
+    "question": "当系统发生抖动（thrashing）时，可以采取的有效措施是（）。\nI. 撤销部分进程\nII. 增加磁盘交换区的容量\nIII. 提高用户进程的优先级",
+    "options": [
+      "A. 仅 I",
+      "B. 仅 II",
+      "C. 仅 III",
+      "D. 仅 I、II"
+    ],
+    "answer": "A",
+    "explanation": "在具有对换功能的操作系统中，通常把外存分为文件区和对换区。前者用于存放文件，后者用于存放从内存换出的进程。抖动现象是指刚刚被换出的页很快又要被访问，为此又要换出其他页，而该页又很快被访问，如此频繁地置换页面，以致大部分时间都花在页面置换上，引起系统性能下降。撤销部分进程可以减少所要用到的页面数，防止抖动。对换区大小和进程优先级都与抖动无关。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-030",
+    "type": "choice",
+    "question": "在虚拟内存管理中, 地址变换机构将逻辑地址变换为物理地址, 形成该逻辑地址的阶段是（）。\n## 计算机专业基础综合考试真题思路分析",
+    "options": [
+      "A. 编辑",
+      "B. 编译",
+      "C. 链接",
+      "D. 装载"
+    ],
+    "answer": "C",
+    "explanation": "编译后的模块需要经过链接才能装载，而链接后形成的地址才是整个程序的完整逻辑地址空间。以 C 语言为例：C 语言经过预处理（cpp）→编译（ccl）→汇编（as）→链接（ld）产生可执行文件。其中链接的前一步，产生了可重定位的二进制的目标文件。C 语言采用源文件独立编译的方法，如程序 main.c, file1.c, file2.c, file1.h, file2.h，在链接的前一步生成了 main.o, file1.o, file2.o，这些目标模块采用的逻辑地址都从 0 开始，但只是相对于该模块的逻辑地址。链接器将这三个文件，libc 和其他的库文件链接成一个可执行文件。链接阶段主要完成了重定位，形成整个程序的完整逻辑地址空间。\n例如，file1.o 的逻辑地址为 0～1023，main.o 的逻辑地址为 0～1023，假设链接时将 file1.o 链接在 main.o 之后，则重定位之后 file1.o 对应的逻辑地址就应为 1024～2047。\n这一题有不少同学会对 C 选项有疑问，认为产生逻辑地址的阶段是链接，下面引入一个线性地址的概念来解释为什么链接是不对的。为了区分各种不同的地址，下面也把逻辑地址和物理地址一并介绍。\n逻辑地址（Logical Address）是指在程序各个模块中的偏移地址。它是相对于当前模块首址的地址。\n线性地址（Linear Address）是指在分页式存储管理中单个程序所有模块集合在一起构成的地址。\n物理地址（Physical Address）是指出现在 CPU 外部地址总线上的寻址物理内存的地址信号，是地址变换的最终结果地址。它实际上就是物理内存真正的地址。线性地址的概念在很多操作系统书中并不涉及，在这里引入只是为了把这题解释清楚。选择 C 选项的同学应该是把题目所说的逻辑地址当成了线性地址。实际上，很多书中也不会把这线性地址和逻辑地址区分得那么清楚，\n2011年计算机学科专业基础综合试题参考答案\n· 165 ·\n关注“计算机考研408”公众号获取更多学习资料\n计算机专业基础综合考试真题思路分析\n而统一的称为逻辑地址，这就导致了这题的错误选择。\n总之，在这题中，逻辑地址指的就是段内的偏移量而不是链接后生成的整个程序全局的逻辑地址空间，所以逻辑地址是编译时产生的。编者在查相关资料的过程中看到了关于这个问题的很多不一样的说法，这也是操作系统这门课的一个“特色”，所以这里综合了各个说法，并给出了一个觉得相对合理的解释，读者不必过多纠结，实际考试碰上这种问题的概率还是很低的。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-031",
+    "type": "choice",
+    "question": "某文件占 10 个磁盘块, 现要把该文件磁盘块逐个读入主存缓冲区, 并送用户区进行分析, 假设一个缓冲区与一个磁盘块大小相同, 把一个磁盘块读入缓冲区的时间为 $100 \\mu \\mathrm{s}$ , 将缓冲区的数据传送到用户区的时间是 $50 \\mu \\mathrm{s}$ , CPU 对一块数据进行分析的时间为 $50 \\mu \\mathrm{s}$ 。在单缓冲区和双缓冲区结构下, 读入并分析完该文件的时间分别是（）。",
+    "options": [
+      "A. $1500\\mu s$ 、 $1000\\mu s$",
+      "B. $1550 \\mu \\mathrm{s} 、 1100 \\mu \\mathrm{s}$",
+      "C. 1550μs、1550μs",
+      "D. $2000 \\mu \\mathrm{s}$ 、 $2000 \\mu \\mathrm{s}$"
+    ],
+    "answer": "B",
+    "explanation": "在单缓冲区中，当上一个磁盘块从缓冲区读入用户区完成时，下一磁盘块才能开始读入，也就是当最后一块磁盘块读入用户区完毕时所用时间为 $150 \\times 10 = 1500 \\mu s$ ，加上处理最后一个磁盘块的时间 $50 \\mu s$ ，得 $1550 \\mu s$ 。双缓冲区中，不存在等待磁盘块从缓冲区读入用户区的问题，10 个磁盘块可以连续从外存读入主存缓冲区，加上将最后一个磁盘块从缓冲区送到用户区的传输时间 $50 \\mu s$ 以及处理时间 $50 \\mu s$ ，也就是 $100 \\times 10 + 50 + 50 = 1100 \\mu s$ 。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-032",
+    "type": "choice",
+    "question": "有两个并发执行的进程 $\\mathrm{P}_{1}$ 和 $\\mathrm{P}_{2}$ , 共享初值为 1 的变量 x。 $\\mathrm{P}_{1}$ 对 x 加 1, $\\mathrm{P}_{2}$ 对 x 减 1。加 1 和减 1 操作的指令序列分别如下所示。\n//加1操作\nload R1,x //取x到寄存器R1中\ninc R1\nstore x,R1 //将R1的内容存入x\n//减1操作\nload R2,x\ndec R2\nstore x,R2\n两个操作完成后，x 的值（）。",
+    "options": [
+      "A. 可能为-1或3",
+      "B. 只能为 1",
+      "C. 可能为 0、1 或 2",
+      "D. 可能为-1、0、1或2"
+    ],
+    "answer": "C",
+    "explanation": "将 $P_{1}$ 中 3 条语句依次编号为 1,2,3; $P_{2}$ 中 3 条语句依次编号为 4,5,6。依次执行 1,2,3,4,5,6 得结果 1，依次执行 1,2,4,5,6,3 得结果 2，执行 4,5,1,2,3,6 得结果 0。因此结果 -1 不可能得出。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-033",
+    "type": "choice",
+    "question": "TCP/IP 参考模型的网络层提供的是（）。",
+    "options": [
+      "A. 无连接不可靠的数据报服务",
+      "B. 无连接可靠的数据报服务",
+      "C. 有连接不可靠的虚电路服务",
+      "D. 有连接可靠的虚电路服务"
+    ],
+    "answer": "A",
+    "explanation": "TCP/IP 的网络层向上只提供简单灵活的、无连接的、尽最大努力交付的数据报服务。考查 IP 首部，如果是面向连接的，那么应有用于建立连接的字段，但是没有；如果提供可靠的服务，那么至少应有序号和校验和两个字段，但是 IP 分组头中也没有（IP 首部中只是首部校验和）。通常有连接、可靠的应用是由运输层的 TCP 实现的。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-034",
+    "type": "choice",
+    "question": "若某通信链路的数据传输速率为 2400b/s，采用四相位调制，则该链路的波特率是 （）。",
+    "options": [
+      "A. 600 波特",
+      "B. 1200 波特",
+      "C. 4800 波特",
+      "D. 9600 波特"
+    ],
+    "answer": "B",
+    "explanation": "波特率 B 与数据传输率 C 的关系: $C = B \\log_{2} N$ , N 为一个码元所取的离散值个数。采用 4 种相位，也即可以表示 4 种变化，故一个码元可携带 $\\log_{2} 4 = 2 \\text{bit}$ 信息，则该链路的波特率 = 比特率 / 2 = 1200 波特。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-035",
+    "type": "choice",
+    "question": "数据链路层采用选择重传协议（SR）传输数据，发送方已发送了 0～3 号数据帧，现已收到 1 号帧的确认，而 0、2 号帧依次超时，则此时需要重传的帧数是（）。",
+    "options": [
+      "A. 1",
+      "B. 2",
+      "C. 3",
+      "D. 4"
+    ],
+    "answer": "B",
+    "explanation": "在选择重传协议中，接收方逐个确认正确接收的分组，不管接收到的分组是否有序，只要正确接收就发送选择 ACK 分组进行确认。因此选择重传协议中的 ACK 分组不再具有累积确认的作用，要特别注意其与 GBN 协议的区别。本题中只收到 1 号帧的确认，0、2 号帧超时，由于对于 1 号帧的确认不具累积确认的作用，因此发送方认为接收方没有收到 0、2 号帧，于是重传这两帧。因为 3 号帧计时器并无超时，所以暂时不用重传 3 号帧。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-036",
+    "type": "choice",
+    "question": "下列选项中，对正确接收到的数据帧进行确认的 MAC 协议是（）。",
+    "options": [
+      "A. CSMA",
+      "B. CDMA",
+      "C. CSMA/CD",
+      "D. CSMA/CA"
+    ],
+    "answer": "D",
+    "explanation": "CSMA/CA 是无线局域网标准 802.11 中的协议, 它在 CSMA 的基础上增加了冲突避免的功能。ACK 帧是 CSMA/CA 避免冲突的机制之一, 也就是说, 只有当发送方收到接收方发回的 ACK 帧后才确认发出的数据帧已正确到达目的地。\n【排除法】首先 CDMA 即码分多址，是物理层的内容；CSMA/CD 即带冲突检测的载波监听多路访问，接收方并不需要确认；对于 CSMA，既然 CSMA/CD 是其超集，是 CSMA/CD 没有的内容，CSMA 自然也没有。于是使用排除法选 D。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-037",
+    "type": "choice",
+    "question": "某网络拓扑如下图所示, 路由器 R1 只有到达子网 192.168.1.0/24 的路由。为使 R1 可以将 IP 分组正确地路由到图中所有的子网, 则在 R1 中需要增加的一条路由 (目的网络, 子网掩码, 下一跳) 是（）。\n255.255.255.128\n192.168.1.1\n255.255.255.0\n192.168.1.1\n255.255.255.128\n192.168.1.2\n255.255.255.0\n192.168.1.2\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2011/imgs/img_2011_01.jpg\" alt=\"Image\" width=\"40%\" /></div>",
+    "options": [
+      "A. 192.168.2.0",
+      "B. 192.168.2.0",
+      "C. 192.168.2.0",
+      "D. 192.168.2.0"
+    ],
+    "answer": "D",
+    "explanation": "要使R1能够正确将分组路由到所有子网，则R1中需要有到192.168.2.0/25和192.168.2.128/25的路由，分别转换成二进制如下：\n192.168.2.0: 11000000 10101000 00000010 00000000\n192.168.2.128: 11000000 10101000 00000010 10000000\n2020 年\n· 166 ·\n关注“计算机考研408”公众号获取更多学习资料\n前 24 位都是相同的，于是可以聚合成超网 192.168.2.0/24，子网掩码为前 24 位，即 255.255.255.0。下一跳是与 R1 直接相连的 R2 的地址，因此是 192.168.1.2。",
+    "relatedImages": [
+      "/data/exams/exam-408-2011/imgs/img_2011_01.jpg"
+    ],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "imageDir": "/data/exams/exam-408-2011/imgs"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-038",
+    "type": "choice",
+    "question": "在子网 192.168.4.0/30 中能接收目的地址为 192.168.4.3 的 IP 分组的最大主机数是 （）。",
+    "options": [
+      "A. 0",
+      "B. 1",
+      "C. 2",
+      "D. 4"
+    ],
+    "answer": "C",
+    "explanation": "首先分析 192.168.4.0/30 这个网络，主机号只占 2 位，地址范围为 192.168.4.0～192.168.4.3，主机号全 1 时，即 192.168.4.3 是广播地址，主机号全 0 表示本网络本身，不作为主机地址使用，因此可容纳 4 - 2 = 2 个主机。\n【注意】有些题（特别是综合题）可能采用逆向思维模拟考查，给出最大容量的主机数，要求进行适当的子网划分，也必须依照上述规律而灵活应用。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-039",
+    "type": "choice",
+    "question": "主机甲向主机乙发送一个（SYN = 1, seq = 11220）的 TCP 段，期望与主机乙建立 TCP\n连接，若主机乙接受该连接请求，则主机乙向主机甲发送的正确的 TCP 段可能是（）。",
+    "options": [
+      "A. (SYN = 0, ACK = 0, seq = 11221, ack = 11221)",
+      "B. (SYN = 1, ACK = 1, seq = 11220, ack = 11220)",
+      "C. (SYN = 1, ACK = 1, seq = 11221, ack = 11221)",
+      "D. (SYN = 0, ACK = 0, seq = 11220, ack = 11220)"
+    ],
+    "answer": "C",
+    "explanation": "在确认报文段中，同步位 SYN 和确认位 ACK 必须都是 1；返回的确认号 seq 是甲发送的初始序号 seq = 11220 加 1，即 ack = 11221；同时乙也要选择并消耗一个初始序号 seq，seq 值由乙的 TCP 进程任意给出，它与确认号、请求报文段的序号没有任何关系。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-040",
+    "type": "choice",
+    "question": "主机甲与主机乙之间已建立一个 TCP 连接, 主机甲向主机乙发送了 3 个连续的 TCP 段,分别包含 $300 \\mathrm{~B} 、 400 \\mathrm{~B}$ 和 $500 \\mathrm{~B}$ 的有效载荷, 第 3 个段的序号为 900。若主机乙仅正确接收到第 1 段和第 3 段, 则主机乙发送给主机甲的确认序号是（）。\n## 二、综合应用题（第41～47小题，共70分）",
+    "options": [
+      "A. 300",
+      "B. 500",
+      "C. 1200",
+      "D. 1400"
+    ],
+    "answer": "B",
+    "explanation": "TCP 首部的序号字段是指本报文段数据部分的第一个字节的序号，而确认号是期待收到对方下一个报文段的第一个字节的序号。第三个段的序号为 900，则第二个段的序号为 900-400 = 500，现在主机乙期待收到第二个段，故发给甲的确认号是 500。\n二、综合应用题",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-041",
+    "type": "essay",
+    "question": "（8 分）已知有 6 个顶点（顶点编号为 0～5）的有向带权图 G，其邻接矩阵 A 为上三角矩阵，按行为主序（行优先）保存在如下的一维数组中。\n<table><tr><td>4</td><td>6</td><td>∞</td><td>∞</td><td>∞</td><td>5</td><td>∞</td><td>∞</td><td>∞</td><td>4</td><td>3</td><td>∞</td><td>∞</td><td>3</td><td>3</td></tr></table>\n要求：\n(1) 写出图 G 的邻接矩阵 A。\n(2) 画出有向带权图 G。\n(3) 求图 G 的关键路径，并计算该关键路径的长度。",
+    "options": null,
+    "answer": "1）在上三角矩阵A[6][6]中，第1行至第5行主对角线上方的元素个数分别为5,4,3,2,1，由此可以画出压缩存储数组中的元素所属行的情况，如下图所示。 \n\n![](images/f69dc9e151e52a62a489639658528e55c05e3dfb5b0ead2fec16f3c367f28e8c.jpg)\n\n\n用 “平移” 的思想，将前 5 个、后 4 个、后 3 个、后 2 个、后 1 个元素，分别移动到矩阵对角线（“0”）右边的行上。图 G 的邻接矩阵 A 如下所示。 \n\n$$\nA = \\left[ \\begin{array}{c c c c c c} 0 & 4 & 6 & \\infty & \\infty & \\infty \\\\ \\infty & 0 & 5 & \\infty & \\infty & \\infty \\\\ \\infty & \\infty & 0 & 4 & 3 & \\infty \\\\ \\infty & \\infty & \\infty & 0 & \\infty & 3 \\\\ \\infty & \\infty & \\infty & \\infty & 0 & 3 \\\\ \\infty & \\infty & \\infty & \\infty & \\infty & 0 \\end{array} \\right]\n$$\n\n2）根据上面的邻接矩阵，画出有向带权图 G，如下图所示。 \n\n![](images/4c97a6dc14c43ed90beb483a8e307487553aeb8ef5f18be8b9dc4f1ec3c574c1.jpg)\n\n\n3）按照算法，先计算各个事件的最早发生时间，计算过程如下： \n\n$$\n\\mathrm{ve} (0) = 0;\n$$\n\n$$\n\\mathrm{ve} (1) = \\mathrm{ve} (0) + \\mathrm{a} _ {0 \\rightarrow 1} = 4;\n$$\n\n$$\n\\mathrm{ve} (2) = \\max \\left\\{\\mathrm{ve} (0) + \\mathrm{a} _ {0 \\rightarrow 1}, \\mathrm{ve} (1) + \\mathrm{a} _ {1 \\rightarrow 2} \\right\\} = \\max (6, 4 + 5) = 9;\n$$\n\n计算机专业基础综合考试真题思路分析 \n\n$$\n\\mathrm{ve} (3) = \\mathrm{ve} (2) + \\mathrm{a} _ {2 - 3} = 9 + 4 = 1 3;\n$$\n\n$$\n\\mathrm{ve} (4) = \\mathrm{ve} (2) + \\mathrm{a} _ {2 - 4} = 9 + 3 = 1 2;\n$$\n\n$$\n\\mathrm{ve} (5) = \\max \\left\\{\\mathrm{ve} (3) + \\mathrm{a} _ {3 \\rightarrow 5}, \\mathrm{ve} (4) + \\mathrm{a} _ {4 \\rightarrow 5} \\right\\} = \\max (1 6, 1 5) = 1 6;\n$$\n\n接下来求各个时间的最迟发生时间，计算过程如下： \n\n$$\n\\mathrm{vl} (5) = \\mathrm{ve} (5) = 1 6;\n$$\n\n$$\n\\mathrm{vl} (4) = \\mathrm{vl} (5) - a _ {4 \\rightarrow 5} = 1 6 - 3 = 1 3;\n$$\n\n$$\n\\mathrm{vl} (3) = \\mathrm{vl} (5) - a _ {3 \\rightarrow 5} = 1 6 - 3 = 1 3;\n$$\n\n$$\n\\operatorname{vl} (2) = \\min \\left\\{\\operatorname{vl} (3) - a _ {2 \\rightarrow 3}, \\operatorname{vl} (4) - a _ {2 \\rightarrow 4} \\right\\} = \\min (9, 1 0) = 9;\n$$\n\n$$\n\\operatorname{vl} (1) = \\operatorname{vl} (2) - a _ {1 \\rightarrow 2} = 4;\n$$\n\n$$\n\\operatorname{vl} (0) = \\min \\left\\{\\operatorname{vl} (2) - a _ {0 \\rightarrow 2}, \\operatorname{vl} (1) - a _ {0 \\rightarrow 1} \\right\\} = \\min (3, 0);\n$$\n\n即 ve() 和 vl() 数组如下表所示。 \n\n<table><tr><td>i</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><td>ve(i)</td><td>0</td><td>4</td><td>9</td><td>13</td><td>12</td><td>16</td></tr><tr><td>vl(i)</td><td>0</td><td>4</td><td>9</td><td>13</td><td>13</td><td>16</td></tr></table>\n\n接下来计算所有活动的最早和最迟发生时间 e() 和 l(): \n\n$$\n\\mathrm{e} \\left(\\mathrm{a} _ {0 \\rightarrow 1}\\right) = \\mathrm{e} \\left(\\mathrm{a} _ {0 \\rightarrow 2}\\right) = \\mathrm{ve} (0) = 0;\n$$\n\n$$\n\\mathrm{e} \\left(\\mathrm{a} _ {1 \\rightarrow 2}\\right) = \\mathrm{ve} (1) = 4;\n$$\n\n$$\n\\mathrm{e} \\left(\\mathrm{a} _ {2 - 3}\\right) = \\mathrm{e} \\left(\\mathrm{a} _ {2 - 4}\\right) = \\mathrm{ve} (2) = 9;\n$$\n\n$$\n\\mathrm{e} \\left(\\mathrm{a} _ {3 - 5}\\right) = \\mathrm{ve} (3) = 1 3;\n$$\n\n$$\n\\mathrm{e} \\left(\\mathrm{a} _ {4 - 5}\\right) = \\mathrm{ve} (4) = 1 2;\n$$\n\n$$\n\\mathrm{l} \\left(\\mathrm{a} _ {4 \\rightarrow 5}\\right) = \\mathrm{vl} (5) - \\mathrm{a} _ {4 \\rightarrow 5} = 1 6 - 3 = 1 3;\n$$\n\n$$\n\\mathrm{l} \\left(\\mathrm{a} _ {3 \\rightarrow 5}\\right) = \\mathrm{vl} (5) - \\mathrm{a} _ {3 \\rightarrow 5} = 1 6 - 3 = 1 3;\n$$\n\n$$\n\\mathrm{l} \\left(\\mathrm{a} _ {2 \\rightarrow 4}\\right) = \\mathrm{vl} (4) - \\mathrm{a} _ {2 \\rightarrow 4} = 1 3 - 3 = 1 0;\n$$\n\n$$\n\\mathrm{l} \\left(\\mathrm{a} _ {2 \\rightarrow 3}\\right) = \\mathrm{vl} (3) - \\mathrm{a} _ {2 \\rightarrow 3} = 1 3 - 4 = 9;\n$$\n\n$$\n\\mathrm{l} \\left(\\mathrm{a} _ {1 \\rightarrow 2}\\right) = \\mathrm{vl} (2) - \\mathrm{a} _ {1 \\rightarrow 2} = 9 - 5 = 4;\n$$\n\n$$\n\\mathrm{l} \\left(\\mathrm{a} _ {0 - 2}\\right) = \\mathrm{vl} (2) - \\mathrm{a} _ {0 - 2} = 9 - 6 = 3;\n$$\n\n$$\n\\mathrm{l} \\left(\\mathrm{a} _ {0 \\rightarrow 1}\\right) = \\mathrm{vl} (1) - \\mathrm{a} _ {0 \\rightarrow 1} = 4 - 4 = 0;\n$$\n\ne()和 l()数组与它们的差值如下表所示。 \n\n<table><tr><td></td><td><eq>a_{0\\rightarrow 1}</eq></td><td><eq>a_{0\\rightarrow 2}</eq></td><td><eq>a_{1\\rightarrow 2}</eq></td><td><eq>a_{2\\rightarrow 3}</eq></td><td><eq>a_{2\\rightarrow 4}</eq></td><td><eq>a_{3\\rightarrow 5}</eq></td><td><eq>a_{4\\rightarrow 5}</eq></td></tr><tr><td>e()</td><td>0</td><td>0</td><td>4</td><td>9</td><td>9</td><td>13</td><td>12</td></tr><tr><td>l()</td><td>0</td><td>3</td><td>4</td><td>9</td><td>10</td><td>13</td><td>13</td></tr><tr><td>l-e</td><td>0</td><td>3</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td></tr></table>\n\n满足 $l() - e() = 0$ 的路径就是关键路径，所以关键路径为 $a_{0 \\to 1}$ 、 $a_{1 \\to 2}$ 、 $a_{2 \\to 3}$ 、 $a_{3 \\to 5}$ ，如下图所示（粗线表示），长度为 $4 + 5 + 4 + 3 = 16$ 。 \n\n![](images/ed33565d6fca309f5f2b1f3f2822e6f6fff8bc9600703407c15f2b2c9fa088f4.jpg)",
+    "explanation": "1）在上三角矩阵A[6][6]中，第1行至第5行主对角线上方的元素个数分别为5,4,3,2,1，由此可以画出压缩存储数组中的元素所属行的情况，如下图所示。 \n\n![](images/f69dc9e151e52a62a489639658528e55c05e3dfb5b0ead2fec16f3c367f28e8c.jpg)\n\n\n用 “平移” 的思想，将前 5 个、后 4 个、后 3 个、后 2 个、后 1 个元素，分别移动到矩阵对角线（“0”）右边的行上。图 G 的邻接矩阵 A 如下所示。 \n\n$$\nA = \\left[ \\begin{array}{c c c c c c} 0 & 4 & 6 & \\infty & \\infty & \\infty \\\\ \\infty & 0 & 5 & \\infty & \\infty & \\infty \\\\ \\infty & \\infty & 0 & 4 & 3 & \\infty \\\\ \\infty & \\infty & \\infty & 0 & \\infty & 3 \\\\ \\infty & \\infty & \\infty & \\infty & 0 & 3 \\\\ \\infty & \\infty & \\infty & \\infty & \\infty & 0 \\end{array} \\right]\n$$\n\n2）根据上面的邻接矩阵，画出有向带权图 G，如下图所示。 \n\n![](images/4c97a6dc14c43ed90beb483a8e307487553aeb8ef5f18be8b9dc4f1ec3c574c1.jpg)\n\n\n3）按照算法，先计算各个事件的最早发生时间，计算过程如下： \n\n$$\n\\mathrm{ve} (0) = 0;\n$$\n\n$$\n\\mathrm{ve} (1) = \\mathrm{ve} (0) + \\mathrm{a} _ {0 \\rightarrow 1} = 4;\n$$\n\n$$\n\\mathrm{ve} (2) = \\max \\left\\{\\mathrm{ve} (0) + \\mathrm{a} _ {0 \\rightarrow 1}, \\mathrm{ve} (1) + \\mathrm{a} _ {1 \\rightarrow 2} \\right\\} = \\max (6, 4 + 5) = 9;\n$$\n\n计算机专业基础综合考试真题思路分析 \n\n$$\n\\mathrm{ve} (3) = \\mathrm{ve} (2) + \\mathrm{a} _ {2 - 3} = 9 + 4 = 1 3;\n$$\n\n$$\n\\mathrm{ve} (4) = \\mathrm{ve} (2) + \\mathrm{a} _ {2 - 4} = 9 + 3 = 1 2;\n$$\n\n$$\n\\mathrm{ve} (5) = \\max \\left\\{\\mathrm{ve} (3) + \\mathrm{a} _ {3 \\rightarrow 5}, \\mathrm{ve} (4) + \\mathrm{a} _ {4 \\rightarrow 5} \\right\\} = \\max (1 6, 1 5) = 1 6;\n$$\n\n接下来求各个时间的最迟发生时间，计算过程如下： \n\n$$\n\\mathrm{vl} (5) = \\mathrm{ve} (5) = 1 6;\n$$\n\n$$\n\\mathrm{vl} (4) = \\mathrm{vl} (5) - a _ {4 \\rightarrow 5} = 1 6 - 3 = 1 3;\n$$\n\n$$\n\\mathrm{vl} (3) = \\mathrm{vl} (5) - a _ {3 \\rightarrow 5} = 1 6 - 3 = 1 3;\n$$\n\n$$\n\\operatorname{vl} (2) = \\min \\left\\{\\operatorname{vl} (3) - a _ {2 \\rightarrow 3}, \\operatorname{vl} (4) - a _ {2 \\rightarrow 4} \\right\\} = \\min (9, 1 0) = 9;\n$$\n\n$$\n\\operatorname{vl} (1) = \\operatorname{vl} (2) - a _ {1 \\rightarrow 2} = 4;\n$$\n\n$$\n\\operatorname{vl} (0) = \\min \\left\\{\\operatorname{vl} (2) - a _ {0 \\rightarrow 2}, \\operatorname{vl} (1) - a _ {0 \\rightarrow 1} \\right\\} = \\min (3, 0);\n$$\n\n即 ve() 和 vl() 数组如下表所示。 \n\n<table><tr><td>i</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><td>ve(i)</td><td>0</td><td>4</td><td>9</td><td>13</td><td>12</td><td>16</td></tr><tr><td>vl(i)</td><td>0</td><td>4</td><td>9</td><td>13</td><td>13</td><td>16</td></tr></table>\n\n接下来计算所有活动的最早和最迟发生时间 e() 和 l(): \n\n$$\n\\mathrm{e} \\left(\\mathrm{a} _ {0 \\rightarrow 1}\\right) = \\mathrm{e} \\left(\\mathrm{a} _ {0 \\rightarrow 2}\\right) = \\mathrm{ve} (0) = 0;\n$$\n\n$$\n\\mathrm{e} \\left(\\mathrm{a} _ {1 \\rightarrow 2}\\right) = \\mathrm{ve} (1) = 4;\n$$\n\n$$\n\\mathrm{e} \\left(\\mathrm{a} _ {2 - 3}\\right) = \\mathrm{e} \\left(\\mathrm{a} _ {2 - 4}\\right) = \\mathrm{ve} (2) = 9;\n$$\n\n$$\n\\mathrm{e} \\left(\\mathrm{a} _ {3 - 5}\\right) = \\mathrm{ve} (3) = 1 3;\n$$\n\n$$\n\\mathrm{e} \\left(\\mathrm{a} _ {4 - 5}\\right) = \\mathrm{ve} (4) = 1 2;\n$$\n\n$$\n\\mathrm{l} \\left(\\mathrm{a} _ {4 \\rightarrow 5}\\right) = \\mathrm{vl} (5) - \\mathrm{a} _ {4 \\rightarrow 5} = 1 6 - 3 = 1 3;\n$$\n\n$$\n\\mathrm{l} \\left(\\mathrm{a} _ {3 \\rightarrow 5}\\right) = \\mathrm{vl} (5) - \\mathrm{a} _ {3 \\rightarrow 5} = 1 6 - 3 = 1 3;\n$$\n\n$$\n\\mathrm{l} \\left(\\mathrm{a} _ {2 \\rightarrow 4}\\right) = \\mathrm{vl} (4) - \\mathrm{a} _ {2 \\rightarrow 4} = 1 3 - 3 = 1 0;\n$$\n\n$$\n\\mathrm{l} \\left(\\mathrm{a} _ {2 \\rightarrow 3}\\right) = \\mathrm{vl} (3) - \\mathrm{a} _ {2 \\rightarrow 3} = 1 3 - 4 = 9;\n$$\n\n$$\n\\mathrm{l} \\left(\\mathrm{a} _ {1 \\rightarrow 2}\\right) = \\mathrm{vl} (2) - \\mathrm{a} _ {1 \\rightarrow 2} = 9 - 5 = 4;\n$$\n\n$$\n\\mathrm{l} \\left(\\mathrm{a} _ {0 - 2}\\right) = \\mathrm{vl} (2) - \\mathrm{a} _ {0 - 2} = 9 - 6 = 3;\n$$\n\n$$\n\\mathrm{l} \\left(\\mathrm{a} _ {0 \\rightarrow 1}\\right) = \\mathrm{vl} (1) - \\mathrm{a} _ {0 \\rightarrow 1} = 4 - 4 = 0;\n$$\n\ne()和 l()数组与它们的差值如下表所示。 \n\n<table><tr><td></td><td><eq>a_{0\\rightarrow 1}</eq></td><td><eq>a_{0\\rightarrow 2}</eq></td><td><eq>a_{1\\rightarrow 2}</eq></td><td><eq>a_{2\\rightarrow 3}</eq></td><td><eq>a_{2\\rightarrow 4}</eq></td><td><eq>a_{3\\rightarrow 5}</eq></td><td><eq>a_{4\\rightarrow 5}</eq></td></tr><tr><td>e()</td><td>0</td><td>0</td><td>4</td><td>9</td><td>9</td><td>13</td><td>12</td></tr><tr><td>l()</td><td>0</td><td>3</td><td>4</td><td>9</td><td>10</td><td>13</td><td>13</td></tr><tr><td>l-e</td><td>0</td><td>3</td><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td></tr></table>\n\n满足 $l() - e() = 0$ 的路径就是关键路径，所以关键路径为 $a_{0 \\to 1}$ 、 $a_{1 \\to 2}$ 、 $a_{2 \\to 3}$ 、 $a_{3 \\to 5}$ ，如下图所示（粗线表示），长度为 $4 + 5 + 4 + 3 = 16$ 。 \n\n![](images/ed33565d6fca309f5f2b1f3f2822e6f6fff8bc9600703407c15f2b2c9fa088f4.jpg)",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-042",
+    "type": "essay",
+    "question": "(15 分) 一个长度为 $L(L \\geqslant 1)$ 的升序序列 S, 处在第 $\\lfloor L / 2 \\rceil$ 个位置的数称为 S 的中位数。例如, 若序列 $S_{1} = (11, 13, 15, 17, 19)$ , 则 S1 的中位数是 15, 两个序列的中位数是含它们所有元素的升序序列的中位数。例如, 若 $S_{2} = (2, 4, 6, 8, 20)$ , 则 S1 和 S2 的中位数是 11。现在有两个等长升序序列 A 和 B, 试设计一个在时间和空间两方面都尽可能高效的算法, 找出两个序列 A 和 B 的中位数。要求:\n(1) 给出算法的基本设计思想。\n(2) 根据设计思想, 采用 C、C++或 Java 语言描述算法, 关键之处给出注释。\n(3) 说明你所设计算法的时间复杂度和空间复杂度。",
+    "options": null,
+    "answer": "1) 求两个序列 A 和 B 的中位数最简单的办法就是将两个升序序列进行归并排序, 然后求其中位数。这种解法虽可求解, 但在时间和空间两方面都不大符合高效的要求, 但也能获得部分分值。 \n\n根据题目分析，分别求两个升序序列 A 和 B 的中位数，设为 a 和 b。 \n\n① 若 a = b，则 a 或 b 即为所求的中位数。 \n\n原因：容易验证，如果将两个序列归并排序，则最终序列中，排在子序列 ab 前边的元素为先前两个序列中排在 a 和 b 前边的元素；排在子序列 ab 后边的元素为先前两个序列中排在 a 和 b 后边的元素。所以子序列 ab 一定位于最终序列的中间，又因为 a = b，显然 a 就是中位数。 \n\n② 否则（假设 a < b），中位数只能出现(a, b)范围内。 \n\n原因: 同样可以用归并排序后的序列来验证, 归并排序后必然有形如…a…b…的序列出现, 中位数必出现在(a, b)之间。因此可以做如下处理: 舍弃 a 所在序列 A 的较小一半, 同时舍弃 b 所在序列 B 的较大一半。在保留两个升序序列中求出新的中位数 a 和 b, 重复上述过程, 直到两个序列中只含一个元素时为止, 则较小者即为所求的中位数。每次总的元素个数变为原来的一半。 \n\n算法的基本设计思想如下。 \n\n分别求出序列 A 和 B 的中位数，设为 a 和 b，求序列 A 和 B 的中位数过程如下： \n\n① 若 a=b，则 a 或 b 即为所求中位数，算法结束。 \n\n② 若 a < b，则舍弃序列 A 中较小的一半，同时舍弃序列 B 中较大的一半，要求舍弃的长度相等。 \n\n③ 若 a > b，则舍弃序列 A 中较大的一半，同时舍弃序列 B 中较小的一半，要求舍弃的长度相等。 \n\n在保留的两个升序序列中，重复过程①、②、③，直到两个序列中只含一个元素时为止，较小者即为所求的中位数。 \n\n## 2）算法的实现如下：\n\n```c\nint M_Search(int A[], int B[], int n) {\n    int s1 = 0, d1 = n - 1, m1, s2 = 1, d2 = n - 1, m2;\n    // 分别表示序列 A 和 B 的首位数、末位数和中位数\n    while (s1 != d1 || s2 != d2) {\n    m1 = (s1 + d1) / 2;\n    m2 = (s2 + d2) / 2;\n    if (A[m1] == B[m2])\n    return A[m1];    // 满足条件 1)\n    if (A[m1] < B[m2]) {    // 满足条件 2)\n    if ((s1 + d1) % 2 == 0) {    // 若元素个数为奇数\n    s1 = m1;    // 舍弃 A 中间点以前的部分，且保留中间点\n    d2 = m2;    // 舍弃 B 中间点以后的部分，且保留中间点\n    }\n    else {    // 元素个数为偶数\n    s1 = m1 + 1;    // 舍弃 A 中间点及中间点以前部分\n    d2 = m2;    // 舍弃 B 中间点以后部分且保留中间点\n    }\n    }\n    else {    // 满足条件 3)\n    if ((s1 + d1) % 2 == 0) {    // 若元素个数为奇数\n    d1 = m1;    // 舍弃 A 中间点以后的部分，且保留中间点 \n```\n\n```txt\ns2=m2;    //舍弃B中间点以前的部分，且保留中间点\n}\nelse{    //元素个数为偶数\n    d1=m1+1;    //舍弃A中间点以后部分，且保留中间点\n    s2=m2;    //舍弃B中间点及中间点以前部分\n    }\n}\nreturn A[s1]<B[s2]? A[s1]:B[s2]; \n```\n\n3）算法的时间复杂度为 $O(\\log_{2}n)$ ，空间复杂度为 $O(1)$ 。 \n\n【另解】对两个长度为 n 的升序序列 A 和 B 的元素按由小到大的顺序依次访问，这里访问的含义只是比较序列中两个元素的大小，并不实现两个序列的合并，因此空间复杂度为 O(1)。按照上述规则访问到第 n 个元素时，这个元素即为两个序列 A 和 B 的中位数。",
+    "explanation": "1) 求两个序列 A 和 B 的中位数最简单的办法就是将两个升序序列进行归并排序, 然后求其中位数。这种解法虽可求解, 但在时间和空间两方面都不大符合高效的要求, 但也能获得部分分值。 \n\n根据题目分析，分别求两个升序序列 A 和 B 的中位数，设为 a 和 b。 \n\n① 若 a = b，则 a 或 b 即为所求的中位数。 \n\n原因：容易验证，如果将两个序列归并排序，则最终序列中，排在子序列 ab 前边的元素为先前两个序列中排在 a 和 b 前边的元素；排在子序列 ab 后边的元素为先前两个序列中排在 a 和 b 后边的元素。所以子序列 ab 一定位于最终序列的中间，又因为 a = b，显然 a 就是中位数。 \n\n② 否则（假设 a < b），中位数只能出现(a, b)范围内。 \n\n原因: 同样可以用归并排序后的序列来验证, 归并排序后必然有形如…a…b…的序列出现, 中位数必出现在(a, b)之间。因此可以做如下处理: 舍弃 a 所在序列 A 的较小一半, 同时舍弃 b 所在序列 B 的较大一半。在保留两个升序序列中求出新的中位数 a 和 b, 重复上述过程, 直到两个序列中只含一个元素时为止, 则较小者即为所求的中位数。每次总的元素个数变为原来的一半。 \n\n算法的基本设计思想如下。 \n\n分别求出序列 A 和 B 的中位数，设为 a 和 b，求序列 A 和 B 的中位数过程如下： \n\n① 若 a=b，则 a 或 b 即为所求中位数，算法结束。 \n\n② 若 a < b，则舍弃序列 A 中较小的一半，同时舍弃序列 B 中较大的一半，要求舍弃的长度相等。 \n\n③ 若 a > b，则舍弃序列 A 中较大的一半，同时舍弃序列 B 中较小的一半，要求舍弃的长度相等。 \n\n在保留的两个升序序列中，重复过程①、②、③，直到两个序列中只含一个元素时为止，较小者即为所求的中位数。 \n\n## 2）算法的实现如下：\n\n```c\nint M_Search(int A[], int B[], int n) {\n    int s1 = 0, d1 = n - 1, m1, s2 = 1, d2 = n - 1, m2;\n    // 分别表示序列 A 和 B 的首位数、末位数和中位数\n    while (s1 != d1 || s2 != d2) {\n    m1 = (s1 + d1) / 2;\n    m2 = (s2 + d2) / 2;\n    if (A[m1] == B[m2])\n    return A[m1];    // 满足条件 1)\n    if (A[m1] < B[m2]) {    // 满足条件 2)\n    if ((s1 + d1) % 2 == 0) {    // 若元素个数为奇数\n    s1 = m1;    // 舍弃 A 中间点以前的部分，且保留中间点\n    d2 = m2;    // 舍弃 B 中间点以后的部分，且保留中间点\n    }\n    else {    // 元素个数为偶数\n    s1 = m1 + 1;    // 舍弃 A 中间点及中间点以前部分\n    d2 = m2;    // 舍弃 B 中间点以后部分且保留中间点\n    }\n    }\n    else {    // 满足条件 3)\n    if ((s1 + d1) % 2 == 0) {    // 若元素个数为奇数\n    d1 = m1;    // 舍弃 A 中间点以后的部分，且保留中间点 \n```\n\n```txt\ns2=m2;    //舍弃B中间点以前的部分，且保留中间点\n}\nelse{    //元素个数为偶数\n    d1=m1+1;    //舍弃A中间点以后部分，且保留中间点\n    s2=m2;    //舍弃B中间点及中间点以前部分\n    }\n}\nreturn A[s1]<B[s2]? A[s1]:B[s2]; \n```\n\n3）算法的时间复杂度为 $O(\\log_{2}n)$ ，空间复杂度为 $O(1)$ 。 \n\n【另解】对两个长度为 n 的升序序列 A 和 B 的元素按由小到大的顺序依次访问，这里访问的含义只是比较序列中两个元素的大小，并不实现两个序列的合并，因此空间复杂度为 O(1)。按照上述规则访问到第 n 个元素时，这个元素即为两个序列 A 和 B 的中位数。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-043",
+    "type": "essay",
+    "question": "（11分）假定在一个8位字长的计算机中运行如下C程序段：\n```txt\nunsigned int x=134;\nunsigned int y=246;\nint m=x;\nint n=y;\nunsigned int z1=x-y;\nunsigned int z2=x+y;\nint k1=m-n;\nint k2=m+n;\n```\n若编译器编译时将 8 个 8 位寄存器 R1～R8 分别分配给变量 x、y、m、n、z1、z2、k1 和 k2。请回答下列问题。（提示：带符号整数用补码表示。）\n(1) 执行上述程序段后, 寄存器 R1、R5 和 R6 的内容分别是什么 (用十六进制表示)?\n(2) 执行上述程序段后, 变量 $\\mathrm{m}$ 和 $\\mathrm{k}1$ 的值分别是多少 (用十进制表示)?\n（3）上述程序段涉及带符号整数加/减、无符号整数加/减运算，这四种运算能否利用同一个加法器辅助电路实现？简述理由。\n(4)计算机内部如何判断带符号整数加/减运算的结果是否发生溢出？上述程序段中，哪些带\n## 计算机专业基础综合考试真题思路分析\n符号整数运算语句的执行结果会发生溢出？",
+    "options": null,
+    "answer": "1） $134 = 128 + 6 = 1000\\ 0110B$ ，所以 x 的机器数为 1000 0110B，故 R1 的内容为 86H。\n246 = 255 - 9 = 1111 0110B，所以 y 的机器数为 1111 0110B。 \n\nx - y: 1000 0110 + 0000 1010 = (0)1001 0000，括弧中为加法器的进位，故 R5 的内容为 90H。 $x + y$ : 1000 0110 + 1111 0110 = (1)0111 1100，括弧中为加法器的进位，故 R6 的内容为 7CH。 \n\n2）m 的机器数与 x 的机器数相同，皆为 86H = 1000 0110B，解释为带符号整数 m（用补码表示）时，其值为 -111 1010B = -122。 \n\nm - n 的机器数与 x - y 的机器数相同，皆为 90H = 1001 0000B，解释为带符号整数 k1（用补码表示）时，其值为 -111 0000B = -112。 \n\n3）能。n 位加法器实现的是模 $2^{n}$ 无符号整数加法运算。对于无符号整数 a 和 b， $a + b$ 可以直接用加法器实现，而 a - b 可用 a 加 b 的补数实现，即 $a - b = a + [-b]_{\\text{补}} (\\text{mod } 2^{n})$ ，所以 n 位无符号整数加/减运算都可在 n 位加法器中实现。 \n\n由于带符号整数用补码表示，补码加/减运算公式为 $[a+b]_{补}=[a]_{补}+[b]_{补}\\pmod{2^{n}}$ ， $[a-b]_{补}=[a]_{补}+[-b]_{补}\\pmod{2^{n}}$ ，所以n位带符号整数加/减运算都可在n位加法器中实现。 \n\n4）带符号整数加/减运算的溢出判断规则为：若加法器的两个输入端（加法）的符号相同，且不同于输出端（和）的符号，则结果溢出，或加法器完成加法操作时，若次高位的进位和最高位的进位不同，则结果溢出。 \n\n最后一条语句执行时会发生溢出。因为 1000 0110+1111 0110=(1)0111 1100，括弧中为加法器的进位，根据上述溢出判断规则，可知结果溢出。或因为 2 个带符号整数均为负数，它们相加之后，结果小于 8 位二进制所能表示的最小负数。",
+    "explanation": "1） $134 = 128 + 6 = 1000\\ 0110B$ ，所以 x 的机器数为 1000 0110B，故 R1 的内容为 86H。\n246 = 255 - 9 = 1111 0110B，所以 y 的机器数为 1111 0110B。 \n\nx - y: 1000 0110 + 0000 1010 = (0)1001 0000，括弧中为加法器的进位，故 R5 的内容为 90H。 $x + y$ : 1000 0110 + 1111 0110 = (1)0111 1100，括弧中为加法器的进位，故 R6 的内容为 7CH。 \n\n2）m 的机器数与 x 的机器数相同，皆为 86H = 1000 0110B，解释为带符号整数 m（用补码表示）时，其值为 -111 1010B = -122。 \n\nm - n 的机器数与 x - y 的机器数相同，皆为 90H = 1001 0000B，解释为带符号整数 k1（用补码表示）时，其值为 -111 0000B = -112。 \n\n3）能。n 位加法器实现的是模 $2^{n}$ 无符号整数加法运算。对于无符号整数 a 和 b， $a + b$ 可以直接用加法器实现，而 a - b 可用 a 加 b 的补数实现，即 $a - b = a + [-b]_{\\text{补}} (\\text{mod } 2^{n})$ ，所以 n 位无符号整数加/减运算都可在 n 位加法器中实现。 \n\n由于带符号整数用补码表示，补码加/减运算公式为 $[a+b]_{补}=[a]_{补}+[b]_{补}\\pmod{2^{n}}$ ， $[a-b]_{补}=[a]_{补}+[-b]_{补}\\pmod{2^{n}}$ ，所以n位带符号整数加/减运算都可在n位加法器中实现。 \n\n4）带符号整数加/减运算的溢出判断规则为：若加法器的两个输入端（加法）的符号相同，且不同于输出端（和）的符号，则结果溢出，或加法器完成加法操作时，若次高位的进位和最高位的进位不同，则结果溢出。 \n\n最后一条语句执行时会发生溢出。因为 1000 0110+1111 0110=(1)0111 1100，括弧中为加法器的进位，根据上述溢出判断规则，可知结果溢出。或因为 2 个带符号整数均为负数，它们相加之后，结果小于 8 位二进制所能表示的最小负数。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-044",
+    "type": "essay",
+    "question": "（12 分）某计算机存储器按字节编址，虚拟（逻辑）地址空间大小为 16MB，主存（物理）地址空间大小为 1MB，页面大小为 4KB；Cache 采用直接映射方式，共 8 行；主存与 Cache 之间交换的块大小为 32B。系统运行到某一时刻时，页表的部分内容和 Cache 的部分内容分别如题 44-a 图、题 44-b 图所示，图中页框号及标记字段的内容为十六进制形式。\n<table><tr><td>虚页号</td><td>有效位</td><td>页框号</td><td>...</td></tr><tr><td>0</td><td>1</td><td>06</td><td>...</td></tr><tr><td>1</td><td>1</td><td>04</td><td>...</td></tr><tr><td>2</td><td>1</td><td>15</td><td>...</td></tr><tr><td>3</td><td>1</td><td>02</td><td>...</td></tr><tr><td>4</td><td>0</td><td>—</td><td>...</td></tr><tr><td>5</td><td>1</td><td>2B</td><td>...</td></tr><tr><td>6</td><td>0</td><td>—</td><td>...</td></tr><tr><td>7</td><td>1</td><td>32</td><td>...</td></tr></table>\n题44-a图 页表的部分内容\n<table><tr><td>行号</td><td>有效位</td><td>标记</td><td>...</td></tr><tr><td>0</td><td>1</td><td>020</td><td>...</td></tr><tr><td>1</td><td>0</td><td>—</td><td>...</td></tr><tr><td>2</td><td>1</td><td>01D</td><td>...</td></tr><tr><td>3</td><td>1</td><td>105</td><td>...</td></tr><tr><td>4</td><td>1</td><td>064</td><td>...</td></tr><tr><td>5</td><td>1</td><td>14D</td><td>...</td></tr><tr><td>6</td><td>0</td><td>—</td><td>...</td></tr><tr><td>7</td><td>1</td><td>27A</td><td>...</td></tr></table>\n题44-b图 Cache的部分内容\n请回答下列问题。\n（1）虚拟地址共有几位，哪几位表示虚页号？物理地址共有几位，哪几位表示页框号（物理页号）？\n（2）使用物理地址访问 Cache 时，物理地址应划分成哪几个字段？要求说明每个字段的位数及在物理地址中的位置。\n（3）虚拟地址 001C60H 所在的页面是否在主存中？若在主存中，则该虚拟地址对应的物理地址是什么？访问该地址时是否 Cache 命中？要求说明理由。\n(4) 假定为该机配置一个四路组相联的 TLB 共可存放 8 个页表项, 若其当前内容 (十六进制) 如题 44-c 图所示, 则此时虚拟地址 024BACH 所在的页面是否存在主存中? 要求说明理由。\n<table><tr><td>组号</td><td>有效位</td><td>标记</td><td>页框号</td><td>有效位</td><td>标记</td><td>页框号</td><td>有效位</td><td>标记</td><td>页框号</td><td>有效位</td><td>标记</td><td>页框号</td></tr><tr><td>0</td><td>0</td><td>—</td><td>—</td><td rowspan=\"2\"></td><td>1</td><td>001</td><td>15</td><td rowspan=\"2\"></td><td>0</td><td>—</td><td>—</td><td rowspan=\"2\"></td></tr><tr><td>1</td><td>1</td><td>013</td><td>2D</td><td>0</td><td>—</td><td>—</td><td>1</td><td>008</td><td>7E</td></tr></table>\n题 44-c 图 TLB 的部分内容",
+    "options": null,
+    "answer": "1）存储器按字节编址，虚拟地址空间大小为 $16MB = 2^{24}B$ ，故虚拟地址为 24 位；页面大小为 $4KB = 2^{12}B$ ，故高 12 位为虚页号。主存地址空间大小为 $1MB = 2^{20}B$ ，故物理地址为 20 位；由于页内地址为 12 位，故高 8 位为页框号。 \n\n2）由于 Cache 采用直接映射方式，所以物理地址各字段的划分如下。 \n\n<table><tr><td>主存字块标记</td><td>Cache 字块标记</td><td>字块内地址</td></tr></table>\n\n由于块大小为 32B，故字块内地址占 5 位；Cache 共 8 行，故 Cache 字块标记占 3 位；主存字块标记占 20-5-3=12 位。 \n\n3）虚拟地址 001C60H 的前 12 位为虚页号，即 001H，查看 001H 处的页表项，其对应的有 效位为 1，故虚拟地址 001C60H 所在的页面在主存中。页表 001H 处的页框号为 04H，与页内偏移（虚拟地址后 12 位）拼接成物理地址为 04C60H。物理地址 04C60H = 0000 0100 1100 0110 0000B，主存块只能映射到 Cache 的第 3 行（即第 011B 行），由于该行的有效位 = 1，标记（值为 105H）≠ 04CH（物理地址高 12 位），故不命中。 \n\n4）由于TLB采用四路组相联，故TLB被分为 $8 / 4 = 2$ 个组，因此虚页号中高11位为TLB标记、最低1位为TLB组号。虚拟地址024BACH=000000100100100101110101100B，虚页号为000000100100B，TLB标记为00000010010B（即012H），TLB组号为OB，因此，该虚拟地址所对应物理页面只可能映射到TLB的第0组。组0中存在有效位 $= 1$ 、标记 $= 012\\mathrm{H}$ 的项，因此访问TLB命中，即虚拟地址024BACH所在的页面在主存中。",
+    "explanation": "1）存储器按字节编址，虚拟地址空间大小为 $16MB = 2^{24}B$ ，故虚拟地址为 24 位；页面大小为 $4KB = 2^{12}B$ ，故高 12 位为虚页号。主存地址空间大小为 $1MB = 2^{20}B$ ，故物理地址为 20 位；由于页内地址为 12 位，故高 8 位为页框号。 \n\n2）由于 Cache 采用直接映射方式，所以物理地址各字段的划分如下。 \n\n<table><tr><td>主存字块标记</td><td>Cache 字块标记</td><td>字块内地址</td></tr></table>\n\n由于块大小为 32B，故字块内地址占 5 位；Cache 共 8 行，故 Cache 字块标记占 3 位；主存字块标记占 20-5-3=12 位。 \n\n3）虚拟地址 001C60H 的前 12 位为虚页号，即 001H，查看 001H 处的页表项，其对应的有 效位为 1，故虚拟地址 001C60H 所在的页面在主存中。页表 001H 处的页框号为 04H，与页内偏移（虚拟地址后 12 位）拼接成物理地址为 04C60H。物理地址 04C60H = 0000 0100 1100 0110 0000B，主存块只能映射到 Cache 的第 3 行（即第 011B 行），由于该行的有效位 = 1，标记（值为 105H）≠ 04CH（物理地址高 12 位），故不命中。 \n\n4）由于TLB采用四路组相联，故TLB被分为 $8 / 4 = 2$ 个组，因此虚页号中高11位为TLB标记、最低1位为TLB组号。虚拟地址024BACH=000000100100100101110101100B，虚页号为000000100100B，TLB标记为00000010010B（即012H），TLB组号为OB，因此，该虚拟地址所对应物理页面只可能映射到TLB的第0组。组0中存在有效位 $= 1$ 、标记 $= 012\\mathrm{H}$ 的项，因此访问TLB命中，即虚拟地址024BACH所在的页面在主存中。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-045",
+    "type": "essay",
+    "question": "（8 分）某银行提供 1 个服务窗口和 10 个供顾客等待的座位。顾客到达银行时，若有空座位，则到取号机上领取一个号，等待叫号。取号机每次仅允许一位顾客使用。当营业员空闲时，通过叫号选取一位顾客，并为其服务。顾客和营业员的活动过程描述如下：\n```txt\ncobegin\n{\nprocess 顾客i\n{\n从取号机获取一个号码；\n等待叫号；\n获取服务；\n}\nprocess 营业员\n```\n```txt\n{\nwhile (TRUE)\n{\n叫号；\n为客户服务；\n}\n}\ncoend\n```\n请添加必要的信号量和 P、V（或 wait()、signal()）操作，实现上述过程中的互斥与同步。要求写出完整的过程，说明信号量的含义并赋初值。",
+    "options": null,
+    "answer": "1）互斥资源：取号机（一次只一位顾客领号），因此设一个互斥信号量 mutex。 \n\n2) 同步问题: 顾客需要获得空座位等待叫号, 当营业员空闲时, 将选取一位顾客并为其服务。空座位的有、无影响等待顾客数量, 顾客的有、无决定了营业员是否能开始服务, 故分别设置信号量 empty 和 full 来实现这一同步关系。另外, 顾客获得空座位后, 需要等待叫号和被服务。这样,顾客与营业员就服务何时开始又构成了一个同步关系, 定义信号量 service 来完成这一同步过程。 \n\n```txt\nsemaphore empty=10;    //空座位的数量\nsemaphore mutex=1;    //互斥使用取号机\nsemaphore full=0;    //已占座位的数量\nsemaphore service=0;    //等待叫号\nprocess 顾客 i{\n    P(empty);    //等空位\n    P(mutex);    //申请使用取号机\n    从取号机上取号;\n    V(mutex);    //取号完毕\n    V(full);    //通知营业员有新顾客\n    P(service);    //等待营业员叫号\n    接受服务;\n}\nprocess 营业员{\n    while(True){\n    P(full);    //没有顾客则休息\n    V(empty);    //离开座位\n    V(service);    //叫号\n    为顾客服务;\n    }\n} \n```",
+    "explanation": "1）互斥资源：取号机（一次只一位顾客领号），因此设一个互斥信号量 mutex。 \n\n2) 同步问题: 顾客需要获得空座位等待叫号, 当营业员空闲时, 将选取一位顾客并为其服务。空座位的有、无影响等待顾客数量, 顾客的有、无决定了营业员是否能开始服务, 故分别设置信号量 empty 和 full 来实现这一同步关系。另外, 顾客获得空座位后, 需要等待叫号和被服务。这样,顾客与营业员就服务何时开始又构成了一个同步关系, 定义信号量 service 来完成这一同步过程。 \n\n```txt\nsemaphore empty=10;    //空座位的数量\nsemaphore mutex=1;    //互斥使用取号机\nsemaphore full=0;    //已占座位的数量\nsemaphore service=0;    //等待叫号\nprocess 顾客 i{\n    P(empty);    //等空位\n    P(mutex);    //申请使用取号机\n    从取号机上取号;\n    V(mutex);    //取号完毕\n    V(full);    //通知营业员有新顾客\n    P(service);    //等待营业员叫号\n    接受服务;\n}\nprocess 营业员{\n    while(True){\n    P(full);    //没有顾客则休息\n    V(empty);    //离开座位\n    V(service);    //叫号\n    为顾客服务;\n    }\n} \n```",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-046",
+    "type": "essay",
+    "question": "（7 分）某文件系统为一级目录结构，文件的数据一次性写入磁盘，已写入的文件不可修改，但可多次创建新文件。请回答如下问题。\n（1）在连续、链式、索引三种文件的数据块组织方式中，哪种更合适？要求说明理由。为定位文件数据块，需要 FCB 中设计哪些相关描述字段？\n（2）为快速找到文件，对于 FCB，是集中存储好，还是与对应的文件数据块连续存储好？要求说明理由。",
+    "options": null,
+    "answer": "1) 在磁盘中连续存放（采取连续结构），磁盘寻道时间更短，文件随机访问效率更高；在 FCB 中加入的字段为：<起始块号，块数>或者<起始块号，结束块号>。 \n\n2）将所有的 FCB 集中存放，文件数据集中存放。这样在随机查找文件名时，只需访问 FCB 对应的块，可减少磁头移动和磁盘 I/O 访问次数。",
+    "explanation": "1) 在磁盘中连续存放（采取连续结构），磁盘寻道时间更短，文件随机访问效率更高；在 FCB 中加入的字段为：<起始块号，块数>或者<起始块号，结束块号>。 \n\n2）将所有的 FCB 集中存放，文件数据集中存放。这样在随机查找文件名时，只需访问 FCB 对应的块，可减少磁头移动和磁盘 I/O 访问次数。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image"
+  },
+  {
+    "id": "exam-2011年计算机统考真题及解析-047",
+    "type": "essay",
+    "question": "（9 分）某主机的 MAC 地址为 00-15-C5-C1-5E-28，IP 地址为 10.2.128.100（私有地址）。题 47-a 图是网络拓扑，题 47-b 图是该主机进行 Web 请求的 1 个以太网数据帧前 80B 的十六进制及 ASCII 码内容。\n题 47-a 图 网络拓扑\n<table><tr><td>0000</td><td>00 21 27 21 51 ee 00 15</td><td>c5 c1 5e 28 08 00 45 00</td><td>.!!!Q... ..^(..E.</td></tr><tr><td>0010</td><td>01 ef 11 3b 40 00 80 06</td><td>ba 9d 0a 02 80 64 40 aa</td><td>...:@... .....d@.</td></tr><tr><td>0020</td><td>62 20 04 ff 00 50 e0 e2</td><td>00 fa 7b f9 f8 05 50 18</td><td>b ...P... ..{...P.</td></tr><tr><td>0030</td><td>fa f0 1a c4 00 00 47 45</td><td>54 20 2f 72 66 63 2e 68</td><td>......GE T /rfc.h</td></tr><tr><td>0040</td><td>74 6d 6c 20 48 54 54 50</td><td>2f 31 2e 31 0d 0a 41 63</td><td>tml HTTP /1.1..Ac</td></tr></table>\n题 47-b 图 以太网数据帧（前 80B）\n请参考图中的数据回答以下问题。\n（1）Web 服务器的 IP 地址是什么？该主机的默认网关的 MAC 地址是什么？\n（2）该主机在构造题 47-b 图的数据帧时，使用什么协议确定目的 MAC 地址？封装该协议请求报文的以太网帧的目的 MAC 地址是什么？\n（3）假设 HTTP/1.1 协议以持续的非流水线方式工作，一次请求-响应时间为 RTT，rfc.html 页面引用了 5 个 JPEG 小图像，则从发出题 47-b 图中的 Web 请求开始到浏览器收到全部内容为止，需要多少个 RTT?\n(4) 该帧所封装的 IP 分组经过路由器 R 转发时, 需修改 IP 分组头中的哪些字段?\n计算机专业基础综合考试真题思路分析\n注：以太网数据帧结构和 IP 分组头结构分别如题 47-c 图、题 47-d 图所示。\n<table><tr><td>6B</td><td>6B</td><td>2B</td><td>46-1500B</td><td>4B</td></tr><tr><td>目的 MAC 地址</td><td>源 MAC 地址</td><td>类型</td><td>数据</td><td>CRC</td></tr></table>\n题 47-c 图 以太网帧结构\n题 47-d 图 IP 分组头结构\n# 2011 年计算机学科专业基础综合试题参考答案\n## 一、单项选择题\n<table><tr><td>1.</td><td>A</td><td>2.</td><td>B</td><td>3.</td><td>B</td><td>4.</td><td>C</td><td>5.</td><td>C</td><td>6.</td><td>D</td><td>7.</td><td>A</td><td>8.</td><td>C</td></tr><tr><td>9.</td><td>D</td><td>10.</td><td>A</td><td>11.</td><td>B</td><td>12.</td><td>D</td><td>13.</td><td>A</td><td>14.</td><td>B</td><td>15.</td><td>D</td><td>16.</td><td>A</td></tr><tr><td>17.</td><td>C</td><td>18.</td><td>D</td><td>19.</td><td>C</td><td>20.</td><td>C</td><td>21.</td><td>D</td><td>22.</td><td>C</td><td>23.</td><td>B</td><td>24.</td><td>A</td></tr><tr><td>25.</td><td>D</td><td>26.</td><td>B</td><td>27.</td><td>D</td><td>28.</td><td>D</td><td>29.</td><td>A</td><td>30.</td><td>C</td><td>31.</td><td>B</td><td>32.</td><td>C</td></tr><tr><td>33.</td><td>A</td><td>34.</td><td>B</td><td>35.</td><td>B</td><td>36.</td><td>D</td><td>37.</td><td>D</td><td>38.</td><td>C</td><td>39.</td><td>C</td><td>40.</td><td>B</td></tr></table>\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2011/imgs/img_2011_01.jpg\" alt=\"Image\" width=\"40%\" /></div>\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2011/imgs/img_2011_02.jpg\" alt=\"Image\" width=\"40%\" /></div>",
+    "options": null,
+    "answer": "1) 以太网帧的数据部分是 IP 数据报, 只要数出相应字段所在的字节即可。由图可知以太网帧头部有 $6 + 6 + 2 = 14$ 字节, IP 数据报首部的目的 IP 地址字段前有 $4 \\times 4 = 16$ 字节, 从帧的第 1 字节开始数 $14 + 16 = 30$ 字节, 得目的 IP 地址 40.aa.62.20 (十六进制), 转换成十进制为 64.170.98.32。可知以 \n\n计算机专业基础综合考试真题思路分析 \n\n太网帧的前 6 字节 00-21-27-21-51-ee 是目的 MAC 地址，即为主机的默认网关 10.2.128.1 端口的 MAC 地址。 \n\n2）ARP 协议用于解决 IP 地址到 MAC 地址的映射问题。主机的 ARP 进程在本以太网以广播的形式发送 ARP 请求分组，在以太网上广播时，以太网帧的目的地址为全 1，即 FF-FF-FF-FF-FF-FF。 \n\n3）HTTP/1.1 协议以持续的非流水线方式工作时，服务器在发送响应后仍然在一段时间内保持这段连接，客户机在收到前一个请求的响应后才能发出下一个请求。第一个 RTT 用于请求 Web 页面，客户机收到第一个请求的响应后（还有五个请求未发送），每访问一次对象就用去一个 RTT。故共需 $1 + 5 = 6$ 个 RTT 后浏览器收到全部内容。 \n\n4）源 IP 地址 0a.02.80.64 改为 65.0c.7b.0f；生存时间（TTL）减 1；校验和字段重新计算。私有地址和 Internet 上的主机通信时，须由 NAT 路由器进行网络地址转换，把 IP 数据报的源 IP 地址（本题为私有地址 10.2.128.100）转换为 NAT 路由器的一个全球 IP 地址（本题为 101.12.123.15）。因此，源 IP 地址字段 0a 02 80 64 变为 65 0c 7b 0f。IP 数据报每经过一个路由器，生存时间 TTL 值就减 1，并重新计算首部校验和。若 IP 分组的长度超过输出链路的 MTU，则总长度字段、标志字段、片偏移字段也要发生变化。 \n\n注意：题 47-b 图中每行前 4bit 是数据帧的字节计数，不属于以太网数据帧的内容。 \n\n【评分说明】若考生解答时将所有 IP 头中的字段进行罗列，不给分，其他情况酌情给分。",
+    "explanation": "1) 以太网帧的数据部分是 IP 数据报, 只要数出相应字段所在的字节即可。由图可知以太网帧头部有 $6 + 6 + 2 = 14$ 字节, IP 数据报首部的目的 IP 地址字段前有 $4 \\times 4 = 16$ 字节, 从帧的第 1 字节开始数 $14 + 16 = 30$ 字节, 得目的 IP 地址 40.aa.62.20 (十六进制), 转换成十进制为 64.170.98.32。可知以 \n\n计算机专业基础综合考试真题思路分析 \n\n太网帧的前 6 字节 00-21-27-21-51-ee 是目的 MAC 地址，即为主机的默认网关 10.2.128.1 端口的 MAC 地址。 \n\n2）ARP 协议用于解决 IP 地址到 MAC 地址的映射问题。主机的 ARP 进程在本以太网以广播的形式发送 ARP 请求分组，在以太网上广播时，以太网帧的目的地址为全 1，即 FF-FF-FF-FF-FF-FF。 \n\n3）HTTP/1.1 协议以持续的非流水线方式工作时，服务器在发送响应后仍然在一段时间内保持这段连接，客户机在收到前一个请求的响应后才能发出下一个请求。第一个 RTT 用于请求 Web 页面，客户机收到第一个请求的响应后（还有五个请求未发送），每访问一次对象就用去一个 RTT。故共需 $1 + 5 = 6$ 个 RTT 后浏览器收到全部内容。 \n\n4）源 IP 地址 0a.02.80.64 改为 65.0c.7b.0f；生存时间（TTL）减 1；校验和字段重新计算。私有地址和 Internet 上的主机通信时，须由 NAT 路由器进行网络地址转换，把 IP 数据报的源 IP 地址（本题为私有地址 10.2.128.100）转换为 NAT 路由器的一个全球 IP 地址（本题为 101.12.123.15）。因此，源 IP 地址字段 0a 02 80 64 变为 65 0c 7b 0f。IP 数据报每经过一个路由器，生存时间 TTL 值就减 1，并重新计算首部校验和。若 IP 分组的长度超过输出链路的 MTU，则总长度字段、标志字段、片偏移字段也要发生变化。 \n\n注意：题 47-b 图中每行前 4bit 是数据帧的字节计数，不属于以太网数据帧的内容。 \n\n【评分说明】若考生解答时将所有 IP 头中的字段进行罗列，不给分，其他情况酌情给分。",
+    "relatedImages": [
+      "/data/exams/exam-408-2011/imgs/img_2011_01.jpg",
+      "/data/exams/exam-408-2011/imgs/img_2011_02.jpg"
+    ],
+    "subject": "408计算机统考",
+    "chapter": "2011年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "imageDir": "/data/exams/exam-408-2011/imgs"
+  }
+]

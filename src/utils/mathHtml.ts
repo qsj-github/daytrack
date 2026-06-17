@@ -18,9 +18,40 @@ export function renderMathHtml(text: string): string {
 
   // ── Step 0: 标准化 img 标签 ──
   html = html.replace(/<img\s+[^>]*src=["']([^"']+)["'][^>]*\/?>/gi, (_, src) => {
-    return `<img src="${src}" style="max-width:100%;border-radius:8px;margin:8px 0" />`;
+    return `<img src="${src}" style="max-width:100%;border-radius:8px;margin:8px 0" class="img-zoomable" />`;
   });
   html = html.replace(/<br\s*\/?>/gi, '\n');
+
+  // ── Step 0.5: MinerU <eq> 标签转换为 $...$ ──
+  html = html.replace(/<eq>([\s\S]*?)<\/eq>/gi, (_, content) => `$${content}$`);
+
+  // ── Step 0.6: 检测裸 LaTeX 模式（无 $ 定界符），自动包装 ──
+  // 先标记已有的 $..$ 区域，避免重复包装（占位符避免含 _ 或 \ 防止被误匹配）
+  const protectedZones: string[] = [];
+  html = html.replace(/\$\$([\s\S]*?)\$\$/g, (m) => {
+    protectedZones.push(m);
+    return `%%XZONE${protectedZones.length - 1}X%%`;
+  });
+  html = html.replace(/\$((?!\$)[\s\S]*?)\$/g, (m) => {
+    protectedZones.push(m);
+    return `%%XZONE${protectedZones.length - 1}X%%`;
+  });
+
+  // 检测 \command{...}{...} 等裸 LaTeX 命令
+  html = html.replace(
+    /\\(?:frac|sqrt|overline|underline|overbrace|underbrace|sum|int|prod|lim|max|min|log|ln|sin|cos|tan|sec|csc|cot|arcsin|arccos|arctan|sinh|cosh|tanh|alpha|beta|gamma|delta|epsilon|theta|lambda|mu|pi|sigma|phi|omega|Gamma|Delta|Theta|Lambda|Sigma|Phi|Omega|rightarrow|leftarrow|Rightarrow|Leftarrow|leftrightarrow|leq|geq|neq|approx|equiv|pm|mp|times|div|cdot|ldots|cdots|infty|partial|nabla|forall|exists|in|notin|subset|supset|cup|cap|emptyset|land|lor|lnot|oplus|otimes)(?:\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}){0,2}/g,
+    (match) => `$${match}$`
+  );
+  // 检测 x_{...} 或 x^{...} 模式（如 S_{AC}=0, F_{15}）
+  html = html.replace(
+    /([A-Za-z0-9]+(?:_[^$\s{}]+|\^\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|\^[^$\s{}]+))+/g,
+    (match) => `$${match}$`
+  );
+
+  // 恢复已保护的区域（用函数避免 $ 被当作替换特殊符号）
+  for (let i = protectedZones.length - 1; i >= 0; i--) {
+    html = html.replace(`%%XZONE${i}X%%`, () => protectedZones[i]);
+  }
 
   // ── Step 1: 提取公式，防止后续转义破坏 LaTeX ──
   const formulas: string[] = [];
@@ -33,6 +64,10 @@ export function renderMathHtml(text: string): string {
   html = html.replace(/\$\$([\s\S]*?)\$\$/g, (_, latex) => formulaPlaceholder(latex.trim(), true));
   // $...$ 行内公式
   html = html.replace(/\$((?!\$)[\s\S]*?)\$/g, (_, latex) => formulaPlaceholder(latex.trim(), false));
+
+  // ── Step 0.7: 将字面量 \n（反斜杠+n，charCode 92+110）转换为实际换行符 ──
+  // 必须在 Step 2（保护 table 标签）之前执行，否则 table 内容中的 \n 会被原样保留
+  html = html.replace(/\\n/g, '\n');
 
   // ── Step 2: 用占位符保护白名单标签（pre/code/img/table），防止转义破坏 ──
   const preserved: string[] = [];
@@ -52,9 +87,14 @@ export function renderMathHtml(text: string): string {
   // 保护 <img> 标签
   html = html.replace(/<img\s+[^>]*\/?>/gi, (match) => preserve(match));
   // 保护 <table>...</table> 完整表格
-  html = html.replace(/<table[^>]*>([\s\S]*?)<\/table>/gi, (_, inner) =>
-    preserve(`<div class="my-4 overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800"><table class="w-full text-left border-collapse text-sm">${inner}</table></div>`)
-  );
+  // 简单表格（≤1行）内联渲染，不加重型容器
+  html = html.replace(/<table[^>]*>([\s\S]*?)<\/table>/gi, (_, inner) => {
+    const rowCount = (inner.match(/<tr[\s>]/gi) || []).length;
+    if (rowCount <= 1) {
+      return preserve(`<table class="inline-table text-sm border-collapse" style="margin:4px 0;vertical-align:middle">${inner.replace(/<td/g, '<td style="border:1px solid var(--color-hairline,#d1d5db);padding:2px 8px"')}</table>`);
+    }
+    return preserve(`<div class="my-4 overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800"><table class="w-full text-left border-collapse text-sm">${inner}</table></div>`);
+  });
   // 保护 text-align:center 的 div
   html = html.replace(/<div[^>]*style=["'][^"']*text-align\s*:\s*center[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi, (_, content) =>
     preserve(`<div style="text-align:center">${content.trim()}</div>`)

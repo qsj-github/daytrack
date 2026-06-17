@@ -36,7 +36,7 @@ function calcStreak(checkinDates: string[]): number {
   const today = getTodayStr();
   // 从今天或昨天开始算连续
   let streak = 0;
-  let expected = new Date(today);
+  const expected = new Date(today);
   // 如果今天没签到，从昨天开始
   if (sorted[0] !== today) {
     expected.setDate(expected.getDate() - 1);

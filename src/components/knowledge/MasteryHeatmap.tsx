@@ -45,7 +45,7 @@ export function MasteryHeatmap({ tree, progress, onSelectNode, className }: Mast
         chMap.set(node.id, ch);
       } else if (node.parentId) {
         // Find the top-level chapter ancestor
-        let parentId = node.parentId;
+        const parentId = node.parentId;
         const parentNode = tree.find((n) => n.id === parentId);
         if (parentNode && parentNode.level === 1) {
           const ch = chMap.get(parentId);

@@ -79,6 +79,25 @@ describe('renderMathHtml', () => {
     });
   });
 
+  describe('2022 Q43 answer with \\overline', () => {
+    it('should render display math with \\overline and \\cdot', () => {
+      const answer = '（1）SF=$F_{15}$；\n\n加运算时，OF的逻辑表达式为：\n\n$$OF=\\overline{A_{15}}\\cdot\\overline{B_{15}}\\cdot F_{15}+A_{15}\\cdot B_{15}\\cdot\\overline{F_{15}}$$\n\n减运算时，OF的逻辑表达式为：\n\n$$OF=\\overline{A_{15}}\\cdot B_{15}\\cdot F_{15}+A_{15}\\cdot\\overline{B_{15}}\\cdot\\overline{F_{15}}$$';
+      const result = renderMathHtml(answer);
+      // Should have 3 rendered formulas (1 inline + 2 display)
+      const formulaSpans = result.match(/katex/g);
+      expect(formulaSpans?.length).toBeGreaterThanOrEqual(3);
+      // No raw $ signs should remain visible
+      expect(result).not.toContain('$F_{15}$');
+      expect(result).not.toContain('$$OF=');
+    });
+
+    it('should render inline math $2^4=16$', () => {
+      const result = renderMathHtml('GPRs中最多 $2^4=16$ 个通用寄存器');
+      expect(result).toContain('katex');
+      expect(result).not.toContain('$2^4=16$');
+    });
+  });
+
   describe('edge cases', () => {
     it('should handle empty string', () => {
       expect(renderMathHtml('')).toBe('');
