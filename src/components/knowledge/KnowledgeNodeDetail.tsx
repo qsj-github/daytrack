@@ -6,12 +6,19 @@ import { cn } from '../../utils/cn';
 import { getTextbookQuestions, getQuestionById } from '../../data/questions';
 import { db } from '../../lib/db';
 
+interface NodeMasteryInfo {
+  examFrequency: number;
+  masteryScore: number;
+  totalQuestions: number;
+}
+
 interface Props {
   node: KnowledgeNode;
   allNodes: KnowledgeNode[];
   progress?: KnowledgeProgress[];
   onClose: () => void;
   onJump?: (nodeId: string) => void;
+  nodeMastery?: NodeMasteryInfo;
 }
 
 const DIFF_LABEL: Record<string, string> = { easy: '简单', medium: '中等', hard: '困难' };
@@ -37,7 +44,7 @@ function masteryBg(m: number) {
   return 'bg-red-500';
 }
 
-export function KnowledgeNodeDetail({ node, allNodes, progress = [], onClose, onJump }: Props) {
+export function KnowledgeNodeDetail({ node, allNodes, progress = [], onClose, onJump, nodeMastery }: Props) {
   const navigate = useNavigate();
   const prog = useMemo(() => progress.find((p) => p.nodeId === node.id), [progress, node.id]);
   const children = useMemo(() => allNodes.filter((n) => n.parentId === node.id), [allNodes, node.id]);
@@ -166,6 +173,22 @@ export function KnowledgeNodeDetail({ node, allNodes, progress = [], onClose, on
             </div>
           )}
         </section>
+
+        {/* exam frequency */}
+        {nodeMastery && nodeMastery.examFrequency > 0 && (
+          <section>
+            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">真题考频</h3>
+            <div className="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-4">
+              <div className="flex items-center gap-3">
+                <span className="text-3xl font-bold text-amber-600 dark:text-amber-400">{nodeMastery.examFrequency}</span>
+                <span className="text-sm text-amber-700 dark:text-amber-300">次出现在历年真题中</span>
+              </div>
+              <div className="mt-2 text-xs text-amber-600 dark:text-amber-400">
+                共 {nodeMastery.totalQuestions} 道相关题目
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* meta */}
         <section>

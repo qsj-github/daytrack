@@ -258,3 +258,187 @@ export async function getReviewPriorities(userId: string, limit: number = 10): P
     .sort((a, b) => a.masteryScore - b.masteryScore)
     .slice(0, limit);
 }
+
+// ==================== 节点级掌握度（新增） ====================
+
+export interface NodeMastery {
+  nodeId: string;
+  label: string;
+  subject: string;
+  chapter: string;
+  examFrequency: number;       // 真题出现次数
+  totalQuestions: number;       // 关联题量
+  attempted: number;            // 已练题量
+  correct: number;              // 答对数
+  accuracy: number;             // 0-1
+  masteryScore: number;         // 0-100
+  needsReview: boolean;
+  difficulty: 'easy' | 'medium' | 'hard';
+  recommendedQuestionIds: string[];  // 推荐题目
+}
+
+import type { QuestionKnowledgeMapping } from './knowledgeMappingService';
+
+let _mappingCache: QuestionKnowledgeMapping[] | null = null;
+let _mappingCacheTime = 0;
+
+/**
+ * 获取所有题目的知识点映射（带60s缓存）
+ */
+async function getAllMappings(): Promise<QuestionKnowledgeMapping[]> {
+  const now = Date.now();
+  if (_mappingCache && now - _mappingCacheTime < 60_000) return _mappingCache;
+
+  const { initQuestionBank, getTextbookQuestions, getExamSources, loadExamQuestionsById } = await import('@/data/questions');
+  const { batchMapQuestions } = await import('./knowledgeMappingService');
+  await initQuestionBank();
+
+  const allQuestions: PracticeQuestion[] = [];
+
+  // 教材题
+  const subjects = ['wangdao-structures', 'wangdao-org', 'wangdao-network', 'wangdao-os'];
+  for (const s of subjects) {
+    allQuestions.push(...getTextbookQuestions(s));
+  }
+
+  // 真题
+  try {
+    const exams = getExamSources();
+    for (const exam of exams) {
+      try {
+        const eq = await loadExamQuestionsById(exam.id);
+        allQuestions.push(...eq);
+      } catch { /* skip */ }
+    }
+  } catch { /* skip */ }
+
+  _mappingCache = batchMapQuestions(allQuestions);
+  _mappingCacheTime = now;
+  return _mappingCache;
+}
+
+/**
+ * 获取考频Map
+ */
+export async function getExamFrequencyMap(): Promise<Map<string, number>> {
+  const { countExamFrequency } = await import('./knowledgeMappingService');
+  const mappings = await getAllMappings();
+  return countExamFrequency(mappings);
+}
+
+/**
+ * 获取所有节点级掌握度（新公式：accuracy*35 + coverage*20 + retention*25 + examFreq*20）
+ */
+export async function getAllNodeMastery(userId: string): Promise<NodeMastery[]> {
+  const [mappings, records, examFreq] = await Promise.all([
+    getAllMappings(),
+    db.practiceRecords.where('userId').equals(userId).toArray(),
+    getExamFrequencyMap(),
+  ]);
+
+  const { KNOWLEDGE_KEYWORDS } = await import('@/data/knowledge/keywordMap');
+  const { KNOWLEDGE_TREES } = await import('@/data/knowledge');
+
+  // 按nodeId聚合映射
+  const nodeQuestionMap = new Map<string, string[]>();
+  for (const m of mappings) {
+    for (const nid of m.knowledgeNodeIds) {
+      if (!nodeQuestionMap.has(nid)) nodeQuestionMap.set(nid, []);
+      nodeQuestionMap.get(nid)!.push(m.questionId);
+    }
+  }
+
+  // 做题记录按questionId索引
+  const recordMap = new Map<string, PracticeRecord[]>();
+  for (const r of records) {
+    if (!recordMap.has(r.questionId)) recordMap.set(r.questionId, []);
+    recordMap.get(r.questionId)!.push(r);
+  }
+
+  // 遍历所有叶节点
+  const allNodes: NodeMastery[] = [];
+  const maxExamFreq = Math.max(1, ...Array.from(examFreq.values()));
+
+  for (const [treeId, tree] of Object.entries(KNOWLEDGE_TREES)) {
+    const leaves = tree.filter(n => n.level >= 2);
+    const subjectLabel = tree.find(n => n.level === 0)?.label ?? treeId;
+
+    for (const node of leaves) {
+      const qids = nodeQuestionMap.get(node.id) ?? [];
+      const totalQuestions = qids.length;
+
+      let attempted = 0, correct = 0, totalRecords = 0;
+      let lastAttemptedAt = 0;
+      let totalQuality = 0;
+      let totalReviewCount = 0;
+
+      for (const qid of qids) {
+        const recs = recordMap.get(qid) ?? [];
+        if (recs.length > 0) {
+          attempted++;
+          for (const r of recs) {
+            totalRecords++;
+            if (r.isCorrect) correct++;
+            lastAttemptedAt = Math.max(lastAttemptedAt, r.answeredAt ?? 0);
+            totalQuality += r.sm2LastQuality ?? (r.isCorrect ? 4 : 1);
+            totalReviewCount += r.reviewedCount;
+          }
+        }
+      }
+
+      const accuracy = totalRecords > 0 ? correct / totalRecords : 0;
+      const coverage = totalQuestions > 0 ? attempted / totalQuestions : 0;
+      const avgQuality = totalRecords > 0 ? totalQuality / totalRecords : 0;
+      const avgReviewCount = totalRecords > 0 ? totalReviewCount / totalRecords : 0;
+      const daysSince = lastAttemptedAt > 0 ? (Date.now() - lastAttemptedAt) / (1000 * 60 * 60 * 24) : 999;
+      const stability = Math.pow(2, avgReviewCount) * Math.max(0.5, avgQuality / 3);
+      const retention = Math.exp(-daysSince / stability);
+      const ef = examFreq.get(node.id) ?? 0;
+      const examFreqNorm = ef / maxExamFreq; // 0-1
+
+      // 公式：accuracy*35 + coverage*20 + retention*25 + examFreq*20
+      const masteryScore = Math.round(
+        accuracy * 35 + coverage * 20 + retention * 25 + examFreqNorm * 20
+      );
+
+      const needsReview = (retention < 0.6 && attempted > 0) || (masteryScore < 40 && attempted > 0);
+
+      allNodes.push({
+        nodeId: node.id,
+        label: node.label,
+        subject: treeId,
+        chapter: node.chapter ?? '',
+        examFrequency: ef,
+        totalQuestions,
+        attempted,
+        correct,
+        accuracy,
+        masteryScore,
+        needsReview,
+        difficulty: node.difficulty ?? 'medium',
+        recommendedQuestionIds: qids.slice(0, 5),
+      });
+    }
+  }
+
+  return allNodes;
+}
+
+/**
+ * 获取薄弱知识点推荐
+ */
+export async function getWeakNodeRecommendations(
+  userId: string,
+  limit: number = 5,
+): Promise<Array<NodeMastery & { recommendedQuestionIds: string[] }>> {
+  const all = await getAllNodeMastery(userId);
+  return all
+    .filter(n => n.needsReview)
+    .sort((a, b) => {
+      // 考频高的优先 + 掌握度低的优先
+      const scoreA = a.examFrequency * 0.4 - a.masteryScore * 0.6;
+      const scoreB = b.examFrequency * 0.4 - b.masteryScore * 0.6;
+      return scoreB - scoreA;
+    })
+    .slice(0, limit);
+}

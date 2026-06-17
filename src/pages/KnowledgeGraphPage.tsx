@@ -1,12 +1,14 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Network, Grid3X3, GitBranch, Search, Filter } from 'lucide-react';
+import { ArrowLeft, Network, Grid3X3, GitBranch, Search, Filter, AlertTriangle, BarChart3 } from 'lucide-react';
 import { KnowledgeGraph } from '@/components/knowledge/KnowledgeGraph';
 import { KnowledgeNodeDetail } from '@/components/knowledge/KnowledgeNodeDetail';
 import { MasteryHeatmap } from '@/components/knowledge/MasteryHeatmap';
 import { KNOWLEDGE_TREES, SUBJECT_LABELS } from '@/data/knowledge';
 import { useAuthStore } from '@/store/useAuthStore';
 import { db } from '@/lib/db';
+import { getAllNodeMastery, getExamFrequencyMap } from '@/services/knowledgeGraphService';
+import type { NodeMastery } from '@/services/knowledgeGraphService';
 import type { KnowledgeProgress } from '@/types';
 import { cn } from '@/utils/cn';
 
@@ -25,6 +27,7 @@ export function KnowledgeGraphPage() {
   const [viewMode, setViewMode] = useState<'tree' | 'heatmap'>('tree');
   const [searchQuery, setSearchQuery] = useState('');
   const [masteryFilter, setMasteryFilter] = useState<'all' | 'unpracticed' | 'weak' | 'medium' | 'strong'>('all');
+  const [nodeMasteryList, setNodeMasteryList] = useState<NodeMastery[]>([]);
 
   // load progress
   useEffect(() => {
@@ -37,6 +40,12 @@ export function KnowledgeGraphPage() {
       .then(setProgress)
       .catch(() => setProgress([]));
   }, [activeSubject, currentUser]);
+
+  // load node mastery data
+  useEffect(() => {
+    if (!currentUser) return;
+    getAllNodeMastery(currentUser.id).then(setNodeMasteryList).catch(() => {});
+  }, [currentUser]);
 
   const tree = useMemo(() => KNOWLEDGE_TREES[activeSubject] || [], [activeSubject]);
 
@@ -75,6 +84,19 @@ export function KnowledgeGraphPage() {
       : 0;
     return { total, practiced: practiced.length, avgMastery };
   }, [progress, tree]);
+
+  const nodeMasteryMap = useMemo(() => new Map(nodeMasteryList.map((m) => [m.nodeId, m])), [nodeMasteryList]);
+  const examFrequencyMap = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const m of nodeMasteryList) {
+      if (m.examFrequency > 0) map.set(m.nodeId, m.examFrequency);
+    }
+    return map;
+  }, [nodeMasteryList]);
+  const weakNodes = useMemo(
+    () => nodeMasteryList.filter((n) => n.needsReview).sort((a, b) => b.examFrequency * 0.4 - b.masteryScore * 0.6 - (a.examFrequency * 0.4 - a.masteryScore * 0.6)).slice(0, 5),
+    [nodeMasteryList],
+  );
 
   const handleJump = (nodeId: string) => setSelectedNodeId(nodeId);
 
@@ -121,6 +143,7 @@ export function KnowledgeGraphPage() {
             <span>知识点 <b className="text-gray-600 dark:text-gray-300">{stats.total}</b></span>
             <span>已练习 <b className="text-gray-600 dark:text-gray-300">{stats.practiced}</b></span>
             <span>平均掌握度 <b className="text-gray-600 dark:text-gray-300">{stats.avgMastery}%</b></span>
+            <span className="flex items-center gap-1"><BarChart3 size={12} className="text-amber-500" /> 真题考频 <b className="text-amber-600 dark:text-amber-400">{examFrequencyMap.size}</b></span>
             {filteredTree.length < tree.length && (
               <span className="text-amber-500">筛选中 {filteredTree.length}/{tree.length}</span>
             )}
@@ -185,6 +208,30 @@ export function KnowledgeGraphPage() {
         </div>
       </div>
 
+      {/* weak nodes recommendation bar */}
+      {weakNodes.length > 0 && (
+        <div className="shrink-0 bg-amber-50 dark:bg-amber-900/20 border-b border-amber-200 dark:border-amber-800">
+          <div className="max-w-[1600px] mx-auto px-6 py-2 flex items-center gap-3">
+            <AlertTriangle size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />
+            <span className="text-xs font-bold text-amber-700 dark:text-amber-300 shrink-0">薄弱知识点：</span>
+            <div className="flex items-center gap-2 overflow-x-auto">
+              {weakNodes.map((n) => (
+                <button
+                  key={n.nodeId}
+                  onClick={() => setSelectedNodeId(n.nodeId)}
+                  className="px-2.5 py-1 rounded-lg bg-white dark:bg-gray-800 border border-amber-200 dark:border-amber-700 text-xs font-medium text-gray-700 dark:text-gray-300 hover:border-primary-400 transition-colors whitespace-nowrap"
+                >
+                  {n.label}
+                  {n.examFrequency > 0 && (
+                    <span className="ml-1.5 text-amber-600 dark:text-amber-400">考{n.examFrequency}次</span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* content */}
       <div className="flex-1 flex min-h-0">
         {/* graph area */}
@@ -202,6 +249,7 @@ export function KnowledgeGraphPage() {
               tree={filteredTree}
               progress={progress}
               onSelectNode={setSelectedNodeId}
+              examFrequencyMap={examFrequencyMap}
               className="h-full border border-gray-100 dark:border-gray-800 rounded-xl"
             />
           )}
@@ -216,6 +264,7 @@ export function KnowledgeGraphPage() {
               progress={progress}
               onClose={() => setSelectedNodeId(null)}
               onJump={handleJump}
+              nodeMastery={nodeMasteryMap.get(selectedNode.id)}
             />
           </div>
         )}

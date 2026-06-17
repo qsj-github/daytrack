@@ -6,6 +6,7 @@ interface MasteryHeatmapProps {
   tree: KnowledgeNode[];
   progress: KnowledgeProgress[];
   onSelectNode: (nodeId: string) => void;
+  examFrequencyMap?: Map<string, number>;
   className?: string;
 }
 
@@ -25,7 +26,7 @@ function getMasteryBg(mastery: number): string {
   return '#bbf7d0';
 }
 
-export function MasteryHeatmap({ tree, progress, onSelectNode, className }: MasteryHeatmapProps) {
+export function MasteryHeatmap({ tree, progress, onSelectNode, examFrequencyMap, className }: MasteryHeatmapProps) {
   const progressMap = useMemo(() => {
     const m = new Map<string, KnowledgeProgress>();
     progress.forEach((p) => m.set(p.nodeId, p));
@@ -128,14 +129,20 @@ export function MasteryHeatmap({ tree, progress, onSelectNode, className }: Mast
                 {ch.children.map((child) => {
                   const cp = progressMap.get(child.id);
                   const m = cp?.mastery ?? 0;
+                  const freq = examFrequencyMap?.get(child.id) ?? 0;
                   return (
                     <button
                       key={child.id}
                       onClick={() => onSelectNode(child.id)}
-                      title={`${child.label}: ${m}%`}
+                      title={`${child.label}: ${m}%${freq > 0 ? ` (考频: ${freq})` : ''}`}
                       className="group relative flex flex-col items-center justify-center p-1.5 rounded-md transition-all hover:scale-105 hover:shadow-md"
                       style={{ backgroundColor: getMasteryBg(m), minHeight: 48 }}
                     >
+                      {freq >= 3 && (
+                        <span className="absolute top-0.5 right-0.5 px-1 py-0.5 rounded-full bg-amber-500 text-white text-[8px] font-bold leading-none">
+                          {freq > 9 ? '9+' : freq}
+                        </span>
+                      )}
                       <span className="text-[10px] font-bold text-gray-700 dark:text-gray-300 leading-tight text-center line-clamp-2">
                         {child.label.length > 6 ? child.label.slice(0, 6) + '…' : child.label}
                       </span>
