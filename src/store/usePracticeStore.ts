@@ -48,7 +48,7 @@ interface PracticeState {
 
   startChapterPractice: (subject: string, chapter: string) => Promise<void>;
   startExamPractice: (subject: string, timeLimitMinutes?: number) => Promise<void>;
-  startExamPaperPractice: (examId: string, timeLimitMinutes?: number) => Promise<void>;
+  startExamPaperPractice: (examId: string, timeLimitMinutes?: number) => Promise<boolean>;
   startWrongQuestionPractice: (subject: string) => Promise<void>;
   startWeakSpotPractice: (subject: string) => Promise<void>;
   submitAnswer: (questionId: string, userAnswer: string) => Promise<void>;
@@ -186,7 +186,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
   startExamPaperPractice: async (examId, timeLimitMinutes = 180) => {
     // 按需加载真题数据——首次触发 JSON import，后续从缓存读取
     const questions = await loadExamQuestionsById(examId);
-    if (questions.length === 0) return;
+    if (questions.length === 0) return false;
 
     // 题型排序优先级：单选题 → 多选题 → 判断题 → 填空题 → 简答题 → 论述题
     const TYPE_ORDER: Record<string, number> = {
@@ -243,6 +243,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       bookmarks: bookmarkedIds,
       markedQuestions: markedIds,
     });
+    return true;
   },
 
   startWrongQuestionPractice: async (subject) => {
@@ -254,6 +255,9 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
 
     const seen = new Set<string>();
     const questions: PracticeQuestion[] = [];
+
+    // 按题目ID排序：同试卷/章节的题聚集，题号递增
+    records.sort((a, b) => a.questionId.localeCompare(b.questionId));
 
     for (const record of records) {
       if (seen.has(record.questionId)) continue;
@@ -366,16 +370,11 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       }
     }
 
-    const { mode } = get();
-    if (mode === 'wrong-questions' || mode === 'weak-spot') {
-      set((state) => ({
-        results: { ...state.results, [questionId]: result },
-        flowPhase: 'submitted',
-        lastSubmitCorrect: isCorrect,
-      }));
-    } else {
-      set((state) => ({ results: { ...state.results, [questionId]: result } }));
-    }
+    set((state) => ({
+      results: { ...state.results, [questionId]: result },
+      flowPhase: 'submitted',
+      lastSubmitCorrect: isCorrect,
+    }));
   },
 
   advanceToReviewing: () => {

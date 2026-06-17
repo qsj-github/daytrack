@@ -1,190 +1,236 @@
-import { useState, useMemo } from 'react';
-import { ChevronDown, ChevronUp, CheckCircle, XCircle, RotateCcw, Eye, EyeOff, Flame, Redo2 } from 'lucide-react';
-import type { PracticeRecord, MasteryLevel } from '../types';
-import { ErrorGeneBadge } from './ErrorGeneBadge';
-import { useWrongNoteStore } from '../store/useWrongNoteStore';
-import { getQuestionById } from '../data/questions';
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { renderMathHtml } from '@/utils/mathHtml';
+import { getQuestionById } from '@/data/questions';
+import type { PracticeRecord, MasteryLevel } from '@/types';
+
+// Mastery level definitions
+const MASTERY_LEVELS: Record<MasteryLevel, { label: string; color: string; bg: string; darkBg: string; icon: string }> = {
+  new: { label: '新题', color: 'text-slate-700', bg: 'bg-slate-50', darkBg: 'dark:bg-slate-900/30', icon: '☆' },
+  mastered: { label: '已掌握', color: 'text-emerald-700', bg: 'bg-emerald-50', darkBg: 'dark:bg-emerald-900/30', icon: '✓' },
+  learning: { label: '学习中', color: 'text-blue-700', bg: 'bg-blue-50', darkBg: 'dark:bg-blue-900/30', icon: '◐' },
+  struggling: { label: '挣扎中', color: 'text-amber-700', bg: 'bg-amber-50', darkBg: 'dark:bg-amber-900/30', icon: '◑' },
+  failing: { label: '薄弱', color: 'text-orange-700', bg: 'bg-orange-50', darkBg: 'dark:bg-orange-900/30', icon: '○' },
+};
 
 interface WrongRecordCardProps {
   record: PracticeRecord;
-  genes?: { id: string; category: string }[];
-  onReview?: (recordId: string) => void;
-  onRedo?: (questionId: string) => void;
+  isExpanded?: boolean;
+  onToggleExpand?: () => void;
+  onDelete?: () => void;
+  onRedo?: () => void;
+  masteryLevel?: MasteryLevel;
+  errorGenes?: string[];
+  weaknessPlan?: {
+    repairPhase?: string;
+    nextAction?: string;
+    aiAnalysis?: string;
+  };
 }
 
-const MASTERY_CONFIG: Record<MasteryLevel, { label: string; color: string; bg: string }> = {
-  new:        { label: '新题',   color: 'var(--color-steel)',        bg: 'var(--color-surface)' },
-  failing:    { label: '纠错中', color: 'var(--color-error, #ef4444)',  bg: 'var(--card-tint-rose)' },
-  struggling: { label: '挣扎中', color: 'var(--color-warning, #f59e0b)', bg: 'var(--card-tint-yellow)' },
-  learning:   { label: '学习中', color: 'var(--color-primary, #8b5cf6)', bg: 'var(--card-tint-lavender)' },
-  mastered:   { label: '已掌握', color: 'var(--color-success, #10b981)', bg: 'var(--card-tint-mint)' },
-};
+export const WrongRecordCard: React.FC<WrongRecordCardProps> = React.memo(({
+  record,
+  isExpanded = false,
+  onToggleExpand = () => {},
+  onDelete,
+  onRedo,
+  masteryLevel = 'learning',
+  errorGenes = [],
+  weaknessPlan,
+}) => {
+  const level = MASTERY_LEVELS[masteryLevel] ?? MASTERY_LEVELS.learning;
 
-export function WrongRecordCard({ record, genes, onReview, onRedo }: WrongRecordCardProps) {
-  const [expanded, setExpanded] = useState(false);
-  const [showAnswer, setShowAnswer] = useState(false);
-  const markAsReviewed = useWrongNoteStore((s) => s.markAsReviewed);
+  // Get question text from database
+  const question = getQuestionById(record.questionId);
+  const displayQuestion = question?.question || record.questionId;
 
-  const dueDate = record.nextReviewAt ? new Date(record.nextReviewAt) : null;
-  const isDue = dueDate ? dueDate.getTime() <= Date.now() : true;
+  // Format date
+  const formatDate = (timestamp: number) => {
+    const date = new Date(timestamp);
+    const now = new Date();
+    const diffDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
+    if (diffDays === 0) return '今天';
+    if (diffDays === 1) return '昨天';
+    if (diffDays < 7) return `${diffDays}天前`;
+    return date.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' });
+  };
 
-  const questionText = useMemo(() => {
-    const q = getQuestionById(record.questionId);
-    return q?.question || `题目 ID: ${record.questionId}`;
-  }, [record.questionId]);
-
-  const mastery = record.masteryLevel || 'new';
-  const masteryCfg = MASTERY_CONFIG[mastery];
-  const isStubborn = record.isStubborn;
+  // Get interval text
+  const getIntervalText = (days?: number) => {
+    if (!days) return '新卡片';
+    if (days < 1) return `${Math.round(days * 24)}小时`;
+    if (days < 30) return `${Math.round(days)}天`;
+    if (days < 365) return `${Math.round(days / 30)}月`;
+    return `${Math.round(days / 365)}年`;
+  };
 
   return (
-    <div className="card-base" style={{ padding: '14px 16px' }}>
-      <div className="flex items-start gap-3">
-        <div className="flex-shrink-0 mt-0.5">
-          <XCircle size={18} style={{ color: 'var(--color-error)' }} />
+    <div className={`relative overflow-hidden rounded-2xl border transition-colors ${
+      isExpanded
+        ? 'border-[var(--color-brand)] shadow-sm'
+        : 'border-[var(--color-border)] hover:border-[var(--color-brand)]/30'
+    }`}>
+      {/* Main Content */}
+      <div className="p-4">
+        {/* Top: Mastery badge + Date */}
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${level.color} ${level.bg} ${level.darkBg}`}>
+              {level.icon} {level.label}
+            </span>
+            {errorGenes.length > 0 && (
+              <span className="text-xs text-[var(--color-muted)]">
+                {errorGenes.length}个错因
+              </span>
+            )}
+          </div>
+          <span className="text-xs text-[var(--color-muted)]">
+            {formatDate(record.answeredAt)}
+          </span>
         </div>
-        <div className="flex-1 min-w-0">
-          {/* Header: subject + badges */}
-          <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <span className="text-caption-bold" style={{ color: 'var(--color-steel)' }}>
-              {record.subject || '未知科目'}
+
+        {/* Question Title */}
+        <div
+          className="text-sm font-medium leading-relaxed mb-3 cursor-pointer text-[var(--color-ink)] hover:text-[var(--color-brand)] transition-colors line-clamp-2"
+          onClick={onToggleExpand}
+          dangerouslySetInnerHTML={{ __html: renderMathHtml(displayQuestion) }}
+        />
+
+        {/* Bottom: Stats + Actions */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
+              record.isCorrect
+                ? 'text-emerald-700 bg-emerald-50 dark:bg-emerald-900/30'
+                : 'text-red-700 bg-red-50 dark:bg-red-900/30'
+            }`}>
+              {record.isCorrect ? '✓ 正确' : '✗ 错误'}
             </span>
-            {record.chapter && (
-              <span className="text-caption" style={{ color: 'var(--color-steel)' }}>
-                · {record.chapter}
-              </span>
-            )}
-            {/* Mastery badge */}
-            <span
-              className="text-micro px-1.5 py-0.5 rounded-full font-medium"
-              style={{ backgroundColor: masteryCfg.bg, color: masteryCfg.color }}
-            >
-              {masteryCfg.label}
+            <span className="text-xs text-[var(--color-muted)]">
+              第{record.reviewedCount || 1}次
             </span>
-            {/* Stubborn badge */}
-            {isStubborn && (
-              <span
-                className="text-micro px-1.5 py-0.5 rounded-full font-medium inline-flex items-center gap-0.5"
-                style={{ backgroundColor: 'var(--card-tint-rose)', color: 'var(--color-error, #ef4444)' }}
-              >
-                <Flame size={10} /> 顽固错题
-              </span>
-            )}
-            {isDue && (
-              <span className="text-micro px-1.5 py-0.5 rounded-full" style={{ backgroundColor: 'var(--card-tint-rose)', color: 'var(--color-error)' }}>
-                待复习
+            {record.sm2Interval !== undefined && (
+              <span className="text-xs text-[var(--color-muted)]">
+                间隔: {getIntervalText(record.sm2Interval)}
               </span>
             )}
           </div>
 
-          {/* Question text */}
-          <p className="text-body-md font-semibold truncate" style={{ color: 'var(--color-ink)' }}>
-            {questionText}
-          </p>
-
-          {/* User answer + hidden correct answer */}
-          <div className="flex items-center gap-4 mt-2">
-            <span className="text-caption" style={{ color: 'var(--color-steel)' }}>
-              你的答案:{' '}
-              <span
-                style={{ color: 'var(--color-error)', textDecoration: 'line-through', textDecorationColor: 'var(--color-error)', fontWeight: 600 }}
+          <div className="flex items-center gap-2">
+            {onRedo && (
+              <button
+                onClick={(e) => { e.stopPropagation(); onRedo(); }}
+                className="px-2.5 py-1 text-xs font-medium rounded-lg bg-[var(--color-brand-light)] text-[var(--color-brand)] hover:bg-[var(--color-brand)]/20 transition-colors"
               >
-                {record.userAnswer}
-              </span>
-            </span>
-            <span className="text-caption flex items-center gap-1" style={{ color: 'var(--color-steel)' }}>
-              正确答案:{' '}
-              {showAnswer ? (
-                <span
-                  className="px-1 rounded"
-                  style={{ color: 'var(--color-success)', backgroundColor: 'var(--card-tint-mint)', fontWeight: 600 }}
-                >
-                  {record.correctAnswer}
-                </span>
-              ) : (
-                <button
-                  onClick={(e) => { e.stopPropagation(); setShowAnswer(true); }}
-                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-caption transition-all hover:opacity-80"
-                  style={{ backgroundColor: 'var(--color-surface)', color: 'var(--color-primary)' }}
-                >
-                  <Eye size={12} /> 点击查看
-                </button>
-              )}
-              {showAnswer && (
-                <button
-                  onClick={(e) => { e.stopPropagation(); setShowAnswer(false); }}
-                  className="ml-1 p-0.5 rounded transition-colors hover:opacity-70"
-                  style={{ color: 'var(--color-steel)' }}
-                >
-                  <EyeOff size={12} />
-                </button>
-              )}
-            </span>
+                重做
+              </button>
+            )}
+            <button
+              onClick={(e) => { e.stopPropagation(); onToggleExpand(); }}
+              className="p-1 rounded-lg hover:bg-[var(--color-surface)] transition-colors text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+            >
+              <motion.div animate={{ rotate: isExpanded ? 180 : 0 }} transition={{ duration: 0.2 }}>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </motion.div>
+            </button>
           </div>
-
-          {/* Error gene tags */}
-          {genes && genes.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 mt-2">
-              {genes.map((g) => (
-                <ErrorGeneBadge key={g.id} category={g.category as any} size="sm" />
-              ))}
-            </div>
-          )}
-
-          {/* Expanded details */}
-          {expanded && (
-            <div className="mt-3 pt-3 space-y-2" style={{ borderTop: '1px solid var(--color-hairline)' }}>
-              <p className="text-caption" style={{ color: 'var(--color-steel)' }}>
-                答题时间: {new Date(record.answeredAt).toLocaleString('zh-CN')}
-              </p>
-              {record.reviewedCount > 0 && (
-                <p className="text-caption" style={{ color: 'var(--color-steel)' }}>
-                  已复习 {record.reviewedCount} 次
-                </p>
-              )}
-              {dueDate && (
-                <p className="text-caption" style={{ color: isDue ? 'var(--color-error)' : 'var(--color-steel)' }}>
-                  {isDue ? '应复习' : '下次复习'}: {dueDate.toLocaleDateString('zh-CN')}
-                </p>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Right action buttons */}
-        <div className="flex flex-col items-center gap-1.5 flex-shrink-0">
-          <button
-            onClick={() => setExpanded(!expanded)}
-            className="p-1.5 rounded-md transition-colors"
-            style={{ color: 'var(--color-steel)' }}
-          >
-            {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-          </button>
-          {onRedo && (
-            <button
-              onClick={(e) => { e.stopPropagation(); onRedo(record.questionId); }}
-              className="p-1.5 rounded-md transition-colors"
-              style={{ color: 'var(--color-primary)' }}
-              title="重做此题"
-            >
-              <Redo2 size={14} />
-            </button>
-          )}
-          {onReview && (
-            <button
-              onClick={() => {
-                markAsReviewed(record.id);
-                onReview(record.id);
-              }}
-              className="p-1.5 rounded-md transition-colors"
-              style={{ color: 'var(--color-success)' }}
-              title="标记已复习"
-            >
-              <RotateCcw size={14} />
-            </button>
-          )}
         </div>
       </div>
+
+      {/* Expandable Details */}
+      <motion.div
+        initial={false}
+        animate={{ height: isExpanded ? 'auto' : 0, opacity: isExpanded ? 1 : 0 }}
+        transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+        className="overflow-hidden"
+      >
+        <div className="px-4 pb-4 border-t border-[var(--color-border)]">
+          {/* AI Analysis */}
+          {weaknessPlan?.aiAnalysis && (
+            <div className="mt-4 mb-4 p-3 bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 rounded-xl border border-purple-200 dark:border-purple-800/30">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-sm">🧠</span>
+                <span className="text-xs font-medium text-purple-700 dark:text-purple-400">AI 分析</span>
+              </div>
+              <p className="text-sm text-[var(--color-ink)] leading-relaxed">{weaknessPlan.aiAnalysis}</p>
+            </div>
+          )}
+
+          {/* Answer Section */}
+          <div className="mt-4 mb-4">
+            <h4 className="text-xs font-medium text-[var(--color-muted)] mb-2">你的答案</h4>
+            <div
+              className="text-sm text-[var(--color-ink)] bg-[var(--color-surface)] p-3 rounded-lg"
+              dangerouslySetInnerHTML={{ __html: renderMathHtml(record.userAnswer || '未记录') }}
+            />
+          </div>
+
+          {/* Correct Answer */}
+          <div className="mb-4">
+            <h4 className="text-xs font-medium text-[var(--color-muted)] mb-2">正确答案</h4>
+            <div
+              className="text-sm text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 p-3 rounded-lg"
+              dangerouslySetInnerHTML={{ __html: renderMathHtml(record.correctAnswer || '未记录') }}
+            />
+          </div>
+
+          {/* Explanation */}
+          {question?.explanation && (
+            <div className="mb-4">
+              <h4 className="text-xs font-medium text-[var(--color-muted)] mb-2">解题思路</h4>
+              <div
+                className="text-sm text-[var(--color-ink)] bg-blue-50 dark:bg-blue-900/20 p-3 rounded-lg"
+                dangerouslySetInnerHTML={{ __html: renderMathHtml(question.explanation) }}
+              />
+            </div>
+          )}
+
+          {/* Next Action */}
+          {weaknessPlan?.nextAction && (
+            <div className="mb-4 p-3 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 rounded-xl border border-amber-200 dark:border-amber-800/30">
+              <div className="flex items-center gap-2 mb-1">
+                <span className="text-sm">💡</span>
+                <span className="text-xs font-medium text-amber-700 dark:text-amber-400">下一步建议</span>
+              </div>
+              <p className="text-sm text-[var(--color-ink)]">{weaknessPlan.nextAction}</p>
+            </div>
+          )}
+
+          {/* Repair Phase */}
+          {weaknessPlan?.repairPhase && (
+            <div className="mb-4">
+              <h4 className="text-xs font-medium text-[var(--color-muted)] mb-2">修复阶段</h4>
+              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-[var(--color-surface)] text-[var(--color-ink)]">
+                {weaknessPlan.repairPhase}
+              </span>
+            </div>
+          )}
+
+          {/* Meta info */}
+          <div className="flex items-center justify-between pt-3 border-t border-[var(--color-border)]">
+            <div className="flex items-center gap-4 text-xs text-[var(--color-muted)]">
+              {record.sm2EfFactor !== undefined && (
+                <span>EF: {record.sm2EfFactor.toFixed(2)}</span>
+              )}
+              {record.sm2Repetitions !== undefined && (
+                <span>重复: {record.sm2Repetitions}次</span>
+              )}
+            </div>
+            <button
+              onClick={(e) => { e.stopPropagation(); onDelete?.(); }}
+              className="px-2 py-1 text-xs text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+            >
+              删除记录
+            </button>
+          </div>
+        </div>
+      </motion.div>
     </div>
   );
-}
+});
+
+WrongRecordCard.displayName = 'WrongRecordCard';
+
+export default WrongRecordCard;

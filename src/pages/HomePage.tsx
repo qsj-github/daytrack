@@ -142,18 +142,44 @@ export function HomePage() {
         <div className="relative">
           <div key={activeTab} className="animate-tab-fade-in">
             {activeTab === 'subjects' && (
-              <SubjectsTab
-                subjects={subjects}
-                selectedSubject={selectedSubject}
-                onSelectSubject={setSelectedSubject}
-                progressStore={progressStore}
-              />
+              <div className="flex gap-4">
+                {/* 左栏：章节目录 */}
+                {selectedSubject && (
+                  <div className="w-64 shrink-0">
+                    <ChapterList
+                      chapters={chapters}
+                      completedChapters={completedChapters}
+                      completedCount={completedCount}
+                      totalChapters={chapters.length}
+                      currentRound={currentRound}
+                      getQuestionCount={chapterQuestionsCount}
+                      onStartRound2={() => progressStore.startRound2(selectedSubject)}
+                      onStartChapter={async (ch) => {
+                        await store.startChapterPractice(selectedSubject, ch);
+                        if (usePracticeStore.getState().mode === 'chapter') navigate('/practice');
+                      }}
+                    />
+                  </div>
+                )}
+                {/* 中右栏：科目卡片 */}
+                <div className="flex-1 min-w-0">
+                  <SubjectsTab
+                    subjects={subjects}
+                    selectedSubject={selectedSubject}
+                    onSelectSubject={setSelectedSubject}
+                    progressStore={progressStore}
+                  />
+                </div>
+              </div>
             )}
             {activeTab === 'exams' && (
               <ExamsTab
                 exams={sortedExams}
                 examCounts={examCounts}
-                onStartExam={(examId) => store.startExamPaperPractice(examId)}
+                onStartExam={async (examId) => {
+                  const ok = await store.startExamPaperPractice(examId);
+                  if (ok) navigate('/practice');
+                }}
               />
             )}
             {activeTab === 'breakthrough' && (
@@ -161,22 +187,6 @@ export function HomePage() {
             )}
           </div>
         </div>
-
-        {/* 章节目录 — 仅科目练习 */}
-        {activeTab === 'subjects' && selectedSubject && (
-          <ChapterList
-            chapters={chapters}
-            completedChapters={completedChapters}
-            completedCount={completedCount}
-            totalChapters={chapters.length}
-            currentRound={currentRound}
-            getQuestionCount={chapterQuestionsCount}
-            onStartRound2={() => progressStore.startRound2(selectedSubject)}
-            onStartChapter={(ch) =>
-              store.startChapterPractice(selectedSubject, ch)
-            }
-          />
-        )}
       </div>
     </>
   );

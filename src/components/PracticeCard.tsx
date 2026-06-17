@@ -1,94 +1,13 @@
 import { useState, useEffect } from 'react';
-import { CheckCircle, XCircle, Sparkles, BookOpen, ExternalLink } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { CheckCircle, XCircle, Sparkles, BookOpen, ExternalLink } from 'lucide-react';
 import 'katex/dist/katex.min.css';
 import { BlockMath } from 'react-katex';
-import katex from 'katex';
 import type { PracticeQuestion, AiExplanation, ContentBlock } from '../types';
 import { useQuestionNoteStore } from '../store/useQuestionNoteStore';
 import { QuestionNoteEditor } from './QuestionNoteEditor';
 import { checkMultiChoice, checkSingleChoice, isMultiChoice } from '@/utils/answerCheck';
-
-/**
- * 将含 $..$ / $$..$$ 的文本渲染为 HTML（行内/块级公式用 KaTeX）。
- * 白名单策略保护安全 HTML 标签，其余一律转义：
- * - <img> 图片标签
- * - <pre>/<code> 代码块
- * - <table>/<thead>/<tbody>/<tr>/<th>/<td> 表格
- * - <br>/<hr>
- */
-function renderMathHtml(text: string): string {
-  if (!text) return '';
-
-  let html = text;
-
-  // ── Step 0: 标准化 img 标签 ──
-  html = html.replace(/<img\s+[^>]*src=["']([^"']+)["'][^>]*\/?>/gi, (_, src) => {
-    return `<img src="${src}" style="max-width:100%;border-radius:8px;margin:8px 0" />`;
-  });
-  html = html.replace(/<br\s*\/?>/gi, '\n');
-
-  // ── Step 1: 用占位符保护白名单标签（pre/code/img/table），防止转义破坏 ──
-  const preserved: string[] = [];
-  const preserve = (tagHtml: string) => {
-    preserved.push(tagHtml);
-    return `%%PRESERVED_${preserved.length - 1}%%`;
-  };
-
-  // 保护 <pre>...</pre> 代码块
-  html = html.replace(/<pre[^>]*>([\s\S]*?)<\/pre>/gi, (_, inner) =>
-    preserve(`<pre class="p-3 overflow-x-auto text-sm font-mono rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200">${inner}</pre>`)
-  );
-  // 保护 <code>...</code> 行内代码
-  html = html.replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, (_, inner) =>
-    preserve(`<code class="px-1.5 py-0.5 rounded text-sm font-mono bg-gray-100 dark:bg-gray-800 text-pink-600 dark:text-pink-400">${inner}</code>`)
-  );
-  // 保护 <img> 标签
-  html = html.replace(/<img\s+[^>]*\/?>/gi, (match) => preserve(match));
-  // 保护 <table>...</table> 完整表格
-  html = html.replace(/<table[^>]*>([\s\S]*?)<\/table>/gi, (_, inner) =>
-    preserve(`<div class="my-4 overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800"><table class="w-full text-left border-collapse text-sm">${inner}</table></div>`)
-  );
-  // 保护 text-align:center 的 div
-  html = html.replace(/<div[^>]*style=["'][^"']*text-align\s*:\s*center[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi, (_, content) =>
-    preserve(`<div style="text-align:center">${content.trim()}</div>`)
-  );
-
-  // ── Step 2: 剥除其余 HTML 标签 ──
-  html = html.replace(/<\/?(?:div|p|span|font|strong|b|i|em|u|center|a|ul|ol|li|h[1-6])[^>]*>/gi, '');
-
-  // ── Step 3: HTML 转义（占位符保护的内容不受影响）──
-  html = html
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-
-  // ── Step 4: 恢复白名单标签 ──
-  preserved.forEach((tag, i) => {
-    html = html.replace(`%%PRESERVED_${i}%%`, tag);
-  });
-
-  // ── Step 5: KaTeX 公式渲染 ──
-  if (html.includes('$')) {
-    // $$...$$ 块级公式
-    html = html.replace(/\$\$([\s\S]*?)\$\$/g, (_, latex) => {
-      try {
-        return `<div style="text-align:center;margin:8px 0;overflow-x:auto">${katex.renderToString(latex.trim(), { displayMode: true, throwOnError: false, trust: true })}</div>`;
-      } catch { return `$$${latex}$$`; }
-    });
-    // $...$ 行内公式
-    html = html.replace(/\$((?!\$)[\s\S]*?)\$/g, (_, latex) => {
-      try {
-        return katex.renderToString(latex.trim(), { displayMode: false, throwOnError: false, trust: true });
-      } catch { return `$${latex}$`; }
-    });
-  }
-
-  // ── Step 6: 换行 ──
-  html = html.replace(/\n/g, '<br/>');
-  return html;
-}
+import { renderMathHtml } from '@/utils/mathHtml';
 
 interface PracticeCardProps {
   question: PracticeQuestion;
@@ -119,7 +38,7 @@ const TYPE_LABEL: Record<string, string> = {
 };
 
 // 渲染单个内容块
-function BlockRenderer({ block, imageDir }: { block: ContentBlock; imageDir?: string }) {
+function BlockRenderer({ block, imageDir, onImageClick }: { block: ContentBlock; imageDir?: string; onImageClick?: (src: string) => void }) {
   switch (block.type) {
     case 'text':
       return <p className="text-body-md-medium leading-relaxed" style={{ color: 'var(--color-ink)' }} dangerouslySetInnerHTML={{ __html: renderMathHtml(block.text) }} />;
@@ -129,7 +48,7 @@ function BlockRenderer({ block, imageDir }: { block: ContentBlock; imageDir?: st
         : `${imageDir || ''}/${block.src}`.replace(/\/\//g, '/');
       return (
         <div className="my-3 flex justify-center">
-          <img src={src} alt={block.alt || '题目配图'} className="max-w-full rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm" style={{ maxHeight: '300px' }} />
+          <img src={src} alt={block.alt || '题目配图'} className="max-w-full rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm img-zoomable" style={{ maxHeight: '60vh' }} onClick={() => onImageClick?.(src)} />
         </div>
       );
     }
@@ -182,6 +101,8 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
     new Set(userAnswer ? userAnswer.split(',').map(s => s.trim()) : [])
   );
   const [showNote, setShowNote] = useState(false);
+  const [showAnswer, setShowAnswer] = useState(false);
+  const [zoomedImage, setZoomedImage] = useState<string | null>(null);
   const navigate = useNavigate();
   const { notes, loadNote } = useQuestionNoteStore();
   const hasNote = notes.has(question.id);
@@ -234,8 +155,16 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
     ? (lastSubmitCorrect ? 'anim-flash-correct' : 'anim-flash-wrong')
     : '';
 
+  const handleImageClick = (src: string) => {
+    setZoomedImage(src);
+  };
+
+  const handleCloseZoom = () => {
+    setZoomedImage(null);
+  };
+
   return (
-    <div className={`card-base !p-6 relative overflow-hidden ${animClass}`} onClick={flowPhase === 'submitted' ? onAdvanceToReviewing : undefined}>
+    <div className={`card-base !p-6 relative overflow-visible ${animClass}`} onClick={flowPhase === 'submitted' ? onAdvanceToReviewing : undefined}>
       {/* submitted 状态下结果徽章覆盖层 */}
       {flowPhase === 'submitted' && (
         <div className="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none" style={{ backgroundColor: lastSubmitCorrect ? 'rgba(16,185,129,0.08)' : 'rgba(239,68,68,0.08)' }}>
@@ -268,22 +197,90 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
       </div>
 
       <div className="mb-5 space-y-2" style={{ wordBreak: 'normal', overflowWrap: 'break-word' }}>
-        {question.contentBlocks && question.contentBlocks.length > 0 ? (
-          question.contentBlocks.map((block, idx) => (
-            <BlockRenderer key={idx} block={block} imageDir={question.imageDir} />
-          ))
-        ) : (
-          <div
-            className="text-body-md-medium leading-relaxed"
-            style={{ color: 'var(--color-ink)' }}
-            dangerouslySetInnerHTML={{ __html: renderMathHtml(question.question) }}
-          />
-        )}
-        {/* 渲染 relatedImages 中的图片 */}
+        {(() => {
+          const blocks = question.contentBlocks;
+          const isEssay = question.type === 'essay';
+          const hasRelatedImages = question.relatedImages && question.relatedImages.length > 0;
+
+          if (blocks && blocks.length > 0) {
+            // 简答题：将图片放在题目文本和小问之间
+            if (isEssay && (hasRelatedImages || blocks.some(b => b.type === 'image'))) {
+              // 找到第一个小问标记在 contentBlocks 中的位置
+              const subQPattern = /\n\s*(?:[（(]\s*\d+\s*[)）]|\d+\s*[）).、])\s*[^\n]/m;
+              let splitIdx = -1;
+              let splitOffset = -1;
+              for (let i = 0; i < blocks.length; i++) {
+                const b = blocks[i];
+                if (b.type === 'text') {
+                  const m = subQPattern.exec(b.text);
+                  if (m) {
+                    splitIdx = i;
+                    splitOffset = m.index + (m[0].startsWith('\n') ? 1 : 0);
+                    break;
+                  }
+                }
+              }
+              // 构建分割后的 blocks 数组
+              const imageBlocks: typeof blocks = [];
+              const textBefore: typeof blocks = [];
+              const subQBlocks: typeof blocks = [];
+              for (let i = 0; i < blocks.length; i++) {
+                const b = blocks[i];
+                if (i < splitIdx || (i === splitIdx && splitOffset < 0)) {
+                  // 分割点之前的块
+                  if (b.type === 'image') imageBlocks.push(b);
+                  else textBefore.push(b);
+                } else if (i === splitIdx && splitOffset >= 0 && b.type === 'text') {
+                  // 包含小问标记的文本块 → 拆分
+                  const beforeText = b.text.slice(0, splitOffset).trim();
+                  const afterText = b.text.slice(splitOffset).trim();
+                  if (beforeText) textBefore.push({ type: 'text', text: beforeText });
+                  if (afterText) subQBlocks.push({ type: 'text', text: afterText });
+                } else {
+                  // 分割点之后的块
+                  subQBlocks.push(b);
+                }
+              }
+              if (splitIdx > 0 || (splitIdx === 0 && splitOffset > 0)) {
+                return (
+                  <>
+                    {textBefore.map((block, idx) => (
+                      <BlockRenderer key={`pre-${idx}`} block={block} imageDir={question.imageDir} onImageClick={handleImageClick} />
+                    ))}
+                    {imageBlocks.map((block, idx) => (
+                      <BlockRenderer key={`img-${idx}`} block={block} imageDir={question.imageDir} onImageClick={handleImageClick} />
+                    ))}
+                    {hasRelatedImages && question.relatedImages!.map((src, idx) => (
+                      <div key={`rel-img-${idx}`} className="my-3 flex justify-center">
+                        <img src={src} alt="题目配图" className="max-w-full rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm img-zoomable" style={{ maxHeight: '60vh' }} onClick={() => handleImageClick(src)} />
+                      </div>
+                    ))}
+                    {subQBlocks.map((block, idx) => (
+                      <BlockRenderer key={`sub-${idx}`} block={block} imageDir={question.imageDir} onImageClick={handleImageClick} />
+                    ))}
+                  </>
+                );
+              }
+            }
+            // 默认渲染：所有 contentBlocks 按原序
+            return blocks.map((block, idx) => (
+              <BlockRenderer key={idx} block={block} imageDir={question.imageDir} onImageClick={handleImageClick} />
+            ));
+          }
+          // 无 contentBlocks 时走纯文本路径
+          return (
+            <div
+              className="text-body-md-medium leading-relaxed"
+              style={{ color: 'var(--color-ink)' }}
+              dangerouslySetInnerHTML={{ __html: renderMathHtml(question.question) }}
+            />
+          );
+        })()}
+        {/* 渲染 relatedImages 中的图片（简答题 + 非简答题均适用） */}
         {question.relatedImages && question.relatedImages.length > 0 && (
           question.relatedImages.map((src, idx) => (
             <div key={`rel-img-${idx}`} className="my-3 flex justify-center">
-              <img src={src} alt="题目配图" className="max-w-full rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm" style={{ maxHeight: '300px' }} />
+              <img src={src} alt="题目配图" className="max-w-full rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm img-zoomable" style={{ maxHeight: '60vh' }} onClick={() => handleImageClick(src)} />
             </div>
           ))
         )}
@@ -454,6 +451,42 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
         </>
       )}
 
+      {/* 查看解析按钮（测试阶段灵活查看） */}
+      {!isAnswered && (
+        <button
+          onClick={() => setShowAnswer(!showAnswer)}
+          className="w-full flex items-center justify-center gap-2 py-2 mt-3 rounded-md text-caption transition-all"
+          style={{
+            backgroundColor: showAnswer ? 'var(--card-tint-lavender)' : 'var(--color-hairline-soft)',
+            color: showAnswer ? 'var(--color-primary)' : 'var(--color-steel)',
+          }}
+        >
+          <BookOpen size={13} />
+          {showAnswer ? '收起解析' : '查看解析'}
+        </button>
+      )}
+
+      {showAnswer && !isAnswered && (
+        <div className="mt-3 space-y-2">
+          {question.answer && (
+            <div className="p-3 rounded-md" style={{ backgroundColor: 'var(--card-tint-mint)', border: '1px solid var(--card-tint-mint)' }}>
+              <p className="text-caption-bold mb-1" style={{ color: 'var(--color-success)' }}>正确答案</p>
+              <div className="text-body-sm leading-relaxed" style={{ color: 'var(--color-ink)' }} dangerouslySetInnerHTML={{ __html: renderMathHtml(question.answer) }} />
+            </div>
+          )}
+          {question.explanation && (
+            <div className="p-3 rounded-md" style={{ backgroundColor: 'var(--card-tint-sky)', border: '1px solid var(--card-tint-sky)' }}>
+              <p className="text-caption-bold mb-1" style={{ color: 'var(--color-link-blue)' }}>解析</p>
+              <div
+                className="text-body-sm leading-relaxed"
+                style={{ color: 'var(--color-ink)' }}
+                dangerouslySetInnerHTML={{ __html: renderMathHtml(question.explanation) }}
+              />
+            </div>
+          )}
+        </div>
+      )}
+
       {/* PDF 教材溯源链接 */}
       {isAnswered && flowPhase !== 'submitted' && question.pdfMaterialId && question.pdfPage && (
         <button
@@ -483,6 +516,21 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
 
       {showNote && (
         <QuestionNoteEditor questionId={question.id} onClose={() => setShowNote(false)} />
+      )}
+
+      {/* 图片放大模态框 */}
+      {zoomedImage && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm" onClick={handleCloseZoom}>
+          <div className="relative max-w-[90vw] max-h-[90vh] p-2">
+            <img src={zoomedImage} alt="放大查看" className="max-w-full max-h-[85vh] rounded-lg shadow-2xl" />
+            <button
+              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-colors"
+              onClick={handleCloseZoom}
+            >
+              ×
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

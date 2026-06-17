@@ -30,8 +30,8 @@ export function ChapterList({
   onStartChapter,
 }: ChapterListProps) {
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm p-4">
-      <div className="flex justify-between items-center mb-3">
+    <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm h-full flex flex-col">
+      <div className="flex justify-between items-center px-4 pt-4 pb-2">
         <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100 flex items-center gap-1.5">
           <List size={14} className="text-gray-400" />
           章节目录
@@ -51,7 +51,7 @@ export function ChapterList({
           )}
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+      <div className="flex-1 overflow-y-auto px-3 pb-3 space-y-1.5">
         {chapters.map((ch, idx) => {
           const completed = completedChapters.includes(ch);
           const questionCount = getQuestionCount(ch);
@@ -61,10 +61,10 @@ export function ChapterList({
               title={ch}
               onClick={() => onStartChapter(ch)}
               className={cn(
-                'flex items-center gap-3 px-4 py-3 rounded-lg border transition-all text-left group',
+                'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg border transition-all text-left group',
                 completed
                   ? 'border-green-200 bg-green-50/30 dark:border-green-800/40 dark:bg-green-900/10'
-                  : 'border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 dark:border-gray-800 dark:hover:bg-gray-800'
+                  : 'border-transparent hover:border-primary-200 hover:bg-primary-50/30 dark:hover:bg-gray-800'
               )}
             >
               <div
@@ -88,10 +88,10 @@ export function ChapterList({
                 >
                   {shortChapterName(ch)}
                 </span>
-                <span className="text-[10px] text-gray-400">
-                  {questionCount}题
-                </span>
               </div>
+              <span className="text-[10px] text-gray-400 shrink-0">
+                {questionCount}
+              </span>
             </button>
           );
         })}

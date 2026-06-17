@@ -61,18 +61,53 @@
 }
 .animate-tab-fade-in { animation: tabFadeIn 0.2s ease-out; }
 
+/* 解析面板展开动画 */
+@keyframes slideDown {
+  from { opacity: 0; max-height: 0; }
+  to { opacity: 1; max-height: 1000px; }
+}
+.animate-slide-down {
+  animation: slideDown 0.3s ease-out;
+  overflow: hidden;
+}
+
+/* 图片清晰度优化 */
+img {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+}
+
+/* 题目图片点击放大 */
+.img-zoomable {
+  cursor: zoom-in;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.img-zoomable:hover {
+  transform: scale(1.02);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* 图片放大模态框动画 */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out;
+}
+
 /* 隐藏滚动条但保留横向滚动 */
 .scrollbar-none { scrollbar-width: none; -ms-overflow-style: none; }
 .scrollbar-none::-webkit-scrollbar { display: none; }
 
 :root {
-  --color-primary: #5645d4;
-  --color-primary-pressed: #4534b3;
-  --color-primary-deep: #3a2a99;
+  --color-primary: #1890FF;
+  --color-primary-pressed: #096DD9;
+  --color-primary-deep: #0050B3;
   --color-brand-navy: #0a1530;
   --color-brand-navy-deep: #070f24;
   --color-brand-navy-mid: #1a2a52;
-  --color-link-blue: #0075de;
+  --color-link-blue: #1890FF;
   --color-brand-orange: #dd5b00;
   --color-brand-pink: #ff64c8;
   --color-brand-purple: #7b3ff2;
@@ -80,9 +115,9 @@
   --color-brand-green: #1aae39;
 
   --color-canvas: #ffffff;
-  --color-surface: #f6f5f4;
+  --color-surface: #F5F7FA;
   --color-surface-soft: #fafaf9;
-  --color-hairline: #e5e3df;
+  --color-hairline: #E5E7EB;
   --color-hairline-soft: #ede9e4;
   --color-hairline-strong: #c8c4be;
 
@@ -96,19 +131,19 @@
   --color-on-dark: #ffffff;
   --color-on-dark-muted: #a4a097;
 
-  --color-success: #1aae39;
-  --color-warning: #dd5b00;
-  --color-error: #e03131;
+  --color-success: #52C41A;
+  --color-warning: #F59E0B;
+  --color-error: #FF4D4F;
 
-  --card-tint-peach: #ffe8d4;
-  --card-tint-rose: #fde0ec;
-  --card-tint-mint: #d9f3e1;
-  --card-tint-lavender: #e6e0f5;
-  --card-tint-sky: #dcecfa;
-  --card-tint-yellow: #fef7d6;
-  --card-tint-yellow-bold: #f9e79f;
-  --card-tint-cream: #f8f5e8;
-  --card-tint-gray: #f0eeec;
+  --card-tint-peach: #FFF7E6;
+  --card-tint-rose: #FFF1F0;
+  --card-tint-mint: #F6FFED;
+  --card-tint-lavender: #E6F4FF;
+  --card-tint-sky: #E6F4FF;
+  --card-tint-yellow: #FFFBE6;
+  --card-tint-yellow-bold: #FFE58F;
+  --card-tint-cream: #FFF7E6;
+  --card-tint-gray: #F5F5F5;
 
   --radius-xs: 4px;
   --radius-sm: 6px;
@@ -366,5 +401,22 @@ body {
   .scrollbar-thin::-webkit-scrollbar-thumb {
     background-color: var(--color-hairline);
     border-radius: 3px;
+  }
+
+  /* 修复KaTeX行内公式显示为块级元素的问题 */
+  .katex:not(.katex-display .katex) {
+    display: inline !important;
+    text-align: left !important;
+  }
+
+  /* KaTeX 呼吸间距：公式内容与上下文留白 */
+  .math-breathing {
+    padding: 0.25rem 0;
+  }
+  .math-breathing .math-content {
+    line-height: 1.8;
+  }
+  .math-breathing .katex-display {
+    margin: 0.5rem 0;
   }
 }

@@ -14,6 +14,7 @@ import { useCheckinStore } from '@/store/useCheckinStore';
 import { PracticeCard } from '@/components/PracticeCard';
 import { getCachedExplanation, getOrGenerateExplanation } from '@/services/aiExplanationService';
 import { getNextHint } from '@/services/aiHintService';
+import { renderMathHtml } from '@/utils/mathHtml';
 import type { AiExplanation, PracticeQuestion } from '@/types';
 
 function formatTime(seconds: number): string {
@@ -64,6 +65,12 @@ function groupQuestionsByType(questions: PracticeQuestion[]) {
   return groups;
 }
 
+/** 从题目 ID 提取原始题号（exam-xxx-047 → 47），失败返回 fallback */
+function extractQuestionNum(id: string, fallback: number): number {
+  const m = id.match(/-(\d+)$/);
+  return m ? parseInt(m[1], 10) : fallback;
+}
+
 export function PracticePage() {
   const navigate = useNavigate();
   const store = usePracticeStore();
@@ -79,6 +86,8 @@ export function PracticePage() {
   const [hintLevel, setHintLevel] = useState(0);
   const [isHintLoading, setIsHintLoading] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [showExplanationPanel, setShowExplanationPanel] = useState(false);
+  const autoAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // 没有进行中的练习时，跳转回首页
   useEffect(() => {
@@ -177,13 +186,30 @@ export function PracticePage() {
     await store.submitAnswer(questionId, answer);
   };
 
-  // submitted 状态 1.5s 自动跳到 reviewing
+  // 点击卡片跳过等待直接下一题
+  const handleAdvance = useCallback(() => {
+    if (autoAdvanceRef.current) { clearTimeout(autoAdvanceRef.current); autoAdvanceRef.current = null; }
+    const { currentIndex, questions } = usePracticeStore.getState();
+    if (currentIndex < questions.length - 1) {
+      store.nextQuestion();
+    } else {
+      store.finishPractice();
+    }
+  }, [store]);
+
+  // submitted 状态短暂展示结果后自动下一题
   useEffect(() => {
     if (store.flowPhase !== 'submitted') return;
-    const timer = setTimeout(() => {
-      store.advanceToReviewing();
-    }, 1500);
-    return () => clearTimeout(timer);
+    autoAdvanceRef.current = setTimeout(() => {
+      autoAdvanceRef.current = null;
+      const { currentIndex, questions } = usePracticeStore.getState();
+      if (currentIndex < questions.length - 1) {
+        store.nextQuestion();
+      } else {
+        store.finishPractice();
+      }
+    }, 600);
+    return () => { if (autoAdvanceRef.current) { clearTimeout(autoAdvanceRef.current); autoAdvanceRef.current = null; } };
   }, [store.flowPhase]);
 
   useEffect(() => {
@@ -266,7 +292,7 @@ export function PracticePage() {
   if (store.currentQuestion) {
     const q = store.currentQuestion;
     const total = store.questions.length;
-    const current = store.currentIndex + 1;
+    const current = store.mode === 'exam' ? extractQuestionNum(q.id, store.currentIndex + 1) : store.currentIndex + 1;
     const modeLabelMap: Record<string, string> = {
       chapter: '章节练习', exam: '模拟考试', 'wrong-questions': '错题重做', 'weak-spot': '二轮弱项',
     };
@@ -289,7 +315,7 @@ export function PracticePage() {
 
     return (
       <>
-      <div className="flex flex-col" style={{ height: 'calc(100vh - 56px)' }}>
+      <div className="flex flex-col" style={{ minHeight: 'calc(100vh - 56px)' }}>
         {/* 顶部栏 */}
         <div className="flex items-center justify-between px-4 py-2 border-b" style={{ borderColor: 'var(--color-hairline)' }}>
           <div className="flex items-center gap-2">
@@ -344,8 +370,10 @@ export function PracticePage() {
             <h3 className="text-caption-bold mb-3" style={{ color: 'var(--color-ink)' }}>题号导航</h3>
 
             {typeGroups.map((group) => {
-              const rangeStart = group.items[0].globalIndex + 1;
-              const rangeEnd = group.items[group.items.length - 1].globalIndex + 1;
+              const firstQ = store.questions[group.items[0].globalIndex];
+              const lastQ = store.questions[group.items[group.items.length - 1].globalIndex];
+              const rangeStart = store.mode === 'exam' ? extractQuestionNum(firstQ.id, group.items[0].globalIndex + 1) : group.items[0].globalIndex + 1;
+              const rangeEnd = store.mode === 'exam' ? extractQuestionNum(lastQ.id, group.items[group.items.length - 1].globalIndex + 1) : group.items[group.items.length - 1].globalIndex + 1;
               return (
                 <div key={group.key} className="mb-4">
                   <div className="flex items-center justify-between mb-2">
@@ -354,7 +382,8 @@ export function PracticePage() {
                   </div>
                   <div className="grid grid-cols-4 gap-2">
                     {group.items.map(({ globalIndex }) => {
-                      const num = globalIndex + 1;
+                      const qForNum = store.questions[globalIndex];
+                      const num = store.mode === 'exam' ? extractQuestionNum(qForNum.id, globalIndex + 1) : globalIndex + 1;
                       const qId = store.questions[globalIndex].id;
                       const isCurrent = globalIndex === store.currentIndex;
                       const isAnsweredItem = !!store.results[qId];
@@ -362,7 +391,7 @@ export function PracticePage() {
 
                       let bg = 'var(--color-surface)';
                       let fg = 'var(--color-ink)';
-                      let borderC = 'transparent';
+                      const borderC = 'transparent';
 
                       if (isCurrent) {
                         bg = 'var(--color-primary)';
@@ -403,7 +432,7 @@ export function PracticePage() {
           </div>
 
           {/* 中间栏 — 题目区 */}
-          <div className="overflow-y-auto flex flex-col">
+          <div className="flex flex-col flex-1 min-h-0">
             <div className="flex-1 p-6">
               {/* 题目头信息 */}
               <div className="flex items-center gap-2 mb-4">
@@ -432,8 +461,37 @@ export function PracticePage() {
                 onRequestExplanation={handleRequestExplanation}
                 flowPhase={store.flowPhase}
                 lastSubmitCorrect={store.lastSubmitCorrect}
-                onAdvanceToReviewing={store.advanceToReviewing}
+                onAdvanceToReviewing={handleAdvance}
               />
+
+              {/* 解析面板 - 独立展示 */}
+              {showExplanationPanel && isAnswered && !isExam && (
+                <div className="mt-4 p-4 rounded-lg border animate-slide-down" style={{ backgroundColor: 'var(--card-tint-sky)', borderColor: 'var(--card-tint-sky)' }}>
+                  <div className="flex items-center gap-2 mb-3">
+                    <Lightbulb size={16} style={{ color: 'var(--color-link-blue)' }} />
+                    <h4 className="text-body-sm-bold" style={{ color: 'var(--color-link-blue)' }}>解析</h4>
+                    {isExplanationLoading && (
+                      <span className="text-caption" style={{ color: 'var(--color-steel)' }}>加载中...</span>
+                    )}
+                  </div>
+                  
+                  {aiExplanation ? (
+                    <div
+                      className="text-body-sm leading-relaxed whitespace-pre-wrap"
+                      style={{ color: 'var(--color-ink)' }}
+                      dangerouslySetInnerHTML={{ __html: renderMathHtml(aiExplanation.explanation) }}
+                    />
+                  ) : q.explanation ? (
+                    <div
+                      className="text-body-sm leading-relaxed"
+                      style={{ color: 'var(--color-ink)' }}
+                      dangerouslySetInnerHTML={{ __html: renderMathHtml(q.explanation) }}
+                    />
+                  ) : !isExplanationLoading ? (
+                    <p className="text-caption" style={{ color: 'var(--color-steel)' }}>暂无解析</p>
+                  ) : null}
+                </div>
+              )}
 
               {/* 渐进式提示面板 */}
               {hints.length > 0 && (
@@ -457,8 +515,8 @@ export function PracticePage() {
               )}
             </div>
 
-            {/* 底部操作栏 */}
-            <div className="border-t px-6 py-3 flex items-center justify-between" style={{ borderColor: 'var(--color-hairline)' }}>
+            {/* 底部操作栏 - sticky */}
+            <div className="sticky bottom-0 border-t px-6 py-3 flex items-center justify-between" style={{ borderColor: 'var(--color-hairline)', backgroundColor: 'var(--color-background)' }}>
               <button
                 onClick={handlePrev}
                 disabled={store.currentIndex === 0}
@@ -491,12 +549,17 @@ export function PracticePage() {
                 </button>
                 {isAnswered && !isExam && (
                   <button
-                    onClick={handleRequestExplanation}
+                    onClick={() => {
+                      if (!aiExplanation && !isExplanationLoading) {
+                        handleRequestExplanation();
+                      }
+                      setShowExplanationPanel(!showExplanationPanel);
+                    }}
                     disabled={isExplanationLoading}
                     className="flex items-center gap-1 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
                     style={{
-                      backgroundColor: aiExplanation ? 'var(--card-tint-sky)' : 'transparent',
-                      color: aiExplanation ? 'var(--color-link-blue)' : 'var(--color-steel)',
+                      backgroundColor: showExplanationPanel ? 'var(--card-tint-sky)' : 'transparent',
+                      color: showExplanationPanel ? 'var(--color-link-blue)' : 'var(--color-steel)',
                     }}
                   >
                     <Lightbulb size={14} /> 解析
