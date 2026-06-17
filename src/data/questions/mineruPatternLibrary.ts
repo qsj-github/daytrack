@@ -748,6 +748,216 @@ const MULTI_IMAGE_MISSING: AnomalyPattern = {
   fixStrategy: 'manual',
 };
 
+/** P20: 图片与题目不匹配 — 多道题共用同一张图片 */
+const IMAGE_MISMATCH: AnomalyPattern = {
+  id: 'P20-IMAGE-MISMATCH',
+  name: '图片与题目不匹配',
+  description: '多道题共用同一张图片（如都引用img_XXXX_01.jpg），但题目内容完全不同。需要从mineru_exam.json读取正确映射并修复。',
+  severity: 'error',
+  detect: (_q, _index) => {
+    // P20需要批量检测，单题无法判断
+    return false;
+  },
+  fixStrategy: 'manual',
+};
+
+/**
+ * 检测P20图片匹配问题（批量检测）
+ * 返回需要修复的题目列表
+ */
+export function detectImageMismatch(
+  questions: Record<string, unknown>[],
+  year: number,
+): { questionId: string; questionIndex: number; currentImages: string[] }[] {
+  const mismatches: { questionId: string; questionIndex: number; currentImages: string[] }[] = [];
+  
+  // 统计每张图片被多少题引用
+  const imageRefCount = new Map<string, number>();
+  const imageToQuestions = new Map<string, string[]>();
+  
+  for (const q of questions) {
+    const relatedImages = (q.relatedImages as string[]) || [];
+    for (const img of relatedImages) {
+      imageRefCount.set(img, (imageRefCount.get(img) || 0) + 1);
+      const qList = imageToQuestions.get(img) || [];
+      qList.push(String(q.id || ''));
+      imageToQuestions.set(img, qList);
+    }
+  }
+  
+  // 找出被多道题引用的图片
+  for (const [img, count] of imageRefCount) {
+    if (count > 1) {
+      // 检查是否是第一张图片（通常是错误映射）
+      const firstImagePattern = `img_${year}_01.jpg`;
+      if (img.includes(firstImagePattern)) {
+        // 这些题都引用了第一张图片，可能是错误映射
+        for (const qId of imageToQuestions.get(img) || []) {
+          const qIndex = questions.findIndex(q => q.id === qId);
+          if (qIndex >= 0) {
+            mismatches.push({
+              questionId: qId,
+              questionIndex: qIndex,
+              currentImages: (questions[qIndex].relatedImages as string[]) || [],
+            });
+          }
+        }
+      }
+    }
+  }
+  
+  // 额外检查：如果多道题都引用同一张图片，也可能是错误映射
+  for (const [img, count] of imageRefCount) {
+    if (count > 1 && !img.includes(`img_${year}_01.jpg`)) {
+      // 检查这些题是否应该有不同的图片
+      const questionIds = imageToQuestions.get(img) || [];
+      if (questionIds.length > 1) {
+        // 这些题都引用了同一张图片，可能是错误映射
+        for (const qId of questionIds) {
+          const qIndex = questions.findIndex(q => q.id === qId);
+          if (qIndex >= 0 && !mismatches.some(m => m.questionId === qId)) {
+            mismatches.push({
+              questionId: qId,
+              questionIndex: qIndex,
+              currentImages: (questions[qIndex].relatedImages as string[]) || [],
+            });
+          }
+        }
+      }
+    }
+  }
+  
+  return mismatches;
+}
+
+/**
+ * 从mineru_exam.json读取正确的图片映射
+ */
+export function loadImageMappingFromMineru(
+  mineruFilePath: string,
+): Map<number, string[]> {
+  const mapping = new Map<number, string[]>();
+  
+  try {
+    // 使用动态import代替require
+    const fs = eval('require')('fs');
+    if (!fs.existsSync(mineruFilePath)) {
+      return mapping;
+    }
+    
+    const data = JSON.parse(fs.readFileSync(mineruFilePath, 'utf-8')) as Record<string, unknown>[];
+    
+    for (const q of data) {
+      const id = String(q.id || '');
+      const match = id.match(/mineru-(\d{4})-(\d+)/);
+      if (!match) continue;
+      
+      const num = parseInt(match[2]);
+      const images = (q.images as string[]) || [];
+      if (images.length > 0) {
+        mapping.set(num, images);
+      }
+    }
+  } catch (e) {
+    // 忽略错误
+  }
+  
+  return mapping;
+}
+
+/**
+ * 从full.md读取正确的图片映射
+ */
+export function loadImageMappingFromMd(
+  mdFilePath: string,
+): Map<number, string[]> {
+  const mapping = new Map<number, string[]>();
+  
+  try {
+    // 使用动态import代替require
+    const fs = eval('require')('fs');
+    if (!fs.existsSync(mdFilePath)) {
+      return mapping;
+    }
+    
+    const content = fs.readFileSync(mdFilePath, 'utf-8');
+    const lines = content.split('\n');
+    let currentQuestion = 0;
+    
+    for (const line of lines) {
+      // 检查是否是题号行
+      const questionMatch = line.match(/^(\d+)\.\s/);
+      if (questionMatch) {
+        currentQuestion = parseInt(questionMatch[1]);
+        if (!mapping.has(currentQuestion)) {
+          mapping.set(currentQuestion, []);
+        }
+      }
+      
+      // 检查是否是图片行
+      const imageMatches = line.matchAll(/!\[.*?\]\((images\/[^)]+)\)/g);
+      for (const match of imageMatches) {
+        if (currentQuestion > 0) {
+          const images = mapping.get(currentQuestion) || [];
+          images.push(match[1]);
+          mapping.set(currentQuestion, images);
+        }
+      }
+    }
+  } catch (e) {
+    // 忽略错误
+  }
+  
+  return mapping;
+}
+
+/**
+ * 修复P20图片匹配问题
+ * 从mineru_exam.json或full.md读取正确映射，更新exam.json
+ */
+export function fixImageMismatch(
+  questions: Record<string, unknown>[],
+  imageMapping: Map<number, string[]>,
+  examIdPrefix: string,
+): { fixed: number; details: string[] } {
+  const details: string[] = [];
+  let fixed = 0;
+  
+  for (const q of questions) {
+    const examId = String(q.id || '');
+    const match = examId.match(new RegExp(`^${examIdPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-(\\d{3})$`));
+    if (!match) continue;
+    
+    const questionNum = parseInt(match[1]);
+    const correctImages = imageMapping.get(questionNum);
+    
+    if (!correctImages || correctImages.length === 0) continue;
+    
+    // 检查当前的relatedImages是否正确
+    const currentImages = (q.relatedImages as string[]) || [];
+    
+    // 如果当前图片指向第一张图片（错误映射），则更新
+    const firstImagePattern = /img_\d{4}_01\.jpg/;
+    if (currentImages.length > 0 && currentImages.some(img => firstImagePattern.test(img))) {
+      // 更新relatedImages
+      q.relatedImages = correctImages.map(img => {
+        // 将images/hash.jpg格式转换为绝对路径
+        if (img.startsWith('images/')) {
+          // 需要转换为绝对路径
+          // 这里需要根据实际情况调整
+          return img;
+        }
+        return img;
+      });
+      
+      details.push(`${examId}: 更新relatedImages (${currentImages.length}张 → ${correctImages.length}张)`);
+      fixed++;
+    }
+  }
+  
+  return { fixed, details };
+}
+
 /** P45: 跨页文本拼接 — 相邻文本块末尾无标点且下一块首字符非题号 */
 const CROSS_PAGE_TEXT_MERGE: AnomalyPattern = {
   id: 'P45-CROSS-PAGE-MERGE',
@@ -1018,6 +1228,7 @@ export const ALL_PATTERNS: AnomalyPattern[] = [
   BARE_LATEX_OUTSIDE_DELIMITERS,
   LATEX_SPACED_NUMBERS,
   MULTI_IMAGE_MISSING,
+  IMAGE_MISMATCH,
   CROSS_PAGE_TEXT_MERGE,
   PSEUDO_TABLE_REBUILD,
   LATEX_ENVIRONMENT_COMPLETE,
