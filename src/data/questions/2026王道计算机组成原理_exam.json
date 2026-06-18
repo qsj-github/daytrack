@@ -1029,7 +1029,7 @@
   {
     "id": "textbook-co-057",
     "type": "short-answer",
-    "question": "设主存储器容量为 $64K \\times 32$ 位，且指令字长、存储字长、机器字长三者相等。写出如下图所示各寄存器的位数，并指出哪些寄存器之间有信息通路【本题涉及第5章的内容】。\n\n```mermaid\ngraph TD\nsubgraph CPU\nA[\"ACC\"] --> B[\"MQ\"]\nC[\"ALU\"] --> D[\"X\"]\nD --> E[\"运算器\"]\nF[\"CU (控制单元)\"] --> G[\"IR\"]\nF --> H[\"PC\"]\nend\nsubgraph sg[\"控制器\"]\nI[\"...\"]\nJ[\"CPU\"] --> K[\"存储体\"]\nL[\"主存储器\"] --> M[\"MDR\"]\nN[\"主存储器\"] --> O[\"MAR\"]\nend\n```\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/8434c21dd3cb1a8299ef15dbe119af422f2045b9b3631c06d4dab917a2112cb7.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
+    "question": "设主存储器容量为 $64K \\times 32$ 位，且指令字长、存储字长、机器字长三者相等。写出如下图所示各寄存器的位数，并指出哪些寄存器之间有信息通路【本题涉及第5章的内容】。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/8434c21dd3cb1a8299ef15dbe119af422f2045b9b3631c06d4dab917a2112cb7.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
     "options": [],
     "answer": "",
     "explanation": "因为主存储器容量为 $64K \\times 32$ 位，且 $2^{16} = 64K$ ，所以地址总线宽度为 16 位，32 位表示数据总线宽度，于是 MAR 为 16 位，PC 为 16 位，MDR 为 32 位。\n因为指令字长=存储字长=机器字长，所以 IR、ACC、MQ、X 均为 32 位。\n寄存器之间的信息通路有：\n$$\n\\begin{array}{l}\\text {PC} \\rightarrow \\text {MAR}\\\\\\text {Ad(IR)} \\rightarrow \\text {MAR}\\\\\\text {MDR} \\rightarrow \\text {IR}\\end{array}\n$$\n取数：MDR→ACC，存数：ACC→MDR\nMDR→X",
@@ -1304,7 +1304,8 @@
     "options": [
       "A.$x_{1}$ 为 0，其他各位任意",
       "B.$x_{1}$ 为 1，其他各位任意",
-      "C.$x_{1}$ 为 1, $x_{2}\\cdots x_{6}$ 中至少有一位为 1 D. $x_{1}$ 为 0, $x_{2}\\cdots x_{6}$ 中至少有一位为 1"
+      "C.$x_{1}$ 为 1, $x_{2}\\cdots x_{6}$ 中至少有一位为 1",
+      "D. $x_{1}$ 为 0, $x_{2}\\cdots x_{6}$ 中至少有一位为 1"
     ],
     "answer": "C",
     "explanation": "对于此类题型，先写出特定值的机器码表示，然后根据机器数判断大小的规则来推导数值位的特点（若条件允许，也可以取特殊值来推断）。-32 的补码为 1,100000，根据负数补码判断大小的规则：数值位部分越小，其绝对值越大，即负得越多。因此，若要 x > -32，数值位 $x_{1}x_{2}x_{3}x_{4}x_{5}x_{6}$ 需大于 100000，即 $x_{1}$ 必须为 1，而 $x_{2}\\cdots x_{6}$ 中至少有一位为 1。\n【特殊值法】对于选项 A，取 1,000000，真值为 -64，错误。对于选项 B，取 1,100000，真值为 -32，错误。对于选项 C，取 1,100001，真值为 -31，符合。对于选项 D，取 1,000001，真值为 -63，错误。",
@@ -4577,7 +4578,7 @@
   {
     "id": "textbook-co-254",
     "type": "choice",
-    "question": "如下图所示，若低位地址（ $A_{0} \\sim A_{11}$ ）接在内存芯片地址引脚上，高位地址（ $A_{12} \\sim A_{19}$ ）进行片选译码（其中 $A_{14}$ 和 $A_{16}$ 未参加译码），且片选信号低电平有效，则对图中所示的译码电路，不属于此译码空间的地址是（）。\n\n```mermaid\ngraph LR\nA19 --> OR[\"≥1\"]\nA18 --> OR\nA17 --> OR\nA15 --> AND[\"&\"]\nA13 --> AND\nA12 --> AND\nAND --> O[\"译码输出\"]\n```\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/703b355565e3310580ebf9e6d64c0d1e7e39fbb6e8274dc08c7670422e079f40.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
+    "question": "如下图所示，若低位地址（ $A_{0} \\sim A_{11}$ ）接在内存芯片地址引脚上，高位地址（ $A_{12} \\sim A_{19}$ ）进行片选译码（其中 $A_{14}$ 和 $A_{16}$ 未参加译码），且片选信号低电平有效，则对图中所示的译码电路，不属于此译码空间的地址是（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/703b355565e3310580ebf9e6d64c0d1e7e39fbb6e8274dc08c7670422e079f40.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
     "options": [
       "A.AB000H \\~ ABFFFH",
       "B.BB000H \\~ BBFFFH",
@@ -6166,7 +6167,7 @@
   {
     "id": "textbook-co-346",
     "type": "short-answer",
-    "question": "【2016 统考真题】某计算机采用页式虚拟存储管理方式，按字节编址，虚拟地址为 32 位，物理地址为 24 位，页大小为 8KB；TLB 采用全相联映射；Cache 数据区大小为 64KB，按 2 路组相联方式组织，主存块大小为 64B。存储访问过程的示意图如下。\n\n```mermaid\ngraph TD\nA[\"虚拟地址\"] --> B[\"A\"]\nB --> C[\"标记 页框号\"]\nC --> D[\"TLB\"]\nD --> E[\"物理地址\"]\nE --> F[\"C\"]\nE --> G[\"D\"]\nF --> H[\"E\"]\nF --> I[\"F\"]\nF --> J[\"G\"]\nH --> K[\"标记 数据 标记 数据\"]\nI --> K\nJ --> K\nK --> L[\"H\"]\nL --> M[\"比较器\"]\nM --> N[\"比较器\"]\nN --> O[\"存在位 页框号\"]\nO --> P[\"页表\"]\nP --> Q[\"比较器\"]\nQ --> R[\"比较器\"]\nR --> S[\"Cache\"]\nstyle A fill:#f9f,stroke:#333\nstyle E fill:#ccf,stroke:#333\nstyle F fill:#cfc,stroke:#333\nstyle G fill:#fcc,stroke:#333\nstyle H fill:#ffc,stroke:#333\nstyle I fill:#ffc,stroke:#333\nstyle J fill:#ffc,stroke:#333\nstyle K fill:#cfc,stroke:#333\nstyle L fill:#cfc,stroke:#333\nstyle M fill:#cfc,stroke:#333\nstyle N fill:#cfc,stroke:#333\nstyle O fill:#cfc,stroke:#333\nstyle P fill:#cfc,stroke:#333\n```\n\n回答下列问题:\n1) 图中字段 A\\~G 的位数各是多少？TLB 标记字段 B 中存放的是什么信息？\n2) 将块号为 4099 的主存块装入 Cache 时，所映射的 Cache 组号是多少？对应的 H 字段内容是什么？\n3）是 Cache 缺失处理的时间开销大还是缺页处理的时间开销大？为什么？\n4）为什么 Cache 可以采用直写法，而修改页面内容时总是采用回写法？\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/14a583b045bc63754fa511011d55e4ce65a02947977a78b25a8f75f88cf9a8d6.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
+    "question": "【2016 统考真题】某计算机采用页式虚拟存储管理方式，按字节编址，虚拟地址为 32 位，物理地址为 24 位，页大小为 8KB；TLB 采用全相联映射；Cache 数据区大小为 64KB，按 2 路组相联方式组织，主存块大小为 64B。存储访问过程的示意图如下。\n\n回答下列问题:\n1) 图中字段 A\\~G 的位数各是多少？TLB 标记字段 B 中存放的是什么信息？\n2) 将块号为 4099 的主存块装入 Cache 时，所映射的 Cache 组号是多少？对应的 H 字段内容是什么？\n3）是 Cache 缺失处理的时间开销大还是缺页处理的时间开销大？为什么？\n4）为什么 Cache 可以采用直写法，而修改页面内容时总是采用回写法？\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/14a583b045bc63754fa511011d55e4ce65a02947977a78b25a8f75f88cf9a8d6.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
     "options": [],
     "answer": "",
     "explanation": "1）页大小为8KB，页内偏移地址为13位，因此A=B=32-13=19；D=13；C=24-13=11；主存块大小为64B，因此G=6。2路组相联，每组数据区容量有 $64B\\times2=128B$ ，共有 $64KB/128B=512$ 组，因此F=9；E=24-G-F=24-6-9=9。\n因此 A=19，B=19，C=11，D=13，E=9，F=9，G=6。\nTLB 中标记字段 B 的内容是虚页号，表示该 TLB 项对应哪个虚页的页表项。\n2）块号 $4099 = 000001000000000011\\mathrm{B}$ ，因此所映射的Cache组号为000000011B=3，对应的H字段内容为000001000B。\n3）Cache缺失带来的开销小，而处理缺页的开销大。因为缺页处理需要访问磁盘，而Cache缺失只要访问主存。\n4）因为采用直写法时需要同时写快速存储器和慢速存储器，而写磁盘比写主存慢很多，所以在 Cache-主存层次，Cache 可以采用直写法，而在主存-外存（磁盘）层次，修改页面\n内容时总是采用回写法。",
@@ -7315,7 +7316,7 @@
   {
     "id": "textbook-co-411",
     "type": "short-answer",
-    "question": "【2013 统考真题】某计算机采用 16 位定长指令字格式，其 CPU 中有一个标志寄存器，其中包含进位/借位标志 CF、零标志 ZF 和符号标志 NF。假定为该机设计了条件转移指令，其格式如下：\n<table><tr><td>0 0 0 0 0</td><td>C</td><td>Z</td><td>N</td><td>OFFSET</td></tr></table>\n其中，00000为操作码OP；C、Z和N分别为CF、ZF和NF的对应检测位，某检测位为1时表示需检测对应标志，需检测的标志位中只要有一个为1就转移，否则不转移。例如，若 $\\mathrm{C} = 1$ ， $Z = 0$ ， $\\mathrm{N} = 1$ ，则需检测CF和NF的值，当 $\\mathrm{CF} = 1$ 或 $\\mathrm{NF} = 1$ 时发生转移；OFFSET是相对偏移量，用补码表示。转移执行时，转移目标地址为 $(\\mathrm{PC}) + 2+$\n2×OFFSET；顺序执行时，下一条指令地址为(PC)+2。请回答下列问题：\n1）该计算机存储器是按字节编址还是按字编址？该条件转移指令向后（反向）最多可跳转多少条指令？\n2）某条件转移指令的地址为 200CH，指令内容如下图所示，若该指令执行时 CF = 0, ZF = 0, NF = 1，则该指令执行后 PC 的值是多少？若该指令执行时 CF = 1, ZF = 0, NF = 0，则该指令执行后 PC 的值又是多少？请给出计算过程。\n<table><tr><td>15</td><td>11</td><td>10</td><td>9</td><td>8</td><td>7</td><td>0</td></tr><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1 1 1 0 0 0 1 1</td></tr></table>\n3）实现“无符号数比较小于或等于时转移”功能的指令中，C、Z和N应各是什么？\n4）以下是该指令对应的数据通路示意图，要求给出图中部件①～③的名称或功能说明。\n\n```mermaid\ngraph TD\nA[\"标志寄存器\"] --> B[\"AND\"]\nA --> C[\"AND\"]\nA --> D[\"AND\"]\nB --> E[\"二进制信号\"]\nC --> F[\"二进制信号\"]\nD --> G[\"二进制信号\"]\nE --> H[\"多路选择器\"]\nF --> H\nG --> H\nH --> I[\"加法器\"]\nI --> J[\"PC\"]\nJ --> K[\"输出\"]\nstyle A fill:#f9f,stroke:#333\nstyle K fill:#ccf,stroke:#333\n```\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/4a35aad3e777a738fbbb6b2e419f914811cd53b16b99ef1e1c49d86ff8eeb5c3.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
+    "question": "【2013 统考真题】某计算机采用 16 位定长指令字格式，其 CPU 中有一个标志寄存器，其中包含进位/借位标志 CF、零标志 ZF 和符号标志 NF。假定为该机设计了条件转移指令，其格式如下：\n<table><tr><td>0 0 0 0 0</td><td>C</td><td>Z</td><td>N</td><td>OFFSET</td></tr></table>\n其中，00000为操作码OP；C、Z和N分别为CF、ZF和NF的对应检测位，某检测位为1时表示需检测对应标志，需检测的标志位中只要有一个为1就转移，否则不转移。例如，若 $\\mathrm{C} = 1$ ， $Z = 0$ ， $\\mathrm{N} = 1$ ，则需检测CF和NF的值，当 $\\mathrm{CF} = 1$ 或 $\\mathrm{NF} = 1$ 时发生转移；OFFSET是相对偏移量，用补码表示。转移执行时，转移目标地址为 $(\\mathrm{PC}) + 2+$\n2×OFFSET；顺序执行时，下一条指令地址为(PC)+2。请回答下列问题：\n1）该计算机存储器是按字节编址还是按字编址？该条件转移指令向后（反向）最多可跳转多少条指令？\n2）某条件转移指令的地址为 200CH，指令内容如下图所示，若该指令执行时 CF = 0, ZF = 0, NF = 1，则该指令执行后 PC 的值是多少？若该指令执行时 CF = 1, ZF = 0, NF = 0，则该指令执行后 PC 的值又是多少？请给出计算过程。\n<table><tr><td>15</td><td>11</td><td>10</td><td>9</td><td>8</td><td>7</td><td>0</td></tr><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1 1 1 0 0 0 1 1</td></tr></table>\n3）实现“无符号数比较小于或等于时转移”功能的指令中，C、Z和N应各是什么？\n4）以下是该指令对应的数据通路示意图，要求给出图中部件①～③的名称或功能说明。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/4a35aad3e777a738fbbb6b2e419f914811cd53b16b99ef1e1c49d86ff8eeb5c3.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
     "options": [],
     "answer": "",
     "explanation": "1）因为指令长度为16位，且下一条指令地址为 $(\\mathrm{PC}) + 2$ ，因此编址单位是字节。\n相对偏移量 OFFSET 为 8 位补码，表示范围为 -128～127，根据转移目标地址为 $(PC) + 2 + 2 \\times \\text{OFFSET}$ ，若要向后跳转，则要求 OFFSET 必须为负数，OFFSET 的最小值为 -128，但在执行转移指令之前，PC 进行了自增 +2 的操作，所以向后最多可跳转 127 条指令。\n2）指令中 C=0，Z=1，N=1，因此应根据 ZF 和 NF 的值来判断是否转移。CF=0，ZF=0，NF=1 时，需转移。已知指令中的偏移量为 1110 0011B=E3H，符号扩展后为 FFE3 H，左移一位（乘以 2）后为 FFC6H，因此 PC 的值（即转移目标地址）为 $200CH+2+FFC6H=1FD4H$ 。CF=1，ZF=0，NF=0 时不转移。PC 的值为 $200CH+2=200EH$ 。\n3）指令中的 C、Z 和 N 应分别设置为 C = Z = 1，N = 0。两个数之间的大小比较通常是对两个数做减法运算，即两个数相减当结果为 0 或为负时转移，若为 0，则 ZF 标志应当是 1，若为负，则借位标志应该是 1，而无符号数并不涉及符号标志 NF。\n4）部件①用于存放当前指令，不难得出为指令寄存器；多路选择器根据符号标志 C/Z/N 来决定下一条指令的地址是 PC + 2 还是 PC + 2 + 2×OFFSET，因此多路选择器左边线上的结果应是 PC + 2 + 2×OFFSET。根据运算的先后顺序及与 PC + 2 的连接，部件②用于左移一位实现乘以 2，为移位寄存器。部件③用于 PC + 2 和 2×OFFSET 相加，为加法器。\n部件②：移位寄存器（用于左移一位）；部件③：加法器（地址相加）。",
@@ -7386,7 +7387,8 @@
     "type": "short-answer",
     "question": "某计算机的数据采用小端方式存储，减法指令“sub ax, imm”的功能为(ax) - imm → ax, imm 表示立即数，该指令对应的十六进机器码为 2dxxxx（从左到右以字节为单位由低地址到高地址），其中 xxxx 对应 imm 的机器码，若 imm = -3，(ax) = 7，则该指令对应的机器码和执行后 OF 标志位的值分别为（）。",
     "options": [
-      "A.2DFFFDH, 0 B. 2DFFFDH, 1 C. 2DFDFFH, 0 D. 2DFDFFH, 1"
+      "A.2DFFFDH, 0",
+      "B. 2DFFFDH, 1 C. 2DFDFFH, 0 D. 2DFDFFH, 1"
     ],
     "answer": "C",
     "explanation": "imm 的值为 -3，转换成二进制为 111111111111101B，即 FFFDH，因为该计算机采用小端存储，先存储低位字节，所以该指令对应的机器码为 2DFDFFH，OF 是有符号数运算的溢出标志位，7-(-3)显然没有溢出，因此 OF 标志位为 0。",
@@ -7401,7 +7403,8 @@
     "type": "short-answer",
     "question": "某 C 语言程序中对数组变量 b 的声明为 “int b[10][5];”，有一条 for 语句如下:\n```javascript\nfor (i=0;i<10;i++)\nfor (j=0;j<5;j++)\nsum+=b[i][j];\n```\n假设执行到 “sum+=b[i][j];” 时，sum 的值在 eax 中，b[i][0] 所在的地址在 edx 中，j 在 esi 中，则 “sum+=b[i][j];” 所对应的指令（Intel 格式）可以是（）。",
     "options": [
-      "A.add dword ptr eax, [edx+esi\\*4] B. add dword ptr eax, [esi+edx\\*4] C. add dword ptr eax, [edx+esi\\*2] D. add dword ptr eax, [esi+edx\\*2]"
+      "A.add dword ptr eax, [edx+esi\\*4]",
+      "B. add dword ptr eax, [esi+edx\\*4] C. add dword ptr eax, [edx+esi\\*2] D. add dword ptr eax, [esi+edx\\*2]"
     ],
     "answer": "A",
     "explanation": "b[i][0]所在的地址在edx中，j在esi中，一个数组元素占4字节，所以b[i][j]的地址为 $\\mathrm{R[edx] + }$ R[esi]\\*4，指令格式为Intel格式，第一个为目的操作数，第二个为源操作数，于是选项A正确。",
@@ -7416,7 +7419,8 @@
     "type": "short-answer",
     "question": "假设 R[eax] = 080480B4H, R[ebx] = 00000011H, M[080480F8H] = 000000B0H，执行指令“imul eax, [eax+ebx\\*4], -16”后，寄存器或存储单元的内容变为（）。",
     "options": [
-      "A.R[eax] = 00000B00H B. M[080480F8H] = 00000B00H C. R[eax] = FFFFF500H D. M[080480F8H] = FFFFF500H"
+      "A.R[eax] = 00000B00H",
+      "B. M[080480F8H] = 00000B00H C. R[eax] = FFFFF500H D. M[080480F8H] = FFFFF500H"
     ],
     "answer": "C",
     "explanation": "指令的一个源操作数在内存单元中，地址为 R[eax]+R[ebx]\\*4 = 080480B4H+00000011H\\*4 = 080480F8H。指令的功能是 R[eax]←M[080480F8H]\\*(-16) = (-000000B0H)<<4 = FFFFFFF50H<<4 = FFFFFFF500H。目的操作数保存在 eax 中，所以主存单元 080480F8H 中的内容不会改变。",
@@ -7432,7 +7436,8 @@
     "type": "short-answer",
     "question": "程序 P 中有两个变量 i 和 j，被分别分配在寄存器 eax 和 edx 中，P 中语句 “if(i<j) {...}”对应的指令序列如下（左边为指令地址，中间为机器代码，右边为汇编指令），其中 jle 指令的偏移量为 0d:\n804846a 39 c2 cmp dword ptr edx,eax\n804846c 7e 0d jle xxxxxxxx\n若执行到 804846aH 处的 cmp 指令时，i = 105，j = 100，则 jle 指令执行后将转到（）处的指令执行。",
     "options": [
-      "A.8048461H B. 804846eH C. 8048479H D. 804847bH"
+      "A.8048461H",
+      "B. 804846eH C. 8048479H D. 804847bH"
     ],
     "answer": "D",
     "explanation": "i = 105, j = 100，即 edx 的内容为 100，eax 的内容为 105，cmp 指令就是对这两个数做减法，显然 100 < 105，满足 jle 指令小于或等于的条件，jle 指令长度为 2 字节，所以 jle 指令执行后将转移到当前 PC 值 + 偏移量 = 804846cH + 2 + 0dH = 804847bH 处执行。",
@@ -7448,7 +7453,8 @@
     "type": "short-answer",
     "question": "假定全局数组 a 的声明为 double a[8]，a 的首地址为 80498c0H，变量 i 被分配在寄存器 ecx 中，现要将 a[i] 取到 eax 相应宽度的寄存器中，则所用的汇编指令是（）。",
     "options": [
-      "A.mov eax, [ecx\\*4+80498c0H] B. mov eax, ecx\\*4+80498c0H C. mov eax, [ecx\\*8+80498c0H] D. mov eax, ecx\\*8+80498c0H"
+      "A.mov eax, [ecx\\*4+80498c0H]",
+      "B. mov eax, ecx\\*4+80498c0H C. mov eax, [ecx\\*8+80498c0H] D. mov eax, ecx\\*8+80498c0H"
     ],
     "answer": "C",
     "explanation": "每个 double 型的数组元素占 8 字节，数组 a 的首地址为 80498c0H，i 存储在 ecx 中，所以 a[i] 在主存中的地址可表示为 $[ecx*8 + 80498c0H]$ ，因此汇编指令可以是 mov eax, $[ecx*8 + 80498c0H]$ 。",
@@ -7612,7 +7618,7 @@
   {
     "id": "textbook-co-429",
     "type": "short-answer",
-    "question": "【2024 统考真题】假定计算机 M 字长为 32 位，按字节编址，采用 32 位定长指令字，指令 add、slli 和 lw 的格式、编码和功能说明如图(a)所示。\n<table><tr><td colspan=\"7\">指令 31 25 24 20 19 15 14 12 11 7 6 0 指令功能说明</td></tr><tr><td>add</td><td>0000000</td><td>rs2</td><td>rs1</td><td>000</td><td>rd</td><td>0110011 R[rd]←R[rs1] + R[rs2]</td></tr><tr><td>slli</td><td>0000000</td><td>shamt</td><td>rs1</td><td>010</td><td>rd</td><td>0010011 R[rd]←R[rs1] &lt;&lt;shamt</td></tr><tr><td>lw</td><td colspan=\"2\">imm</td><td>rs1</td><td>010</td><td>rd</td><td>0000011 R[rd]←M[R[rs1] + imm]</td></tr></table>\n图(a)\n其中，R[x]表示通用寄存器x的内容，M[x]表示地址为x的存储单元内容，shamt为移位位数，imm为补码表示的偏移量。图(b)给出了计算机M的部分数据通路及其控制信号（用带箭头虚线表示），其中A和B分别表示从通用寄存器rs1和rs2中读出的内容；IR[31:20]表示指令寄存器中的高12位；控制信号Ext为0、1时扩展器分别实现零扩展、符号扩展，ALUctr为000、001、010时ALU分别实现加、减、逻辑左移运算。请回答下列问题。\n\n```mermaid\ngraph LR\nA[\"0: 符号扩展\"] --> B[\"扩展器\"]\nB --> C[\"0\"]\nC --> D[\"ALUBsrc\"]\nD --> E[\"ALUtr\"]\nE --> F[\"OF\"]\nE --> G[\"SF\"]\nE --> H[\"ZF\"]\nE --> I[\"CF\"]\nC --> J[\"AUX\"]\nJ --> K[\"32\"]\nJ --> L[\"32\"]\nJ --> M[\"32\"]\nN[\"IR[31:20\"]] --> O[\"12\"]\nO --> P[\"Ext\"]\nQ[\"000: 加\"] --> R[\"001: 减\"]\nS[\"010: 逻辑左移\"] --> T[\"...\"]\n```\n\n图(b)\n1）计算机M最多有多少个通用寄存器？为什么shamt字段占5位？\n2）执行 add 指令时，控制信号 ALUBsrc 的取值应是什么？若 rsl 和 rs2 寄存器内容分别是 87654321H 和 98765432H，则 add 指令执行后，ALU 输出端 F、OF 和 CF 的结果分别是什么？若该 add 指令处理的是无符号整数，则应根据哪个标志判断是否溢出？\n3）执行 slli 指令时，控制信号 Ext 的取值可以是 0 也可以是 1，为什么？\n4）执行 lw 指令时，控制信号 Ext、ALUctr 的取值分别是什么？\n5）若一条指令的机器码是 A040 A103H，则该指令一定是 lw 指令，为什么？若执行该指令时，R[01H]=FFFF A2D0H，则所读取数据的存储地址是什么？\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/12496f9de9f95b8d14c483a36f5e6cf82c8c2c866f360144ef1191ef6a07b8f3.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
+    "question": "【2024 统考真题】假定计算机 M 字长为 32 位，按字节编址，采用 32 位定长指令字，指令 add、slli 和 lw 的格式、编码和功能说明如图(a)所示。\n<table><tr><td colspan=\"7\">指令 31 25 24 20 19 15 14 12 11 7 6 0 指令功能说明</td></tr><tr><td>add</td><td>0000000</td><td>rs2</td><td>rs1</td><td>000</td><td>rd</td><td>0110011 R[rd]←R[rs1] + R[rs2]</td></tr><tr><td>slli</td><td>0000000</td><td>shamt</td><td>rs1</td><td>010</td><td>rd</td><td>0010011 R[rd]←R[rs1] &lt;&lt;shamt</td></tr><tr><td>lw</td><td colspan=\"2\">imm</td><td>rs1</td><td>010</td><td>rd</td><td>0000011 R[rd]←M[R[rs1] + imm]</td></tr></table>\n图(a)\n其中，R[x]表示通用寄存器x的内容，M[x]表示地址为x的存储单元内容，shamt为移位位数，imm为补码表示的偏移量。图(b)给出了计算机M的部分数据通路及其控制信号（用带箭头虚线表示），其中A和B分别表示从通用寄存器rs1和rs2中读出的内容；IR[31:20]表示指令寄存器中的高12位；控制信号Ext为0、1时扩展器分别实现零扩展、符号扩展，ALUctr为000、001、010时ALU分别实现加、减、逻辑左移运算。请回答下列问题。\n\n图(b)\n1）计算机M最多有多少个通用寄存器？为什么shamt字段占5位？\n2）执行 add 指令时，控制信号 ALUBsrc 的取值应是什么？若 rsl 和 rs2 寄存器内容分别是 87654321H 和 98765432H，则 add 指令执行后，ALU 输出端 F、OF 和 CF 的结果分别是什么？若该 add 指令处理的是无符号整数，则应根据哪个标志判断是否溢出？\n3）执行 slli 指令时，控制信号 Ext 的取值可以是 0 也可以是 1，为什么？\n4）执行 lw 指令时，控制信号 Ext、ALUctr 的取值分别是什么？\n5）若一条指令的机器码是 A040 A103H，则该指令一定是 lw 指令，为什么？若执行该指令时，R[01H]=FFFF A2D0H，则所读取数据的存储地址是什么？\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/12496f9de9f95b8d14c483a36f5e6cf82c8c2c866f360144ef1191ef6a07b8f3.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
     "options": [],
     "answer": "",
     "explanation": "1）最多有 $2^{5} = 32$ 个通用寄存器。M字长为32位，因此通用寄存器宽度为32位，于是shamt字段占 $\\log_232 = 5$ 位。\n2）add 指令的两个源操作数均来自通用寄存器，因此控制信号 ALUBsrc = 0。rs1 = 87654321H，rs2 = 98765432H，则 rs1 + rs2 = 87654321H + 98765432H = 1FDB9753H，在计算过程中，次高位向最高位的进位为 0，最高位产生的进位为 1，因此 OF = 0 ⊕ 1 = 1。add 做的是加法操作，sub = 0，因此 CF = 0 ⊕ 1 = 1。无符号数根据 CF 判断是否溢出。\n3）因为 slli 指令的移位位数只使用 IR[31:20] 中的低 5 位，与高位 IR[31:25] 及扩展出来的位无关，所以 Ext 取值可以是 0，也可以是 1。\n4）lw 指令的功能是将主存地址为 R[rs1] + imm 的数据加载到目标寄存器中，需要首先通过 ALU 计算访存有效地址，imm 是补码表示的 12 位有符号数，在和 R[rs1] 中的 32 位数相加时，需要进行符号扩展，R[rs1] 中的数和 imm 符号扩展后的数做的是加法。因此，Ext = 1；ALUctr = 000。\n5）因为 A040 A103H = 101000000100 00001 010 00010 0000011B，根据指令格式中 IR[6:0] = 0000011B，IR[14:12] = 010B，可以判定该指令是 1w 指令。1w 指令的高 12 位 = A04H，经过符号扩展后，得到 32 位机器码为 FFFF FA04H，所读取数据的存储地址为 FFFF A2D0H + FFFF FA04H = FFFF 9CD4H。",
@@ -8511,7 +8517,8 @@
     "type": "short-answer",
     "question": "下列不属于 CPU 数据通路结构的是（）。",
     "options": [
-      "A.单总线结构 B. 多总线结构 C. 部件内总线结构 D. 专用数据通路结构"
+      "A.单总线结构",
+      "B. 多总线结构 C. 部件内总线结构 D. 专用数据通路结构"
     ],
     "answer": "C",
     "explanation": "对 CPU 而言，数据通路的基本结构分为总线结构和专用数据通路结构，其中总线结构又分为单总线结构、双总线结构、多总线结构。",
@@ -8544,7 +8551,8 @@
     "type": "short-answer",
     "question": "数据通路是由操作元件和状态元件通过总线或分散方式连接而成的进行数据存储、处理和传送的路径，下列部件中属于状态元件的是（）。\nI. 算术逻辑部件 II. 译码器 III. 移位寄存器 IV. 存储器数据寄存器",
     "options": [
-      "A.I、III B. II、III、V C. III、IV D. I、IV"
+      "A.I、III",
+      "B. II、III、V C. III、IV D. I、IV"
     ],
     "answer": "C",
     "explanation": "操作元件的输出仅取决于当前的输入，不受时钟信号的控制，也没有存储数据的功能。状态元件的最大特点是具有存储数据的功能。算术逻辑部件和译码器都不具有存储功能，属于操作元件；移位寄存器和存储器数据寄存器属于不同功能的寄存器，具有存储功能，属于状态元件。",
@@ -8577,7 +8585,8 @@
     "type": "short-answer",
     "question": "CPU 内部若多个部件共享一条总线，则每个部件与总线之间需设置一个常用的器件，CPU 控制该器件的状态，实现某个部件与总线的连接或断开。该器件是（）。",
     "options": [
-      "A.触发器 B. 多路选择器 C. 三态门 D. 与非门"
+      "A.触发器",
+      "B. 多路选择器 C. 三态门 D. 与非门"
     ],
     "answer": "C",
     "explanation": "三态门可视为一种控制开关，由控制端决定信号线的通断，能输出到内部总线的部件均通过一个三态门与内部总线相连，用于控制该部件与内部总线之间数据通路的连接与断开。",
@@ -8716,7 +8725,7 @@
   {
     "id": "textbook-co-490",
     "type": "short-answer",
-    "question": "某计算机的数据通路结构如下图所示，写出实现 ADD R1, (R2) 的微操作序列（取指令及指令执行的过程，包括 PC 自增的过程）。\n\n```mermaid\ngraph TD\nA[\"IR\"] --> B[\"移位器\"]\nB --> C[\"ALU\"]\nC --> D[\"A\"]\nC --> E[\"B\"]\nD --> F[\"LA\"]\nD --> G[\"LB\"]\nE --> H[\"R0\"]\nE --> I[\"R1\"]\nE --> J[\"R2\"]\nE --> K[\"R3\"]\nE --> L[\"PC\"]\nC --> M[\"MDR\"]\nM --> N[\"M\"]\nN --> O[\"MAR\"]\nO --> P[\"Output\"]\nstyle A fill:#f9f,stroke:#333\nstyle P fill:#bbf,stroke:#333\n```\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/a64085b5d209f8a6fa614fd76eced1ba7459b2e18bddc1ed8b1b56afea2187cc.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
+    "question": "某计算机的数据通路结构如下图所示，写出实现 ADD R1, (R2) 的微操作序列（取指令及指令执行的过程，包括 PC 自增的过程）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/a64085b5d209f8a6fa614fd76eced1ba7459b2e18bddc1ed8b1b56afea2187cc.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
     "options": [],
     "answer": "",
     "explanation": "实现 ADD R1, (R2) 的微操作序列如下:\n微操作\n```txt\n(PC) → MAR\nM → MDR\n(PC) + 1 → PC\n(MDR) → IR\n(R1) → LA\n(R2) → MAR\nM → MDR\n(MDR) → LB\n(LA) + (LB) → R1\n```",
@@ -8732,7 +8741,7 @@
   {
     "id": "textbook-co-491",
     "type": "short-answer",
-    "question": "设 CPU 内部结构如下图所示, 此外还设有 B、C、D、E、H、L 六个寄存器 (图中未画出), 它们各自的输入端和输出端都与内部总线相通, 并分别受控制信号控制 (如 Bin 受寄存器 B 的输入控制; Bout 受寄存器 B 的输出控制), 假设 ALU 的结果直接送入寄存器 Z。要求从取指令开始, 写出完成下列指令的微操作序列及所需的控制信号。\n```csv\nADD B, C (B) + (C) → B\nSUB ACC, H (ACC) - (H) → ACC\n```\n\n```mermaid\ngraph TD\nA[\"时钟\"] --> B[\"CU\"]\nB --> C[\"IR\"]\nC --> D[\"PC\"]\nD --> E[\"+1\"]\nE --> F[\"MAR\"]\nF --> G[\"MDR\"]\nG --> H[\"ACC\"]\nH --> I[\"Y\"]\nI --> J[\"ALU\"]\nJ --> K[\"Z\"]\nK --> L[\"Zout\"]\nL --> M[\"总线\"]\nM --> N[\"CPU内部总线\"]\nN --> O[\"控制信号\"]\nO --> P[\"...\"]\nP --> Q[\"控制信号\"]\nQ --> R[\"地址线\"]\nR --> S[\"数据线\"]\nS --> T[\"总线\"]\nT --> U[\"控制信号\"]\nU --> V[\"控制信号\"]\nV --> W[\"总线\"]\nW --> X[\"控制信号\"]\nX --> Y[\"控制信号\"]\n```\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/f38fd56e25eb0de2d68d800e7b3f5d4ec1213bfc244fe1742aec1d927cd11407.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
+    "question": "设 CPU 内部结构如下图所示, 此外还设有 B、C、D、E、H、L 六个寄存器 (图中未画出), 它们各自的输入端和输出端都与内部总线相通, 并分别受控制信号控制 (如 Bin 受寄存器 B 的输入控制; Bout 受寄存器 B 的输出控制), 假设 ALU 的结果直接送入寄存器 Z。要求从取指令开始, 写出完成下列指令的微操作序列及所需的控制信号。\n```csv\nADD B, C (B) + (C) → B\nSUB ACC, H (ACC) - (H) → ACC\n```\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/f38fd56e25eb0de2d68d800e7b3f5d4ec1213bfc244fe1742aec1d927cd11407.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
     "options": [],
     "answer": "",
     "explanation": "两条指令的微操作序列和控制信号如下。\n(1) ADD B, C 指令。\n微操作\n```csv\n(PC)→MAR PCout, MARin\n(PC) +1→PC +1\nM(MAR)→MDR MDRin\nMDR→IR MDRout, IRin\n(B)→Y Bout, Yin\n(Y) + (C) → Z Cout, ALUin, “+”\n(Z) → B Zout, Bin\n```\n(2) SUB ACC, H 指令。\n```csv\n微操作 控制信号\n(PC)→MAR PCout, MARin\n(PC) +1→PC +1\nM(MAR)→MDR MDRin\nMDR→IR MDRout, IRin\n(ACC)→Y ACCout, Yin\n(Y) - (H) → Z Hout, ALUin, “-”\n(Z) → ACC Zout, ACCin\n```\n注：Y 是与 ALU 的一个输入端相连接的暂存器。",
@@ -8748,7 +8757,7 @@
   {
     "id": "textbook-co-492",
     "type": "short-answer",
-    "question": "设有如下图所示的单总线结构，分析指令 ADD(R0), R1 [即实现((R0))+(R1)→(R0)] 的指令流程和控制信号。\n\n```mermaid\ngraph TD\nA[\"控制信号\"] --> B[\"指令译码/控制器\"]\nB --> C[\"IR\"]\nC --> D[\"PC+1\"]\nD --> E[\"PC\"]\nE --> F[\"PCin\"]\nF --> G[\"PCout\"]\nG --> H[\"总线\"]\nI[\"MemR\"] --> J[\"主存\"]\nK[\"MemW\"] --> J\nJ --> L[\"MDRoutE\"]\nL --> M[\"MDRinE\"]\nM --> N[\"MDRin\"]\nN --> O[\"MDRout\"]\nP[\"R0\"] --> Q[\"...\"]\nR[\"Rn-1\"] --> S[\"Yin\"]\nT[\"R0in\"] --> U[\"R0out\"]\nV[\"Rn-1in\"] --> W[\"Rn-1out\"]\nX[\"Rn-1in\"] --> Y[\"Rn-1out\"]\nZ[\"Rn-1out\"] --> AA[\"Rn-1out\"]\nAB[\"ALU\"] --> AC[\"控制信号\"]\nAD[\"Z\"] --> AE[\"Zout\"]\n```\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/24ab9b6178b7981d7163f649dd64e5112494ea245087ea0a22fcf87748d63d6f.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
+    "question": "设有如下图所示的单总线结构，分析指令 ADD(R0), R1 [即实现((R0))+(R1)→(R0)] 的指令流程和控制信号。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/24ab9b6178b7981d7163f649dd64e5112494ea245087ea0a22fcf87748d63d6f.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
     "options": [],
     "answer": "",
     "explanation": "指令 ADD(R0), R1 的功能是把 R0 的内容作为地址送到主存中取得一个操作数，再与 R1 中的内容相加，最后将结果送回主存，即实现 $((R0)) + (R1) \\rightarrow (R0)$ 。其流程和控制信号如下。\n1）取指周期：公共操作。\n<table><tr><td>时序</td><td>微操作</td><td>有效控制信号</td><td>具体功能</td></tr><tr><td>1</td><td>(PC)→MAR</td><td>PCout, MARin</td><td>将PC经内部总线送至MAR</td></tr><tr><td>2</td><td>M(MAR)→MDR, Read</td><td>MemR, MARout, MDRinE</td><td>主存通过数据总线将MAR所指单元的内容送至MDR</td></tr><tr><td>3</td><td>(MDR)→IR</td><td>MDRout, IRin</td><td>将MDR的内容送至IR</td></tr><tr><td>4</td><td>指令译码</td><td>-</td><td>操作字开始控制CU</td></tr><tr><td>5</td><td>(PC) + 1→PC</td><td>-</td><td>当PC加1有效时,使PC内容加1</td></tr></table>\n2）取数周期：完成取数操作，被加数在主存中，加数已经放在寄存器 R1 中。\n<table><tr><td>时序</td><td>微操作</td><td>有效控制信号</td><td>具体功能</td></tr><tr><td>1</td><td>(R0)→MAR</td><td>R0out, MARin</td><td>将 R0 中的地址(形式地址)送至存储器地址寄存器</td></tr><tr><td>2</td><td>M(MAR)→MDR</td><td>MemR, MARout, MDRinE</td><td>主存通过数据总线将 MAR 所指单元的内容(有效地址)送至 MDR 中</td></tr><tr><td>3</td><td>(MDR)→Y</td><td>MDRout, Yin</td><td>将 MDR 中数据通过数据总线送至 Y</td></tr></table>\n3）执行周期：完成加法运算，并将结果返回主存。\n<table><tr><td>时序</td><td>微操作</td><td>有效控制信号</td><td>具体功能</td></tr><tr><td>1</td><td>(R1) + (Y) → Z</td><td>R1out, ALUin, CU向ALU发ADD控制信号</td><td>R1的内容和Y的内容相加,结果送至寄存器Z</td></tr><tr><td>2</td><td>(Z) → MDR</td><td>Zout, MDRin</td><td>将运算结果送至MDR</td></tr><tr><td>3</td><td>(MDR) → M(MAR)</td><td>MemW, MDRoutE, MARout</td><td>向主存写入数据</td></tr></table>",
@@ -8764,7 +8773,7 @@
   {
     "id": "textbook-co-493",
     "type": "short-answer",
-    "question": "下图是一个简化的 CPU 与主存连接结构示意图（图中省略了所有的多路选择器）。其中有一个累加寄存器（ACC）、一个状态数据寄存器和其他 4 个寄存器：存储器地址寄存器（MAR）、存储器数据寄存器（MDR）、程序寄存器（PC）和指令寄存器（IR），各部件及其之间的连线表示数据通路，箭头表示信息传递方向。\n\n```mermaid\ngraph TD\nA[\"主存储器(M)\"] --> B[\"a\"]\nA --> C[\"c\"]\nA --> D[\"b\"]\nB --> E[\"ALU\"]\nC --> E\nD --> E\nE --> F[\"状态寄存器\"]\nG[\"微操作信号发生器\"] --> H[\"d\"]\nH --> I[\"+1\"]\nI --> E\nJ[\"ACC\"] --> B\nK[\"+1\"] --> H\n```\n\n要求:\n1）请写出图中 a、b、c、d 四个寄存器的名称。\n2）简述图中取指令的数据通路。\n3）简述数据在运算器和主存之间进行存/取访问的数据通路（假设地址已在MAR中）。\n4）简述完成指令LDA X的数据通路（X为主存地址，LDA的功能为(X)→ACC）。\n5）简述完成指令 ADD Y 的数据通路（Y 为主存地址，ADD 的功能为(ACC) + (Y) → ACC）。\n6）简述完成指令STA Z的数据通路（Z为主存地址，STA的功能为(ACC)→Z）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/fa48065be454a2035d396462b56c8baf42d4d192b5774e84c4825f2d8f368487.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
+    "question": "下图是一个简化的 CPU 与主存连接结构示意图（图中省略了所有的多路选择器）。其中有一个累加寄存器（ACC）、一个状态数据寄存器和其他 4 个寄存器：存储器地址寄存器（MAR）、存储器数据寄存器（MDR）、程序寄存器（PC）和指令寄存器（IR），各部件及其之间的连线表示数据通路，箭头表示信息传递方向。\n\n要求:\n1）请写出图中 a、b、c、d 四个寄存器的名称。\n2）简述图中取指令的数据通路。\n3）简述数据在运算器和主存之间进行存/取访问的数据通路（假设地址已在MAR中）。\n4）简述完成指令LDA X的数据通路（X为主存地址，LDA的功能为(X)→ACC）。\n5）简述完成指令 ADD Y 的数据通路（Y 为主存地址，ADD 的功能为(ACC) + (Y) → ACC）。\n6）简述完成指令STA Z的数据通路（Z为主存地址，STA的功能为(ACC)→Z）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/fa48065be454a2035d396462b56c8baf42d4d192b5774e84c4825f2d8f368487.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
     "options": [],
     "answer": "",
     "explanation": "1) b 单向连接微控制器，由微控制器的作用可以推出 b 是 IR；a 和 c 直接连接主存，只可能是 MDR 和 MAR，c 到主存是单向连接，a 和主存双向连接，根据指令执行的特点，MAR 只单向给主存传送地址，而 MDR 既存放从主存中取出的数据，又存放将要写入主存的数据，因此 c 为 MAR，a 为 MDR。d 具有自动加 1 的功能，且单向连接 MAR，为 PC。因此，a 为 MDR，b 为 IR，c 为 MAR，d 为 PC。\n2）将指令地址从 PC 送入 MAR，在相关的控制下从主存中取出指令送至 MDR，然后将 MDR 中的指令送至 IR，最后流向微控制器。取指令的数据通路为\n$$\n\\mathrm{PC} \\rightarrow \\mathrm{MAR} \\rightarrow \\text {主存} \\rightarrow \\mathrm{MDR} \\rightarrow \\mathrm{IR}\n$$\n3）根据 MAR 中的地址从主存取数据，将取出的数据送至 MDR，然后将 MDR 中的数据送至 ALU 进行运算，运算的结果送至 ACC。存储器读的数据通路为\nMAR（先置数据地址），主存→MDR→ALU→ACC\n将 ACC 中的结果送至 MDR，再将 MDR 中的数据写入主存。存储器写的数据通路为 MAR（先置数据地址），ACC→MDR→主存\n4）指令 LDAX 的数据通路为\n$$\n\\mathrm{X} \\rightarrow \\mathrm{MAR} \\rightarrow \\text {主存} \\rightarrow \\mathrm{MDR} \\rightarrow \\mathrm{ALU} \\rightarrow \\mathrm{ACC}\n$$\n5）指令 ADD Y 的数据通路为\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/aac77d8443b68cb954f0ab549a23676255fae2f7298ac5721b1c3975472e2d05.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n6）指令STAZ的数据通路为（ACC中的数据需放在主存中）\n$$\n\\mathrm{Z} \\rightarrow \\mathrm{MAR}, \\mathrm{ACC} \\rightarrow \\mathrm{MDR} \\rightarrow \\text {主存}\n$$",
@@ -8796,7 +8805,7 @@
   {
     "id": "textbook-co-495",
     "type": "short-answer",
-    "question": "已知单总线计算机结构如下图所示，其中 M 为主存，XR 为变址寄存器，EAR 为有效地址寄存器，LATCH 为暂存器。假设指令地址已存在于 PC 中，请给出 ADD X, D 指令周期信息流程和相应的控制信号。说明：\n1) ADD X, D 指令字中，X 为变址寄存器 XR，D 为形式地址，指令的功能是将变址寻址得到的操作数和 ACC 中的操作数相加，结果送回 ACC。\n2）寄存器的输入/输出均采用控制信号控制，如 $PC_{i}$ 表示 PC 的输入控制信号， $MDR_{o}$ 表示 MDR 的输出控制信号。\n3）凡需要经过总线的传送，都需要注明，如(PC)→MAR，相应的控制信号为 $PC_{0}$ 和 $MAR_{i}$ 。\n\n```mermaid\ngraph TD\nA[\"ACC\"] --> B[\"MO\"]\nC[\"X\"] --> D[\"ALU\"]\nD --> E[\"LATCH\"]\nF[\"Ki\"] --> D\nG[\"IR\"] --> H[\"地址加法器\"]\nI[\"PC\"] --> H\nJ[\"XR\"] --> H\nK[\"MAR\"] --> L[\"M\"]\nM[\"MDR\"] --> N[\"W/R\"]\nH --> O[\"EAR\"]\nL --> O\nN --> O\nstyle A fill:#f9f,stroke:#333\nstyle C fill:#f9f,stroke:#333\nstyle F fill:#f9f,stroke:#333\nstyle G fill:#f9f,stroke:#333\nstyle I fill:#f9f,stroke:#333\nstyle J fill:#f9f,stroke:#333\nstyle K fill:#f9f,stroke:#333\nstyle M fill:#f9f,stroke:#333\nstyle N fill:#f9f,stroke:#333\n```\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/c434a18c6a91cd60901f7abf873f4ab544e3e25536026fa945018ff322f97383.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
+    "question": "已知单总线计算机结构如下图所示，其中 M 为主存，XR 为变址寄存器，EAR 为有效地址寄存器，LATCH 为暂存器。假设指令地址已存在于 PC 中，请给出 ADD X, D 指令周期信息流程和相应的控制信号。说明：\n1) ADD X, D 指令字中，X 为变址寄存器 XR，D 为形式地址，指令的功能是将变址寻址得到的操作数和 ACC 中的操作数相加，结果送回 ACC。\n2）寄存器的输入/输出均采用控制信号控制，如 $PC_{i}$ 表示 PC 的输入控制信号， $MDR_{o}$ 表示 MDR 的输出控制信号。\n3）凡需要经过总线的传送，都需要注明，如(PC)→MAR，相应的控制信号为 $PC_{0}$ 和 $MAR_{i}$ 。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/c434a18c6a91cd60901f7abf873f4ab544e3e25536026fa945018ff322f97383.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
     "options": [],
     "answer": "",
     "explanation": "ADD X, D 指令周期信息流程和相应的控制信号见下表。\n<table><tr><td>周期</td><td>微操作</td><td>有效控制信号</td></tr><tr><td rowspan=\"3\">取指周期</td><td>(PC)→MAR</td><td> ${\\mathrm{{PC}}}_{\\mathrm{o}},{\\mathrm{{MAR}}}_{\\mathrm{i}}$ </td></tr><tr><td>M(MAR)→MDR(PC)+1→PC</td><td> ${\\mathrm{{MAR}}}_{\\mathrm{o}},\\mathrm{R}/\\mathrm{W},{\\mathrm{{MDR}}}_{\\mathrm{i}}$ +1</td></tr><tr><td>(MDR)→IR</td><td> ${\\mathrm{{MDR}}}_{\\mathrm{o}},{\\mathrm{{IR}}}_{\\mathrm{i}}$ </td></tr><tr><td rowspan=\"6\">执行周期</td><td>(XR)+Ad(IR)→EAR</td><td> ${\\mathrm{{XR}}}_{\\mathrm{o}},{\\mathrm{{IR}}}_{\\mathrm{o}}, + ,{\\mathrm{{EAR}}}_{\\mathrm{i}}$ </td></tr><tr><td>(EAR)→MAR</td><td> ${\\mathrm{{EAR}}}_{\\mathrm{o}},{\\mathrm{{MAR}}}_{\\mathrm{i}}$ </td></tr><tr><td>M(MAR)→MDR</td><td> ${\\mathrm{{MAR}}}_{\\mathrm{o}},\\mathrm{R}/\\mathrm{W},{\\mathrm{{MDR}}}_{\\mathrm{i}}$ </td></tr><tr><td>(MDR)→X</td><td> ${\\mathrm{{MDR}}}_{\\mathrm{o}},{\\mathrm{X}}_{\\mathrm{i}}$ </td></tr><tr><td>(ACC)+(X)→LATCH</td><td> ${\\mathrm{{ACC}}}_{\\mathrm{o}},{\\mathrm{X}}_{\\mathrm{o}},{\\mathrm{K}}_{\\mathrm{i}} = + ,{\\mathrm{{LATCH}}}_{\\mathrm{i}}$ </td></tr><tr><td>(LATCH)→ACC</td><td> ${\\mathrm{{LATCH}}}_{\\mathrm{o}},{\\mathrm{{ACC}}}_{\\mathrm{i}}$ </td></tr></table>\n注：题目中的 D 即为 Ad(IR)。",
@@ -8812,7 +8821,7 @@
   {
     "id": "textbook-co-496",
     "type": "short-answer",
-    "question": "【2009 统考真题】某计算机字长 16 位，采用 16 位定长指令字结构，部分数据通路结构如下图所示。图中所有控制信号为 1 时表示有效，为 0 时表示无效。例如，控制信号 MDRinE 为 1 表示允许数据从 DB 打入 MDR, MDRin 为 1 表示允许数据从总线打入 MDR。假设 MAR 的输出一直处于使能状态。加法指令 “ADD (R1), R0” 的功能为 (R0) + ((R1)) → (R1)，即将 R0 中的数据与 R1 的内容所指主存单元的数据相加，并将结果送入 R1 的内容所指主存单元中保存。\n\n```mermaid\ngraph TD\n存储器(M) -->|MBR| MDRoutE\n存储器(M) -->|MBW| MDRinE\n存储器(M) -->|Data| MDRout\n存储器(M) -->|Addr| MDRinE\n存储器(M) -->|DB| MDRoutE\n存储器(M) -->|AB| MDRinE\n存储器(M) -->|CB| MDRoutE\n存储器(M) -->|DB| MDRinE\n存储器(M) -->|AB| MDRoutE\n存储器(M) -->|R0in| R0out\n存储器(M) -->|R1in| R1out\n存储器(M) -->|R0out| R0in\n存储器(M) -->|R1out| R1out\n存储器(M) -->|ACin| AC\n存储器(M) -->|ACout| AC\n存储器(M) -->|PCout| PC\n存储器(M) -->|PCin| PC1[\"PC+1\"]\n存储器(M) -->|IRin| IR\n存储器(M) -->|至指令译码部件| IRin\n```\n\n下表给出了上述指令取指和译码阶段每个节拍（时钟周期）的功能和有效控制信号，请按表中描述方式用表格列出指令执行阶段每个节拍的功能和有效控制信号。\n<table><tr><td>时钟</td><td>功能</td><td>有效控制信号</td></tr><tr><td>C1</td><td>MAR←(PC)</td><td>PCout, MARin</td></tr><tr><td>C2</td><td>MDR←M(MAR)PC←(PC)+1</td><td>MemR, MDRinEPC+1</td></tr><tr><td>C3</td><td>IR←(MDR)</td><td>MDRout, IRin</td></tr><tr><td>C4</td><td>指令译码</td><td>无</td></tr></table>\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/83dff7ea3834b92378ab85743fb51ec7d89394fc87d1b77a775003aff97802ff.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
+    "question": "【2009 统考真题】某计算机字长 16 位，采用 16 位定长指令字结构，部分数据通路结构如下图所示。图中所有控制信号为 1 时表示有效，为 0 时表示无效。例如，控制信号 MDRinE 为 1 表示允许数据从 DB 打入 MDR, MDRin 为 1 表示允许数据从总线打入 MDR。假设 MAR 的输出一直处于使能状态。加法指令 “ADD (R1), R0” 的功能为 (R0) + ((R1)) → (R1)，即将 R0 中的数据与 R1 的内容所指主存单元的数据相加，并将结果送入 R1 的内容所指主存单元中保存。\n\n下表给出了上述指令取指和译码阶段每个节拍（时钟周期）的功能和有效控制信号，请按表中描述方式用表格列出指令执行阶段每个节拍的功能和有效控制信号。\n<table><tr><td>时钟</td><td>功能</td><td>有效控制信号</td></tr><tr><td>C1</td><td>MAR←(PC)</td><td>PCout, MARin</td></tr><tr><td>C2</td><td>MDR←M(MAR)PC←(PC)+1</td><td>MemR, MDRinEPC+1</td></tr><tr><td>C3</td><td>IR←(MDR)</td><td>MDRout, IRin</td></tr><tr><td>C4</td><td>指令译码</td><td>无</td></tr></table>\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/83dff7ea3834b92378ab85743fb51ec7d89394fc87d1b77a775003aff97802ff.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
     "options": [],
     "answer": "",
     "explanation": "题干已给出取值和译码阶段每个节拍的功能和有效控制信号，我们应以了解取指阶段中数据通路的信息流动为突破口，读懂每个节拍的功能和有效控制信号，然后应用到解题思路中，包括划分执行步骤、确定完成的功能、需要的控制信号。\n先分析题干中提供的示例（本部分解题时不做要求）：\n取指令的功能是根据PC的内容所指的主存地址，取出指令代码，经过MDR，最终送至IR。这部分和后面的指令执行阶段的取操作数、存运算结果的方法是相通的。\nC1: (PC)→MAR\n在读/写存储器前，必须先将地址（这里为(PC)）送至 MAR。\nC2: M(MAR)→MDR, (PC) + 1→PC\n读/写的数据必须经过 MDR，指令取出后 PC 自增 1。\nC3: (MDR)→IR\n然后将读到的MDR中的指令代码送至IR进行后续操作。\n指令“ADD(R1), R0”的操作数一个在主存中，一个在寄存器中，运算结果在主存中。根据指令功能，要读出R1的内容所指的主存单元，必须先将R1的内容送至MAR，即 $(\\mathrm{R}1) \\rightarrow \\mathrm{MAR}$ 。而读出的数据必须经过MDR，即 $\\mathrm{M(MAR)} \\rightarrow \\mathrm{MDR}$ 。\n因此，将 R1 的内容所指的主存单元的数据读出到 MDR 的节拍安排如下：\nC5: (R1)→MAR\nC6: M(MAR)→MDR\nALU 一端是寄存器 A，MDR 或 R0 中必须有一个先写入 A 中，如 MDR。\nC7: (MDR)→A\n然后执行加法操作，并将结果送入寄存器 AC。\nC8: (A) + (R0) → AC\n之后将加法结果写回到 R1 的内容所指的主存单元，注意 MAR 中的内容没有改变。\nC9: (AC)→MDR\nC10: (MDR)→M(MAR)\n有效控制信号的安排并不难，只需看数据是流入还是流出，如流入寄存器 X 就是 Xin，流出寄存器 X 就是 Xout。还需注意其他特殊控制信号，如 PC + 1、Add 等。\n于是得到参考答案如下表所示。\n<table><tr><td>时钟</td><td>功能</td><td>有效控制信号</td></tr><tr><td>C5</td><td>MAR←(R1)</td><td>R1out, MARin</td></tr><tr><td>C6</td><td>MDR←M(MAR)</td><td>MemR, MDRinE</td></tr><tr><td>C7</td><td>A←(MDR)</td><td>MDRout, Ain</td></tr><tr><td>C8</td><td>AC←(A)+(R0)</td><td>R0out, ADD, ACin</td></tr><tr><td>C9</td><td>MDR←(AC)</td><td>ACout, MDRin</td></tr><tr><td>C10</td><td>M(MAR)←(MDR)</td><td>MDRoutE, MemW</td></tr></table>\n本题答案不唯一，若在 C6 执行 M(MAR)→MDR 的同时，完成(R0)→A [选择将(R0)写入 A]，并不会发生总线冲突，这种方案可节省 1 个节拍，见下表。\n<table><tr><td>时钟</td><td>功能</td><td>有效控制信号</td></tr><tr><td>C5</td><td>MAR←(R1)</td><td>R1out, MARin</td></tr><tr><td>C6</td><td>MDR←M(MAR), A←(R0)</td><td>MemR, MDRinE, R0out, Ain</td></tr><tr><td>C7</td><td>AC←(MDR) + (A)</td><td>MDRout, ADD, ACin</td></tr><tr><td>C8</td><td>MDR←(AC)</td><td>ACout, MDRin</td></tr><tr><td>C9</td><td>M(MAR)←(MDR)</td><td>MDRoutE, MemW</td></tr></table>",
@@ -8828,7 +8837,7 @@
   {
     "id": "textbook-co-497",
     "type": "short-answer",
-    "question": "【2015统考真题】某16位计算机的主存按字节编码，存取单位为16位；采用16位定长指令字格式；CPU采用单总线结构，主要部分如下图所示。图中R0～R3为通用寄存器；T为暂存器；SR为移位寄存器，可实现直送（mov）、左移一位（left）和右移一位（right）三种操作，控制信号为SRop，SR的输出由信号SRout控制；ALU可实现直送A（mova）、A加B（add）、A减B（sub）、A与B（and）、A或B（or）、非A（not）、A加1（inc）七种操作，控制信号为ALUop。\n回答下列问题:\n1) 图中哪些寄存器是程序员可见的？为何要设置暂存器 T?\n2）控制信号 ALUop 和 SRop 的位数至少各是多少？\n3）控制信号 SRout 所控制部件的名称或作用是什么？\n4）端点①～⑨中，哪些端点须连接到控制部件的输出端？\n5）为完善单总线数据通路，需要在端点①～⑨中相应的端点之间添加必要的连线。写出连线的起点和终点，以正确表示数据的流动方向。\n6）为什么二路选择器MUX的一个输入端是2？\n\n```mermaid\ngraph TD\nsubgraph sg[\"移位寄存器\"]\nSR[\"移位寄存器 SR\"]\nALU[\"ALU\"]\nT[\"T\"]\nTin[\"Tin\"]\nA[\"A\"]\nB[\"B\"]\n①[①]\n②[②]\n③[③]\n④[④]\n⑤[⑤]\nend\nsubgraph CPU\nR0[\"R0\"]\nR1[\"R1\"]\nR2[\"R2\"]\nR3[\"R3\"]\nMDR[\"MDR\"]\nPC[\"PC\"]\nIR[\"IR\"]\n控制部件[\"控制部件\"]\nend\nsubgraph sg_2[\"主存\"]\nMAR[\"MAR\"]\nMDR[\"MDR\"]\nPC[\"PC\"]\nIR[\"IR\"]\n控制部件[\"控制部件\"]\nend\nnode[\"移位寄存器\"] -->|SRout| node\nnode -->|SRop| node\nnode -->|ALUop| node\nnode -->|Tin| node\nnode -->|MUXop| node\nnode -->|CPU 内总线| CPU\nCPU -->|CPU 中央处理器| node2[\"主存\"]\nCPU -->|主存总线| node3[\"主存总线\"]\n```\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/65413d5880554e023e6021f84bfbf795f6dc85fda51b0a66afb4dd022b0b0ebc.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
+    "question": "【2015统考真题】某16位计算机的主存按字节编码，存取单位为16位；采用16位定长指令字格式；CPU采用单总线结构，主要部分如下图所示。图中R0～R3为通用寄存器；T为暂存器；SR为移位寄存器，可实现直送（mov）、左移一位（left）和右移一位（right）三种操作，控制信号为SRop，SR的输出由信号SRout控制；ALU可实现直送A（mova）、A加B（add）、A减B（sub）、A与B（and）、A或B（or）、非A（not）、A加1（inc）七种操作，控制信号为ALUop。\n回答下列问题:\n1) 图中哪些寄存器是程序员可见的？为何要设置暂存器 T?\n2）控制信号 ALUop 和 SRop 的位数至少各是多少？\n3）控制信号 SRout 所控制部件的名称或作用是什么？\n4）端点①～⑨中，哪些端点须连接到控制部件的输出端？\n5）为完善单总线数据通路，需要在端点①～⑨中相应的端点之间添加必要的连线。写出连线的起点和终点，以正确表示数据的流动方向。\n6）为什么二路选择器MUX的一个输入端是2？\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/65413d5880554e023e6021f84bfbf795f6dc85fda51b0a66afb4dd022b0b0ebc.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
     "options": [],
     "answer": "",
     "explanation": "1）程序员可见寄存器为通用寄存器（R0～R3）和 PC。因为采用了单总线结构，因此若无暂存器 T，则 ALU 的 A、B 端口会同时获得两个相同的数据，使数据通路不能正常工作。\n2）ALU 共有 7 种操作，其操作控制信号 ALUop 至少需要 3 位；移位寄存器有 3 种操作，其操作控制信号 SRop 至少需要 2 位。\n3）信号SRout所控制的部件是一个三态门，用于控制移位器与总线之间数据通路的连接与断开。\n4）端口①、②、③、⑤、⑧须连接到控制部件输出端。\n5）连线1，⑥→⑨；连线2，⑦→④。\n6）因为每条指令的长度为16位，按字节编址，所以每条指令占用2个内存单元，顺序执行时，下条指令地址为 $(\\mathrm{PC})+2$ 。MUX的一个输入端为2，可便于执行 $(\\mathrm{PC})+2$ 操作。",
@@ -8844,7 +8853,7 @@
   {
     "id": "textbook-co-498",
     "type": "short-answer",
-    "question": "【2015 统考真题】上题中描述的计算机，某部分指令执行过程的控制信号如下所示。\n\n```mermaid\ngraph TD\nA[\"取指阶段\"] --> B[\"执行阶段\"]\nB --> C[\"sh1 R2.R1\"]\nB --> D[\"sub R0.R2.(R1)\"]\nC --> E[\"R1out=1, Tin=1, ALUop=③SRop=④SRout=1, R2in=1\"]\nD --> F[\"R1out=1, MARin=1, MEMop=⑤R2out=1, Tin=1MDRout=1, MUXop=1, ALUop=⑥, SRop=⑦⑧=1, R0in=1\"]\nE --> G[\"注：值为0的寄存器输入/输出控制信号以及值为任意的其他控制信号均未在图中标出。\"]\nF --> G\n```\n\n该机指令格式如下图所示，支持寄存器直接和寄存器间接两种寻址方式，寻址方式位分别为0和1，通用寄存器R0\\~R3的编号分别为0,1,2和3。\n<table><tr><td colspan=\"7\">指令操作码 目的操作数 源操作数1 源操作数2</td></tr><tr><td>OP</td><td>Md</td><td>Rd</td><td>Ms1</td><td>Rs1</td><td>Ms2</td><td>Rs2</td></tr><tr><td colspan=\"7\">其中:Md、Ms1、Ms2为寻址方式位,Rd、Rs1、Rs2为寄存器编号。三地址指令:源操作数1 OP源操作数2→目的操作数地址二地址指令(末3位均为0): OP源操作数1→目的操作数地址单地址指令(末6位均为0): OP目的操作数→目的操作数地址</td></tr></table>\n回答下列问题:\n1）该机的指令系统最多可定义多少条指令？\n2）假定 inc、shl 和 sub 指令的操作码分别为 01H、02H 和 03H，则以下指令对应的机器代码各是什么？\n① inc R1 ; (R1) + 1 → R1\n② shl R2, R1 ; (R1) << 1 → R2\n③ sub R3, (R1), R2 ; ((R1)) - (R2) → R3\n3）假设寄存器 X 的输入和输出控制信号分别为 Xin 和 Xout，其值为 1 表示有效，为 0 表示无效（如 PCout = 1 表示 PC 内容送总线）；存储器控制信号为 MEMop，用于控制存储器的读（read）和写（write）操作。写出本题第一幅图中标号①～⑧处的控制信号或控制信号的取值。\n4) 指令 “sub R1, R3, (R2)” 和 “inc R1” 的执行阶段至少各需要多少个时钟周期?\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/85b4e88517cd0bd696ab9e891cf3a5d0b17577d7a6938d77f0d8d6eadaa4d4e3.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
+    "question": "【2015 统考真题】上题中描述的计算机，某部分指令执行过程的控制信号如下所示。\n\n该机指令格式如下图所示，支持寄存器直接和寄存器间接两种寻址方式，寻址方式位分别为0和1，通用寄存器R0\\~R3的编号分别为0,1,2和3。\n<table><tr><td colspan=\"7\">指令操作码 目的操作数 源操作数1 源操作数2</td></tr><tr><td>OP</td><td>Md</td><td>Rd</td><td>Ms1</td><td>Rs1</td><td>Ms2</td><td>Rs2</td></tr><tr><td colspan=\"7\">其中:Md、Ms1、Ms2为寻址方式位,Rd、Rs1、Rs2为寄存器编号。三地址指令:源操作数1 OP源操作数2→目的操作数地址二地址指令(末3位均为0): OP源操作数1→目的操作数地址单地址指令(末6位均为0): OP目的操作数→目的操作数地址</td></tr></table>\n回答下列问题:\n1）该机的指令系统最多可定义多少条指令？\n2）假定 inc、shl 和 sub 指令的操作码分别为 01H、02H 和 03H，则以下指令对应的机器代码各是什么？\n① inc R1 ; (R1) + 1 → R1\n② shl R2, R1 ; (R1) << 1 → R2\n③ sub R3, (R1), R2 ; ((R1)) - (R2) → R3\n3）假设寄存器 X 的输入和输出控制信号分别为 Xin 和 Xout，其值为 1 表示有效，为 0 表示无效（如 PCout = 1 表示 PC 内容送总线）；存储器控制信号为 MEMop，用于控制存储器的读（read）和写（write）操作。写出本题第一幅图中标号①～⑧处的控制信号或控制信号的取值。\n4) 指令 “sub R1, R3, (R2)” 和 “inc R1” 的执行阶段至少各需要多少个时钟周期?\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/85b4e88517cd0bd696ab9e891cf3a5d0b17577d7a6938d77f0d8d6eadaa4d4e3.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
     "options": [],
     "answer": "",
     "explanation": "1）指令操作码有7位，因此最多可定义 $2^{7}=128$ 条指令。\n2）各条指令的机器代码如下：\n① “inc R1” 的机器码为 0000001 0 01 0 00 0 00，即 0240H。\n② “shl R2, R1” 的机器码为 0000010 0 10 0 01 0 00，即 0488H。\n③ “sub R3, (R1), R2” 的机器码为 0000011 0 11 1 01 0 10，即 06EAH。\n3）各标号处的控制信号或控制信号取值如下：\n①0; ②mov; ③mova; ④left; ⑤read; ⑥sub; ⑦mov; ⑧SRout。\n4）指令 “sub R1, R3, (R2)” 的执行阶段至少包含 4 个时钟周期；指令 “inc R1” 的执行阶段至少包含 2 个时钟周期。",
@@ -8860,7 +8869,7 @@
   {
     "id": "textbook-co-499",
     "type": "short-answer",
-    "question": "【2022统考真题】某CPU中部分数据通路如下图所示，其中，GPRs为通用寄存器组；FR为标志寄存器，用于存放ALU产生的标志信息；带箭头虚线表示控制信号，如控制信号Read、Write分别表示主存读、主存写，MDRin表示内部总线上的数据写入MDR，MDRout表示MDR的内容送给内部总线。\n\n```mermaid\ngraph TD\nA[\"主存\"] --> B[\"系统总线\"]\nB --> C[\"MAR\"]\nB --> D[\"MDR\"]\nB --> E[\"PC\"]\nB --> F[\"IR\"]\nC --> G[\"Y\"]\nD --> H[\"A\"]\nE --> I[\"B\"]\nF --> J[\"GPRs\"]\nG --> K[\"FR SFiOF…\"]\nH --> L[\"ALU\"]\nI --> M[\"ALUop\"]\nJ --> N[\"Zout\"]\nK --> O[\"SFiOF…\"]\nL --> P[\"F\"]\nM --> Q[\"Zout\"]\nN --> R[\"GPRin\"]\nO --> S[\"GRRout\"]\nP --> T[\"rd 4\"]\nQ --> U[\"rs 4\"]\nR --> V[\"Read Write\"]\nS --> W[\"Write\"]\nT --> X[\"内部总线\"]\nU --> Y[\"内部总线\"]\nV --> Z[\"内部总线\"]\nW --> AA[\"内部总线\"]\nX --> AB[\"内部总线\"]\nY --> AC[\"内部总线\"]\nZ --> AD[\"内部总线\"]\nAA --> AE[\"内部总线\"]\nAB --> AF[\"内部总线\"]\nAC --> AG[\"内部总线\"]\nAD --> AH[\"内部总线\"]\nAE --> AI[\"内部总线\"]\nAF --> AJ[\"内部总线\"]\nAG --> AK[\"内部总线\"]\nAH --> AL[\"内部总线\"]\nAI --> AM[\"内部总线\"]\nAJ --> AN[\"内部总线\"]\nAK --> AO[\"内部总线\"]\nAL --> AP[\"内部总线\"]\nAM --> AQ[\"内部总线\"]\nAN --> AR[\"内部总线\"]\nAO --> AS[\"内部总线\"]\nAP --> AT[\"内部总线\"]\nAQ --> AU[\"内部总线\"]\nAR --> AV[\"内部总线\"]\nAS --> AW[\"内部总线\"]\nAT --> AX[\"内部总线\"]\nAU --> AY[\"内部总线\"]\nAV --> AZ[\"内部总线\"]\nAW --> BA[\"内部总线\"]\nAX --> BB[\"内部总线\"]\nAY --> BC[\"外部存储\"]\nAZ --> BD[\"外部存储\"]\n```\n\n请回答下列问题。\n1）设 ALU 的输入端 A、B 及输出端 F 的最高位分别为 $A_{15}$ 、 $B_{15}$ 及 $F_{15}$ ，FR 中的符号标志和溢出标志分别为 SF 和 OF，则 SF 的逻辑表达式是什么？A 加 B、A 减 B 时 OF 的逻辑表达式分别是什么？要求逻辑表达式的输入变量为 $A_{15}$ 、 $B_{15}$ 及 $F_{15}$ 。\n2）为什么要设置暂存器Y和Z?\n3) 若 GPRs 的输入端 rs、rd 分别为所读、写的通用寄存器的编号，则 GPRs 中最多有多少个\n通用寄存器？rs 和 rd 来自图中的哪个寄存器？已知 GPRs 内部有一个地址译码器和一个多路选择器，rd 应连接地址译码器还是多路选择器？\n4）取指令阶段（不考虑PC增量操作）的控制信号序列是什么？若从发出主存读指令到主存读出数据并传送到MDR共需5个时钟周期，则取指令阶段至少需要几个时钟周期？\n5）图中控制信号由什么部件产生？图中哪些寄存器的输出信号会连到该部件的输入端？\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/77c71879adc0acba5a8eeb1f6adda761cc9cb1f6300547f9dc4ff6972caa81d6.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
+    "question": "【2022统考真题】某CPU中部分数据通路如下图所示，其中，GPRs为通用寄存器组；FR为标志寄存器，用于存放ALU产生的标志信息；带箭头虚线表示控制信号，如控制信号Read、Write分别表示主存读、主存写，MDRin表示内部总线上的数据写入MDR，MDRout表示MDR的内容送给内部总线。\n\n请回答下列问题。\n1）设 ALU 的输入端 A、B 及输出端 F 的最高位分别为 $A_{15}$ 、 $B_{15}$ 及 $F_{15}$ ，FR 中的符号标志和溢出标志分别为 SF 和 OF，则 SF 的逻辑表达式是什么？A 加 B、A 减 B 时 OF 的逻辑表达式分别是什么？要求逻辑表达式的输入变量为 $A_{15}$ 、 $B_{15}$ 及 $F_{15}$ 。\n2）为什么要设置暂存器Y和Z?\n3) 若 GPRs 的输入端 rs、rd 分别为所读、写的通用寄存器的编号，则 GPRs 中最多有多少个\n通用寄存器？rs 和 rd 来自图中的哪个寄存器？已知 GPRs 内部有一个地址译码器和一个多路选择器，rd 应连接地址译码器还是多路选择器？\n4）取指令阶段（不考虑PC增量操作）的控制信号序列是什么？若从发出主存读指令到主存读出数据并传送到MDR共需5个时钟周期，则取指令阶段至少需要几个时钟周期？\n5）图中控制信号由什么部件产生？图中哪些寄存器的输出信号会连到该部件的输入端？\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/77c71879adc0acba5a8eeb1f6adda761cc9cb1f6300547f9dc4ff6972caa81d6.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
     "options": [],
     "answer": "",
     "explanation": "【解析】\n1）符号标志 SF 表示运算结果的正负性，因此 $SF = F_{15}$ 。\n对于加法运算 $\\mathrm{A} + \\mathrm{B}\\rightarrow \\mathrm{F}$ ，若A、B为负，且F为正，则说明发生溢出；或者，若A、B为正，且F为负，也说明发生溢出。因此，加运算时，溢出标志 $\\mathrm{OF} = \\overline{\\mathrm{A}_{15}}\\cdot \\overline{\\mathrm{B}_{15}}\\cdot \\mathrm{F}_{15} + \\mathrm{A}_{15}\\cdot \\mathrm{B}_{15}\\cdot \\overline{\\mathrm{F}_{15}}$ 。\n对于减法运算 A-B→F，若 A 为负、B 为正，且 F 为正，则说明发生溢出；或者，若 A 为正、B 为负，且 F 为负，也说明发生溢出。因此，减运算时，溢出标志 OF= $\\overline{A_{15}}\\cdot B_{15}\\cdot F_{15}+$\n$A_{15}\\cdot\\overline{B_{15}}\\cdot\\overline{F_{15}}$ 。\n2）因为在单总线结构中，每一时刻总线上只有一个数据有效，而 ALU 有两个输入端和一个输出端。因此，当 ALU 运算时，需要先用暂存器 Y 缓存其中一个输入端的数据，再通过总线传送另一个输入端的数据。与此同时，ALU 的输出端产生运算结果，但总线正被占用，因此需要暂存器 Z，以缓存 ALU 的输出端数据。\n3）由图可知，rs 和 rd 都是 4bit，因此 GPRs 中最多有 $2^{4} = 16$ 个通用寄存器；rs 和 rd 来自指令寄存器 IR；rd 表示寄存器编号，应连接地址译码器。\n4）取指阶段需要根据程序计数器 PC 取出主存中的指令，并将指令写入指令寄存器 IR 中。控制信号序列如下：\n```txt\n①PCout, MARin //将指令的地址写入MAR\n②Read //读主存，并将读出的数据写入MDR\n③MDRout, IRin //将MDR的内容写入指令寄存器IR\n```\n步骤①需要 1 个时钟周期，步骤②需要 5 个时钟周期，步骤③需要 1 个时钟周期，因此取指令阶段至少需要 7 个时钟周期。\n5）图中控制信号由控制部件（CU）产生。指令寄存器 IR 和标志寄存器 FR 的输出信号会连到控制部件的输入端。",
@@ -9218,7 +9227,7 @@
   {
     "id": "textbook-co-519",
     "type": "choice",
-    "question": "下图是某微程序控制器的基本结构，μPC 是一个 8 位寄存器，μIR 是一个 32 位寄存器，一条机器指令平均由 4 条不同的微指令组成（不含取指部分），则下列描述中错误的是（）。\n\n```mermaid\ngraph TD\nA[\"微命令\"] --> B[\"译码\"]\nB --> C[\"μIR\"]\nC --> D[\"...\"]\nD --> E[\"转移控制\"]\nE --> F[\"控制存储器 CS\"]\nF --> G[\"μPC\"]\nG --> H[\"CLK\"]\nH --> I[\"+1&quot;\"]\nI --> G\nJ[\"来自主存\"] --> K[\"IR\"]\nK --> L[\"起始和转移地址发生器\"]\nL --> M[\"条件码\"]\nM --> G\nN[\"+1&quot;\"] --> G\n```\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/86848777cd0ec8b5baa90a097e936d27280f50f1e9f8e028e40b3dd71970f271.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
+    "question": "下图是某微程序控制器的基本结构，μPC 是一个 8 位寄存器，μIR 是一个 32 位寄存器，一条机器指令平均由 4 条不同的微指令组成（不含取指部分），则下列描述中错误的是（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/86848777cd0ec8b5baa90a097e936d27280f50f1e9f8e028e40b3dd71970f271.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
     "options": [
       "A.微指令的地址形成方式是增量法",
       "B.条件码来自标志寄存器",
@@ -9435,7 +9444,7 @@
   {
     "id": "textbook-co-532",
     "type": "short-answer",
-    "question": "设 CPU 中各部件及其相互连接关系如下图所示，其中 W 是写控制标志；R 是读控制标志；R1、R2 是暂存器。\n\n```mermaid\ngraph TD\nsubgraph sg[\"存储器\"]\nW --> MDR\nR --> MDR\nMAR --> MDR\nMDR --> ACC\nACC --> R1\nR1 --> ALU\nALU --> R2\nend\nsubgraph sg_2[\"微操作命令形成部件\"]\nIR --> PC\nPC --> ALU\nend\nCPU[\"CPU\"] --> MDR\nCPU --> ACC\nCPU --> R1\nCPU --> R2\nCPU --> ALU\nMDR --> MDR\nMDR --> ACC\nMDR --> R1\nMDR --> R2\nIR --> PC\nPC --> ALU\n```\n\n1）写出指令 ADD#a（#为立即寻址特征，隐含的操作数在 ACC 寄存器中）在执行阶段所完成的微操作命令及节拍安排。\n2) 假设要求在取指周期实现 $(\\mathrm{PC}) + 1 \\rightarrow \\mathrm{PC}$ , 且由 ALU 完成此操作 (ALU 能对它的一个源操作数完成加 1 运算)。以最少的节拍写出取指周期全部微操作命令及节拍安排。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/ba89d34f6d0797513cb01575ba204a66bcf6f7c987ec7ac6047eebb4568e8387.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
+    "question": "设 CPU 中各部件及其相互连接关系如下图所示，其中 W 是写控制标志；R 是读控制标志；R1、R2 是暂存器。\n\n1）写出指令 ADD#a（#为立即寻址特征，隐含的操作数在 ACC 寄存器中）在执行阶段所完成的微操作命令及节拍安排。\n2) 假设要求在取指周期实现 $(\\mathrm{PC}) + 1 \\rightarrow \\mathrm{PC}$ , 且由 ALU 完成此操作 (ALU 能对它的一个源操作数完成加 1 运算)。以最少的节拍写出取指周期全部微操作命令及节拍安排。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/ba89d34f6d0797513cb01575ba204a66bcf6f7c987ec7ac6047eebb4568e8387.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
     "options": [],
     "answer": "",
     "explanation": "1）含有 ACC 的立即寻址，一个操作数隐藏在 ACC 中，立即寻址的加法指令执行周期的微操作命令及节拍安排如下：\n<table><tr><td> $T_0$ </td><td>Ad (IR)→R1</td><td>立即数→R1</td></tr><tr><td> $T_1$ </td><td>(R1) + (ACC)→R2</td><td>ACC 通过总线送 ALU</td></tr><tr><td> $T_2$ </td><td>(R2)→ACC</td><td>结果→ACC</td></tr></table>\n2）因为 $(\\mathrm{PC})+1\\rightarrow\\mathrm{PC}$ 需要由ALU完成，所以PC的值可作为ALU的一个源操作数，在ALU做加1运算得到 $(\\mathrm{PC})+1$ 后，结果送至与ALU输出端相连的R2，然后送至PC。\n此题的关键是要考虑总线冲突的问题，因此，取指周期的微操作命令及节拍安排如下：\n<table><tr><td> ${T}_{0}$ </td><td>(PC)→MAR,1→R</td><td>PC通过总线送MAR</td></tr><tr><td> ${T}_{1}$ </td><td>M(MAR)→MDR,(PC)+1→R2</td><td>PC通过总线送ALU完成加1</td></tr><tr><td> ${T}_{2}$ </td><td>(MDR)→IR,OP(IR)→微操作命令形成部件</td><td>MDR通过总线送IR</td></tr><tr><td> ${T}_{3}$ </td><td>(R2)→PC</td><td>R2通过总线送PC</td></tr></table>",
@@ -11916,7 +11925,8 @@
     "type": "short-answer",
     "question": "当有中断源发出请求时，CPU 可执行相应的中断服务程序，可以提出中断（包括内中断和外中断）的有（）。\nI. 外部事件 II. Cache 缺失 III. 虚拟存储器失效\nIV. 浮点数运算下溢 V. 浮点数运算上溢",
     "options": [
-      "A.I、III 和 IV B. I 和 V C. I、II 和 V D. I、III 和 V"
+      "A.I、III 和 IV",
+      "B. I 和 V C. I、II 和 V D. I、III 和 V"
     ],
     "answer": "D",
     "explanation": "外部事件如按 Esc 键以退出运行的程序等，属于外中断，选项 I 正确。Cache 完全是由硬件实现的，不会涉及中断层面，选项 II 错误。虚拟存储器失效如缺页等，会发出缺页中断，属于内中断，选项 III 正确。浮点数运算下溢，直接当作机器零处理，而不会引发中断，选项 IV 错误。浮点数上溢，表示超过了浮点数的表示范围，属于内中断，选项 V 正确。",
@@ -13049,7 +13059,7 @@
   {
     "id": "textbook-co-733",
     "type": "short-answer",
-    "question": "【2016 统考真题】假定 CPU 主频为 50MHz，CPI 为 4。设备 D 采用异步串行通信方式向主机传送 7 位 ASCII 码字符，通信规程中有 1 位奇校验位和 1 位停止位，从 D 接收启动命令到字符送入 I/O 端口需要 0.5ms。回答下列问题，要求说明理由。\n1）每传送一个字符，在异步串行通信线上共需传输多少位？在设备D持续工作过程中，每秒最多可向I/O端口送入多少个字符？\n2) 设备 D 采用中断方式进行输入/输出，示意图如下所示:\n\n```mermaid\ngraph LR\nA[\"外设D\"] --> B[\"启动\"]\nB --> C[\"请求\"]\nC --> D[\"响应\"]\nD --> E[\"启动\"]\nE --> F[\"返回\"]\nF --> G[\"请求\"]\nG --> H[\"响应\"]\nH --> I[\"启动\"]\nI --> J[\"返回\"]\nJ --> K[\"请求\"]\nK --> L[\"响应\"]\nL --> M[\"完成\"]\nM --> N[\"工作\"]\nN --> O[\"完成\"]\nO --> P[\"工作\"]\nP --> Q[\"完成\"]\nQ --> R[\"工作\"]\nR --> S[\"完成\"]\nS --> T[\"完成\"]\n```\n\nI/O 端口每收到一个字符申请一次中断，中断响应需 10 个时钟周期，中断服务程序共有 20 条指令，其中第 15 条指令启动 D 工作。若 CPU 需从 D 读取 1000 个字符，则完成这一任务所需时间大约是多少个时钟周期？CPU 用于完成这一任务的时间大约是多少个时钟周期？在中断响应阶段 CPU 进行了哪些操作？\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/9574602397ef771652d4bd2ad63c773e80ade29771bac85b55de72b5e561a49f.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
+    "question": "【2016 统考真题】假定 CPU 主频为 50MHz，CPI 为 4。设备 D 采用异步串行通信方式向主机传送 7 位 ASCII 码字符，通信规程中有 1 位奇校验位和 1 位停止位，从 D 接收启动命令到字符送入 I/O 端口需要 0.5ms。回答下列问题，要求说明理由。\n1）每传送一个字符，在异步串行通信线上共需传输多少位？在设备D持续工作过程中，每秒最多可向I/O端口送入多少个字符？\n2) 设备 D 采用中断方式进行输入/输出，示意图如下所示:\n\nI/O 端口每收到一个字符申请一次中断，中断响应需 10 个时钟周期，中断服务程序共有 20 条指令，其中第 15 条指令启动 D 工作。若 CPU 需从 D 读取 1000 个字符，则完成这一任务所需时间大约是多少个时钟周期？CPU 用于完成这一任务的时间大约是多少个时钟周期？在中断响应阶段 CPU 进行了哪些操作？\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/9574602397ef771652d4bd2ad63c773e80ade29771bac85b55de72b5e561a49f.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
     "options": [],
     "answer": "",
     "explanation": "1）每传送一个 ASCII 码字符，需要传输的位数有 1 位起始位、7 位数据位（ASCII 码字符占 7 位）、1 位奇校验位和 1 位停止位，因此总位数为 $1 + 7 + 1 + 1 = 10$ 。\nI/O 端口每秒最多可接收 1000/0.5 = 2000 个字符。\n2）一个字符传送时间包括：设备 D 将字符送 I/O 端口的时间、中断响应时间和中断服务程序前 15 条指令的执行时间。时钟周期为 $1 \\div 50 MHz = 20 ns$ ，设备 D 将字符送 I/O 端口的时间为 $0.5 ms / 20 ns = 2.5 \\times 10^{4}$ 个时钟周期。一个字符的传送时间约为 $2.5 \\times 10^{4} + 10 + 15 \\times 4 = 25070$ 个时钟周期。完成 1000 个字符传送所需的时间约为 $1000 \\times 25070 = 25070000$ 个时钟周期。CPU 用于该任务的时间约为 $1000 \\times (10 + 20 \\times 4) = 9 \\times 10^{4}$ 个时钟周期。\n在中断响应阶段，CPU 主要进行以下操作：关中断、保护断点和程序状态、识别中断源。",
