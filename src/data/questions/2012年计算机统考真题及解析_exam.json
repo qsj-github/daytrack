@@ -130,7 +130,7 @@
     "answer": "C",
     "explanation": "从 a 到各顶点的最短路径的求解过程:\n后续目标顶点依次为 f, d, e。\n【排除法】对于 A，若下一个顶点为 d，路径 a, b, d 的长度 5，而 a, b, c, f 的长度仅为 4，显然错误。同理可以排除 B。将 f 加入集合 S 后，采用上述的方法也可以排除 D。",
     "relatedImages": [
-      "/data/exams/exam-408-2012/imgs/img_q40_1.jpg"
+      "/data/exams/exam-408-2012/imgs/img_q7_1.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2012年真题",
@@ -169,7 +169,7 @@
     "answer": "D",
     "explanation": "对于上图所示的3阶B-树，被删关键字78所在结点在删除前的关键字个数$= 1 = \\lceil 3 / 2\\rceil -1$且其左兄弟结点的关键字个数$= 2 \\geqslant \\lceil 3 / 2 \\rceil$，属于“兄弟够借”的情况，则需把该结点的左兄弟结点中最大的关键字上移到双亲结点中，同时把双亲结点中大于上移关键字的关键字下移到要删除关键字的结点中，这样就达到了新的平衡，如下图所示。",
     "relatedImages": [
-      "/data/exams/exam-408-2012/imgs/img_q42_1.jpg"
+      "/data/exams/exam-408-2012/imgs/img_q9_1.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2012年真题",
@@ -729,7 +729,7 @@
     "answer": "D",
     "explanation": "SMTP 采用 “推” 的通信方式，在用户代理向邮件服务器及邮件服务器之间发送邮件时，SMTP 客户主动将邮件 “推” 送到 SMTP 服务器。而 POP3 采用 “拉” 的通信方式，当用户读取邮件时，用户代理向邮件服务器发出请求，“拉” 取用户邮箱中的邮件。",
     "relatedImages": [
-      "/data/exams/exam-408-2012/imgs/img_q7_1.jpg"
+      "/data/exams/exam-408-2012/imgs/img_q40_1.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2012年真题",
@@ -758,7 +758,7 @@
     "answer": "顺序遍历两个链表到尾结点时，并不能保证两个链表同时到达尾结点。这是因为两个链表的长度不同。假设一个链表比另一个链表长 k 个结点，我们先在长链表上遍历 k 个结点，之后同步遍历两个链表，这样就能够保证它们同时到达最后一个结点。由于两个链表从第一个公共结点到链表的尾结点都是重合的，所以它们肯定同时到达第一个公共结点。 \n\n![](images/1c4cc850403222b72146d1b81869f0533cb74e3418efe440e7d62257b7bb7be6.jpg)\n\n算法的基本设计思想： \n\n① 分别求出 str1 和 str2 所指的两个链表的长度 m 和 n。\n② 将两个链表以表尾对齐：令指针 p、q 分别指向 str1 和 str2 的头结点，若 $m \\geqslant n$ ，则使 p 指向链表中的第 $m - n + 1$ 个结点；若 m < n，则使 q 指向链表中的第 $n - m + 1$ 个结点，即使指针 p 和 q 所指的结点到表尾的长度相等。 \n\n③ 反复将指针 p 和 q 同步向后移动，并判断它们是否指向同一结点。若 p 和 q 指向同一结点，则该点即为所求的共同后缀的起始位置。 \n\n2）算法的 C 语言代码描述： \n\n```c\nLinkNode *Find_1st_Common(LinkList str1, LinkList str2) {\n    int len1 = Length(str1), len2 = Length(str2);\n    LinkNode *p, *q;\n    for (p = str1; len1 > len2; len1--) // 使 p 指向的链表与 q 指向的链表等长\n    p = p->next;\n    for (q = str2; len1 < len2; len2--) // 使 q 指向的链表与 p 指向的链表等长\n    q = q->next;\n    while (p->next != NULL && p->next != q->next) { // 查找共同后缀起始点\n    p = p->next; // 两个指针同步向后移动\n    q = q->next;\n    }\n    return p->next; // 返回共同后缀的起始点\n} \n```\n\n【1）、2）的评分说明】①若考生所给算法实现正确，且时间复杂度为 $O(m+n)$ ，可给12分；若算法正确，但时间复杂度超过 $O(m+n)$ ，则最高可给9分。 \n\n② 若在算法的基本设计思想描述中因文字表达没有非常清晰反映出算法思路，但在算法 \n\n实现中能够清晰看出算法思想且正确的，可参照①的标准给分。 \n\n③ 若算法的基本设计思想描述或算法实现中部分正确，可参照①中各种情况的相应给分标准酌情给分。 \n\n3）时间复杂度为 $O(\\mathrm{len1}+\\mathrm{len2})$ 或 $O(\\mathrm{max}(\\mathrm{len1},\\mathrm{len2}))$ ，其中 len1、len2 分别为两个链表的长度。 \n\n【3）的评分说明】 若考生所估计的时间复杂度与考生所实现的算法一致，可给1分。",
     "explanation": null,
     "relatedImages": [
-      "/data/exams/exam-408-2012/imgs/img_q9_1.jpg"
+      "/data/exams/exam-408-2012/imgs/img_q42_1.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2012年真题",
