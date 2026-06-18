@@ -369,6 +369,31 @@ const optionPattern = /\[([A-D])\]\s*([^[]+?)(?=\s*\[[A-D]\]|$)/g;
 **原因**: OCR使用了私有编码映射数学符号或箭头，显示为方框□
 **案例**: 特殊符号如→、←、≥、≤等被映射到PUA区域
 
+### P51-LATEX-FLOOR-CEILING: LaTeX floor/ceiling函数未转换
+
+**检测条件**: 文本包含`\left\lfloor`或`\right\rfloor`或`\left\lceil`或`\right\rceil`
+**严重度**: warning
+**修复策略**: auto — 转换为⌊...⌋或⌈...⌉符号
+**原因**: LaTeX的floor/ceiling函数命令未被转换为Unicode符号
+**案例**: 2019年Q47、2015年Q46、2010年Q14中的取整公式
+
+### P52-LATEX-TEXT-COMMAND: LaTeX text命令未转换
+
+**检测条件**: 文本包含`\text{...}`命令
+**严重度**: warning
+**修复策略**: auto — 转换为`\mathrm{...}`
+**原因**: `\text{...}`在某些渲染器中不支持，需转换为`\mathrm{...}`
+**案例**: 公式中的中文文本标注
+
+### P53-QUESTION-CONTAMINATION: question字段混入答案表格/解析
+
+**检测条件**: question字段包含答案表格（`<tr><td>N.</td><td>X</td>`）、解析标题（`## N. 解析:`）、年份标记（`# 20XX年`）等非题目内容
+**严重度**: error
+**修复策略**: auto — 截断到答案表格/解析标题之前
+**原因**: OCR解析时文本截断，将后续内容（答案表格、解析）错误拼接到题目中
+**案例**: 2009-2019年所有Q47的question字段都混入了选择题答案表格和解析内容
+**影响范围**: 2009-2020年共11年，每份试卷最后一题（Q47）均受影响，共修复266道题目
+
 ## 截断检测机制
 
 ### 字段级截断 (Field Truncation)

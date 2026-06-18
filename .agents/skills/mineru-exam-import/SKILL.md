@@ -39,7 +39,7 @@ subjectsConfig.ts 注册 → index.ts 懒加载 → PracticePage 使用
 
 ## 异常模式库 (Pattern Library)
 
-共 50 个检测模式，详见 `references/pattern-library.md`。
+共 53 个检测模式（P01-P53 + D01 + R01），详见 `references/pattern-library.md`。
 
 核心模式：
 | ID | 名称 | 严重度 | 策略 |
