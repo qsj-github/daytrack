@@ -181,7 +181,14 @@ function main() {
     if (!ans) { console.log(`[WARN] 习题区块 ${ex.prefix} 无对应答案区块`); continue; }
     const exText = lines.slice(ex.lineNum + 1, ans.lineNum).join('\n');
     const nextAfter = sectionMarkers.find(s => s.lineNum > ans.lineNum);
-    const ansEnd = nextAfter ? nextAfter.lineNum : lines.length;
+    let ansEnd = nextAfter ? nextAfter.lineNum : lines.length;
+    for (let j = ans.lineNum + 1; j < ansEnd; j++) {
+      const l = lines[j].trim();
+      if (/^#\s+[^#]/.test(l) || /^##\s+\d+\.\d+\s+/.test(l)) {
+        ansEnd = j;
+        break;
+      }
+    }
     const ansText = lines.slice(ans.lineNum + 1, ansEnd).join('\n');
     pairs.push({ prefix: ex.prefix, chapter: getChapterFromPrefix(ex.prefix), sectionName: SECTION_NAMES[ex.prefix] || ex.prefix, exerciseText: exText, answerText: ansText });
   }

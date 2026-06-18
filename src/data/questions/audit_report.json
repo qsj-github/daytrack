@@ -1,0 +1,5394 @@
+{
+  "summary": {
+    "totalQuestions": 3635,
+    "errors": 563,
+    "warnings": 106
+  },
+  "bySource": {
+    "2022年计算机统考真题及解析_exam.json": {
+      "E": 0,
+      "W": 40
+    },
+    "2026王道操作系统_exam.json": {
+      "E": 157,
+      "W": 1
+    },
+    "2026王道数据结构_exam.json": {
+      "E": 199,
+      "W": 3
+    },
+    "2026王道计算机组成原理_exam.json": {
+      "E": 93,
+      "W": 17
+    },
+    "2026王道计算机网络_exam.json": {
+      "E": 114,
+      "W": 45
+    }
+  },
+  "byType": {
+    "no-explanation": 43,
+    "empty-answer": 513,
+    "merged-options": 14,
+    "missing-option": 28,
+    "answer-not-in-opts": 8,
+    "short-question": 6,
+    "mermaid-in-question": 57
+  },
+  "errorDetails": [
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-015",
+      "chapter": "1.1 操作系统的基本概念"
+    },
+    {
+      "type": "merged-options",
+      "severity": "E",
+      "msg": "选项3疑似合并: \"C.优先级 + 非抢占式调度算法 D. 代码可重入\"",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-024",
+      "chapter": "1.2 操作系统发展历程"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项D: 当前选项A,B,C",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-024",
+      "chapter": "1.2 操作系统发展历程"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-028",
+      "chapter": "1.2 操作系统发展历程"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-036",
+      "chapter": "1.2 操作系统发展历程"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-037",
+      "chapter": "1.2 操作系统发展历程"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-114",
+      "chapter": "2.1 进程与线程"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-168",
+      "chapter": "2.1 进程与线程"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-169",
+      "chapter": "2.1 进程与线程"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-170",
+      "chapter": "2.1 进程与线程"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-171",
+      "chapter": "2.1 进程与线程"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-187",
+      "chapter": "2.2 CPU调度"
+    },
+    {
+      "type": "merged-options",
+      "severity": "E",
+      "msg": "选项3疑似合并: \"C.先来先服务调度算法 D. 高响应比优先调度算法\"",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-208",
+      "chapter": "2.2 CPU调度"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项D: 当前选项A,B,C",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-208",
+      "chapter": "2.2 CPU调度"
+    },
+    {
+      "type": "answer-not-in-opts",
+      "severity": "E",
+      "msg": "答案\"D\"不在选项ABC中",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-208",
+      "chapter": "2.2 CPU调度"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-227",
+      "chapter": "2.2 CPU调度"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-228",
+      "chapter": "2.2 CPU调度"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-229",
+      "chapter": "2.2 CPU调度"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-230",
+      "chapter": "2.2 CPU调度"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-231",
+      "chapter": "2.2 CPU调度"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-232",
+      "chapter": "2.2 CPU调度"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-233",
+      "chapter": "2.2 CPU调度"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-234",
+      "chapter": "2.2 CPU调度"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-235",
+      "chapter": "2.2 CPU调度"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-236",
+      "chapter": "2.2 CPU调度"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-237",
+      "chapter": "2.2 CPU调度"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-268",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项A: 当前选项B,C,D",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-268",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-297",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-298",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-299",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-300",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-301",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-302",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-303",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-304",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-305",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-306",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-307",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-308",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-309",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-310",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-311",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-312",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-313",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-314",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-315",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-316",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-317",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-318",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-319",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-320",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-321",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-322",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-323",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-324",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-325",
+      "chapter": "2.4 死锁"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-326",
+      "chapter": "2.4 死锁"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-327",
+      "chapter": "2.4 死锁"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-328",
+      "chapter": "2.4 死锁"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-329",
+      "chapter": "2.4 死锁"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-330",
+      "chapter": "2.4 死锁"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-331",
+      "chapter": "2.4 死锁"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-332",
+      "chapter": "2.4 死锁"
+    },
+    {
+      "type": "merged-options",
+      "severity": "E",
+      "msg": "选项3疑似合并: \"C.从死锁进程处抢夺资源 D. 从非死锁进程处抢夺资源\"",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-336",
+      "chapter": "2.4 死锁"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项D: 当前选项A,B,C",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-336",
+      "chapter": "2.4 死锁"
+    },
+    {
+      "type": "answer-not-in-opts",
+      "severity": "E",
+      "msg": "答案\"D\"不在选项ABC中",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-336",
+      "chapter": "2.4 死锁"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-369",
+      "chapter": "2.4 死锁"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-370",
+      "chapter": "2.4 死锁"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-371",
+      "chapter": "2.4 死锁"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-372",
+      "chapter": "2.4 死锁"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-373",
+      "chapter": "2.4 死锁"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-374",
+      "chapter": "2.4 死锁"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-375",
+      "chapter": "2.4 死锁"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-376",
+      "chapter": "2.4 死锁"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-411",
+      "chapter": "3.1 内存管理概念"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项A: 当前选项B,C,D",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-411",
+      "chapter": "3.1 内存管理概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-450",
+      "chapter": "3.1 内存管理概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-451",
+      "chapter": "3.1 内存管理概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-452",
+      "chapter": "3.1 内存管理概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-453",
+      "chapter": "3.1 内存管理概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-454",
+      "chapter": "3.1 内存管理概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-455",
+      "chapter": "3.1 内存管理概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-456",
+      "chapter": "3.1 内存管理概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-457",
+      "chapter": "3.1 内存管理概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-458",
+      "chapter": "3.1 内存管理概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-459",
+      "chapter": "3.1 内存管理概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-460",
+      "chapter": "3.1 内存管理概念"
+    },
+    {
+      "type": "merged-options",
+      "severity": "E",
+      "msg": "选项3疑似合并: \"C.增加运行进程数 D. 加内存条来增加物理空间容量\"",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-499",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项D: 当前选项A,B,C",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-499",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "answer-not-in-opts",
+      "severity": "E",
+      "msg": "答案\"D\"不在选项ABC中",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-499",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "merged-options",
+      "severity": "E",
+      "msg": "选项1疑似合并: \"A.虚拟存储只能基于连续分配技术 B. 虚拟存储只能基于非连续分配技术\"",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-504",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "merged-options",
+      "severity": "E",
+      "msg": "选项2疑似合并: \"C.虚拟存储容量只受外存容量的限制 D. 虚拟存储容量只受内存容量的限制\"",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-504",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项B,D: 当前选项A,C",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-504",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "answer-not-in-opts",
+      "severity": "E",
+      "msg": "答案\"B\"不在选项AC中",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-504",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "merged-options",
+      "severity": "E",
+      "msg": "选项1疑似合并: \"A.可变分配，全局置换 B. 可变分配，局部置换\"",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-508",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "merged-options",
+      "severity": "E",
+      "msg": "选项2疑似合并: \"C.固定分配，全局置换 D. 固定分配，局部置换\"",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-508",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项B,D: 当前选项A,C",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-508",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-518",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-519",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-520",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-521",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-522",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-523",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-524",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-525",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-526",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-527",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-528",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-529",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-530",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-531",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-532",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-533",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-534",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-535",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-536",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-537",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-538",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-539",
+      "chapter": "3.2 虚拟内存管理"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项B: 当前选项A,C,D",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-544",
+      "chapter": "4.1 文件系统基础"
+    },
+    {
+      "type": "answer-not-in-opts",
+      "severity": "E",
+      "msg": "答案\"B\"不在选项ACD中",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-544",
+      "chapter": "4.1 文件系统基础"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-596",
+      "chapter": "4.1 文件系统基础"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-597",
+      "chapter": "4.1 文件系统基础"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-598",
+      "chapter": "4.1 文件系统基础"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-599",
+      "chapter": "4.1 文件系统基础"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-600",
+      "chapter": "4.1 文件系统基础"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-601",
+      "chapter": "4.1 文件系统基础"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-602",
+      "chapter": "4.1 文件系统基础"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-603",
+      "chapter": "4.1 文件系统基础"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-604",
+      "chapter": "4.1 文件系统基础"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-605",
+      "chapter": "4.1 文件系统基础"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-606",
+      "chapter": "4.1 文件系统基础"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-624",
+      "chapter": "4.2 目录"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-625",
+      "chapter": "4.2 目录"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-626",
+      "chapter": "4.2 目录"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-627",
+      "chapter": "4.2 目录"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-628",
+      "chapter": "4.2 目录"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-646",
+      "chapter": "4.3 文件系统实现"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-647",
+      "chapter": "4.3 文件系统实现"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-674",
+      "chapter": "5.1 I/O管理概述"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-675",
+      "chapter": "5.1 I/O管理概述"
+    },
+    {
+      "type": "merged-options",
+      "severity": "E",
+      "msg": "选项1疑似合并: \"A.提高 CPU 的利用率 B. 提高 I/O 设备的利用率\"",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-677",
+      "chapter": "5.2 设备管理"
+    },
+    {
+      "type": "merged-options",
+      "severity": "E",
+      "msg": "选项2疑似合并: \"C.改善 CPU 与 I/O 设备速度不匹配的问题 D. 节省内存\"",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-677",
+      "chapter": "5.2 设备管理"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项B,D: 当前选项A,C",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-677",
+      "chapter": "5.2 设备管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-721",
+      "chapter": "5.2 设备管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-722",
+      "chapter": "5.2 设备管理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-723",
+      "chapter": "5.2 设备管理"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项C,D: 当前选项A,B",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-737",
+      "chapter": "5.3 磁盘和固态硬盘"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-758",
+      "chapter": "5.3 磁盘和固态硬盘"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-759",
+      "chapter": "5.3 磁盘和固态硬盘"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-760",
+      "chapter": "5.3 磁盘和固态硬盘"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-761",
+      "chapter": "5.3 磁盘和固态硬盘"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-762",
+      "chapter": "5.3 磁盘和固态硬盘"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-763",
+      "chapter": "5.3 磁盘和固态硬盘"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-764",
+      "chapter": "5.3 磁盘和固态硬盘"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-765",
+      "chapter": "5.3 磁盘和固态硬盘"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-006",
+      "chapter": "1.1 数据结构的基本概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-007",
+      "chapter": "1.1 数据结构的基本概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-025",
+      "chapter": "1.2 算法"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-045",
+      "chapter": "2.2 线性表的实现"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-046",
+      "chapter": "2.2 线性表的实现"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-047",
+      "chapter": "2.2 线性表的实现"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-048",
+      "chapter": "2.2 线性表的实现"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-049",
+      "chapter": "2.2 线性表的实现"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-050",
+      "chapter": "2.2 线性表的实现"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-051",
+      "chapter": "2.2 线性表的实现"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-052",
+      "chapter": "2.2 线性表的实现"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-053",
+      "chapter": "2.2 线性表的实现"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-054",
+      "chapter": "2.2 线性表的实现"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-055",
+      "chapter": "2.2 线性表的实现"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-056",
+      "chapter": "2.2 线性表的实现"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-057",
+      "chapter": "2.2 线性表的实现"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-058",
+      "chapter": "2.2 线性表的实现"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-096",
+      "chapter": "2.3 线性表的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-097",
+      "chapter": "2.3 线性表的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-098",
+      "chapter": "2.3 线性表的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-099",
+      "chapter": "2.3 线性表的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-100",
+      "chapter": "2.3 线性表的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-101",
+      "chapter": "2.3 线性表的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-102",
+      "chapter": "2.3 线性表的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-103",
+      "chapter": "2.3 线性表的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-104",
+      "chapter": "2.3 线性表的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-105",
+      "chapter": "2.3 线性表的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-106",
+      "chapter": "2.3 线性表的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-107",
+      "chapter": "2.3 线性表的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-108",
+      "chapter": "2.3 线性表的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-109",
+      "chapter": "2.3 线性表的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-110",
+      "chapter": "2.3 线性表的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-111",
+      "chapter": "2.3 线性表的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-112",
+      "chapter": "2.3 线性表的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-113",
+      "chapter": "2.3 线性表的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-114",
+      "chapter": "2.3 线性表的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-115",
+      "chapter": "2.3 线性表的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-147",
+      "chapter": "3.1 栈和队列的基本概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-148",
+      "chapter": "3.1 栈和队列的基本概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-149",
+      "chapter": "3.1 栈和队列的基本概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-150",
+      "chapter": "3.1 栈和队列的基本概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-151",
+      "chapter": "3.1 栈和队列的基本概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-176",
+      "chapter": "3.2 栈和队列的顺序存储结构"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-177",
+      "chapter": "3.2 栈和队列的顺序存储结构"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-178",
+      "chapter": "3.2 栈和队列的顺序存储结构"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-179",
+      "chapter": "3.2 栈和队列的顺序存储结构"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-199",
+      "chapter": "3.3 栈和队列的链式存储结构"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-200",
+      "chapter": "3.4 数组和特殊矩阵"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-201",
+      "chapter": "3.4 数组和特殊矩阵"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-202",
+      "chapter": "3.4 数组和特殊矩阵"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-218",
+      "chapter": "4.2 二叉树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-229",
+      "chapter": "4.2 二叉树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-230",
+      "chapter": "4.2 二叉树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-241",
+      "chapter": "5.1 图的基本概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-242",
+      "chapter": "5.1 图的基本概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-243",
+      "chapter": "5.1 图的基本概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-273",
+      "chapter": "5.2 图的存储"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-274",
+      "chapter": "5.2 图的存储"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-275",
+      "chapter": "5.2 图的存储"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-276",
+      "chapter": "5.2 图的存储"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-277",
+      "chapter": "5.2 图的存储"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-278",
+      "chapter": "5.2 图的存储"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-316",
+      "chapter": "5.3 图的遍历"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-324",
+      "chapter": "5.3 图的遍历"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-325",
+      "chapter": "5.3 图的遍历"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-326",
+      "chapter": "5.3 图的遍历"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-327",
+      "chapter": "5.3 图的遍历"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-328",
+      "chapter": "5.3 图的遍历"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-329",
+      "chapter": "5.3 图的遍历"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-330",
+      "chapter": "5.3 图的遍历"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-331",
+      "chapter": "5.3 图的遍历"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-332",
+      "chapter": "5.3 图的遍历"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-333",
+      "chapter": "5.3 图的遍历"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-334",
+      "chapter": "5.3 图的遍历"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-335",
+      "chapter": "5.3 图的遍历"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-336",
+      "chapter": "5.3 图的遍历"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-337",
+      "chapter": "5.3 图的遍历"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-338",
+      "chapter": "5.3 图的遍历"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-339",
+      "chapter": "5.3 图的遍历"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-340",
+      "chapter": "5.3 图的遍历"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-361",
+      "chapter": "5.4 图的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-362",
+      "chapter": "5.4 图的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-363",
+      "chapter": "5.4 图的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-364",
+      "chapter": "5.4 图的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-365",
+      "chapter": "5.4 图的应用"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-388",
+      "chapter": "5.5 图的连通性"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-389",
+      "chapter": "5.5 图的连通性"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-390",
+      "chapter": "5.5 图的连通性"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-410",
+      "chapter": "6.1 查找的基本概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-415",
+      "chapter": "6.2 顺序查找和折半查找"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-416",
+      "chapter": "6.2 顺序查找和折半查找"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项A: 当前选项B,C,D",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-416",
+      "chapter": "6.2 顺序查找和折半查找"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项A: 当前选项B,C,D",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-425",
+      "chapter": "6.2 顺序查找和折半查找"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-430",
+      "chapter": "6.2 顺序查找和折半查找"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-431",
+      "chapter": "6.2 顺序查找和折半查找"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-432",
+      "chapter": "6.2 顺序查找和折半查找"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-433",
+      "chapter": "6.2 顺序查找和折半查找"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-434",
+      "chapter": "6.2 顺序查找和折半查找"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-435",
+      "chapter": "6.2 顺序查找和折半查找"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-436",
+      "chapter": "6.2 顺序查找和折半查找"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-437",
+      "chapter": "6.2 顺序查找和折半查找"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-441",
+      "chapter": "6.3 B树和B+树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-443",
+      "chapter": "6.3 B树和B+树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-447",
+      "chapter": "6.3 B树和B+树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-448",
+      "chapter": "6.3 B树和B+树"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项C,D: 当前选项A,B",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-448",
+      "chapter": "6.3 B树和B+树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-457",
+      "chapter": "6.3 B树和B+树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-458",
+      "chapter": "6.3 B树和B+树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-459",
+      "chapter": "6.3 B树和B+树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-460",
+      "chapter": "6.3 B树和B+树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-461",
+      "chapter": "6.3 B树和B+树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-509",
+      "chapter": "6.4 散列表"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-510",
+      "chapter": "6.4 散列表"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-511",
+      "chapter": "6.4 散列表"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-512",
+      "chapter": "6.4 散列表"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-513",
+      "chapter": "6.4 散列表"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-514",
+      "chapter": "6.4 散列表"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-515",
+      "chapter": "6.4 散列表"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-516",
+      "chapter": "6.4 散列表"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-517",
+      "chapter": "6.4 散列表"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-518",
+      "chapter": "6.4 散列表"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-519",
+      "chapter": "6.4 散列表"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-520",
+      "chapter": "6.4 散列表"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-521",
+      "chapter": "6.4 散列表"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-534",
+      "chapter": "7.2 插入排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-535",
+      "chapter": "7.2 插入排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-547",
+      "chapter": "7.2 插入排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-548",
+      "chapter": "7.2 插入排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-549",
+      "chapter": "7.2 插入排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-550",
+      "chapter": "7.2 插入排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-551",
+      "chapter": "7.2 插入排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-552",
+      "chapter": "7.2 插入排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-553",
+      "chapter": "7.2 插入排序"
+    },
+    {
+      "type": "merged-options",
+      "severity": "E",
+      "msg": "选项3疑似合并: \"C.925, 202, 911, 240, 912, 245, 363 D. 2, 399, 387, 219, 266\"",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-558",
+      "chapter": "7.3 交换排序"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项D: 当前选项A,B,C",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-558",
+      "chapter": "7.3 交换排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-588",
+      "chapter": "7.3 交换排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-589",
+      "chapter": "7.3 交换排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-590",
+      "chapter": "7.3 交换排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-591",
+      "chapter": "7.3 交换排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-592",
+      "chapter": "7.3 交换排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-593",
+      "chapter": "7.3 交换排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-594",
+      "chapter": "7.3 交换排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-595",
+      "chapter": "7.3 交换排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-596",
+      "chapter": "7.3 交换排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-597",
+      "chapter": "7.3 交换排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-603",
+      "chapter": "7.4 选择排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-605",
+      "chapter": "7.4 选择排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-606",
+      "chapter": "7.4 选择排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-622",
+      "chapter": "7.4 选择排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-623",
+      "chapter": "7.4 选择排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-624",
+      "chapter": "7.4 选择排序"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项A: 当前选项B,C,D",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-637",
+      "chapter": "7.5 归并排序和基数排序"
+    },
+    {
+      "type": "answer-not-in-opts",
+      "severity": "E",
+      "msg": "答案\"A\"不在选项BCD中",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-637",
+      "chapter": "7.5 归并排序和基数排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-648",
+      "chapter": "7.5 归并排序和基数排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-649",
+      "chapter": "7.5 归并排序和基数排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-650",
+      "chapter": "7.5 归并排序和基数排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-651",
+      "chapter": "7.5 归并排序和基数排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-652",
+      "chapter": "7.5 归并排序和基数排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-653",
+      "chapter": "7.5 归并排序和基数排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-654",
+      "chapter": "7.5 归并排序和基数排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-661",
+      "chapter": "8.2 外部排序的方法"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-679",
+      "chapter": "8.2 外部排序的方法"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-680",
+      "chapter": "8.2 外部排序的方法"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-690",
+      "chapter": "8.3 多路平衡归并"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-693",
+      "chapter": "8.3 多路平衡归并"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-701",
+      "chapter": "8.3 多路平衡归并"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-702",
+      "chapter": "8.3 多路平衡归并"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-703",
+      "chapter": "8.3 多路平衡归并"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-704",
+      "chapter": "8.3 多路平衡归并"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-709",
+      "chapter": "8.4 置换-选择排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-710",
+      "chapter": "8.4 置换-选择排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-711",
+      "chapter": "8.4 置换-选择排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-726",
+      "chapter": "8.4 置换-选择排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-727",
+      "chapter": "8.4 置换-选择排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-728",
+      "chapter": "8.4 置换-选择排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-729",
+      "chapter": "8.4 置换-选择排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-730",
+      "chapter": "8.4 置换-选择排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-731",
+      "chapter": "8.4 置换-选择排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-732",
+      "chapter": "8.4 置换-选择排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-733",
+      "chapter": "8.4 置换-选择排序"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-736",
+      "chapter": "8.5 最佳归并树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-740",
+      "chapter": "8.5 最佳归并树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-752",
+      "chapter": "8.5 最佳归并树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-754",
+      "chapter": "8.5 最佳归并树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-755",
+      "chapter": "8.5 最佳归并树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-756",
+      "chapter": "8.5 最佳归并树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-758",
+      "chapter": "8.6 败者树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-760",
+      "chapter": "8.6 败者树"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项D: 当前选项A,B,C",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-763",
+      "chapter": "8.6 败者树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-778",
+      "chapter": "8.6 败者树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-779",
+      "chapter": "8.6 败者树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-780",
+      "chapter": "8.6 败者树"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-786",
+      "chapter": "8.7 外部排序总结"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项A: 当前选项B,C,D",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-786",
+      "chapter": "8.7 外部排序总结"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-798",
+      "chapter": "8.7 外部排序总结"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-799",
+      "chapter": "8.7 外部排序总结"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-800",
+      "chapter": "8.7 外部排序总结"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-801",
+      "chapter": "8.7 外部排序总结"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-802",
+      "chapter": "8.7 外部排序总结"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-057",
+      "chapter": "1.3 计算机性能指标"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-058",
+      "chapter": "1.3 计算机性能指标"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-059",
+      "chapter": "1.3 计算机性能指标"
+    },
+    {
+      "type": "merged-options",
+      "severity": "E",
+      "msg": "选项3疑似合并: \"C.$x_{1}$ 为 1, $x_{2}\\cdots x_{6}$ 中至少有一位为 1 D. $x_{1}$ 为 0,\"",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-072",
+      "chapter": "2.1 数制与编码"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项D: 当前选项A,B,C",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-072",
+      "chapter": "2.1 数制与编码"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-129",
+      "chapter": "2.2 运算方法和运算电路"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-130",
+      "chapter": "2.2 运算方法和运算电路"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-131",
+      "chapter": "2.2 运算方法和运算电路"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-132",
+      "chapter": "2.2 运算方法和运算电路"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-133",
+      "chapter": "2.2 运算方法和运算电路"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-185",
+      "chapter": "2.3 整数的表示和运算"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-186",
+      "chapter": "2.3 整数的表示和运算"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-187",
+      "chapter": "2.3 整数的表示和运算"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-188",
+      "chapter": "2.3 整数的表示和运算"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-189",
+      "chapter": "2.3 整数的表示和运算"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-239",
+      "chapter": "3.2 主存储器"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-240",
+      "chapter": "3.2 主存储器"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-241",
+      "chapter": "3.2 主存储器"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-242",
+      "chapter": "3.2 主存储器"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-243",
+      "chapter": "3.2 主存储器"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-261",
+      "chapter": "3.3 高速缓冲存储器"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-262",
+      "chapter": "3.3 高速缓冲存储器"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-263",
+      "chapter": "3.3 高速缓冲存储器"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-276",
+      "chapter": "3.4 虚拟存储器"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-311",
+      "chapter": "3.5 辅助存储器"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-312",
+      "chapter": "3.5 辅助存储器"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-313",
+      "chapter": "3.5 辅助存储器"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-314",
+      "chapter": "3.5 辅助存储器"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-315",
+      "chapter": "3.5 辅助存储器"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-316",
+      "chapter": "3.5 辅助存储器"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-317",
+      "chapter": "3.5 辅助存储器"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-342",
+      "chapter": "3.6 存储系统"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-343",
+      "chapter": "3.6 存储系统"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-344",
+      "chapter": "3.6 存储系统"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-345",
+      "chapter": "3.6 存储系统"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-346",
+      "chapter": "3.6 存储系统"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-347",
+      "chapter": "3.6 存储系统"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-348",
+      "chapter": "3.6 存储系统"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-349",
+      "chapter": "3.6 存储系统"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-367",
+      "chapter": "4.1 指令系统"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-368",
+      "chapter": "4.1 指令系统"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-369",
+      "chapter": "4.1 指令系统"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-390",
+      "chapter": "4.2 指令格式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-405",
+      "chapter": "4.2 指令格式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-406",
+      "chapter": "4.2 指令格式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-407",
+      "chapter": "4.2 指令格式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-408",
+      "chapter": "4.2 指令格式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-409",
+      "chapter": "4.2 指令格式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-410",
+      "chapter": "4.2 指令格式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-411",
+      "chapter": "4.2 指令格式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-412",
+      "chapter": "4.2 指令格式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-425",
+      "chapter": "4.3 寻址方式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-426",
+      "chapter": "4.3 寻址方式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-427",
+      "chapter": "4.3 寻址方式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-428",
+      "chapter": "4.3 寻址方式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-429",
+      "chapter": "4.3 寻址方式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-430",
+      "chapter": "4.3 寻址方式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-462",
+      "chapter": "5.1 CPU的功能和基本结构"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-490",
+      "chapter": "5.3 控制器的功能和工作原理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-491",
+      "chapter": "5.3 控制器的功能和工作原理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-492",
+      "chapter": "5.3 控制器的功能和工作原理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-493",
+      "chapter": "5.3 控制器的功能和工作原理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-494",
+      "chapter": "5.3 控制器的功能和工作原理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-495",
+      "chapter": "5.3 控制器的功能和工作原理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-496",
+      "chapter": "5.3 控制器的功能和工作原理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-497",
+      "chapter": "5.3 控制器的功能和工作原理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-498",
+      "chapter": "5.3 控制器的功能和工作原理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-499",
+      "chapter": "5.3 控制器的功能和工作原理"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-528",
+      "chapter": "5.4 异常和中断机制"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-529",
+      "chapter": "5.4 异常和中断机制"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-530",
+      "chapter": "5.4 异常和中断机制"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-531",
+      "chapter": "5.4 异常和中断机制"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-532",
+      "chapter": "5.4 异常和中断机制"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-579",
+      "chapter": "5.6 多处理器基本概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-580",
+      "chapter": "5.6 多处理器基本概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-581",
+      "chapter": "5.6 多处理器基本概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-582",
+      "chapter": "5.6 多处理器基本概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-583",
+      "chapter": "5.6 多处理器基本概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-624",
+      "chapter": "6.1 总线概述"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-625",
+      "chapter": "6.1 总线概述"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-645",
+      "chapter": "6.2 总线仲裁"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-688",
+      "chapter": "7.3 I/O方式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-725",
+      "chapter": "7.3 I/O方式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-726",
+      "chapter": "7.3 I/O方式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-727",
+      "chapter": "7.3 I/O方式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-728",
+      "chapter": "7.3 I/O方式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-729",
+      "chapter": "7.3 I/O方式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-730",
+      "chapter": "7.3 I/O方式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-731",
+      "chapter": "7.3 I/O方式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-732",
+      "chapter": "7.3 I/O方式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-733",
+      "chapter": "7.3 I/O方式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-734",
+      "chapter": "7.3 I/O方式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-735",
+      "chapter": "7.3 I/O方式"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-007",
+      "chapter": "1.1 计算机网络概述"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项A,D: 当前选项B,C",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-007",
+      "chapter": "1.1 计算机网络概述"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-018",
+      "chapter": "1.1 计算机网络概述"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-019",
+      "chapter": "1.1 计算机网络概述"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-020",
+      "chapter": "1.1 计算机网络概述"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-043",
+      "chapter": "1.2 计算机网络体系结构与参考模型"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项A: 当前选项B,C,D",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-043",
+      "chapter": "1.2 计算机网络体系结构与参考模型"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-048",
+      "chapter": "1.2 计算机网络体系结构与参考模型"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项A: 当前选项B,C,D",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-048",
+      "chapter": "1.2 计算机网络体系结构与参考模型"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项B: 当前选项A,C,D",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-063",
+      "chapter": "2.1 通信基础"
+    },
+    {
+      "type": "answer-not-in-opts",
+      "severity": "E",
+      "msg": "答案\"B\"不在选项ACD中",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-063",
+      "chapter": "2.1 通信基础"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-087",
+      "chapter": "2.1 通信基础"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-088",
+      "chapter": "2.1 通信基础"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-117",
+      "chapter": "3.2 组帧"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-125",
+      "chapter": "3.3 差错控制"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-157",
+      "chapter": "3.4 流量控制与可靠传输机制"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-158",
+      "chapter": "3.4 流量控制与可靠传输机制"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-159",
+      "chapter": "3.4 流量控制与可靠传输机制"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-160",
+      "chapter": "3.4 流量控制与可靠传输机制"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-161",
+      "chapter": "3.4 流量控制与可靠传输机制"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-162",
+      "chapter": "3.4 流量控制与可靠传输机制"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-163",
+      "chapter": "3.4 流量控制与可靠传输机制"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-207",
+      "chapter": "3.5 介质访问控制"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-208",
+      "chapter": "3.5 介质访问控制"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-209",
+      "chapter": "3.5 介质访问控制"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-210",
+      "chapter": "3.5 介质访问控制"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-211",
+      "chapter": "3.5 介质访问控制"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-269",
+      "chapter": "3.8 数据链路层设备"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-320",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-348",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-349",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-350",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-351",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-352",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-353",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-354",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-355",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项D: 当前选项A,C,B",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-360",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-374",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-375",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-376",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-377",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-378",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-379",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-380",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-381",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-382",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-383",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-384",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-385",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-386",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-387",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-388",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-389",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-390",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-391",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-392",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-393",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-394",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-395",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-396",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-397",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-432",
+      "chapter": "4.4 路由算法与路由协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-433",
+      "chapter": "4.4 路由算法与路由协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-434",
+      "chapter": "4.4 路由算法与路由协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-435",
+      "chapter": "4.4 路由算法与路由协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-436",
+      "chapter": "4.4 路由算法与路由协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-437",
+      "chapter": "4.4 路由算法与路由协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-442",
+      "chapter": "4.5 SDN基本概念"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-467",
+      "chapter": "4.7 移动IP"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-468",
+      "chapter": "4.7 移动IP"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-469",
+      "chapter": "4.7 移动IP"
+    },
+    {
+      "type": "merged-options",
+      "severity": "E",
+      "msg": "选项3疑似合并: \"C.UDP 目的端口号 D. UDP 数据报首部长度\"",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-482",
+      "chapter": "5.2 UDP协议"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项D: 当前选项A,B,C",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-482",
+      "chapter": "5.2 UDP协议"
+    },
+    {
+      "type": "answer-not-in-opts",
+      "severity": "E",
+      "msg": "答案\"D\"不在选项ABC中",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-482",
+      "chapter": "5.2 UDP协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-496",
+      "chapter": "5.2 UDP协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-497",
+      "chapter": "5.2 UDP协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-498",
+      "chapter": "5.2 UDP协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-499",
+      "chapter": "5.2 UDP协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-500",
+      "chapter": "5.2 UDP协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-519",
+      "chapter": "5.3 TCP协议"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项A: 当前选项B,C,D",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-519",
+      "chapter": "5.3 TCP协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-561",
+      "chapter": "5.3 TCP协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-562",
+      "chapter": "5.3 TCP协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-563",
+      "chapter": "5.3 TCP协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-564",
+      "chapter": "5.3 TCP协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-565",
+      "chapter": "5.3 TCP协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-566",
+      "chapter": "5.3 TCP协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-567",
+      "chapter": "5.3 TCP协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-568",
+      "chapter": "5.3 TCP协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-569",
+      "chapter": "5.3 TCP协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-570",
+      "chapter": "5.3 TCP协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-571",
+      "chapter": "5.3 TCP协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-572",
+      "chapter": "5.3 TCP协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-573",
+      "chapter": "5.3 TCP协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-574",
+      "chapter": "5.3 TCP协议"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-595",
+      "chapter": "6.2 DNS系统"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-596",
+      "chapter": "6.2 DNS系统"
+    },
+    {
+      "type": "merged-options",
+      "severity": "E",
+      "msg": "选项3疑似合并: \"C.TCP、UDP、IP D. UDP、UDP、UDP\"",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-608",
+      "chapter": "6.3 FTP"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项D: 当前选项A,B,C",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-608",
+      "chapter": "6.3 FTP"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-611",
+      "chapter": "6.3 FTP"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-612",
+      "chapter": "6.3 FTP"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-613",
+      "chapter": "6.3 FTP"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-614",
+      "chapter": "6.3 FTP"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-627",
+      "chapter": "6.4 电子邮件"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-628",
+      "chapter": "6.4 电子邮件"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-629",
+      "chapter": "6.4 电子邮件"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-633",
+      "chapter": "6.5 WWW"
+    },
+    {
+      "type": "missing-option",
+      "severity": "E",
+      "msg": "缺少选项A: 当前选项B,C,D",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-633",
+      "chapter": "6.5 WWW"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-649",
+      "chapter": "6.5 WWW"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-650",
+      "chapter": "6.5 WWW"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-651",
+      "chapter": "6.5 WWW"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-652",
+      "chapter": "6.5 WWW"
+    },
+    {
+      "type": "empty-answer",
+      "severity": "E",
+      "msg": "答案为空",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-653",
+      "chapter": "6.5 WWW"
+    }
+  ],
+  "warningDetails": [
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-001",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-002",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-003",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-004",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-005",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-006",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-007",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-008",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-009",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-010",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-011",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-012",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-013",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-014",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-015",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-016",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-017",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-018",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-019",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-020",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-021",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-022",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-023",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-024",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-025",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-026",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-027",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-028",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-029",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-030",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-031",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-032",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-033",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-034",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-035",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-036",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-037",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-038",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-039",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2022年计算机统考真题及解析_exam.json",
+      "id": "exam-2022年计算机统考真题及解析-040",
+      "chapter": "2022年真题"
+    },
+    {
+      "type": "short-question",
+      "severity": "W",
+      "msg": "题干仅6字符: \"原语是（）。\"",
+      "source": "2026王道操作系统_exam.json",
+      "id": "textbook-os-251",
+      "chapter": "2.3 同步与互斥"
+    },
+    {
+      "type": "short-question",
+      "severity": "W",
+      "msg": "题干仅7字符: \"栈是一种（）。\"",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-117",
+      "chapter": "3.1 栈和队列的基本概念"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-705",
+      "chapter": "8.4 置换-选择排序"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2026王道数据结构_exam.json",
+      "id": "textbook-ds-709",
+      "chapter": "8.4 置换-选择排序"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-057",
+      "chapter": "1.3 计算机性能指标"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-254",
+      "chapter": "3.3 高速缓冲存储器"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-346",
+      "chapter": "3.6 存储系统"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-411",
+      "chapter": "4.2 指令格式"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-429",
+      "chapter": "4.3 寻址方式"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-490",
+      "chapter": "5.3 控制器的功能和工作原理"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-491",
+      "chapter": "5.3 控制器的功能和工作原理"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-492",
+      "chapter": "5.3 控制器的功能和工作原理"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-493",
+      "chapter": "5.3 控制器的功能和工作原理"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-495",
+      "chapter": "5.3 控制器的功能和工作原理"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-496",
+      "chapter": "5.3 控制器的功能和工作原理"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-497",
+      "chapter": "5.3 控制器的功能和工作原理"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-498",
+      "chapter": "5.3 控制器的功能和工作原理"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-499",
+      "chapter": "5.3 控制器的功能和工作原理"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-519",
+      "chapter": "5.4 异常和中断机制"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-532",
+      "chapter": "5.4 异常和中断机制"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机组成原理_exam.json",
+      "id": "textbook-co-733",
+      "chapter": "7.3 I/O方式"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-013",
+      "chapter": "1.1 计算机网络概述"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-014",
+      "chapter": "1.1 计算机网络概述"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-016",
+      "chapter": "1.1 计算机网络概述"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-056",
+      "chapter": "1.2 计算机网络体系结构与参考模型"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-156",
+      "chapter": "3.4 流量控制与可靠传输机制"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-163",
+      "chapter": "3.4 流量控制与可靠传输机制"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-204",
+      "chapter": "3.5 介质访问控制"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-236",
+      "chapter": "3.6 局域网"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-238",
+      "chapter": "3.6 局域网"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-262",
+      "chapter": "3.8 数据链路层设备"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-267",
+      "chapter": "3.8 数据链路层设备"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-270",
+      "chapter": "3.8 数据链路层设备"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-272",
+      "chapter": "3.8 数据链路层设备"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-338",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-347",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "short-question",
+      "severity": "W",
+      "msg": "题干仅7字符: \"168.1.1\"",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-349",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "short-question",
+      "severity": "W",
+      "msg": "题干仅7字符: \"168.1.1\"",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-351",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "short-question",
+      "severity": "W",
+      "msg": "题干仅7字符: \"168.1.2\"",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-353",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "short-question",
+      "severity": "W",
+      "msg": "题干仅7字符: \"168.1.2\"",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-355",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-360",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-365",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-370",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-371",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "no-explanation",
+      "severity": "W",
+      "msg": "选择题无解析",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-380",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-392",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-393",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-394",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-395",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-396",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-397",
+      "chapter": "4.2 IPv4"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-426",
+      "chapter": "4.4 路由算法与路由协议"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-434",
+      "chapter": "4.4 路由算法与路由协议"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-435",
+      "chapter": "4.4 路由算法与路由协议"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-436",
+      "chapter": "4.4 路由算法与路由协议"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-437",
+      "chapter": "4.4 路由算法与路由协议"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-463",
+      "chapter": "4.7 移动IP"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-466",
+      "chapter": "4.7 移动IP"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-467",
+      "chapter": "4.7 移动IP"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-469",
+      "chapter": "4.7 移动IP"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-557",
+      "chapter": "5.3 TCP协议"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-574",
+      "chapter": "5.3 TCP协议"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-594",
+      "chapter": "6.2 DNS系统"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-614",
+      "chapter": "6.3 FTP"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-623",
+      "chapter": "6.4 电子邮件"
+    },
+    {
+      "type": "mermaid-in-question",
+      "severity": "W",
+      "msg": "题干含mermaid代码块",
+      "source": "2026王道计算机网络_exam.json",
+      "id": "textbook-cn-653",
+      "chapter": "6.5 WWW"
+    }
+  ]
+}

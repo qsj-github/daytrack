@@ -104,6 +104,77 @@ Pipeline order (strict):
 - `relatedImages` array: rendered separately in `PracticeCard.tsx` as `<img src={src} alt="题目配图">`
 - Two rendering paths coexist: question text `<img>` + `relatedImages` backup
 
+## Exam Data Processing Workflow
+
+**Tools**: `scripts/` directory contains Python/Node utilities for exam PDF parsing.
+
+### Pipeline
+
+```
+PDF → MinerU (online) → JSON
+  → scripts/mineru_parser.py → *_exam.json (DayTrack format)
+  → scripts/postprocess_exam.cjs → *_exam_fixed.json (auto-fixed)
+  → Manual review (_needsReview items)
+  → Register in subjectsConfig.ts
+```
+
+### Step 1: MinerU PDF Extraction
+
+Use MinerU online tool (https://mineru.net):
+1. Upload PDF, select: **Text + Formula + Table**
+2. Download JSON to `src/data/questions/`
+3. Naming: `YYYY年考试名称.json`
+
+### Step 2: Convert to DayTrack Format
+
+```bash
+python scripts/mineru_parser.py <input.json> [output.json] [--year YEAR] [--name NAME]
+```
+
+Handles: text/title/list/table/image/interline_equation blocks, option extraction, answer table parsing.
+
+### Step 3: Auto Post-Processing
+
+```bash
+node scripts/postprocess_exam.cjs <input.json> [output.json]
+```
+
+Auto-fixes:
+- LaTeX: numbers outside `$...$` → moved inside
+- LaTeX: `{{N}}` → `{N}`
+- Table cells: `\n` → `<br>`
+- Question type: auto-detect choice vs essay
+- ID format: 3-digit zero-padding
+
+### Step 4: OCR Validation & Fix
+
+```bash
+python scripts/validate_exam_ocr.py <exam_json_path>
+python scripts/fix_exam_ocr.py <exam_json_path> [--dry-run]
+```
+
+Detects and fixes common OCR errors (character substitution, spelling, text merging).
+
+### Step 5: Manual Review
+
+Check `_needsReview` flagged items:
+- Missing options for choice questions
+- Missing answers for essay questions
+- Short/incomplete answers
+
+### Step 6: Register in Frontend
+
+Edit `src/data/questions/subjectsConfig.ts`, add to `EXAM_SUBJECTS` array.
+
+### Common Issues
+
+| Issue | Fix |
+|-------|-----|
+| LaTeX formula display error | Ensure `$...$` wraps all math content |
+| Table layout broken | Use `<br>` not `\n` in `<td>` |
+| Choice detected as essay | Check `options` array has ≥2 items |
+| ID format inconsistent | Script auto-pads to 3 digits |
+
 ## Gotchas
 
 - ESLint: `@typescript-eslint/no-unused-vars` enforced (prefix unused args with `_`)
@@ -111,4 +182,4 @@ Pipeline order (strict):
 - Build target: ES2022
 - No CI/CD configured yet
 - `cloudfunctions/` directory exists but is empty
-- `scripts/` contains Python utilities for exam PDF parsing (not part of main build)
+- `scripts/` contains Python/Node utilities for exam PDF parsing (not part of main build)

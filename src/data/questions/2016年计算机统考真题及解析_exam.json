@@ -38,7 +38,7 @@
   {
     "id": "exam-2016年计算机统考真题及解析-003",
     "type": "choice",
-    "question": "设有下图所示的火车车轨, 入口到出口之间有$n$条轨道, 列车的行进方向均为从左至右, 列车可驶入任意一条轨道。现有编号为$1 \\sim 9$的 9 列列车, 驶入的次序依次是 8, 4, 2, 5, 3, 9, 1, 6, 7。若期望驶出的次序依次为$1 \\sim 9$, 则$n$至少是（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2016/imgs/img_2016_01.jpg\" alt=\"Image\" width=\"40%\" /></div>",
+    "question": "设有下图所示的火车车轨, 入口到出口之间有$n$条轨道, 列车的行进方向均为从左至右, 列车可驶入任意一条轨道。现有编号为$1 \\sim 9$的 9 列列车, 驶入的次序依次是 8, 4, 2, 5, 3, 9, 1, 6, 7。若期望驶出的次序依次为$1 \\sim 9$, 则$n$至少是（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2016/imgs/img_q3_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": [
       "A. 2",
       "B. 3",
@@ -95,7 +95,7 @@
   {
     "id": "exam-2016年计算机统考真题及解析-006",
     "type": "choice",
-    "question": "下列选项中，不是下图深度优先搜索序列的是（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2016/imgs/img_2016_01.jpg\" alt=\"Image\" width=\"40%\" /></div>",
+    "question": "下列选项中，不是下图深度优先搜索序列的是（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2016/imgs/img_q6_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": [
       "A. $V_{1}, V_{5}, V_{4}, V_{3}, V_{2}$",
       "B. $V_{1}, V_{3}, V_{2}, V_{5}, V_{4}$",
@@ -134,7 +134,7 @@
   {
     "id": "exam-2016年计算机统考真题及解析-008",
     "type": "choice",
-    "question": "使用迪杰斯特拉（Dijkstra）算法求下图中从顶点 1 到其他各顶点的最短路径，依次得到的各最短路径的目标顶点是（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2016/imgs/img_2016_01.jpg\" alt=\"Image\" width=\"40%\" /></div>",
+    "question": "使用迪杰斯特拉（Dijkstra）算法求下图中从顶点 1 到其他各顶点的最短路径，依次得到的各最短路径的目标顶点是（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2016/imgs/img_q8_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": [
       "A. 5,2,3,4,6",
       "B. 5,2,3,6,4",
@@ -515,7 +515,7 @@
   {
     "id": "exam-2016年计算机统考真题及解析-029",
     "type": "choice",
-    "question": "某进程访问页面的序列如下所示。\n若工作集的窗口大小为 6，则在 t 时刻的工作集为 （）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2016/imgs/img_2016_01.jpg\" alt=\"Image\" width=\"40%\" /></div>",
+    "question": "某进程访问页面的序列如下所示。\n若工作集的窗口大小为 6，则在 t 时刻的工作集为 （）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2016/imgs/img_q29_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": [
       "A. $\\{6,0,3,2\\}$",
       "B. $\\{2,3,0,4\\}$",
@@ -608,7 +608,7 @@
   {
     "id": "exam-2016年计算机统考真题及解析-034",
     "type": "choice",
-    "question": "若连接 R2 和 R3 链路的频率带宽为 8kHz，信噪比为 30dB，该链路实际数据传输速率约为理论最大数据传输速率的 50%，则该链路的实际数据传输速率约是（）。\n题 33~41 图\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2016/imgs/img_2016_01.jpg\" alt=\"Image\" width=\"40%\" /></div>",
+    "question": "若连接 R2 和 R3 链路的频率带宽为 8kHz，信噪比为 30dB，该链路实际数据传输速率约为理论最大数据传输速率的 50%，则该链路的实际数据传输速率约是（）。\n题 33~41 图\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2016/imgs/img_q34_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": [
       "A. 8kbps",
       "B. 20kbps",
@@ -765,7 +765,7 @@
     "type": "essay",
     "question": "已知由$n (n \\geqslant 2)$个正整数构成的集合$A = \\{a_k | 0 \\leqslant k < n\\}$, 将其划分为两个不相交的子集$A_1$和$A_2$, 元素个数分别是$n_1$和$n_2$,$A_1$和$A_2$中元素之和分别为$S_1$和$S_2$。设计一个尽可能高效的划分算法, 满足$|n_1 - n_2|$最小且$|S_1 - S_2|$最大。要求:\n(1) 给出算法的基本设计思想。\n(2) 根据设计思想, 采用 C 或 C++ 语言描述算法, 关键之处给出注释。\n(3) 说明你所设计算法的平均时间复杂度和空间复杂度。",
     "options": null,
-    "answer": "## (1) 算法的基本设计思想\n\n由题意知, 将最小的 $\\lfloor n / 2 \\rfloor$ 个元素放在 $A_{1}$ 中, 其余的元素放在 $A_{2}$ 中, 分组结果即可满足题目要求。仿照快速排序的思想, 基于枢轴将 $n$ 个整数划分为两个子集。根据划分后枢轴所处的位置 $i$ 分别处理: \n\n① 若 $i=\\lfloor n/2 \\rfloor$ ，则分组完成，算法结束； \n\n② 若 $i < \\lfloor n/2 \\rfloor$ ，则枢轴及之前的所有元素均属于 $A_{1}$ ，继续对 i 之后的元素进行划分； \n\n③ 若 $i > \\lfloor n/2 \\rfloor$ ，则枢轴及之后的所有元素均属于 $A_{2}$ ，继续对 i 之前的元素进行划分； \n\n基于该设计思想实现的算法，无须对全部元素进行全排序，其平均时间复杂度是 $O(n)$ ，空间复杂度是 $O(1)$ 。 \n\n(2) 算法实现 (9 分)\n\n```javascript\nint setPartition(int a[], int n){\n    int pivotkey, low=0, low0=0, high=n-1, high0=n-1, flag=1, k=n/2, i;\n    int s1=0, s2=0;\n    while(flag) {\n    piovtkey=a[low]; //选择枢轴\n    while(low<high) { //基于枢轴对数据进行划分\n    while(low<high && a[high]>=pivotkey) -high;\n    if(low!=high) a[low]=a[high];\n    while(low<high && a[low]<=pivotkey) ++low;\n    if(low!=high) a[high]=a[low];\n    } //end of while(low<high)\n    a[low]=pivotkey;\n    if(low==k-1) //如果枢轴是第n/2小元素，划分成功\n    flag=0;\n    else{ //是否继续划分\n    if(low<k-1){\n    low0=++low;\n    high=high0;\n    }\n    else{\n    high0=-high;\n    low=low0;\n    }\n    }\n}\nfor(i=0;i<k;i++) s1+=a[i];\nfor(i=k;i<n;i++) s2+=a[i];\nreturn s2-s1; \n```\n\n## 【(1) (2) 的评分说明】\n\n① 本题目只需将最大的一半元素与最小的一半元素分组，不需要对所有元素进行全部排序。参考答案基于快速排序思想，采用非递归的方式实现。若考生设计的算法满足题目的功能要求且正确，则（1）、（2）根据所实现算法的平均时间复杂度给分，细则见下表。 \n\n<table><tr><td>时间复杂度</td><td>分数</td><td>说明</td></tr><tr><td><eq>O(n)</eq></td><td>13</td><td>采用类似快速排序思想,没有对元素进行全排序</td></tr><tr><td><eq>O(n\\log_{2}n)</eq></td><td>11</td><td></td></tr><tr><td><eq>O(n^{2})</eq></td><td>9</td><td></td></tr><tr><td>其他</td><td>7</td><td>时间复杂度高于<eq>O(n^{2})</eq>的算法</td></tr></table>\n\n② 若在算法的基本设计思想描述中因文字表达没有清晰反映出算法思路，但在算法实现中能够表达出算法思想且正确的，可参照①的标准给分。 \n\n③ 若算法的基本设计思想描述或算法实现中部分正确，可参照①中各种情况的相应给分 \n\n标准酌情给分。 \n\n④ 参考答案中只给出了使用 C 语言的版本，使用 C++ 语言的答案视同使用 C 语言。 \n\n（3）算法的平均时间复杂度和空间复杂度 \n\n本参考答案给出的算法平均时间复杂度是 $O(n)$ ，空间复杂度是 $O(1)$ 。 \n\n## 【评分说明】",
+    "answer": "## (1) 算法的基本设计思想\n\n由题意知, 将最小的 $\\lfloor n / 2 \\rfloor$ 个元素放在 $A_{1}$ 中, 其余的元素放在 $A_{2}$ 中, 分组结果即可满足题目要求。仿照快速排序的思想, 基于枢轴将 $n$ 个整数划分为两个子集。根据划分后枢轴所处的位置 $i$ 分别处理: \n\n① 若 $i=\\lfloor n/2 \\rfloor$ ，则分组完成，算法结束； \n\n② 若 $i < \\lfloor n/2 \\rfloor$ ，则枢轴及之前的所有元素均属于 $A_{1}$ ，继续对 i 之后的元素进行划分； \n\n③ 若 $i > \\lfloor n/2 \\rfloor$ ，则枢轴及之后的所有元素均属于 $A_{2}$ ，继续对 i 之前的元素进行划分； \n\n基于该设计思想实现的算法，无须对全部元素进行全排序，其平均时间复杂度是 $O(n)$ ，空间复杂度是 $O(1)$ 。 \n\n(2) 算法实现 (9 分)\n\n```javascript\nint setPartition(int a[], int n){\n    int pivotkey, low=0, low0=0, high=n-1, high0=n-1, flag=1, k=n/2, i;\n    int s1=0, s2=0;\n    while(flag) {\n    piovtkey=a[low]; //选择枢轴\n    while(low<high) { //基于枢轴对数据进行划分\n    while(low<high && a[high]>=pivotkey) -high;\n    if(low!=high) a[low]=a[high];\n    while(low<high && a[low]<=pivotkey) ++low;\n    if(low!=high) a[high]=a[low];\n    } //end of while(low<high)\n    a[low]=pivotkey;\n    if(low==k-1) //如果枢轴是第n/2小元素，划分成功\n    flag=0;\n    else{ //是否继续划分\n    if(low<k-1){\n    low0=++low;\n    high=high0;\n    }\n    else{\n    high0=-high;\n    low=low0;\n    }\n    }\n}\nfor(i=0;i<k;i++) s1+=a[i];\nfor(i=k;i<n;i++) s2+=a[i];\nreturn s2-s1; \n```\n\n## 【(1) (2) 的评分说明】\n\n① 本题目只需将最大的一半元素与最小的一半元素分组，不需要对所有元素进行全部排序。参考答案基于快速排序思想，采用非递归的方式实现。若考生设计的算法满足题目的功能要求且正确，则（1）、（2）根据所实现算法的平均时间复杂度给分，细则见下表。 \n\n<table><tr><td>时间复杂度</td><td>分数</td><td>说明</td></tr><tr><td>$O(n)$</td><td>13</td><td>采用类似快速排序思想,没有对元素进行全排序</td></tr><tr><td>$O(n\\log_{2}n)$</td><td>11</td><td></td></tr><tr><td>$O(n^{2})$</td><td>9</td><td></td></tr><tr><td>其他</td><td>7</td><td>时间复杂度高于$O(n^{2})$的算法</td></tr></table>\n\n② 若在算法的基本设计思想描述中因文字表达没有清晰反映出算法思路，但在算法实现中能够表达出算法思想且正确的，可参照①的标准给分。 \n\n③ 若算法的基本设计思想描述或算法实现中部分正确，可参照①中各种情况的相应给分 \n\n标准酌情给分。 \n\n④ 参考答案中只给出了使用 C 语言的版本，使用 C++ 语言的答案视同使用 C 语言。 \n\n（3）算法的平均时间复杂度和空间复杂度 \n\n本参考答案给出的算法平均时间复杂度是 $O(n)$ ，空间复杂度是 $O(1)$ 。 \n\n## 【评分说明】",
     "explanation": null,
     "relatedImages": [],
     "subject": "408计算机统考",
@@ -776,7 +776,7 @@
   {
     "id": "exam-2016年计算机统考真题及解析-044",
     "type": "essay",
-    "question": "假定 CPU 主频为 50MHz，CPI 为 4。设备 D 采用异步串行通信方式向主机传送 7 位 ASCII 字符，通信规程中有 1 位奇校验位和 1 位停止位，从 D 接收启动命令到字符送入 I/O 端口需要 0.5ms。请回答下列问题，要求说明理由。\n（1）每传送一个字符，在异步串行通信线上共需传输多少位？在设备 D 持续工作过程中，每秒钟最多可向 I/O 端口送入多少个字符？\n(2) 设备 D 采用中断方式进行输入/输出，示意图如下。\nI/O 端口每收到一个字符申请一次中断，中断响应需 10 个时钟周期，中断服务程序共有 20 条指令，其中第 15 条指令启动 D 工作。若 CPU 需从 D 读取 1000 个字符，则完成这一任务所需时间大约是多少个时钟周期？CPU 用于完成这一任务的时间大约是多少个时钟周期？在中断响应阶段 CPU 进行了哪些操作？\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2016/imgs/img_2016_01.jpg\" alt=\"Image\" width=\"40%\" /></div>",
+    "question": "假定 CPU 主频为 50MHz，CPI 为 4。设备 D 采用异步串行通信方式向主机传送 7 位 ASCII 字符，通信规程中有 1 位奇校验位和 1 位停止位，从 D 接收启动命令到字符送入 I/O 端口需要 0.5ms。请回答下列问题，要求说明理由。\n（1）每传送一个字符，在异步串行通信线上共需传输多少位？在设备 D 持续工作过程中，每秒钟最多可向 I/O 端口送入多少个字符？\n(2) 设备 D 采用中断方式进行输入/输出，示意图如下。\nI/O 端口每收到一个字符申请一次中断，中断响应需 10 个时钟周期，中断服务程序共有 20 条指令，其中第 15 条指令启动 D 工作。若 CPU 需从 D 读取 1000 个字符，则完成这一任务所需时间大约是多少个时钟周期？CPU 用于完成这一任务的时间大约是多少个时钟周期？在中断响应阶段 CPU 进行了哪些操作？\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2016/imgs/img_q44_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": null,
     "answer": "（1）每传送一个 ASCII 字符，需要传输的位数有 1 位起始位、7 位数据位（ASCII 字符占 7 位）、1 位奇校验位和 1 位停止位，故总位数为 $1 + 7 + 1 + 1 = 10$ 。(2 分) \n\nI/O 端口每秒钟最多可接收 1000/0.5 = 2000 个字符。(1 分) \n\n【评分说明】对于第一问，若考生回答总位数为9，则给1分。 \n\n(2) 一个字符传送时间包括: 设备 D 将字符送 I/O 端口的时间、中断响应时间和中断服务程序前 15 条指令的执行时间。时钟周期为 $1 / (50 \\mathrm{MHz}) = 20 \\mathrm{~ns}$ , 设备 D 将字符送 I/O 端口的时间为 $0.5 \\mathrm{~ms} / 20 \\mathrm{~ns} = 2.5 \\times 10^{4}$ 个时钟周期。一个字符的传送时间大约为 $2.5 \\times 10^{4} + 10 + 15 \\times 4 = 25070$ 个时钟周期。完成 1000 个字符传送所需时间大约为 $1000 \\times 25070 = 25070000$ 个时钟周期。(3 分) \n\nCPU 用于该任务的时间大约为 $1000 \\times (10 + 20 \\times 4) = 9 \\times 10^{4}$ 个时钟周期。(1 分) \n\n在中断响应阶段，CPU 主要进行以下操作：关中断、保护断点和程序状态、识别中断源。（2 分） \n\n## 【评分说明】\n\n① 位于第一问，若答案是 25070020，则同样给分；若答案是 25000000 或 25000020，则给 2 分。如果没有给出分布计算步骤，但算式和结果正确，同样给分。 \n\n② 对于第三问，只要回答关中断和保护断点，就给 2 分，其他答案酌情给分。",
     "explanation": null,
@@ -792,7 +792,7 @@
   {
     "id": "exam-2016年计算机统考真题及解析-045",
     "type": "essay",
-    "question": "某计算机采用页式虚拟存储管理方式，按字节编址，虚拟地址为 32 位，物理地址为 24 位，页大小为 8KB；TLB 采用全相联映射；Cache 数据区大小为 64KB，按 2 路组相联方式 组织，主存块大小为 64B。存储访问过程的示意图如下。\n请回答下列问题。\n(1) 图中字段 A～G 的位数各是多少? TLB 标记字段 B 中存放的是什么信息?\n(2) 将块号为 4099 的主存块装入到 Cache 中时, 所映射的 Cache 组号是多少? 对应的 H 字段内容是什么?\n(3) Cache 缺失处理的时间开销大还是缺页处理的时间开销大？为什么？\n（4）为什么 Cache 可以采用直写（Write Through）策略，而修改页面内容时总是采用回写（Write Back）策略。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2016/imgs/img_2016_01.jpg\" alt=\"Image\" width=\"40%\" /></div>",
+    "question": "某计算机采用页式虚拟存储管理方式，按字节编址，虚拟地址为 32 位，物理地址为 24 位，页大小为 8KB；TLB 采用全相联映射；Cache 数据区大小为 64KB，按 2 路组相联方式 组织，主存块大小为 64B。存储访问过程的示意图如下。\n请回答下列问题。\n(1) 图中字段 A～G 的位数各是多少? TLB 标记字段 B 中存放的是什么信息?\n(2) 将块号为 4099 的主存块装入到 Cache 中时, 所映射的 Cache 组号是多少? 对应的 H 字段内容是什么?\n(3) Cache 缺失处理的时间开销大还是缺页处理的时间开销大？为什么？\n（4）为什么 Cache 可以采用直写（Write Through）策略，而修改页面内容时总是采用回写（Write Back）策略。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2016/imgs/img_q45_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": null,
     "answer": "（1）页大小为 8KB，页内偏移地址为 13 位，故 A = B = 32 - 13 = 19；D = 13；C = 24 - 13 = 11；主存块大小为 64B，故 G = 6。2 路组相联，每组数据区容量有 $64B \\times 2 = 128B$ ，共有 $64KB / 128B = 512$ 组，故 F = 9；E = 24 - G - F = 24 - 6 - 9 = 9。 \n\n因而 A=19, B=19, C=11, D=13, E=9, F=9, G=6。(各 1 分，共 7 分) \n\nTLB 中标记字段 B 的内容是虚页号，表示该 TLB 项对应哪个虚页的页表项。(1 分) \n\n(2) 块号 4099 = 00 0001 0000 0000 0011B，因此，所映射的 Cache 组号为 0 0000 0011B = 3，（1 分）对应的 H 字段内容为 0 0000 1000B。（1 分） \n\n（3）Cache 缺失带来的开销小，而处理缺页的开销大。（1 分）因为缺页处理需要访问磁盘，而 Cache 缺失只要访问主存。（1 分） \n\n【评分说明】对于（3）中第2问，若考生回答因为缺页需要软件实现而 Cache 缺失用硬件实现，则同样给分。 \n\n(4) 因为采用直写策略时需要同时写快速存储器和慢速存储器, 而写磁盘比写主存慢很多, 所以, 在 Cache-主存层次, Cache 可以采用直写策略, 而在主存-外存 (磁盘) 层次, 修改页面内容时总是采用回写策略。(2 分)",
     "explanation": null,

@@ -7388,7 +7388,9 @@
     "question": "某计算机的数据采用小端方式存储，减法指令“sub ax, imm”的功能为(ax) - imm → ax, imm 表示立即数，该指令对应的十六进机器码为 2dxxxx（从左到右以字节为单位由低地址到高地址），其中 xxxx 对应 imm 的机器码，若 imm = -3，(ax) = 7，则该指令对应的机器码和执行后 OF 标志位的值分别为（）。",
     "options": [
       "A.2DFFFDH, 0",
-      "B. 2DFFFDH, 1 C. 2DFDFFH, 0 D. 2DFDFFH, 1"
+      "B. 2DFFFDH, 1",
+      "C. 2DFDFFH, 0",
+      "D. 2DFDFFH, 1"
     ],
     "answer": "C",
     "explanation": "imm 的值为 -3，转换成二进制为 111111111111101B，即 FFFDH，因为该计算机采用小端存储，先存储低位字节，所以该指令对应的机器码为 2DFDFFH，OF 是有符号数运算的溢出标志位，7-(-3)显然没有溢出，因此 OF 标志位为 0。",
@@ -7404,7 +7406,9 @@
     "question": "某 C 语言程序中对数组变量 b 的声明为 “int b[10][5];”，有一条 for 语句如下:\n```javascript\nfor (i=0;i<10;i++)\nfor (j=0;j<5;j++)\nsum+=b[i][j];\n```\n假设执行到 “sum+=b[i][j];” 时，sum 的值在 eax 中，b[i][0] 所在的地址在 edx 中，j 在 esi 中，则 “sum+=b[i][j];” 所对应的指令（Intel 格式）可以是（）。",
     "options": [
       "A.add dword ptr eax, [edx+esi\\*4]",
-      "B. add dword ptr eax, [esi+edx\\*4] C. add dword ptr eax, [edx+esi\\*2] D. add dword ptr eax, [esi+edx\\*2]"
+      "B. add dword ptr eax, [esi+edx\\*4]",
+      "C. add dword ptr eax, [edx+esi\\*2]",
+      "D. add dword ptr eax, [esi+edx\\*2]"
     ],
     "answer": "A",
     "explanation": "b[i][0]所在的地址在edx中，j在esi中，一个数组元素占4字节，所以b[i][j]的地址为 $\\mathrm{R[edx] + }$ R[esi]\\*4，指令格式为Intel格式，第一个为目的操作数，第二个为源操作数，于是选项A正确。",
@@ -7420,7 +7424,9 @@
     "question": "假设 R[eax] = 080480B4H, R[ebx] = 00000011H, M[080480F8H] = 000000B0H，执行指令“imul eax, [eax+ebx\\*4], -16”后，寄存器或存储单元的内容变为（）。",
     "options": [
       "A.R[eax] = 00000B00H",
-      "B. M[080480F8H] = 00000B00H C. R[eax] = FFFFF500H D. M[080480F8H] = FFFFF500H"
+      "B. M[080480F8H] = 00000B00H",
+      "C. R[eax] = FFFFF500H",
+      "D. M[080480F8H] = FFFFF500H"
     ],
     "answer": "C",
     "explanation": "指令的一个源操作数在内存单元中，地址为 R[eax]+R[ebx]\\*4 = 080480B4H+00000011H\\*4 = 080480F8H。指令的功能是 R[eax]←M[080480F8H]\\*(-16) = (-000000B0H)<<4 = FFFFFFF50H<<4 = FFFFFFF500H。目的操作数保存在 eax 中，所以主存单元 080480F8H 中的内容不会改变。",
@@ -7437,7 +7443,9 @@
     "question": "程序 P 中有两个变量 i 和 j，被分别分配在寄存器 eax 和 edx 中，P 中语句 “if(i<j) {...}”对应的指令序列如下（左边为指令地址，中间为机器代码，右边为汇编指令），其中 jle 指令的偏移量为 0d:\n804846a 39 c2 cmp dword ptr edx,eax\n804846c 7e 0d jle xxxxxxxx\n若执行到 804846aH 处的 cmp 指令时，i = 105，j = 100，则 jle 指令执行后将转到（）处的指令执行。",
     "options": [
       "A.8048461H",
-      "B. 804846eH C. 8048479H D. 804847bH"
+      "B. 804846eH",
+      "C. 8048479H",
+      "D. 804847bH"
     ],
     "answer": "D",
     "explanation": "i = 105, j = 100，即 edx 的内容为 100，eax 的内容为 105，cmp 指令就是对这两个数做减法，显然 100 < 105，满足 jle 指令小于或等于的条件，jle 指令长度为 2 字节，所以 jle 指令执行后将转移到当前 PC 值 + 偏移量 = 804846cH + 2 + 0dH = 804847bH 处执行。",
@@ -7454,7 +7462,9 @@
     "question": "假定全局数组 a 的声明为 double a[8]，a 的首地址为 80498c0H，变量 i 被分配在寄存器 ecx 中，现要将 a[i] 取到 eax 相应宽度的寄存器中，则所用的汇编指令是（）。",
     "options": [
       "A.mov eax, [ecx\\*4+80498c0H]",
-      "B. mov eax, ecx\\*4+80498c0H C. mov eax, [ecx\\*8+80498c0H] D. mov eax, ecx\\*8+80498c0H"
+      "B. mov eax, ecx\\*4+80498c0H",
+      "C. mov eax, [ecx\\*8+80498c0H]",
+      "D. mov eax, ecx\\*8+80498c0H"
     ],
     "answer": "C",
     "explanation": "每个 double 型的数组元素占 8 字节，数组 a 的首地址为 80498c0H，i 存储在 ecx 中，所以 a[i] 在主存中的地址可表示为 $[ecx*8 + 80498c0H]$ ，因此汇编指令可以是 mov eax, $[ecx*8 + 80498c0H]$ 。",
@@ -8518,7 +8528,9 @@
     "question": "下列不属于 CPU 数据通路结构的是（）。",
     "options": [
       "A.单总线结构",
-      "B. 多总线结构 C. 部件内总线结构 D. 专用数据通路结构"
+      "B. 多总线结构",
+      "C. 部件内总线结构",
+      "D. 专用数据通路结构"
     ],
     "answer": "C",
     "explanation": "对 CPU 而言，数据通路的基本结构分为总线结构和专用数据通路结构，其中总线结构又分为单总线结构、双总线结构、多总线结构。",
@@ -8552,7 +8564,9 @@
     "question": "数据通路是由操作元件和状态元件通过总线或分散方式连接而成的进行数据存储、处理和传送的路径，下列部件中属于状态元件的是（）。\nI. 算术逻辑部件 II. 译码器 III. 移位寄存器 IV. 存储器数据寄存器",
     "options": [
       "A.I、III",
-      "B. II、III、V C. III、IV D. I、IV"
+      "B. II、III、V",
+      "C. III、IV",
+      "D. I、IV"
     ],
     "answer": "C",
     "explanation": "操作元件的输出仅取决于当前的输入，不受时钟信号的控制，也没有存储数据的功能。状态元件的最大特点是具有存储数据的功能。算术逻辑部件和译码器都不具有存储功能，属于操作元件；移位寄存器和存储器数据寄存器属于不同功能的寄存器，具有存储功能，属于状态元件。",
@@ -8586,7 +8600,9 @@
     "question": "CPU 内部若多个部件共享一条总线，则每个部件与总线之间需设置一个常用的器件，CPU 控制该器件的状态，实现某个部件与总线的连接或断开。该器件是（）。",
     "options": [
       "A.触发器",
-      "B. 多路选择器 C. 三态门 D. 与非门"
+      "B. 多路选择器",
+      "C. 三态门",
+      "D. 与非门"
     ],
     "answer": "C",
     "explanation": "三态门可视为一种控制开关，由控制端决定信号线的通断，能输出到内部总线的部件均通过一个三态门与内部总线相连，用于控制该部件与内部总线之间数据通路的连接与断开。",
@@ -11926,7 +11942,9 @@
     "question": "当有中断源发出请求时，CPU 可执行相应的中断服务程序，可以提出中断（包括内中断和外中断）的有（）。\nI. 外部事件 II. Cache 缺失 III. 虚拟存储器失效\nIV. 浮点数运算下溢 V. 浮点数运算上溢",
     "options": [
       "A.I、III 和 IV",
-      "B. I 和 V C. I、II 和 V D. I、III 和 V"
+      "B. I 和 V",
+      "C. I、II 和 V",
+      "D. I、III 和 V"
     ],
     "answer": "D",
     "explanation": "外部事件如按 Esc 键以退出运行的程序等，属于外中断，选项 I 正确。Cache 完全是由硬件实现的，不会涉及中断层面，选项 II 错误。虚拟存储器失效如缺页等，会发出缺页中断，属于内中断，选项 III 正确。浮点数运算下溢，直接当作机器零处理，而不会引发中断，选项 IV 错误。浮点数上溢，表示超过了浮点数的表示范围，属于内中断，选项 V 正确。",

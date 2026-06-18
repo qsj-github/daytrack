@@ -1,0 +1,71 @@
+import chromadb
+from chromadb.config import Settings
+from config import CHROMA_PERSIST_DIR
+
+
+class ChromaService:
+    def __init__(self):
+        self.client = chromadb.Client(Settings(
+            chroma_db_impl="duckdb+parquet",
+            persist_directory=CHROMA_PERSIST_DIR,
+            anonymized_telemetry=False
+        ))
+
+    def create_collection(self, name: str):
+        return self.client.get_or_create_collection(name=name)
+
+    def add_documents(self, collection_name: str, documents: list[dict]) -> bool:
+        try:
+            collection = self.client.get_collection(name=collection_name)
+            ids = [doc["id"] for doc in documents]
+            embeddings = [doc["embedding"] for doc in documents]
+            documents_text = [doc["text"] for doc in documents]
+            metadatas = [doc.get("metadata", {}) for doc in documents]
+            collection.add(
+                ids=ids,
+                embeddings=embeddings,
+                documents=documents_text,
+                metadatas=metadatas
+            )
+            return True
+        except Exception as e:
+            raise RuntimeError(f"Failed to add documents: {e}")
+
+    def search(
+        self,
+        collection_name: str,
+        query: list[float],
+        top_k: int = 5,
+        filter: dict = None
+    ) -> list[dict]:
+        try:
+            collection = self.client.get_collection(name=collection_name)
+            kwargs = {
+                "query_embeddings": [query],
+                "n_results": top_k
+            }
+            if filter:
+                kwargs["where"] = filter
+            results = collection.query(**kwargs)
+            documents = []
+            for i in range(len(results["ids"][0])):
+                documents.append({
+                    "id": results["ids"][0][i],
+                    "text": results["documents"][0][i],
+                    "metadata": results["metadatas"][0][i] if results["metadatas"] else {},
+                    "distance": results["distances"][0][i] if results["distances"] else None
+                })
+            return documents
+        except Exception as e:
+            raise RuntimeError(f"Search failed: {e}")
+
+    def delete_collection(self, name: str) -> bool:
+        try:
+            self.client.delete_collection(name=name)
+            return True
+        except Exception as e:
+            raise RuntimeError(f"Failed to delete collection: {e}")
+
+    def list_collections(self) -> list[str]:
+        collections = self.client.list_collections()
+        return [c.name for c in collections]

@@ -89,7 +89,7 @@
     "subject": "408计算机统考",
     "chapter": "2015年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "has_image"
   },
   {
     "id": "exam-2015年计算机统考真题及解析-006",
@@ -110,7 +110,7 @@
     "subject": "408计算机统考",
     "chapter": "2015年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2015/imgs"
   },
   {
@@ -602,7 +602,7 @@
   {
     "id": "exam-2015年计算机统考真题及解析-034",
     "type": "choice",
-    "question": "使用两种编码方案对比特流 01100111 进行编码的结果如下图所示，编码 1 和编码 2 分别是 （）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2015/imgs/img_2015_01.jpg\" alt=\"Image\" width=\"40%\" /></div>",
+    "question": "使用两种编码方案对比特流 01100111 进行编码的结果如下图所示，编码 1 和编码 2 分别是 （）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2015/imgs/img_q34_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": [
       "A. NRZ 和曼彻斯特编码",
       "B. NRZ 和差分曼彻斯特编码",
@@ -617,7 +617,7 @@
     "subject": "408计算机统考",
     "chapter": "2015年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2015/imgs"
   },
   {
@@ -746,7 +746,7 @@
     "subject": "408计算机统考",
     "chapter": "2015年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2015/imgs"
   },
   {

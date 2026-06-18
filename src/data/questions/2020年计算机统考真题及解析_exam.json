@@ -95,7 +95,7 @@
   {
     "id": "exam-2020年计算机统考真题及解析-006",
     "type": "choice",
-    "question": "已知无向图 G 如下所示，使用克鲁斯卡尔（Kruskal）算法求图 G 的最小生成树，加入到最小生成树中的边依次是（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2020/imgs/img_2020_01.jpg\" alt=\"Image\" width=\"40%\" /></div>",
+    "question": "已知无向图 G 如下所示，使用克鲁斯卡尔（Kruskal）算法求图 G 的最小生成树，加入到最小生成树中的边依次是（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2020/imgs/img_q7_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": [
       "A. (b,f), (b,d), (a,e), (c,e), (b,e)",
       "B. $(b,f)$ , $(b,d)$ , $(b,e)$ , $(a,e)$ , $(c,e)$",
@@ -643,7 +643,7 @@
   {
     "id": "exam-2020年计算机统考真题及解析-036",
     "type": "choice",
-    "question": "某 IEEE 802.11 无线局域网中主机 H 与 AP 之间发送或接收 CSMA/CA 帧的过程如下图所示。在 H 或 AP\n发送帧前所等待的帧间间隔时间（IFS）中，最长的是（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2020/imgs/img_2020_01.jpg\" alt=\"Image\" width=\"40%\" /></div>",
+    "question": "某 IEEE 802.11 无线局域网中主机 H 与 AP 之间发送或接收 CSMA/CA 帧的过程如下图所示。在 H 或 AP\n发送帧前所等待的帧间间隔时间（IFS）中，最长的是（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2020/imgs/img_q37_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": [
       "A. IFS1",
       "B. IFS2",
