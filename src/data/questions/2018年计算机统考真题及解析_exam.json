@@ -94,7 +94,7 @@
     "subject": "408计算机统考",
     "chapter": "2018年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "has_image"
   },
   {
     "id": "exam-2018年计算机统考真题及解析-006",
@@ -425,7 +425,7 @@
   {
     "id": "exam-2018年计算机统考真题及解析-024",
     "type": "choice",
-    "question": "某系统采用基于优先权的非抢占式进程调度策略，完成一次进程调度和进程切换的系统时间开销为$1 \\mu s$。在 T 时刻就绪队列中有 3 个进程$P_{1}$、$P_{2}$和$P_{3}$，其在就绪队列中的等待时间、需要的 CPU 时间和优先权如下表所示。\n<table><tr><td>进程</td><td>等待时间</td><td>需要的CPU时间</td><td>优先权</td></tr><tr><td><eq>P_1</eq></td><td>30μs</td><td>12μs</td><td>10</td></tr><tr><td><eq>P_2</eq></td><td>15μs</td><td>24μs</td><td>30</td></tr><tr><td><eq>P_3</eq></td><td>18μs</td><td>36μs</td><td>20</td></tr></table>\n若优先权值大的进程优先获得 CPU，从 T 时刻起系统开始进程调度，系统的平均周转时间为 （）。",
+    "question": "某系统采用基于优先权的非抢占式进程调度策略，完成一次进程调度和进程切换的系统时间开销为$1 \\mu s$。在 T 时刻就绪队列中有 3 个进程$P_{1}$、$P_{2}$和$P_{3}$，其在就绪队列中的等待时间、需要的 CPU 时间和优先权如下表所示。\n<table><tr><td>进程</td><td>等待时间</td><td>需要的CPU时间</td><td>优先权</td></tr><tr><td>$P_1$</td><td>30μs</td><td>12μs</td><td>10</td></tr><tr><td>$P_2$</td><td>15μs</td><td>24μs</td><td>30</td></tr><tr><td>$P_3$</td><td>18μs</td><td>36μs</td><td>20</td></tr></table>\n若优先权值大的进程优先获得 CPU，从 T 时刻起系统开始进程调度，系统的平均周转时间为 （）。",
     "options": [
       "A. 54μs",
       "B. $73\\mu s$",
@@ -443,7 +443,7 @@
   {
     "id": "exam-2018年计算机统考真题及解析-025",
     "type": "choice",
-    "question": "属于同一进程的两个线程 thread1 和 thread2 并发执行，共享初值为 0 的全局变量 x。thread1 和 thread2 实现对全局变量 x 加 1 的机器级代码描述如下。\n<table><tr><td colspan=\"2\">thread1</td><td colspan=\"2\">thread2</td></tr><tr><td>mov R1, x</td><td><eq>//(x) \\rightarrow R1</eq></td><td>mov R2, x</td><td><eq>//(x) \\rightarrow R2</eq></td></tr><tr><td>inc R1</td><td><eq>//(R1) + 1 \\rightarrow R1</eq></td><td>inc R2</td><td><eq>//(R2) + 1 \\rightarrow R2</eq></td></tr><tr><td>mov x, R1</td><td><eq>//(R1) \\rightarrow x</eq></td><td>mov x, R2</td><td><eq>//(R2) \\rightarrow x</eq></td></tr></table>\n在所有可能的指令执行序列中，使 x 的值为 2 的序列个数是 （）。",
+    "question": "属于同一进程的两个线程 thread1 和 thread2 并发执行，共享初值为 0 的全局变量 x。thread1 和 thread2 实现对全局变量 x 加 1 的机器级代码描述如下。\n<table><tr><td colspan=\"2\">thread1</td><td colspan=\"2\">thread2</td></tr><tr><td>mov R1, x</td><td>$//(x) \\rightarrow R1$</td><td>mov R2, x</td><td>$//(x) \\rightarrow R2$</td></tr><tr><td>inc R1</td><td>$//(R1) + 1 \\rightarrow R1$</td><td>inc R2</td><td>$//(R2) + 1 \\rightarrow R2$</td></tr><tr><td>mov x, R1</td><td>$//(R1) \\rightarrow x$</td><td>mov x, R2</td><td>$//(R2) \\rightarrow x$</td></tr></table>\n在所有可能的指令执行序列中，使 x 的值为 2 的序列个数是 （）。",
     "options": [
       "A. 1",
       "B. 2",

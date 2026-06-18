@@ -53,7 +53,7 @@
     "subject": "408计算机统考",
     "chapter": "2016年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2016/imgs"
   },
   {
@@ -110,7 +110,7 @@
     "subject": "408计算机统考",
     "chapter": "2016年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2016/imgs"
   },
   {
@@ -149,7 +149,7 @@
     "subject": "408计算机统考",
     "chapter": "2016年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2016/imgs"
   },
   {
@@ -530,13 +530,13 @@
     "subject": "408计算机统考",
     "chapter": "2016年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2016/imgs"
   },
   {
     "id": "exam-2016年计算机统考真题及解析-030",
     "type": "choice",
-    "question": "进程$P_{1}$和$P_{2}$均包含并发执行的线程，部分伪代码描述如下所示。\n<table><tr><td>//进程 <eq>P_1</eq>int x=0;Thread1( ){ int a;a=1;x+=1;}Thread2( ){ int a;a=2;x+=2;}</td><td>//进程 <eq>P_2</eq>int x=0;Thread3( ){ int a;a=x;x+=3;}Thread4( ){ int b;b=x;x+=4;}</td></tr></table>\n下列选项中，需要互斥执行的操作是（）。",
+    "question": "进程$P_{1}$和$P_{2}$均包含并发执行的线程，部分伪代码描述如下所示。\n<table><tr><td>//进程 $P_1$int x=0;Thread1( ){ int a;a=1;x+=1;}Thread2( ){ int a;a=2;x+=2;}</td><td>//进程 $P_2$int x=0;Thread3( ){ int a;a=x;x+=3;}Thread4( ){ int b;b=x;x+=4;}</td></tr></table>\n下列选项中，需要互斥执行的操作是（）。",
     "options": [
       "A. a=1 与 a=2",
       "B. a = x 与 b = x",
@@ -623,7 +623,7 @@
     "subject": "408计算机统考",
     "chapter": "2016年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2016/imgs"
   },
   {
@@ -786,7 +786,7 @@
     "subject": "408计算机统考",
     "chapter": "2016年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2016/imgs"
   },
   {
@@ -802,7 +802,7 @@
     "subject": "408计算机统考",
     "chapter": "2016年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2016/imgs"
   },
   {
@@ -833,7 +833,7 @@
     "subject": "408计算机统考",
     "chapter": "2016年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2016/imgs"
   }
 ]

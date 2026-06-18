@@ -93,7 +93,7 @@
     "subject": "408计算机统考",
     "chapter": "2017年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "has_image"
   },
   {
     "id": "exam-2017年计算机统考真题及解析-006",
@@ -152,7 +152,7 @@
     "subject": "408计算机统考",
     "chapter": "2017年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2017/imgs"
   },
   {
@@ -410,7 +410,7 @@
   {
     "id": "exam-2017年计算机统考真题及解析-023",
     "type": "choice",
-    "question": "假设 4 个作业到达系统的时刻和运行时间如下表所示。\n<table><tr><td>作业</td><td>到达时刻<eq>t</eq></td><td>运行时间</td></tr><tr><td><eq>J_1</eq></td><td>0</td><td>3</td></tr><tr><td><eq>J_2</eq></td><td>1</td><td>3</td></tr><tr><td><eq>J_3</eq></td><td>1</td><td>2</td></tr><tr><td><eq>J_4</eq></td><td>3</td><td>1</td></tr></table>\n系统在 t=2 时开始作业调度。若分别采用先来先服务和短作业优先调度算法，则选中的作业分别是 （）。",
+    "question": "假设 4 个作业到达系统的时刻和运行时间如下表所示。\n<table><tr><td>作业</td><td>到达时刻$t$</td><td>运行时间</td></tr><tr><td>$J_1$</td><td>0</td><td>3</td></tr><tr><td>$J_2$</td><td>1</td><td>3</td></tr><tr><td>$J_3$</td><td>1</td><td>2</td></tr><tr><td>$J_4$</td><td>3</td><td>1</td></tr></table>\n系统在 t=2 时开始作业调度。若分别采用先来先服务和短作业优先调度算法，则选中的作业分别是 （）。",
     "options": [
       "A. $J_{2}$ 、 $J_{3}$",
       "B. $J_{1}$ 、 $J_{4}$",
@@ -641,7 +641,7 @@
     "subject": "408计算机统考",
     "chapter": "2017年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2017/imgs"
   },
   {

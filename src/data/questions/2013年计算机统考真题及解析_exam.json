@@ -53,7 +53,7 @@
     "subject": "408计算机统考",
     "chapter": "2013年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "has_image"
   },
   {
     "id": "exam-2013年计算机统考真题及解析-004",
@@ -82,7 +82,7 @@
     "subject": "408计算机统考",
     "chapter": "2013年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "has_image"
   },
   {
     "id": "exam-2013年计算机统考真题及解析-005",
@@ -156,7 +156,7 @@
     "subject": "408计算机统考",
     "chapter": "2013年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2013/imgs"
   },
   {
@@ -177,7 +177,7 @@
     "subject": "408计算机统考",
     "chapter": "2013年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2013/imgs"
   },
   {
@@ -504,7 +504,7 @@
     "subject": "408计算机统考",
     "chapter": "2013年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2013/imgs"
   },
   {
@@ -564,7 +564,7 @@
   {
     "id": "exam-2013年计算机统考真题及解析-031",
     "type": "choice",
-    "question": "某系统正在执行三个进程$P_{1}$、$P_{2}$和$P_{3}$，各进程的计算（CPU）时间和 I/O 时间比例如下表所示。\n<table><tr><td>进程</td><td>计算时间</td><td>I/O 时间</td></tr><tr><td><eq>P_1</eq></td><td>90%</td><td>10%</td></tr><tr><td><eq>P_2</eq></td><td>50%</td><td>50%</td></tr><tr><td><eq>P_3</eq></td><td>15%</td><td>85%</td></tr></table>\n为提高系统资源利用率，合理的进程优先级设置应为（）。",
+    "question": "某系统正在执行三个进程$P_{1}$、$P_{2}$和$P_{3}$，各进程的计算（CPU）时间和 I/O 时间比例如下表所示。\n<table><tr><td>进程</td><td>计算时间</td><td>I/O 时间</td></tr><tr><td>$P_1$</td><td>90%</td><td>10%</td></tr><tr><td>$P_2$</td><td>50%</td><td>50%</td></tr><tr><td>$P_3$</td><td>15%</td><td>85%</td></tr></table>\n为提高系统资源利用率，合理的进程优先级设置应为（）。",
     "options": [
       "A. $P_{1} > P_{2} > P_{3}$",
       "B. $P_{3} > P_{2} > P_{1}$",
@@ -633,7 +633,7 @@
     "subject": "408计算机统考",
     "chapter": "2013年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2013/imgs"
   },
   {

@@ -35,7 +35,7 @@
     "subject": "408计算机统考",
     "chapter": "2011年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "has_image"
   },
   {
     "id": "exam-2011年计算机统考真题及解析-003",
@@ -100,7 +100,7 @@
     "subject": "408计算机统考",
     "chapter": "2011年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "has_image"
   },
   {
     "id": "exam-2011年计算机统考真题及解析-006",
@@ -483,7 +483,7 @@
   {
     "id": "exam-2011年计算机统考真题及解析-027",
     "type": "choice",
-    "question": "某时刻进程的资源使用情况如下表所示。\n<table><tr><td rowspan=\"2\">进程</td><td colspan=\"3\">已分配资源</td><td colspan=\"3\">尚需分配</td><td colspan=\"3\">可用资源</td></tr><tr><td><eq>R_1</eq></td><td><eq>R_2</eq></td><td><eq>R_3</eq></td><td><eq>R_1</eq></td><td><eq>R_2</eq></td><td><eq>R_3</eq></td><td><eq>R_1</eq></td><td><eq>R_2</eq></td><td><eq>R_3</eq></td></tr><tr><td><eq>P_1</eq></td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td rowspan=\"4\">0</td><td rowspan=\"4\">2</td><td rowspan=\"4\">1</td></tr><tr><td><eq>P_2</eq></td><td>1</td><td>2</td><td>0</td><td>1</td><td>3</td><td>2</td></tr><tr><td><eq>P_3</eq></td><td>0</td><td>1</td><td>1</td><td>1</td><td>3</td><td>1</td></tr><tr><td><eq>P_4</eq></td><td>0</td><td>0</td><td>1</td><td>2</td><td>0</td><td>0</td></tr></table>\n此时的安全序列是（）。",
+    "question": "某时刻进程的资源使用情况如下表所示。\n<table><tr><td rowspan=\"2\">进程</td><td colspan=\"3\">已分配资源</td><td colspan=\"3\">尚需分配</td><td colspan=\"3\">可用资源</td></tr><tr><td>$R_1$</td><td>$R_2$</td><td>$R_3$</td><td>$R_1$</td><td>$R_2$</td><td>$R_3$</td><td>$R_1$</td><td>$R_2$</td><td>$R_3$</td></tr><tr><td>$P_1$</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td rowspan=\"4\">0</td><td rowspan=\"4\">2</td><td rowspan=\"4\">1</td></tr><tr><td>$P_2$</td><td>1</td><td>2</td><td>0</td><td>1</td><td>3</td><td>2</td></tr><tr><td>$P_3$</td><td>0</td><td>1</td><td>1</td><td>1</td><td>3</td><td>1</td></tr><tr><td>$P_4$</td><td>0</td><td>0</td><td>1</td><td>2</td><td>0</td><td>0</td></tr></table>\n此时的安全序列是（）。",
     "options": [
       "A. $P_{1}, P_{2}, P_{3}, P_{4}$",
       "B. $P_{1}, P_{3}, P_{2}, P_{4}$",
@@ -678,7 +678,7 @@
     "subject": "408计算机统考",
     "chapter": "2011年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2011/imgs"
   },
   {
@@ -762,7 +762,7 @@
     "subject": "408计算机统考",
     "chapter": "2011年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "has_image"
   },
   {
     "id": "exam-2011年计算机统考真题及解析-043",
