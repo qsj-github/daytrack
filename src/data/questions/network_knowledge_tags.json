@@ -1,0 +1,736 @@
+{
+  "cn-1.1-concept": {
+    "id": "cn-1.1-concept",
+    "label": "计算机网络的概念",
+    "keywords": [
+      "计算机网络",
+      "网络",
+      "互联网",
+      "因特网"
+    ],
+    "section": "1.1",
+    "sectionName": "计算机网络概述"
+  },
+  "cn-1.1-function": {
+    "id": "cn-1.1-function",
+    "label": "计算机网络的功能",
+    "keywords": [
+      "数据通信",
+      "资源共享",
+      "分布式处理"
+    ],
+    "section": "1.1",
+    "sectionName": "计算机网络概述"
+  },
+  "cn-1.1-structure": {
+    "id": "cn-1.1-structure",
+    "label": "计算机网络的组成与分类",
+    "keywords": [
+      "组成",
+      "分类",
+      "广域网",
+      "局域网",
+      "城域网"
+    ],
+    "section": "1.1",
+    "sectionName": "计算机网络概述"
+  },
+  "cn-1.1-performance": {
+    "id": "cn-1.1-performance",
+    "label": "计算机网络的性能指标",
+    "keywords": [
+      "带宽",
+      "时延",
+      "吞吐量",
+      "利用率"
+    ],
+    "section": "1.1",
+    "sectionName": "计算机网络概述"
+  },
+  "cn-1.2-layer": {
+    "id": "cn-1.2-layer",
+    "label": "分层结构",
+    "keywords": [
+      "分层",
+      "协议",
+      "接口",
+      "服务"
+    ],
+    "section": "1.2",
+    "sectionName": "计算机网络体系结构与参考模型"
+  },
+  "cn-1.2-iso": {
+    "id": "cn-1.2-iso",
+    "label": "ISO/OSI参考模型",
+    "keywords": [
+      "OSI",
+      "七层",
+      "物理层",
+      "数据链路层",
+      "网络层",
+      "传输层",
+      "会话层",
+      "表示层",
+      "应用层"
+    ],
+    "section": "1.2",
+    "sectionName": "计算机网络体系结构与参考模型"
+  },
+  "cn-1.2-tcpip": {
+    "id": "cn-1.2-tcpip",
+    "label": "TCP/IP模型",
+    "keywords": [
+      "TCP/IP",
+      "四层",
+      "网络接口层",
+      "网际层",
+      "传输层",
+      "应用层"
+    ],
+    "section": "1.2",
+    "sectionName": "计算机网络体系结构与参考模型"
+  },
+  "cn-1.2-compare": {
+    "id": "cn-1.2-compare",
+    "label": "OSI与TCP/IP比较",
+    "keywords": [
+      "比较",
+      "区别",
+      "对应"
+    ],
+    "section": "1.2",
+    "sectionName": "计算机网络体系结构与参考模型"
+  },
+  "cn-2.1-basic": {
+    "id": "cn-2.1-basic",
+    "label": "通信基础概念",
+    "keywords": [
+      "信号",
+      "信道",
+      "码元",
+      "波特",
+      "速率"
+    ],
+    "section": "2.1",
+    "sectionName": "通信基础"
+  },
+  "cn-2.1-encode": {
+    "id": "cn-2.1-encode",
+    "label": "编码与调制",
+    "keywords": [
+      "编码",
+      "调制",
+      "NRZ",
+      "曼彻斯特",
+      "差分曼彻斯特"
+    ],
+    "section": "2.1",
+    "sectionName": "通信基础"
+  },
+  "cn-2.1-theorem": {
+    "id": "cn-2.1-theorem",
+    "label": "奈奎斯特与香农定理",
+    "keywords": [
+      "奈奎斯特",
+      "香农",
+      "信道容量",
+      "信噪比"
+    ],
+    "section": "2.1",
+    "sectionName": "通信基础"
+  },
+  "cn-2.1-switch": {
+    "id": "cn-2.1-switch",
+    "label": "交换方式",
+    "keywords": [
+      "电路交换",
+      "报文交换",
+      "分组交换"
+    ],
+    "section": "2.1",
+    "sectionName": "通信基础"
+  },
+  "cn-2.2-guided": {
+    "id": "cn-2.2-guided",
+    "label": "导向性传输介质",
+    "keywords": [
+      "双绞线",
+      "同轴电缆",
+      "光纤"
+    ],
+    "section": "2.2",
+    "sectionName": "传输介质"
+  },
+  "cn-2.2-unguided": {
+    "id": "cn-2.2-unguided",
+    "label": "非导向性传输介质",
+    "keywords": [
+      "无线",
+      "微波",
+      "红外",
+      "卫星"
+    ],
+    "section": "2.2",
+    "sectionName": "传输介质"
+  },
+  "cn-2.3-repeater": {
+    "id": "cn-2.3-repeater",
+    "label": "中继器",
+    "keywords": [
+      "中继器",
+      "再生"
+    ],
+    "section": "2.3",
+    "sectionName": "物理层设备"
+  },
+  "cn-2.3-hub": {
+    "id": "cn-2.3-hub",
+    "label": "集线器",
+    "keywords": [
+      "集线器",
+      "Hub",
+      "共享"
+    ],
+    "section": "2.3",
+    "sectionName": "物理层设备"
+  },
+  "cn-3.1-function": {
+    "id": "cn-3.1-function",
+    "label": "数据链路层功能",
+    "keywords": [
+      "成帧",
+      "差错控制",
+      "流量控制"
+    ],
+    "section": "3.1",
+    "sectionName": "数据链路层的功能"
+  },
+  "cn-3.2-framing": {
+    "id": "cn-3.2-framing",
+    "label": "组帧方法",
+    "keywords": [
+      "字符计数",
+      "字符填充",
+      "零比特填充",
+      "违规编码"
+    ],
+    "section": "3.2",
+    "sectionName": "组帧"
+  },
+  "cn-3.3-error": {
+    "id": "cn-3.3-error",
+    "label": "差错控制方法",
+    "keywords": [
+      "检错",
+      "纠错",
+      "CRC",
+      "海明码",
+      "奇偶校验"
+    ],
+    "section": "3.3",
+    "sectionName": "差错控制"
+  },
+  "cn-3.4-flow": {
+    "id": "cn-3.4-flow",
+    "label": "流量控制",
+    "keywords": [
+      "流量控制",
+      "滑动窗口"
+    ],
+    "section": "3.4",
+    "sectionName": "流量控制与可靠传输机制"
+  },
+  "cn-3.4-stopwait": {
+    "id": "cn-3.4-stopwait",
+    "label": "停止-等待协议",
+    "keywords": [
+      "停止等待",
+      "SW"
+    ],
+    "section": "3.4",
+    "sectionName": "流量控制与可靠传输机制"
+  },
+  "cn-3.4-gbn": {
+    "id": "cn-3.4-gbn",
+    "label": "后退N帧协议",
+    "keywords": [
+      "GBN",
+      "后退N帧",
+      "Go-Back-N"
+    ],
+    "section": "3.4",
+    "sectionName": "流量控制与可靠传输机制"
+  },
+  "cn-3.4-sr": {
+    "id": "cn-3.4-sr",
+    "label": "选择重传协议",
+    "keywords": [
+      "SR",
+      "选择重传",
+      "Selective Repeat"
+    ],
+    "section": "3.4",
+    "sectionName": "流量控制与可靠传输机制"
+  },
+  "cn-3.5-channel": {
+    "id": "cn-3.5-channel",
+    "label": "信道划分",
+    "keywords": [
+      "FDMA",
+      "TDMA",
+      "CDMA",
+      "WDMA",
+      "频分",
+      "时分",
+      "码分"
+    ],
+    "section": "3.5",
+    "sectionName": "介质访问控制"
+  },
+  "cn-3.5-random": {
+    "id": "cn-3.5-random",
+    "label": "随机访问",
+    "keywords": [
+      "ALOHA",
+      "CSMA",
+      "CSMA/CD",
+      "CSMA/CA"
+    ],
+    "section": "3.5",
+    "sectionName": "介质访问控制"
+  },
+  "cn-3.5-polling": {
+    "id": "cn-3.5-polling",
+    "label": "轮询访问",
+    "keywords": [
+      "令牌",
+      "令牌传递"
+    ],
+    "section": "3.5",
+    "sectionName": "介质访问控制"
+  },
+  "cn-3.6-lan": {
+    "id": "cn-3.6-lan",
+    "label": "局域网基本概念",
+    "keywords": [
+      "局域网",
+      "LAN",
+      "IEEE 802"
+    ],
+    "section": "3.6",
+    "sectionName": "局域网"
+  },
+  "cn-3.6-ethernet": {
+    "id": "cn-3.6-ethernet",
+    "label": "以太网",
+    "keywords": [
+      "以太网",
+      "Ethernet",
+      "IEEE 802.3"
+    ],
+    "section": "3.6",
+    "sectionName": "局域网"
+  },
+  "cn-3.6-switch": {
+    "id": "cn-3.6-switch",
+    "label": "以太网交换机",
+    "keywords": [
+      "交换机",
+      "交换",
+      "MAC地址表"
+    ],
+    "section": "3.6",
+    "sectionName": "局域网"
+  },
+  "cn-3.6-vlan": {
+    "id": "cn-3.6-vlan",
+    "label": "VLAN",
+    "keywords": [
+      "VLAN",
+      "虚拟局域网"
+    ],
+    "section": "3.6",
+    "sectionName": "局域网"
+  },
+  "cn-3.7-ppp": {
+    "id": "cn-3.7-ppp",
+    "label": "PPP协议",
+    "keywords": [
+      "PPP",
+      "点对点"
+    ],
+    "section": "3.7",
+    "sectionName": "广域网"
+  },
+  "cn-3.7-hdlc": {
+    "id": "cn-3.7-hdlc",
+    "label": "HDLC协议",
+    "keywords": [
+      "HDLC"
+    ],
+    "section": "3.7",
+    "sectionName": "广域网"
+  },
+  "cn-3.8-bridge": {
+    "id": "cn-3.8-bridge",
+    "label": "网桥",
+    "keywords": [
+      "网桥",
+      "桥接"
+    ],
+    "section": "3.8",
+    "sectionName": "数据链路层设备"
+  },
+  "cn-3.8-l2switch": {
+    "id": "cn-3.8-l2switch",
+    "label": "二层交换机",
+    "keywords": [
+      "二层交换",
+      "交换机"
+    ],
+    "section": "3.8",
+    "sectionName": "数据链路层设备"
+  },
+  "cn-4.1-function": {
+    "id": "cn-4.1-function",
+    "label": "网络层功能",
+    "keywords": [
+      "路由",
+      "转发",
+      "拥塞控制"
+    ],
+    "section": "4.1",
+    "sectionName": "网络层的功能"
+  },
+  "cn-4.1-sdn": {
+    "id": "cn-4.1-sdn",
+    "label": "SDN基本概念",
+    "keywords": [
+      "SDN",
+      "软件定义网络",
+      "OpenFlow"
+    ],
+    "section": "4.1",
+    "sectionName": "网络层的功能"
+  },
+  "cn-4.2-packet": {
+    "id": "cn-4.2-packet",
+    "label": "IPv4分组",
+    "keywords": [
+      "IPv4",
+      "IP分组",
+      "首部",
+      "TTL"
+    ],
+    "section": "4.2",
+    "sectionName": "IPv4"
+  },
+  "cn-4.2-address": {
+    "id": "cn-4.2-address",
+    "label": "IPv4地址",
+    "keywords": [
+      "IP地址",
+      "A类",
+      "B类",
+      "C类",
+      "D类",
+      "E类"
+    ],
+    "section": "4.2",
+    "sectionName": "IPv4"
+  },
+  "cn-4.2-subnet": {
+    "id": "cn-4.2-subnet",
+    "label": "子网划分",
+    "keywords": [
+      "子网",
+      "子网掩码",
+      "CIDR",
+      "路由聚合"
+    ],
+    "section": "4.2",
+    "sectionName": "IPv4"
+  },
+  "cn-4.2-arp": {
+    "id": "cn-4.2-arp",
+    "label": "ARP协议",
+    "keywords": [
+      "ARP",
+      "MAC地址",
+      "IP地址解析"
+    ],
+    "section": "4.2",
+    "sectionName": "IPv4"
+  },
+  "cn-4.2-dhcp": {
+    "id": "cn-4.2-dhcp",
+    "label": "DHCP协议",
+    "keywords": [
+      "DHCP",
+      "动态主机配置"
+    ],
+    "section": "4.2",
+    "sectionName": "IPv4"
+  },
+  "cn-4.2-icmp": {
+    "id": "cn-4.2-icmp",
+    "label": "ICMP协议",
+    "keywords": [
+      "ICMP",
+      "差错报告",
+      "询问"
+    ],
+    "section": "4.2",
+    "sectionName": "IPv4"
+  },
+  "cn-4.3-ipv6": {
+    "id": "cn-4.3-ipv6",
+    "label": "IPv6",
+    "keywords": [
+      "IPv6",
+      "128位",
+      "地址格式"
+    ],
+    "section": "4.3",
+    "sectionName": "IPv6"
+  },
+  "cn-4.4-static": {
+    "id": "cn-4.4-static",
+    "label": "静态路由",
+    "keywords": [
+      "静态路由"
+    ],
+    "section": "4.4",
+    "sectionName": "路由算法与路由协议"
+  },
+  "cn-4.4-rip": {
+    "id": "cn-4.4-rip",
+    "label": "RIP协议",
+    "keywords": [
+      "RIP",
+      "距离向量",
+      "跳数"
+    ],
+    "section": "4.4",
+    "sectionName": "路由算法与路由协议"
+  },
+  "cn-4.4-ospf": {
+    "id": "cn-4.4-ospf",
+    "label": "OSPF协议",
+    "keywords": [
+      "OSPF",
+      "链路状态",
+      "Dijkstra"
+    ],
+    "section": "4.4",
+    "sectionName": "路由算法与路由协议"
+  },
+  "cn-4.4-bgp": {
+    "id": "cn-4.4-bgp",
+    "label": "BGP协议",
+    "keywords": [
+      "BGP",
+      "边界网关",
+      "自治系统"
+    ],
+    "section": "4.4",
+    "sectionName": "路由算法与路由协议"
+  },
+  "cn-4.5-sdn": {
+    "id": "cn-4.5-sdn",
+    "label": "SDN",
+    "keywords": [
+      "SDN",
+      "控制平面",
+      "数据平面"
+    ],
+    "section": "4.5",
+    "sectionName": "SDN基本概念"
+  },
+  "cn-4.6-multicast": {
+    "id": "cn-4.6-multicast",
+    "label": "IP组播",
+    "keywords": [
+      "组播",
+      "多播",
+      "IGMP"
+    ],
+    "section": "4.6",
+    "sectionName": "IP组播"
+  },
+  "cn-4.7-mobile": {
+    "id": "cn-4.7-mobile",
+    "label": "移动IP",
+    "keywords": [
+      "移动IP",
+      "归属代理",
+      "外地代理"
+    ],
+    "section": "4.7",
+    "sectionName": "移动IP"
+  },
+  "cn-5.1-function": {
+    "id": "cn-5.1-function",
+    "label": "传输层功能",
+    "keywords": [
+      "传输层",
+      "端到端",
+      "复用",
+      "分用"
+    ],
+    "section": "5.1",
+    "sectionName": "传输层提供的服务"
+  },
+  "cn-5.1-port": {
+    "id": "cn-5.1-port",
+    "label": "端口",
+    "keywords": [
+      "端口",
+      "端口号",
+      "套接字"
+    ],
+    "section": "5.1",
+    "sectionName": "传输层提供的服务"
+  },
+  "cn-5.2-udp": {
+    "id": "cn-5.2-udp",
+    "label": "UDP协议",
+    "keywords": [
+      "UDP",
+      "无连接",
+      "不可靠"
+    ],
+    "section": "5.2",
+    "sectionName": "UDP协议"
+  },
+  "cn-5.3-segment": {
+    "id": "cn-5.3-segment",
+    "label": "TCP报文段",
+    "keywords": [
+      "TCP",
+      "报文段",
+      "首部"
+    ],
+    "section": "5.3",
+    "sectionName": "TCP协议"
+  },
+  "cn-5.3-connection": {
+    "id": "cn-5.3-connection",
+    "label": "TCP连接管理",
+    "keywords": [
+      "三次握手",
+      "四次挥手",
+      "连接建立",
+      "连接释放"
+    ],
+    "section": "5.3",
+    "sectionName": "TCP协议"
+  },
+  "cn-5.3-reliable": {
+    "id": "cn-5.3-reliable",
+    "label": "TCP可靠传输",
+    "keywords": [
+      "可靠传输",
+      "序号",
+      "确认",
+      "重传"
+    ],
+    "section": "5.3",
+    "sectionName": "TCP协议"
+  },
+  "cn-5.3-flow": {
+    "id": "cn-5.3-flow",
+    "label": "TCP流量控制",
+    "keywords": [
+      "流量控制",
+      "滑动窗口",
+      "rwnd"
+    ],
+    "section": "5.3",
+    "sectionName": "TCP协议"
+  },
+  "cn-5.3-congestion": {
+    "id": "cn-5.3-congestion",
+    "label": "TCP拥塞控制",
+    "keywords": [
+      "拥塞控制",
+      "慢开始",
+      "拥塞避免",
+      "快重传",
+      "快恢复"
+    ],
+    "section": "5.3",
+    "sectionName": "TCP协议"
+  },
+  "cn-6.1-cs": {
+    "id": "cn-6.1-cs",
+    "label": "C/S模型",
+    "keywords": [
+      "客户端",
+      "服务器",
+      "C/S"
+    ],
+    "section": "6.1",
+    "sectionName": "网络应用模型"
+  },
+  "cn-6.1-p2p": {
+    "id": "cn-6.1-p2p",
+    "label": "P2P模型",
+    "keywords": [
+      "P2P",
+      "对等"
+    ],
+    "section": "6.1",
+    "sectionName": "网络应用模型"
+  },
+  "cn-6.2-dns": {
+    "id": "cn-6.2-dns",
+    "label": "DNS",
+    "keywords": [
+      "DNS",
+      "域名",
+      "域名解析",
+      "递归",
+      "迭代"
+    ],
+    "section": "6.2",
+    "sectionName": "DNS系统"
+  },
+  "cn-6.3-ftp": {
+    "id": "cn-6.3-ftp",
+    "label": "FTP",
+    "keywords": [
+      "FTP",
+      "文件传输",
+      "控制连接",
+      "数据连接"
+    ],
+    "section": "6.3",
+    "sectionName": "FTP"
+  },
+  "cn-6.4-email": {
+    "id": "cn-6.4-email",
+    "label": "电子邮件系统",
+    "keywords": [
+      "电子邮件",
+      "SMTP",
+      "POP3",
+      "IMAP",
+      "MIME"
+    ],
+    "section": "6.4",
+    "sectionName": "电子邮件"
+  },
+  "cn-6.5-www": {
+    "id": "cn-6.5-www",
+    "label": "万维网",
+    "keywords": [
+      "WWW",
+      "HTTP",
+      "HTML",
+      "URL"
+    ],
+    "section": "6.5",
+    "sectionName": "WWW"
+  }
+}
