@@ -443,22 +443,16 @@ const MERGED_OPTIONS: AnomalyPattern = {
 const ESSAY_ANSWER_SAME_AS_EXPLANATION: AnomalyPattern = {
   id: 'P20-ESSAY-DUPLICATE-FIELDS',
   name: '简答题答案与解析重复',
-  description: '简答题的 answer 和 explanation 字段内容完全相同，应分离为摘要和详解。',
+  description: '简答题的 answer 和 explanation 字段内容完全相同，应清空explanation只保留answer。',
   severity: 'warning',
   detect: (q) => {
     if (q.type !== 'short-answer' && q.type !== 'essay') return false;
     const answer = String(q.answer || '');
     const explanation = String(q.explanation || '');
-    return answer.length > 50 && answer === explanation;
+    return answer.length > 0 && answer === explanation;
   },
   fix: (q) => {
-    const explanation = String(q.explanation || '');
-    // answer 取前 1/3 或 200 字作为摘要
-    const summaryEnd = Math.min(200, Math.floor(explanation.length / 3));
-    const summary = explanation.substring(0, summaryEnd).trim();
-    const lastNewline = summary.lastIndexOf('\n');
-    const answerText = lastNewline > 100 ? summary.substring(0, lastNewline) : summary;
-    return { ...q, answer: answerText, explanation };
+    return { ...q, explanation: null };
   },
   fixStrategy: 'auto',
 };
@@ -1153,6 +1147,56 @@ const UNICODE_PUA_MAPPING: AnomalyPattern = {
   fixStrategy: 'auto',
 };
 
+/** P53: question字段混入答案表格/解析 */
+const QUESTION_FIELD_CONTAMINATION: AnomalyPattern = {
+  id: 'P53-QUESTION-CONTAMINATION',
+  name: 'question字段混入答案表格/解析',
+  description: 'question字段混入了答案表格（如# 2016年<table>...）、解析标题（如## 1. 解析:）等非题目内容。原因是OCR解析时文本截断，将后续内容错误拼接到题目中。',
+  severity: 'error',
+  detect: (q) => {
+    const text = getQuestionText(q);
+    // 检测答案表格标志
+    if (/#\s*\d{4}\s*年.*<table>/i.test(text)) return true;
+    // 检测解析标题
+    if (/##\s*\d+\.\s*解析/.test(text)) return true;
+    // 检测选择题答案表格
+    if (/<tr><td>\d+\.<\/td><td>[A-D]<\/td>/.test(text)) return true;
+    // 检测计算机专业基础综合考试真题思路分析
+    if (/计算机专业基础综合考试真题思路分析/.test(text)) return true;
+    return false;
+  },
+  fix: (q) => {
+    let text = getQuestionText(q);
+    
+    // 移除答案表格及其后所有内容
+    const tablePatterns = [
+      /#\s*\d{4}\s*年.*$/ms,
+      /计算机专业基础综合考试真题思路分析.*$/ms,
+      /<tr><td>\d+\.<\/td><td>[A-D]<\/td>.*$/ms,
+    ];
+    
+    for (const pattern of tablePatterns) {
+      const match = text.match(pattern);
+      if (match && match.index !== undefined) {
+        text = text.substring(0, match.index).trim();
+      }
+    }
+    
+    // 移除解析标题及其后所有内容
+    const explMatch = text.match(/\n##\s*\d+\.\s*解析/);
+    if (explMatch && explMatch.index !== undefined) {
+      text = text.substring(0, explMatch.index).trim();
+    }
+    
+    // 移除残留的章节标题
+    text = text.replace(/\n# 20\d{2} 年计算机学科专业基础综合试题参考答案.*$/ms, '');
+    text = text.replace(/\n## 一、单项选择题.*$/ms, '');
+    
+    return { ...q, question: text };
+  },
+  fixStrategy: 'auto',
+};
+
 // ──────────────────── 截断检测函数 ────────────────────
 
 /**
@@ -1196,6 +1240,55 @@ export function validateJsonFile(content: string): { valid: boolean; error?: str
   }
 }
 
+/** P51: LaTeX floor/ceiling函数未转换 */
+const LATEX_FLOOR_CEILING: AnomalyPattern = {
+  id: 'P51-LATEX-FLOOR-CEILING',
+  name: 'LaTeX floor/ceiling函数未转换',
+  description: 'LaTeX的\\left\\lfloor...\\right\\rfloor未转换为⌊...⌋符号。',
+  severity: 'warning',
+  detect: (q) => {
+    const text = String(q.question || '') + ' ' + String(q.explanation || '') + ' ' + String(q.answer || '');
+    return /\\left\\lfloor|\\right\\rfloor|\\left\\lceil|\\right\\rceil/.test(text);
+  },
+  fix: (q) => {
+    const fixFloor = (text: string): string => {
+      let fixed = text;
+      fixed = fixed.replace(/\\left\\lfloor\s*/g, '⌊');
+      fixed = fixed.replace(/\s*\\right\\rfloor/g, '⌋');
+      fixed = fixed.replace(/\\left\\lceil\s*/g, '⌈');
+      fixed = fixed.replace(/\s*\\right\\rceil/g, '⌉');
+      return fixed;
+    };
+    const result = { ...q };
+    if (typeof result.question === 'string') result.question = fixFloor(result.question);
+    if (typeof result.explanation === 'string') result.explanation = fixFloor(result.explanation);
+    if (typeof result.answer === 'string') result.answer = fixFloor(result.answer);
+    return result;
+  },
+  fixStrategy: 'auto',
+};
+
+/** P52: LaTeX text命令未转换 */
+const LATEX_TEXT_COMMAND: AnomalyPattern = {
+  id: 'P52-LATEX-TEXT-COMMAND',
+  name: 'LaTeX text命令未转换',
+  description: 'LaTeX的\\text{...}应转换为\\mathrm{...}以正确渲染。',
+  severity: 'warning',
+  detect: (q) => {
+    const text = String(q.question || '') + ' ' + String(q.explanation || '') + ' ' + String(q.answer || '');
+    return /\\text\{[^}]+\}/.test(text);
+  },
+  fix: (q) => {
+    const fixText = (text: string): string => text.replace(/\\text\{([^}]+)\}/g, '\\mathrm{$1}');
+    const result = { ...q };
+    if (typeof result.question === 'string') result.question = fixText(result.question);
+    if (typeof result.explanation === 'string') result.explanation = fixText(result.explanation);
+    if (typeof result.answer === 'string') result.answer = fixText(result.answer);
+    return result;
+  },
+  fixStrategy: 'auto',
+};
+
 // ──────────────────── 导出 ────────────────────
 
 export const ALL_PATTERNS: AnomalyPattern[] = [
@@ -1235,6 +1328,9 @@ export const ALL_PATTERNS: AnomalyPattern[] = [
   MULTI_CHOICE_INFERENCE,
   IMAGE_INTEGRITY_VALIDATION,
   UNICODE_PUA_MAPPING,
+  QUESTION_FIELD_CONTAMINATION,
+  LATEX_FLOOR_CEILING,
+  LATEX_TEXT_COMMAND,
 ];
 
 export interface AnomalyReport {
