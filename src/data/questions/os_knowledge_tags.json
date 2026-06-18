@@ -1,0 +1,810 @@
+{
+  "os-1.1-concept": {
+    "id": "os-1.1-concept",
+    "label": "操作系统的概念",
+    "keywords": [
+      "操作系统",
+      "OS",
+      "资源管理",
+      "中介"
+    ],
+    "section": "1.1",
+    "sectionName": "操作系统的基本概念"
+  },
+  "os-1.1-function": {
+    "id": "os-1.1-function",
+    "label": "操作系统的功能和目标",
+    "keywords": [
+      "处理机管理",
+      "存储器管理",
+      "设备管理",
+      "文件管理",
+      "用户接口"
+    ],
+    "section": "1.1",
+    "sectionName": "操作系统的基本概念"
+  },
+  "os-1.1-feature": {
+    "id": "os-1.1-feature",
+    "label": "操作系统的特征",
+    "keywords": [
+      "并发",
+      "共享",
+      "虚拟",
+      "异步",
+      "并行"
+    ],
+    "section": "1.1",
+    "sectionName": "操作系统的基本概念"
+  },
+  "os-1.2-batch": {
+    "id": "os-1.2-batch",
+    "label": "批处理阶段",
+    "keywords": [
+      "单道批处理",
+      "多道批处理",
+      "监督程序"
+    ],
+    "section": "1.2",
+    "sectionName": "操作系统发展历程"
+  },
+  "os-1.2-timesharing": {
+    "id": "os-1.2-timesharing",
+    "label": "分时操作系统",
+    "keywords": [
+      "分时",
+      "时间片",
+      "交互"
+    ],
+    "section": "1.2",
+    "sectionName": "操作系统发展历程"
+  },
+  "os-1.2-realtime": {
+    "id": "os-1.2-realtime",
+    "label": "实时操作系统",
+    "keywords": [
+      "实时",
+      "硬实时",
+      "软实时"
+    ],
+    "section": "1.2",
+    "sectionName": "操作系统发展历程"
+  },
+  "os-1.2-network": {
+    "id": "os-1.2-network",
+    "label": "网络和分布式操作系统",
+    "keywords": [
+      "网络操作系统",
+      "分布式"
+    ],
+    "section": "1.2",
+    "sectionName": "操作系统发展历程"
+  },
+  "os-1.3-mode": {
+    "id": "os-1.3-mode",
+    "label": "CPU运行模式",
+    "keywords": [
+      "内核态",
+      "用户态",
+      "特权指令",
+      "非特权指令"
+    ],
+    "section": "1.3",
+    "sectionName": "操作系统的运行环境"
+  },
+  "os-1.3-interrupt": {
+    "id": "os-1.3-interrupt",
+    "label": "中断和异常",
+    "keywords": [
+      "中断",
+      "异常",
+      "中断处理",
+      "中断向量"
+    ],
+    "section": "1.3",
+    "sectionName": "操作系统的运行环境"
+  },
+  "os-1.3-syscall": {
+    "id": "os-1.3-syscall",
+    "label": "系统调用",
+    "keywords": [
+      "系统调用",
+      "访管指令",
+      "陷入"
+    ],
+    "section": "1.3",
+    "sectionName": "操作系统的运行环境"
+  },
+  "os-1.3-linkload": {
+    "id": "os-1.3-linkload",
+    "label": "程序的链接与装入",
+    "keywords": [
+      "静态链接",
+      "动态链接",
+      "装入",
+      "重定位"
+    ],
+    "section": "1.3",
+    "sectionName": "操作系统的运行环境"
+  },
+  "os-1.6-vm": {
+    "id": "os-1.6-vm",
+    "label": "虚拟机的基本概念",
+    "keywords": [
+      "虚拟机",
+      "第一类",
+      "第二类",
+      "Hypervisor"
+    ],
+    "section": "1.6",
+    "sectionName": "虚拟机"
+  },
+  "os-2.1-concept": {
+    "id": "os-2.1-concept",
+    "label": "进程与线程的基本概念",
+    "keywords": [
+      "进程",
+      "线程",
+      "PCB",
+      "进程控制块"
+    ],
+    "section": "2.1",
+    "sectionName": "进程与线程"
+  },
+  "os-2.1-state": {
+    "id": "os-2.1-state",
+    "label": "进程/线程的状态与转换",
+    "keywords": [
+      "就绪",
+      "运行",
+      "阻塞",
+      "创建",
+      "终止",
+      "状态转换"
+    ],
+    "section": "2.1",
+    "sectionName": "进程与线程"
+  },
+  "os-2.1-thread": {
+    "id": "os-2.1-thread",
+    "label": "线程的实现",
+    "keywords": [
+      "内核级线程",
+      "用户级线程",
+      "线程库"
+    ],
+    "section": "2.1",
+    "sectionName": "进程与线程"
+  },
+  "os-2.1-organize": {
+    "id": "os-2.1-organize",
+    "label": "进程与线程的组织与控制",
+    "keywords": [
+      "进程组织",
+      "线程组织",
+      "进程控制"
+    ],
+    "section": "2.1",
+    "sectionName": "进程与线程"
+  },
+  "os-2.1-ipc": {
+    "id": "os-2.1-ipc",
+    "label": "进程间通信",
+    "keywords": [
+      "共享内存",
+      "消息传递",
+      "管道",
+      "信号",
+      "IPC"
+    ],
+    "section": "2.1",
+    "sectionName": "进程与线程"
+  },
+  "os-2.2-concept": {
+    "id": "os-2.2-concept",
+    "label": "调度的基本概念",
+    "keywords": [
+      "调度",
+      "调度器",
+      "调度时机"
+    ],
+    "section": "2.2",
+    "sectionName": "CPU调度"
+  },
+  "os-2.2-goal": {
+    "id": "os-2.2-goal",
+    "label": "调度的目标",
+    "keywords": [
+      "CPU利用率",
+      "吞吐量",
+      "周转时间",
+      "等待时间",
+      "响应时间"
+    ],
+    "section": "2.2",
+    "sectionName": "CPU调度"
+  },
+  "os-2.2-impl": {
+    "id": "os-2.2-impl",
+    "label": "调度的实现",
+    "keywords": [
+      "抢占式",
+      "非抢占式",
+      "闲逛进程",
+      "调度方式"
+    ],
+    "section": "2.2",
+    "sectionName": "CPU调度"
+  },
+  "os-2.2-algo": {
+    "id": "os-2.2-algo",
+    "label": "CPU调度算法",
+    "keywords": [
+      "FCFS",
+      "SJF",
+      "优先级",
+      "时间片轮转",
+      "多级反馈队列",
+      "HRRN"
+    ],
+    "section": "2.2",
+    "sectionName": "CPU调度"
+  },
+  "os-2.2-multi": {
+    "id": "os-2.2-multi",
+    "label": "多处理机调度",
+    "keywords": [
+      "多处理机",
+      "负载均衡",
+      "亲和性"
+    ],
+    "section": "2.2",
+    "sectionName": "CPU调度"
+  },
+  "os-2.2-context": {
+    "id": "os-2.2-context",
+    "label": "上下文切换",
+    "keywords": [
+      "上下文",
+      "上下文切换",
+      "寄存器保存"
+    ],
+    "section": "2.2",
+    "sectionName": "CPU调度"
+  },
+  "os-2.3-concept": {
+    "id": "os-2.3-concept",
+    "label": "同步与互斥的基本概念",
+    "keywords": [
+      "同步",
+      "互斥",
+      "临界区",
+      "临界资源"
+    ],
+    "section": "2.3",
+    "sectionName": "同步与互斥"
+  },
+  "os-2.3-impl": {
+    "id": "os-2.3-impl",
+    "label": "基本的实现方法",
+    "keywords": [
+      "软件方法",
+      "硬件方法",
+      "Peterson",
+      "TSL",
+      "Swap"
+    ],
+    "section": "2.3",
+    "sectionName": "同步与互斥"
+  },
+  "os-2.3-lock": {
+    "id": "os-2.3-lock",
+    "label": "锁",
+    "keywords": [
+      "互斥锁",
+      "自旋锁",
+      "忙等待"
+    ],
+    "section": "2.3",
+    "sectionName": "同步与互斥"
+  },
+  "os-2.3-semaphore": {
+    "id": "os-2.3-semaphore",
+    "label": "信号量",
+    "keywords": [
+      "信号量",
+      "P操作",
+      "V操作",
+      "wait",
+      "signal",
+      "记录型信号量"
+    ],
+    "section": "2.3",
+    "sectionName": "同步与互斥"
+  },
+  "os-2.3-cv": {
+    "id": "os-2.3-cv",
+    "label": "条件变量",
+    "keywords": [
+      "条件变量",
+      "管程",
+      "wait",
+      "signal"
+    ],
+    "section": "2.3",
+    "sectionName": "同步与互斥"
+  },
+  "os-2.3-classic": {
+    "id": "os-2.3-classic",
+    "label": "经典同步问题",
+    "keywords": [
+      "生产者消费者",
+      "读者写者",
+      "哲学家进餐",
+      "理发师"
+    ],
+    "section": "2.3",
+    "sectionName": "同步与互斥"
+  },
+  "os-2.4-concept": {
+    "id": "os-2.4-concept",
+    "label": "死锁的基本概念",
+    "keywords": [
+      "死锁",
+      "互斥",
+      "请求保持",
+      "不可剥夺",
+      "循环等待"
+    ],
+    "section": "2.4",
+    "sectionName": "死锁"
+  },
+  "os-2.4-prevent": {
+    "id": "os-2.4-prevent",
+    "label": "死锁预防",
+    "keywords": [
+      "破坏互斥",
+      "破坏请求保持",
+      "破坏不可剥夺",
+      "破坏循环等待"
+    ],
+    "section": "2.4",
+    "sectionName": "死锁"
+  },
+  "os-2.4-avoid": {
+    "id": "os-2.4-avoid",
+    "label": "死锁避免",
+    "keywords": [
+      "安全状态",
+      "银行家算法",
+      "安全序列"
+    ],
+    "section": "2.4",
+    "sectionName": "死锁"
+  },
+  "os-2.4-detect": {
+    "id": "os-2.4-detect",
+    "label": "死锁检测和解除",
+    "keywords": [
+      "资源分配图",
+      "死锁定理",
+      "死锁解除"
+    ],
+    "section": "2.4",
+    "sectionName": "死锁"
+  },
+  "os-3.1-concept": {
+    "id": "os-3.1-concept",
+    "label": "内存管理的基本概念",
+    "keywords": [
+      "逻辑地址",
+      "物理地址",
+      "地址变换",
+      "内存保护"
+    ],
+    "section": "3.1",
+    "sectionName": "内存管理概念"
+  },
+  "os-3.1-alloc": {
+    "id": "os-3.1-alloc",
+    "label": "内存分配与回收",
+    "keywords": [
+      "内存分配",
+      "内存回收",
+      "动态分区",
+      "静态分区"
+    ],
+    "section": "3.1",
+    "sectionName": "内存管理概念"
+  },
+  "os-3.1-contiguous": {
+    "id": "os-3.1-contiguous",
+    "label": "连续分配管理方式",
+    "keywords": [
+      "单一连续分配",
+      "固定分区",
+      "动态分区",
+      "首次适应",
+      "最佳适应",
+      "最坏适应"
+    ],
+    "section": "3.1",
+    "sectionName": "内存管理概念"
+  },
+  "os-3.1-paging": {
+    "id": "os-3.1-paging",
+    "label": "页式管理",
+    "keywords": [
+      "分页",
+      "页表",
+      "页框",
+      "地址转换",
+      "快表",
+      "TLB"
+    ],
+    "section": "3.1",
+    "sectionName": "内存管理概念"
+  },
+  "os-3.1-segment": {
+    "id": "os-3.1-segment",
+    "label": "段式管理",
+    "keywords": [
+      "分段",
+      "段表",
+      "段式存储"
+    ],
+    "section": "3.1",
+    "sectionName": "内存管理概念"
+  },
+  "os-3.1-segpage": {
+    "id": "os-3.1-segpage",
+    "label": "段页式管理",
+    "keywords": [
+      "段页式",
+      "段号",
+      "页号"
+    ],
+    "section": "3.1",
+    "sectionName": "内存管理概念"
+  },
+  "os-3.2-concept": {
+    "id": "os-3.2-concept",
+    "label": "虚拟内存基本概念",
+    "keywords": [
+      "虚拟内存",
+      "局部性",
+      "时间局部性",
+      "空间局部性"
+    ],
+    "section": "3.2",
+    "sectionName": "虚拟内存管理"
+  },
+  "os-3.2-demand": {
+    "id": "os-3.2-demand",
+    "label": "请求页式管理",
+    "keywords": [
+      "请求分页",
+      "缺页中断",
+      "页错误"
+    ],
+    "section": "3.2",
+    "sectionName": "虚拟内存管理"
+  },
+  "os-3.2-alloc": {
+    "id": "os-3.2-alloc",
+    "label": "页框分配与回收",
+    "keywords": [
+      "页框分配",
+      "页框回收",
+      "驻留集"
+    ],
+    "section": "3.2",
+    "sectionName": "虚拟内存管理"
+  },
+  "os-3.2-replace": {
+    "id": "os-3.2-replace",
+    "label": "页置换算法",
+    "keywords": [
+      "OPT",
+      "FIFO",
+      "LRU",
+      "CLOCK",
+      "页面置换",
+      "Belady"
+    ],
+    "section": "3.2",
+    "sectionName": "虚拟内存管理"
+  },
+  "os-3.2-perf": {
+    "id": "os-3.2-perf",
+    "label": "虚拟存储器性能",
+    "keywords": [
+      "缺页率",
+      "有效访问时间",
+      "抖动",
+      "工作集"
+    ],
+    "section": "3.2",
+    "sectionName": "虚拟内存管理"
+  },
+  "os-4.1-concept": {
+    "id": "os-4.1-concept",
+    "label": "文件的基本概念",
+    "keywords": [
+      "文件",
+      "文件类型",
+      "文件属性"
+    ],
+    "section": "4.1",
+    "sectionName": "文件系统基础"
+  },
+  "os-4.1-metadata": {
+    "id": "os-4.1-metadata",
+    "label": "文件元数据和索引节点",
+    "keywords": [
+      "inode",
+      "索引节点",
+      "元数据"
+    ],
+    "section": "4.1",
+    "sectionName": "文件系统基础"
+  },
+  "os-4.1-operate": {
+    "id": "os-4.1-operate",
+    "label": "文件的操作",
+    "keywords": [
+      "创建",
+      "删除",
+      "打开",
+      "关闭",
+      "读",
+      "写"
+    ],
+    "section": "4.1",
+    "sectionName": "文件系统基础"
+  },
+  "os-4.1-protect": {
+    "id": "os-4.1-protect",
+    "label": "文件的保护",
+    "keywords": [
+      "访问控制",
+      "文件保护",
+      "访问类型"
+    ],
+    "section": "4.1",
+    "sectionName": "文件系统基础"
+  },
+  "os-4.1-logical": {
+    "id": "os-4.1-logical",
+    "label": "文件的逻辑结构",
+    "keywords": [
+      "顺序文件",
+      "索引文件",
+      "索引顺序文件",
+      "散列文件"
+    ],
+    "section": "4.1",
+    "sectionName": "文件系统基础"
+  },
+  "os-4.1-physical": {
+    "id": "os-4.1-physical",
+    "label": "文件的物理结构",
+    "keywords": [
+      "连续分配",
+      "链接分配",
+      "索引分配",
+      "混合分配"
+    ],
+    "section": "4.1",
+    "sectionName": "文件系统基础"
+  },
+  "os-4.2-concept": {
+    "id": "os-4.2-concept",
+    "label": "目录的基本概念",
+    "keywords": [
+      "目录",
+      "文件目录"
+    ],
+    "section": "4.2",
+    "sectionName": "目录"
+  },
+  "os-4.2-tree": {
+    "id": "os-4.2-tree",
+    "label": "树形目录",
+    "keywords": [
+      "树形目录",
+      "路径",
+      "绝对路径",
+      "相对路径"
+    ],
+    "section": "4.2",
+    "sectionName": "目录"
+  },
+  "os-4.2-operate": {
+    "id": "os-4.2-operate",
+    "label": "目录的操作",
+    "keywords": [
+      "创建目录",
+      "删除目录",
+      "搜索"
+    ],
+    "section": "4.2",
+    "sectionName": "目录"
+  },
+  "os-4.2-link": {
+    "id": "os-4.2-link",
+    "label": "硬链接和软链接",
+    "keywords": [
+      "硬链接",
+      "软链接",
+      "符号链接",
+      "引用计数"
+    ],
+    "section": "4.2",
+    "sectionName": "目录"
+  },
+  "os-4.3-layout": {
+    "id": "os-4.3-layout",
+    "label": "文件系统的全局结构",
+    "keywords": [
+      "超级块",
+      "块组",
+      "文件系统布局"
+    ],
+    "section": "4.3",
+    "sectionName": "文件系统实现"
+  },
+  "os-4.3-free": {
+    "id": "os-4.3-free",
+    "label": "外存空闲空间管理",
+    "keywords": [
+      "位示图",
+      "空闲链表",
+      "成组链接法"
+    ],
+    "section": "4.3",
+    "sectionName": "文件系统实现"
+  },
+  "os-4.3-vfs": {
+    "id": "os-4.3-vfs",
+    "label": "虚拟文件系统",
+    "keywords": [
+      "VFS",
+      "虚拟文件系统"
+    ],
+    "section": "4.3",
+    "sectionName": "文件系统实现"
+  },
+  "os-4.3-mount": {
+    "id": "os-4.3-mount",
+    "label": "文件系统挂载",
+    "keywords": [
+      "挂载",
+      "mount",
+      "安装"
+    ],
+    "section": "4.3",
+    "sectionName": "文件系统实现"
+  },
+  "os-5.1-device": {
+    "id": "os-5.1-device",
+    "label": "设备的基本概念",
+    "keywords": [
+      "设备",
+      "I/O接口",
+      "I/O端口",
+      "设备分类"
+    ],
+    "section": "5.1",
+    "sectionName": "I/O管理概述"
+  },
+  "os-5.1-control": {
+    "id": "os-5.1-control",
+    "label": "I/O控制方式",
+    "keywords": [
+      "轮询",
+      "中断",
+      "DMA",
+      "通道"
+    ],
+    "section": "5.1",
+    "sectionName": "I/O管理概述"
+  },
+  "os-5.1-layer": {
+    "id": "os-5.1-layer",
+    "label": "I/O软件层次结构",
+    "keywords": [
+      "中断处理程序",
+      "设备驱动程序",
+      "设备独立软件",
+      "用户层I/O"
+    ],
+    "section": "5.1",
+    "sectionName": "I/O管理概述"
+  },
+  "os-5.1-api": {
+    "id": "os-5.1-api",
+    "label": "输入输出应用程序接口",
+    "keywords": [
+      "字符设备",
+      "块设备",
+      "网络设备",
+      "阻塞",
+      "非阻塞"
+    ],
+    "section": "5.1",
+    "sectionName": "I/O管理概述"
+  },
+  "os-5.2-buffer": {
+    "id": "os-5.2-buffer",
+    "label": "缓冲区管理",
+    "keywords": [
+      "缓冲区",
+      "单缓冲",
+      "双缓冲",
+      "循环缓冲"
+    ],
+    "section": "5.2",
+    "sectionName": "设备管理"
+  },
+  "os-5.2-alloc": {
+    "id": "os-5.2-alloc",
+    "label": "设备分配与回收",
+    "keywords": [
+      "设备分配",
+      "SPOOLing",
+      "假脱机"
+    ],
+    "section": "5.2",
+    "sectionName": "设备管理"
+  },
+  "os-5.2-driver": {
+    "id": "os-5.2-driver",
+    "label": "设备驱动程序接口",
+    "keywords": [
+      "设备驱动",
+      "驱动程序接口"
+    ],
+    "section": "5.2",
+    "sectionName": "设备管理"
+  },
+  "os-5.3-disk": {
+    "id": "os-5.3-disk",
+    "label": "磁盘结构与格式化",
+    "keywords": [
+      "磁盘",
+      "磁道",
+      "扇区",
+      "柱面",
+      "格式化"
+    ],
+    "section": "5.3",
+    "sectionName": "磁盘和固态硬盘"
+  },
+  "os-5.3-schedule": {
+    "id": "os-5.3-schedule",
+    "label": "磁盘调度方法",
+    "keywords": [
+      "FCFS",
+      "SSTF",
+      "SCAN",
+      "C-SCAN",
+      "LOOK",
+      "磁盘调度"
+    ],
+    "section": "5.3",
+    "sectionName": "磁盘和固态硬盘"
+  },
+  "os-5.3-ssd": {
+    "id": "os-5.3-ssd",
+    "label": "固态硬盘",
+    "keywords": [
+      "SSD",
+      "闪存",
+      "磨损均衡",
+      "闪存转换层"
+    ],
+    "section": "5.3",
+    "sectionName": "磁盘和固态硬盘"
+  }
+}
