@@ -48,7 +48,7 @@
     "answer": "D",
     "explanation": "利用 7 个关键字构建平衡二叉树 T，平衡因子为 0 的分支结点个数为 3，构建的平衡二叉树如下图所示。构造及调整的过程如下：",
     "relatedImages": [
-      "/data/exams/exam-408-2013/imgs/img_2013_08.jpg"
+      "/data/exams/exam-408-2013/imgs/img_q27_1.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2013年真题",
@@ -68,13 +68,16 @@
     "answer": "B",
     "explanation": "将哈夫曼树的思想推广到三叉树的情形。为了构成严格的三叉树，需添加权为0的虚叶结点，对于严格的三叉树$(n_0 - 1)\\% (3 - 1) = u = 1 \\neq 0$，需要添加$m - u - 1 = 3 - 1 - 1$个叶结点，说明7个叶结点刚好可以构成一个严格的三叉树。按照哈夫曼树的原则，权为0的叶结点应离树根最远，构造最小带权生成树的过程如下：\n\n最小的带权路径长度为$(2+3)\\times3+(4+5)\\times2+(6+7)\\times1=46$。",
     "relatedImages": [
-      "/data/exams/exam-408-2013/imgs/img_2013_09.jpg",
-      "/data/exams/exam-408-2013/imgs/img_2013_10.jpg",
-      "/data/exams/exam-408-2013/imgs/img_2013_11.jpg",
-      "/data/exams/exam-408-2013/imgs/img_2013_12.jpg",
-      "/data/exams/exam-408-2013/imgs/img_2013_13.jpg",
-      "/data/exams/exam-408-2013/imgs/img_2013_14.jpg",
-      "/data/exams/exam-408-2013/imgs/img_2013_15.jpg"
+      "/data/exams/exam-408-2013/imgs/img_q34_1.jpg",
+      "/data/exams/exam-408-2013/imgs/img_q3_1.jpg",
+      "/data/exams/exam-408-2013/imgs/img_q4_1.jpg",
+      "/data/exams/exam-408-2013/imgs/img_q4_10.jpg",
+      "/data/exams/exam-408-2013/imgs/img_q4_2.jpg",
+      "/data/exams/exam-408-2013/imgs/img_q4_3.jpg",
+      "/data/exams/exam-408-2013/imgs/img_q4_4.jpg",
+      "/data/exams/exam-408-2013/imgs/img_q4_5.jpg",
+      "/data/exams/exam-408-2013/imgs/img_q4_6.jpg",
+      "/data/exams/exam-408-2013/imgs/img_q4_7.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2013年真题",
@@ -148,7 +151,7 @@
     "answer": "D",
     "explanation": "此题为送分题。只要掌握 DFS 和 BFS 的遍历过程，便能轻易解决。逐个代入，手工模拟，选项 D 是深度优先遍历，而不是广度优先遍历。",
     "relatedImages": [
-      "/data/exams/exam-408-2013/imgs/img_2013_01.jpg"
+      "/data/exams/exam-408-2013/imgs/img_q4_8.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2013年真题",
@@ -169,7 +172,7 @@
     "answer": "C",
     "explanation": "找出 AOE 网的全部关键路径为$(b, d, c, g)$、$(b, d, e, h)$和$(b, f, h)$。根据定义，只有关键路径上的活动时间同时减少时，才能缩短工期，即正确选项中的两条路径必须涵盖在所有关键路径之中。利用关键路径算法可求出图中的关键路径共有三条：$(b, d, c, g)$、$(b, d, e, h)$和$(b, f, h)$。由此可知，选项 A 和 B 中并不能包含$(b, f, h)$这条路径，选项 C 中，并不能包含$(b, d, c, g)$和$(b, d, e, h)$这两条路径，只有 C 包含了所有的关键路径，因此只有加快 f 和 d 的进度才能缩短工期（建\n\n议考生在图中检验）。",
     "relatedImages": [
-      "/data/exams/exam-408-2013/imgs/img_2013_02.jpg"
+      "/data/exams/exam-408-2013/imgs/img_q4_9.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2013年真题",
@@ -496,7 +499,7 @@
     "answer": "C",
     "explanation": "数据块 1 从外设到用户工作区的总时间为 105，在这段时间中，数据块 2 没有进行操作。在数据块 1 进行分析处理时，数据块 2 从外设到用户工作区的总时间为 105，这段时间是并行的。再加上处理数据块 2 的时间 90，总时间为 300，答案为 C。",
     "relatedImages": [
-      "/data/exams/exam-408-2013/imgs/img_2013_03.jpg"
+      "/data/exams/exam-408-2013/imgs/img_q8_1.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2013年真题",
@@ -625,7 +628,7 @@
     "answer": "A",
     "explanation": "10BaseT 即 10Mb/s 的以太网，采用曼彻斯特编码，将一个码元分成两个相等的间隔，前一个间隔为低电平后一个间隔为高电平表示码元1；码元0正好相反，也可以采用相反的规定。故对应比特串可以是00110110或11001001。",
     "relatedImages": [
-      "/data/exams/exam-408-2013/imgs/img_2013_04.jpg"
+      "/data/exams/exam-408-2013/imgs/img_q9_1.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2013年真题",
@@ -735,11 +738,7 @@
     ],
     "answer": "A",
     "explanation": "根据下图可知，SMTP 协议用于用户代理向邮件服务器发送邮件，或在邮件服务器之间发送邮件。SMTP 协议只支持传输 7 比特的 ASCII 码内容。",
-    "relatedImages": [
-      "/data/exams/exam-408-2013/imgs/img_2013_05.jpg",
-      "/data/exams/exam-408-2013/imgs/img_2013_06.jpg",
-      "/data/exams/exam-408-2013/imgs/img_2013_07.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2013年真题",
     "difficulty": 3,
@@ -804,9 +803,7 @@
     "options": null,
     "answer": "出入口一次仅允许一个人通过，设置互斥信号量 mutex，初值为 1。博物馆最多可同时容纳 500 人，故设置信号量 empty，初值为 500。 \n\n```javascript\nSemaphore empty=500;    //博物馆可以容纳的最多人数\nSemaphore mutex =1;    //用于出入口资源的控制\ncobegin\n参观者进程 i:\n{\n...\nP(empty);\nP(mutex);\n进门;\nV(mutex);\n参观;\nP(mutex);\n出门;\nV(mutex); \n```\n\n```matlab\nV(empty);\n...\n}\ncoend \n```\n\n【评分说明】①信号量初值给1分，说明含义给1分，两个信号量的初值和含义共4分。 \n\n② 对 mutex 的 P、V 操作正确给 2 分。 \n\n③ 对 empty 的 P、V 操作正确给 1 分。 \n\n④ 其他答案，参照①～③的标准给分。",
     "explanation": null,
-    "relatedImages": [
-      "/data/exams/exam-408-2013/imgs/img_2013_01.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2013年真题",
     "difficulty": 3,
@@ -820,9 +817,7 @@
     "options": null,
     "answer": "1）因为主存按字节编制，页内偏移量是12位，所以页大小为 $2^{12}B=4KB$ 。（1分）\n页表项数为 $2^{20}$ ，故该一级页表最大为 $2^{20}\\times4B=4MB$ 。（2分） \n\n2）页目录号可表示为：(((unsigned int)(LA))>>22) & 0x3FF。（1分） \n\n页表索引可表示为：(((unsigned int)(LA))>>12) & 0x3FF。(1 分) \n\n【评分说明】① 页目录号也可以写成((unsigned int)(LA))>>22；如果两个表达式没有对 LA 进行类型转换，同样给分。 \n\n② 如果用除法和其他开销很大的运算方法，但对基本原理是理解的，同样给分。 \n\n③ 参考答案给出的是 C 语言的描述，用其他语言（包括自然语言）正确地表述了，同样给分。 \n\n3）代码页面1的逻辑地址为0000 8000H，表明其位于第8个页处，对应页表中的第8个页表项，所以第8个页表项的物理地址 = 页表起始地址 + 8×页表项的字节数 = 0020 0000H + 8×4 = 0020 0020H。由此可得如下图所示的答案。（3分） \n\n![](images/6b3c3255002d8f03e01d5e0b62ae549c1b77709dbed56596ea5f82234d676f65.jpg)\n\n【评分说明】共5个答数。物理地址1和物理地址2共1分；页框号1和页框号2共1分；物理地址3给1分。",
     "explanation": null,
-    "relatedImages": [
-      "/data/exams/exam-408-2013/imgs/img_2013_01.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2013年真题",
     "difficulty": 3,
@@ -836,9 +831,7 @@
     "options": null,
     "answer": "1）要求 R2 的路由表能到达图中所有的子网，且路由项尽可能的少，则应对每个路由接口的子网进行聚合。在 AS1 中，子网 153.14.5.0/25 和子网 153.14.5.128/25 可以聚合为子网 153.14.5.0/24；在 AS2 中，子网 194.17.20.0/25 和子网 194.17.21.0/24 可以聚合为子网 194.17.20.0/23；子网 194.17.20.128/25 单独连接到 R2 的接口 E0。（6 分） \n\n于是可以得到 R2 的路由表如下: \n\n<table><tr><td>目的网络</td><td>下一跳</td><td>接口</td></tr><tr><td>153.14.5.0/24</td><td>153.14.3.2</td><td>S0</td></tr><tr><td>194.17.20.0/23</td><td>194.17.24.2</td><td>S1</td></tr><tr><td>194.17.20.128/25</td><td>—</td><td>E0</td></tr></table>\n\n【评分说明】①每正确解答 1 个路由项，给 2 分，共 6 分。每条路由项正确解答目的网络 IP 地址但无前缀长度，给 0.5 分，正确解答前缀长度给 0.5 分，正确解答下一跳 IP 地址给 0.5 分，正确解答接口给 0.5 分。 \n\n \n\n② 路由项解答部分正确或路由项多于 3 条，可酌情给分。 \n\n2）该 IP 分组的目的 IP 地址 194.17.20.200 与路由表中 194.17.20.0/23 和 194.17.20.128/25 两个路由表项均匹配，根据最长匹配原则，R2 将通过 E0 接口转发该 IP 分组。（1 分） \n\n3) R1 和 R2 属于不同的自治系统，故应使用边界网关协议 BGP（或 BGP4）交换路由信息；（1 分）BGP 是应用层协议，它的报文被封装到 TCP 协议段中进行传输。（1 分） \n\n【评分说明】若考生解答为 EGP 协议，且正确解答 EGP 采用 IP 协议进行通信，亦给分。",
     "explanation": null,
-    "relatedImages": [
-      "/data/exams/exam-408-2013/imgs/img_2013_01.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2013年真题",
     "difficulty": 3,

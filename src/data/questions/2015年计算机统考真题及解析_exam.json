@@ -84,7 +84,7 @@
     "answer": "D",
     "explanation": "画出该有向图图形如下。\n采用图的深度优先遍历，共5种可能：<v0, v1, v3, v2>, <v0, v2, v3, v1>, <v0, v2, v1, v3>, <v0, v3, v2, v1>, <v0, v3, v1>, 选D。",
     "relatedImages": [
-      "/data/exams/exam-408-2015/imgs/img_2015_10.jpg"
+      "/data/exams/exam-408-2015/imgs/img_q34_1.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2015年真题",
@@ -104,7 +104,8 @@
     "answer": "C",
     "explanation": "从$\\mathrm{V}_{4}$开始, Kruskal 算法选中的第一条边一定是权值最小的$(\\mathrm{V}_{1}, \\mathrm{V}_{4})$, B 错误。由于$\\mathrm{V}_{1}$和$V_{4}$已经可达，第二条边含有$V_{1}$和$V_{4}$的权值为8的一定符合Prim算法，排除A、D。",
     "relatedImages": [
-      "/data/exams/exam-408-2015/imgs/img_2015_01.jpg"
+      "/data/exams/exam-408-2015/imgs/img_q41_1.jpg",
+      "/data/exams/exam-408-2015/imgs/img_q41_2.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2015年真题",
@@ -611,7 +612,7 @@
     "answer": "A",
     "explanation": "NRZ 是最简单的串行编码技术，用两个电压来代表两个二进制数，如高电平表示 1，低电平表示 0，题中编码 1 符合。NRZI 则是用电平的一次翻转来表示 1，与前一个 NRZI 电平相同的电平表示 0。曼彻斯特编码将一个码元分成两个相等的间隔，前一个间隔为低电平后一个间隔为高电平表示 1；0 的表示正好相反，题中编码 2 符合。",
     "relatedImages": [
-      "/data/exams/exam-408-2015/imgs/img_2015_02.jpg"
+      "/data/exams/exam-408-2015/imgs/img_q41_3.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2015年真题",
@@ -735,13 +736,12 @@
     "answer": "## 1）算法的基本设计思想\n\n算法的核心思想是用空间换时间。使用辅助数组记录链表中已出现的数值，从而只需对链表进行一趟扫描。 \n\n因为 $|\\mathrm{data}| \\leqslant n$ ，故辅助数组 $q$ 的大小为 $n + 1$ ，各元素的初值均为0。依次扫描链表中的各结点，同时检查 $q[|data|]$ 的值，如果为0，则保留该结点，并令 $q[|data|] = 1$ ；否则，将该结点从链表中删除。 \n\n## 2）使用 C 语言描述的单链表结点的数据类型定义\n\n```c\ntypedef struct node {\n    int data;\n    struct node *link;\n}NODE;\ntypedef NODE *PNODE; \n```\n\n## 3）算法实现\n\n```c\nvoid func (PNODE h, int n)\n{\n    PNODE p = h, r;\n    int *q, m;\n    q = (int *)malloc(sizeof(int) * (n + 1)); // 申请 n + 1 个位置的辅助空间\n    for (int i = 0; i < n + 1; i++) // 数组元素初值置 0\n    *(q + i) = 0;\n    while (p->link != NULL)\n    {\n    m = p->link->data > 0? p->link->data: -p->link->data;\n    if (* (q + m) == 0) // 判断该结点的 data 是否已出现过\n    {\n    *(q + m) = 1; // 首次出现\n    p = p->link; // 保留\n    }\n    else // 重复出现\n    { r = p->link; // 删除\n    p->link = r->link\n    free(r);\n    }\n    }\n    free(q);\n} \n```\n\n【评分说明】若考生设计的算法满足题目的功能要求且正确，则酌情给分。 \n\n4）参考答案所给算法的时间复杂度为 $O(m)$ ，空间复杂度为 $O(n)$ 。 \n\n【评分说明】若考生所估计的时间复杂度和空间复杂度与考生实现的算法一致，可给分。",
     "explanation": null,
     "relatedImages": [
-      "/data/exams/exam-408-2015/imgs/img_2015_03.jpg",
-      "/data/exams/exam-408-2015/imgs/img_2015_04.jpg",
-      "/data/exams/exam-408-2015/imgs/img_2015_05.jpg",
-      "/data/exams/exam-408-2015/imgs/img_2015_06.jpg",
-      "/data/exams/exam-408-2015/imgs/img_2015_07.jpg",
-      "/data/exams/exam-408-2015/imgs/img_2015_08.jpg",
-      "/data/exams/exam-408-2015/imgs/img_2015_09.jpg"
+      "/data/exams/exam-408-2015/imgs/img_q41_4.jpg",
+      "/data/exams/exam-408-2015/imgs/img_q41_5.jpg",
+      "/data/exams/exam-408-2015/imgs/img_q41_6.jpg",
+      "/data/exams/exam-408-2015/imgs/img_q5_1.jpg",
+      "/data/exams/exam-408-2015/imgs/img_q6_1.jpg",
+      "/data/exams/exam-408-2015/imgs/img_q6_2.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2015年真题",
@@ -756,9 +756,7 @@
     "options": null,
     "answer": "1）图 G 的邻接矩阵 A 如下： \n\n$$\nA = [ \\begin{array}{c c c c c} 0 & 1 & 1 & 0 & 1 \\\\ 1 & 0 & 0 & 1 & 1 \\\\ 1 & 0 & 0 & 1 & 0 \\\\ 0 & 1 & 1 & 0 & 1 \\\\ 1 & 1 & 0 & 1 & 0 \\end{array} ]\n$$\n\n2） $A^2$ 如下： \n\n$$\nA ^ {2} = [ \\begin{array}{c c c c c} 3 & 1 & 0 & 3 & 1 \\\\ 1 & 3 & 2 & 1 & 2 \\\\ 0 & 2 & 2 & 0 & 2 \\\\ 3 & 1 & 0 & 3 & 1 \\\\ 1 & 2 & 2 & 1 & 3 \\end{array} ]\n$$\n\n0 行 3 列的元素值 3 表示从顶点 0 到顶点 3 之间长度为 2 的路径共有 3 条。 \n\n3） $B^{m}$ （ $2 \\leqslant m \\leqslant n$ ）中位于 i 行 j 列（ $0 \\leqslant i, j \\leqslant n-1$ ）的非零元素的含义是：图中从顶点 i 到顶点 j 长度为 m 的路径条数。",
     "explanation": null,
-    "relatedImages": [
-      "/data/exams/exam-408-2015/imgs/img_2015_01.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2015年真题",
     "difficulty": 3,
@@ -772,9 +770,7 @@
     "options": null,
     "answer": "1）程序员可见寄存器为通用寄存器（R0～R3）和 PC。因为采用了单总线结构，因此，若无暂存器 T，则 ALU 的 A、B 端口会同时获得两个相同的数据，使数据通路不能正常工作。 \n\n【评分说明】回答通用寄存器（R0～R3），给分；回答 PC，给分；部分正确，酌情给分。设置暂存器 T 的原因若回答用于暂时存放端口 A 的数据，则给分；其他答案，酌情给分。 \n\n2) ALU 共有 7 种操作, 故其操作控制信号 ALUop 至少需要 3 位; 移位寄存器有 3 种操作, 其操作控制信号 SRop 至少需要 2 位。 \n\n3）信号SRout所控制的部件是一个三态门，用于控制移位器与总线之间数据通路的连接与断开。 \n\n【评分说明】只要回答出三态门或者控制连接/断开，即给分。 \n\n4）端口①、②、③、⑤、⑧须连接到控制部件输出端。 \n\n【评分说明】答案包含④、⑥、⑦、⑨中任意一个，不给分；答案不全酌情给分。 \n\n5）连线1，⑥→⑨；连线2，⑦→④。 \n\n【评分说明】回答除上述连线以外的其他连线，酌情给分。 \n\n6）因为每条指令的长度为16位，按字节编址，所以每条指令占用2个内存单元，顺序执行时，下条指令地址为(PC)+2。MUX的一个输入端为2，可便于执行(PC)+2操作。",
     "explanation": null,
-    "relatedImages": [
-      "/data/exams/exam-408-2015/imgs/img_2015_01.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2015年真题",
     "difficulty": 3,
@@ -788,10 +784,7 @@
     "options": null,
     "answer": "1）指令操作码有7位，因此最多可定义 $2^{7}=128$ 条指令。 \n\n2）各条指令的机器代码分别如下： \n\n① “inc R1” 的机器码为 0000001 0 01 0 00 0 00，即 0240H。 \n\n② “shl R2, R1” 的机器码为 0000010 0 10 0 01 0 00，即 0488H。 \n\n③ “sub R3, (R1), R2” 的机器码为 0000011 0 11 1 01 0 10，即 06EAH。 \n\n3）各标号处的控制信号或控制信号取值如下： \n\n① 0; ② mov; ③ mova; ④ left; ⑤ read; ⑥ sub; ⑦ mov; ⑧ Srout \n\n【评分说明】答对两个给分。 \n\n4）指令 “sub R1, R3, (R2)” 的执行阶段至少包含 4 个时钟周期；指令 “inc R1” 的执行阶段至少包含 2 个时钟周期。",
     "explanation": null,
-    "relatedImages": [
-      "/data/exams/exam-408-2015/imgs/img_2015_01.jpg",
-      "/data/exams/exam-408-2015/imgs/img_2015_02.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2015年真题",
     "difficulty": 3,
@@ -831,9 +824,7 @@
     "options": null,
     "answer": "1）DHCP 服务器可为主机 2～主机 N 动态分配 IP 地址的最大范围是：111.123.15.5～111.123.15.254；主机 2 发送的封装 DHCP Discover 报文的 IP 分组的源 IP 地址和目的 IP 地址分别是 0.0.0.0 和 255.255.255.255。 \n\n2) 主机 2 发出的第一个以太网帧的目的 MAC 地址是 ff-ff-ff-ff-ff-ff; 封装主机 2 发往 Internet 的 IP 分组的以太网帧的目的 MAC 地址是 00-a1-a1-a1-a1-a1。 \n\n3）主机1能访问WWW服务器，但不能访问Internet。由于主机1的子网掩码配置正确而默认网关IP地址被错误地配置为111.123.15.2（正确IP地址是111.123.15.1），所以主机1可以访问在同一个子网内的WWW服务器，但当主机1访问Internet时，主机1发出的IP分组会被路由到错误的默认网关（111.123.15.2），从而无法到达目的主机。",
     "explanation": null,
-    "relatedImages": [
-      "/data/exams/exam-408-2015/imgs/img_2015_01.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2015年真题",
     "difficulty": 3,

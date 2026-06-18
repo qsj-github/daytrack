@@ -83,7 +83,13 @@
     ],
     "answer": "B",
     "explanation": "后序序列是先左子树，接着右子树，最后父结点，递归进行。根结点左子树的叶结点首先被访问，它是 e。接下来是它的父结点 a，然后是 a 的父结点 c。接着访问根结点的右子树。它的叶结点 b 首先被访问，然后是 b 的父结点 d，再者是 d 的父结点 g。最后是根结点 f。因此 d 与 a 同层，B 正确。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2017/imgs/img_q35_1.jpg",
+      "/data/exams/exam-408-2017/imgs/img_q5_1.jpg",
+      "/data/exams/exam-408-2017/imgs/img_q5_2.jpg",
+      "/data/exams/exam-408-2017/imgs/img_q5_3.jpg",
+      "/data/exams/exam-408-2017/imgs/img_q5_4.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2017年真题",
     "difficulty": 3,
@@ -138,10 +144,10 @@
     "answer": "A",
     "explanation": "折半查找判定树实际上是一棵二叉排序树，它的中序序列是一个有序序列。可以在树结点上依次填上相应的元素，符合折半查找规则的树即是所求。\nB 选项，4、5 相加除 2 向上取整，7、8 相加除 2 向下取整，矛盾。C 选项，3、4 相加除 2 向上取整，6、7 相加除 2 向下取整，矛盾。D 选项，1、10 相加除 2 向下取整，6、7 相加除 2 向上取整，矛盾。选项 A 符合折半查找规则，因此正确。",
     "relatedImages": [
-      "/data/exams/exam-408-2017/imgs/img_2017_01.jpg",
-      "/data/exams/exam-408-2017/imgs/img_2017_02.jpg",
-      "/data/exams/exam-408-2017/imgs/img_2017_03.jpg",
-      "/data/exams/exam-408-2017/imgs/img_2017_04.jpg"
+      "/data/exams/exam-408-2017/imgs/img_q5_5.jpg",
+      "/data/exams/exam-408-2017/imgs/img_q8_1.jpg",
+      "/data/exams/exam-408-2017/imgs/img_q8_2.jpg",
+      "/data/exams/exam-408-2017/imgs/img_q8_3.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2017年真题",
@@ -630,7 +636,7 @@
     "answer": "B",
     "explanation": "IEEE 802.11 数据帧有四种子类型，分别是 IBSS、From AP、To AP、WDS。这里的数据帧 F 是从笔记本电脑发送往访问接入点（AP），所以属于 To AP 子类型。这种帧地址 1 是 RA（BSSID），地址 2 是 SA，地址 3 是 DA。RA 是 Receiver Address 的缩写，BSSID 是 basic service set identifier 的缩写，SA 是 source address 的缩写，DA 是 destination address 的缩写。因此地址 1 是 AP 的 MAC，地址 2 是 H 的 MAC，地址 3 是 R 的 MAC，答案选 B。",
     "relatedImages": [
-      "/data/exams/exam-408-2017/imgs/img_2017_05.jpg"
+      "/data/exams/exam-408-2017/imgs/img_q8_4.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2017年真题",
@@ -722,11 +728,7 @@
     ],
     "answer": "C",
     "explanation": "FTP 协议使用控制连接和数据连接，控制连接存在于整个 FTP 会话过程中，数据连接在每次文件传输时才建立，传输结束就关闭，选项 A 和 B 是正确的。默认情况下 FTP 协议使用 TCP 20 端口进行数据连接，TCP 21 端口进行控制连接。但是是否使用 TCP 20 端口建立数据连接与传输模式有关，主动方式使用 TCP 20 端口，被动方式由服务器和客户端自行协商决定，选项 C 错，选项 D 对。所以答案选 C。",
-    "relatedImages": [
-      "/data/exams/exam-408-2017/imgs/img_2017_06.jpg",
-      "/data/exams/exam-408-2017/imgs/img_2017_07.jpg",
-      "/data/exams/exam-408-2017/imgs/img_2017_08.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2017年真题",
     "difficulty": 3,
@@ -739,10 +741,7 @@
     "options": null,
     "answer": "## (1) 算法的基本设计思想\n\n表达式树的中序序列加上必要的括号即为等价的中缀表达式。可以基于二叉树的中序遍历策略得到所需的表达式。(3 分) \n\n表达式树中分支结点所对应的子表达式的计算次序，由该分支结点所处的位置决定。为得到正确的中缀表达式，需要在生成遍历序列的同时，在适当位置增加必要的括号。显然，表达式的最外层（对应根结点）及操作数（对应叶结点）不需要添加括号。（2分） \n\n## (2) 算法实现 (10 分)\n\n将二叉树的中序遍历递归算法稍加改造即可得本题答案。除根结点和叶结点，遍历到其他结点时在遍历其左子树之前加上左括号，在遍历完右子树后加上右括号。 \n\n```cpp\nvoid BtreeToE(BTree *root) {\n    BtreeToExp(root, 1); // 根的高度为 1\n}\n\nvoid BtreeToExp(BTree *root, int deep)\n{\n    if (root == NULL) return; // 空结点返回\n    else if (root->left == NULL && root->right == NULL) // 若为叶结点\n    printf(\"%s\", root->data); // 输出操作数，不加括号\n    else {\n    if (deep > 1) printf(\" \"); // 若有子表达式则加 1 层括号\n    BtreeToExp(root->left, deep + 1);\n    printf(\"%s\", root->data); // 输出操作符\n    BtreeToExp(root->right, deep + 1);\n    if (deep > 1) printf(\" \"); // 若有子表达式则加 1 层括号\n    }\n} \n```\n\n【评分说明】① 若考生设计的算法满足题目的功能要求，则（1）、（2）根据所实现算法的策略及输出结果给分，评分标准见下表。 \n\n<table><tr><td>分数</td><td>备注</td></tr><tr><td>15</td><td>采用中序遍历算法且正确,括号嵌套正确,层数适当</td></tr><tr><td>14</td><td>采用中序遍历算法且正确,括号嵌套正确,但括号嵌套层数过多。例如,表达式最外层加上括号,或操作数加括号,如(a)</td></tr><tr><td>11</td><td>采用中序遍历算法,但括号嵌套层数不完全正确。例如,左右括号数量不匹配</td></tr><tr><td>9</td><td>采用中序遍历算法,但没有考虑括号</td></tr><tr><td><eq>\\leqslant 7</eq></td><td>其他</td></tr></table>\n\n② 若考生采用其他方法得到正确结果，可参照①的评分标准给分。 \n\n③ 如果程序中使用了求结点深度等辅助函数，但没有给出相应的实现过程，只要考生进行了必要的说明，可不扣分。 \n\n④ 若在算法的基本设计思想描述中因文字表达没有清晰反映出算法思路，但在算法实现中能够表达出算法思想且正确的，则可参照①的标准给分。 \n\n⑤ 若算法的基本设计思想描述或算法实现中部分正确，可参照①中各种情况的相应给分标准酌情给分。 \n\n⑥ 参考答案中只给出了使用 C 语言的版本，使用 C++ 语言的答案参照以上评分标准。",
     "explanation": null,
-    "relatedImages": [
-      "/data/exams/exam-408-2017/imgs/img_2017_01.jpg",
-      "/data/exams/exam-408-2017/imgs/img_2017_02.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2017年真题",
     "difficulty": 3,
@@ -756,9 +755,7 @@
     "options": null,
     "answer": "（1）Prim 算法属于贪心策略。算法从一个任意的顶点开始，一直长大到覆盖图中所有顶点为止。算法每一步在连接树集合 S 中顶点和其他顶点的边中，选择一条使得树的总权重增加最小的边加入集合 S。当算法终止时，S 就是最小生成树。 \n\n① S 中顶点为 A，候选边为(A, D), (A, B), (A, E)，选择(A, D)加入 S。 \n\n② S 中顶点为 A, D，候选边为(A, B), (A, E), (D, E), (C, D)，选择(D, E)，加入 S。 \n\n③ S 中顶点为 A, D, E，候选边为(A, B), (C, D), (C, E)，选择(C, E)加入 S。 \n\n④ S 中顶点为 A, D, E, C，候选边为(A, B), (B, C)，选择(B, C)加入 S。 \n\n⑤ S 就是最小生成树。 \n\n依次选出的边为 \n\n$$\n(A, D), (D, E), (C, E), (B, C) \\quad (4 \\text {分})\n$$\n\n【评分说明】每正确选对一条边且次序正确，给 1 分。若考生选择的边正确，但次序不完全正确，酌情给分。 \n\n(2) 图 G 的 MST 是唯一的。(2 分) 第一小题的最小生成树包括了图中权值最小的四条边, 其他边都比这四条边大, 所以此图的 MST 唯一。 \n\n（3）当带权连通图的任意一个环中所包含的边的权值均不相同时，其 MST 是唯一的。（2分）此题不要求回答充分必要条件，所以回答一个限制边权值的充分条件即可。 \n\n【评分说明】① 若考生答案中给出的是其他充分条件，例如 “带权连通图的所有边的权值均不相同”，同样给分。 \n\n② 若考生给出的充分条件对图的顶点数和边数做了某些限制，例如，限制了图中顶点的个数（顶点个数少于3个）、限制了图的形状（图中没有环）等，则最高给1分。 \n\n③ 答案部分正确，酌情给分。",
     "explanation": null,
-    "relatedImages": [
-      "/data/exams/exam-408-2017/imgs/img_2017_01.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2017年真题",
     "difficulty": 3,
@@ -824,10 +821,7 @@
     "options": null,
     "answer": "(1) $t_0$ 时刻到 $t_1$ 时刻期间, 甲方可以断定乙方已正确接收了 3 个数据帧, (1 分) 分别是 $\\mathbf{S}_{0,0}, \\mathbf{S}_{1,0}, \\mathbf{S}_{2,0}$ (1 分)。R$_{3,3}$ 说明乙发送的数据帧确认号是 3 , 即希望甲发送序号 3 的数据帧, 说明乙已经接收了序号为 0~2 的数据帧。 \n\n(2) 从 $t_1$ 时刻起, 甲方最多还可以发送 5 个数据帧 (1 分), 其中第一个帧是 $\\mathbf{S}_{5,2}$ (1 分), 最后一个数据帧是 $\\mathbf{S}_{1,2}$ (1 分)。发送序号 3 位, 有 8 个序号。在 GBN 协议中, 序号个数 $\\geqslant$ 发送窗口 +1 , 所以这里发送窗口最大为 7 。此时已发送了 $\\mathbf{S}_{3,0}$ 和 $\\mathbf{S}_{4,1}$ , 所以最多还可以发送 5 个帧。 \n\n(3) 甲方需要重发 3 个数据帧 (1 分), 重发的第一个帧是 $\\mathrm{S}_{2,3}$ (1 分)。在 GBN 协议中, 接收方发送了 $N$ 帧后, 检测出错, 则需要发送出错帧及其之后的帧。 $\\mathrm{S}_{2,0}$ 超时, 所以重发的第 \n\n一帧是 $S_{2}$ 。已收到乙的 $R_{2}$ 帧，所以确认号应为 3。 \n\n（4）甲方可以达到的最大信道利用率是 \n\n$$\n\\frac{7\\times\\frac{8\\times1000}{100\\times10^{6}}}{0.96\\times10^{-3}+2\\times\\frac{8\\times1000}{100\\times10^{6}}}\\times 100\\% = 50\\% \\mathrm{(2分)}\n$$\n\nU = 发送数据的时间/从开始发送第一帧到收到第一个确认帧的时间 = NTd/(Td + RTT + Ta) \n\nU 是信道利用率，N 是发送窗口的最大值，Td 是发送一数据帧的时间，RTT 是往返时间，Ta 是发送一确认帧的时间。这里采用捎带确认，Td = Ta。 \n\n【评分说明】答案部分正确，酌情给分。",
     "explanation": null,
-    "relatedImages": [
-      "/data/exams/exam-408-2017/imgs/img_2017_09.jpg",
-      "/data/exams/exam-408-2017/imgs/img_2017_10.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2017年真题",
     "difficulty": 3,

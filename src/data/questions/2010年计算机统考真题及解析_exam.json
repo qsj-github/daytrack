@@ -48,10 +48,10 @@
     "answer": "D",
     "explanation": "题中所给二叉树的后序序列为 d, b, c, a。结点 d 无前驱和左子树，左链域空，无右子树，右链域指向其后继结点 b；结点 b 无左子树，左链域指向其前驱结点 d；结点 c 无左子树，左链域指向其前驱结点 b，无右子树，右链域指向其后继结点 a。故选 D。",
     "relatedImages": [
-      "/data/exams/exam-408-2010/imgs/img_2010_01.jpg",
-      "/data/exams/exam-408-2010/imgs/img_2010_02.jpg",
-      "/data/exams/exam-408-2010/imgs/img_2010_03.jpg",
-      "/data/exams/exam-408-2010/imgs/img_2010_04.jpg"
+      "/data/exams/exam-408-2010/imgs/img_q3_1.jpg",
+      "/data/exams/exam-408-2010/imgs/img_q3_2.jpg",
+      "/data/exams/exam-408-2010/imgs/img_q3_3.jpg",
+      "/data/exams/exam-408-2010/imgs/img_q3_4.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2010年真题",
@@ -72,12 +72,16 @@
     "answer": "C",
     "explanation": "插入 48 以后，该二叉树根结点的平衡因子由-1 变为-2，在最小不平衡子树根结点的右子树（R）的左子树（L）中插入新结点引起的不平衡属于 RL 型平衡旋转，需要做两次旋转操作（先右旋后左旋）。\n调整后，关键字 37 所在结点的左、右子结点中保存的关键字分别是 24、53。",
     "relatedImages": [
-      "/data/exams/exam-408-2010/imgs/img_2010_10.jpg",
-      "/data/exams/exam-408-2010/imgs/img_2010_11.jpg",
-      "/data/exams/exam-408-2010/imgs/img_2010_12.jpg",
-      "/data/exams/exam-408-2010/imgs/img_2010_13.jpg",
-      "/data/exams/exam-408-2010/imgs/img_2010_14.jpg",
-      "/data/exams/exam-408-2010/imgs/img_2010_15.jpg"
+      "/data/exams/exam-408-2010/imgs/img_q4_1.jpg",
+      "/data/exams/exam-408-2010/imgs/img_q4_10.jpg",
+      "/data/exams/exam-408-2010/imgs/img_q4_2.jpg",
+      "/data/exams/exam-408-2010/imgs/img_q4_3.jpg",
+      "/data/exams/exam-408-2010/imgs/img_q4_4.jpg",
+      "/data/exams/exam-408-2010/imgs/img_q4_5.jpg",
+      "/data/exams/exam-408-2010/imgs/img_q4_6.jpg",
+      "/data/exams/exam-408-2010/imgs/img_q4_7.jpg",
+      "/data/exams/exam-408-2010/imgs/img_q4_8.jpg",
+      "/data/exams/exam-408-2010/imgs/img_q4_9.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2010年真题",
@@ -152,7 +156,7 @@
     "answer": "B",
     "explanation": "拓扑排序的过程如下图所示。\n可以得到 3 个不同的拓扑序列，分别为 abced、abecd、aebcd。",
     "relatedImages": [
-      "/data/exams/exam-408-2010/imgs/img_2010_06.jpg"
+      "/data/exams/exam-408-2010/imgs/img_q8_1.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2010年真题",
@@ -622,9 +626,7 @@
     ],
     "answer": "C",
     "explanation": "分组大小为 1000B，其中分组头大小为 20B，则分组携带的数据大小为 980B，文件长度为 980000B，需拆分为 1000 个分组，加上头部后，每个分组大小为 1000B，总共需要传送的数据量大小为 1MB。由于所有链路的数据传输速度相同，因此文件传输经过最短路径时所需时间最少，最短路径经过 2 个分组交换机。\n当$t = 1 \\mathrm{M} \\times 8 / (100 \\mathrm{Mb/s}) = 80 \\mathrm{ms}$时，H1 发送完最后一个比特。\n当 H1 发送完最后一个分组时，该分组需要经过 2 个分组交换机的转发，在 2 次转发完成后，所有分组均到达 H2。每次转发的时间为$t_{0}=1\\mathrm{K}\\times8/(100\\mathrm{Mb/s})=0.08\\mathrm{ms}$。\n所以，在不考虑分组拆装时间和传播延迟的情况下，当$t = 80 \\, ms + 2t_{0} = 80.16 \\, ms$时，H2 接收完文件，即所需的时间至少为 80.16ms。",
-    "relatedImages": [
-      "/data/exams/exam-408-2010/imgs/img_2010_07.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2010年真题",
     "difficulty": 3,
@@ -733,10 +735,7 @@
     ],
     "answer": "A",
     "explanation": "当采用递归查询时，如果主机所询问的本地域名服务器不知道被查询域名的 IP 地址，那么本地域名服务器就以 DNS 客户的身份，向其他根域名服务器继续发出查询请求报文，而不是让该主机自己进行下一步的查询。因此，这种方法用户主机和本地域名服务器发送的域名请求条数均为 1 条。因此选 A。",
-    "relatedImages": [
-      "/data/exams/exam-408-2010/imgs/img_2010_08.jpg",
-      "/data/exams/exam-408-2010/imgs/img_2010_09.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2010年真题",
     "difficulty": 3,
@@ -801,9 +800,7 @@
     "options": null,
     "answer": "1）用位图表示磁盘的空闲状态。每位表示一个磁盘块的空闲状态，共需要 $16\\ 384/32 = 512$ 字 = $512 \\times 4$ 字节 = 2KB，正好可放在系统提供的内存中。 \n\n2）采用 CSCAN 调度算法，访问磁道的顺序和移动的磁道数见下表。 \n\n<table><tr><td>被访问的下一个磁道号</td><td>移动距离(磁道数)</td></tr><tr><td>120</td><td>20</td></tr><tr><td>30</td><td>90</td></tr><tr><td>50</td><td>20</td></tr><tr><td>90</td><td>40</td></tr></table>\n\n移动的磁道数为 $20 + 90 + 20 + 40 = 170$ ，故总的移动磁道时间为 170ms。 \n\n由于转速为 6000rpm，则平均旋转延迟为 5ms，总的旋转延迟时间 = 20ms。 \n\n由于转速为 6000rpm，则读取一个磁道上一个扇区的平均读取时间为 0.1ms，总的读取扇区的时间为 0.4ms。 \n\n综上，读取上述磁道上所有扇区所花的总时间为 190.4ms。 \n\n3）采用 FCFS（先来先服务）调度策略更高效。因为 Flash 半导体存储器的物理结构不需要考虑寻道时间和旋转延迟，可直接按 I/O 请求的先后顺序服务。",
     "explanation": null,
-    "relatedImages": [
-      "/data/exams/exam-408-2010/imgs/img_2010_01.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2010年真题",
     "difficulty": 3,
@@ -817,9 +814,7 @@
     "options": null,
     "answer": "1）由于该计算机的逻辑地址空间和物理地址空间均为 $64KB = 2^{16}B$ ，按字节编址，且页的大小为 $1KB = 2^{10}B$ ，故逻辑地址和物理地址的地址格式均为 \n\n<table><tr><td>页号/页框号(6位)</td><td>页内偏移量(10位)</td></tr></table>\n\n17CAH = 0001 0111 1100 1010B，可知该逻辑地址的页号为 000101B = 5。 \n\n2）根据FIFO算法，需要替换装入时间最早的页，故需要置换装入时间最早的0号页，即将5号页装入7号页框中，所以物理地址为0001 1111 1100 1010B = 1FCAH。 \n\n3）根据 CLOCK 算法，如果当前指针所指页框的使用位为 0，则替换该页；否则将使用位清零，并将指针指向下一个页框，继续查找。根据题设和示意图，将从 2 号页框开始，前 4 次查找页框号的顺序为 $2 \\rightarrow 4 \\rightarrow 7 \\rightarrow 9$ ，并将对应页框的使用位清零。在第 5 次查找中，指针指向 2 号页框，因 2 号页框的使用位为 0，故淘汰 2 号页框对应的 2 号页，把 5 号页装入 2 号页框中，并将对应使用位设置为 1，所以对应的物理地址为 0000 1011 1100 1010B = 0BCAH。",
     "explanation": null,
-    "relatedImages": [
-      "/data/exams/exam-408-2010/imgs/img_2010_01.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2010年真题",
     "difficulty": 3,
