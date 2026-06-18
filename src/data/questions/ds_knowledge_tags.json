@@ -1,0 +1,434 @@
+{
+  "ds-1.1-concept": {
+    "id": "ds-1.1-concept",
+    "label": "数据结构的基本概念",
+    "keywords": [
+      "数据结构",
+      "逻辑结构",
+      "物理结构",
+      "存储结构"
+    ],
+    "section": "1.1",
+    "sectionName": "数据结构的基本概念"
+  },
+  "ds-1.1-abstract": {
+    "id": "ds-1.1-abstract",
+    "label": "数据类型与抽象数据类型",
+    "keywords": [
+      "数据类型",
+      "抽象数据类型",
+      "ADT"
+    ],
+    "section": "1.1",
+    "sectionName": "数据结构的基本概念"
+  },
+  "ds-1.2-algo": {
+    "id": "ds-1.2-algo",
+    "label": "算法的基本概念",
+    "keywords": [
+      "算法",
+      "有穷性",
+      "确定性",
+      "可行性"
+    ],
+    "section": "1.2",
+    "sectionName": "算法"
+  },
+  "ds-1.2-complexity": {
+    "id": "ds-1.2-complexity",
+    "label": "算法的时间复杂度和空间复杂度",
+    "keywords": [
+      "时间复杂度",
+      "空间复杂度",
+      "O(n)",
+      "大O"
+    ],
+    "section": "1.2",
+    "sectionName": "算法"
+  },
+  "ds-2.1-concept": {
+    "id": "ds-2.1-concept",
+    "label": "线性表的基本概念",
+    "keywords": [
+      "线性表",
+      "顺序表",
+      "链表"
+    ],
+    "section": "2.1",
+    "sectionName": "线性表的定义和基本操作"
+  },
+  "ds-2.2-seq": {
+    "id": "ds-2.2-seq",
+    "label": "顺序存储",
+    "keywords": [
+      "顺序表",
+      "顺序存储",
+      "数组"
+    ],
+    "section": "2.2",
+    "sectionName": "线性表的实现"
+  },
+  "ds-2.2-link": {
+    "id": "ds-2.2-link",
+    "label": "链式存储",
+    "keywords": [
+      "链表",
+      "单链表",
+      "双链表",
+      "循环链表"
+    ],
+    "section": "2.2",
+    "sectionName": "线性表的实现"
+  },
+  "ds-2.3-apply": {
+    "id": "ds-2.3-apply",
+    "label": "线性表的应用",
+    "keywords": [
+      "合并",
+      "逆置",
+      "查找",
+      "排序"
+    ],
+    "section": "2.3",
+    "sectionName": "线性表的应用"
+  },
+  "ds-3.1-stack": {
+    "id": "ds-3.1-stack",
+    "label": "栈的基本概念",
+    "keywords": [
+      "栈",
+      "后进先出",
+      "LIFO",
+      "入栈",
+      "出栈"
+    ],
+    "section": "3.1",
+    "sectionName": "栈和队列的基本概念"
+  },
+  "ds-3.1-queue": {
+    "id": "ds-3.1-queue",
+    "label": "队列的基本概念",
+    "keywords": [
+      "队列",
+      "先进先出",
+      "FIFO",
+      "入队",
+      "出队"
+    ],
+    "section": "3.1",
+    "sectionName": "栈和队列的基本概念"
+  },
+  "ds-3.2-seq": {
+    "id": "ds-3.2-seq",
+    "label": "顺序栈和顺序队列",
+    "keywords": [
+      "顺序栈",
+      "循环队列",
+      "队满",
+      "队空"
+    ],
+    "section": "3.2",
+    "sectionName": "栈和队列的顺序存储结构"
+  },
+  "ds-3.3-link": {
+    "id": "ds-3.3-link",
+    "label": "链栈和链队列",
+    "keywords": [
+      "链栈",
+      "链队列"
+    ],
+    "section": "3.3",
+    "sectionName": "栈和队列的链式存储结构"
+  },
+  "ds-3.4-array": {
+    "id": "ds-3.4-array",
+    "label": "数组",
+    "keywords": [
+      "数组",
+      "多维数组",
+      "存储"
+    ],
+    "section": "3.4",
+    "sectionName": "数组和特殊矩阵"
+  },
+  "ds-3.4-matrix": {
+    "id": "ds-3.4-matrix",
+    "label": "特殊矩阵的压缩存储",
+    "keywords": [
+      "对称矩阵",
+      "三角矩阵",
+      "对角矩阵",
+      "稀疏矩阵"
+    ],
+    "section": "3.4",
+    "sectionName": "数组和特殊矩阵"
+  },
+  "ds-4.1-tree": {
+    "id": "ds-4.1-tree",
+    "label": "树的基本概念",
+    "keywords": [
+      "树",
+      "二叉树",
+      "度",
+      "深度",
+      "叶子"
+    ],
+    "section": "4.1",
+    "sectionName": "树的基本概念"
+  },
+  "ds-4.2-property": {
+    "id": "ds-4.2-property",
+    "label": "二叉树的性质",
+    "keywords": [
+      "性质",
+      "完全二叉树",
+      "满二叉树"
+    ],
+    "section": "4.2",
+    "sectionName": "二叉树"
+  },
+  "ds-4.2-storage": {
+    "id": "ds-4.2-storage",
+    "label": "二叉树的存储结构",
+    "keywords": [
+      "顺序存储",
+      "链式存储",
+      "二叉链表"
+    ],
+    "section": "4.2",
+    "sectionName": "二叉树"
+  },
+  "ds-4.2-traverse": {
+    "id": "ds-4.2-traverse",
+    "label": "二叉树的遍历",
+    "keywords": [
+      "先序",
+      "中序",
+      "后序",
+      "层序",
+      "遍历"
+    ],
+    "section": "4.2",
+    "sectionName": "二叉树"
+  },
+  "ds-4.2-thread": {
+    "id": "ds-4.2-thread",
+    "label": "线索二叉树",
+    "keywords": [
+      "线索",
+      "线索化"
+    ],
+    "section": "4.2",
+    "sectionName": "二叉树"
+  },
+  "ds-4.2-huffman": {
+    "id": "ds-4.2-huffman",
+    "label": "哈夫曼树",
+    "keywords": [
+      "哈夫曼",
+      "Huffman",
+      "编码",
+      "WPL"
+    ],
+    "section": "4.2",
+    "sectionName": "二叉树"
+  },
+  "ds-5.1-concept": {
+    "id": "ds-5.1-concept",
+    "label": "图的基本概念",
+    "keywords": [
+      "图",
+      "有向图",
+      "无向图",
+      "度",
+      "连通"
+    ],
+    "section": "5.1",
+    "sectionName": "图的基本概念"
+  },
+  "ds-5.2-matrix": {
+    "id": "ds-5.2-matrix",
+    "label": "邻接矩阵",
+    "keywords": [
+      "邻接矩阵"
+    ],
+    "section": "5.2",
+    "sectionName": "图的存储"
+  },
+  "ds-5.2-list": {
+    "id": "ds-5.2-list",
+    "label": "邻接表",
+    "keywords": [
+      "邻接表",
+      "逆邻接表"
+    ],
+    "section": "5.2",
+    "sectionName": "图的存储"
+  },
+  "ds-5.3-dfs": {
+    "id": "ds-5.3-dfs",
+    "label": "深度优先搜索",
+    "keywords": [
+      "DFS",
+      "深度优先"
+    ],
+    "section": "5.3",
+    "sectionName": "图的遍历"
+  },
+  "ds-5.3-bfs": {
+    "id": "ds-5.3-bfs",
+    "label": "广度优先搜索",
+    "keywords": [
+      "BFS",
+      "广度优先"
+    ],
+    "section": "5.3",
+    "sectionName": "图的遍历"
+  },
+  "ds-5.4-mst": {
+    "id": "ds-5.4-mst",
+    "label": "最小生成树",
+    "keywords": [
+      "最小生成树",
+      "Prim",
+      "Kruskal"
+    ],
+    "section": "5.4",
+    "sectionName": "图的应用"
+  },
+  "ds-5.4-shortest": {
+    "id": "ds-5.4-shortest",
+    "label": "最短路径",
+    "keywords": [
+      "最短路径",
+      "Dijkstra",
+      "Floyd"
+    ],
+    "section": "5.4",
+    "sectionName": "图的应用"
+  },
+  "ds-5.4-topo": {
+    "id": "ds-5.4-topo",
+    "label": "拓扑排序",
+    "keywords": [
+      "拓扑排序",
+      "AOV"
+    ],
+    "section": "5.4",
+    "sectionName": "图的应用"
+  },
+  "ds-5.4-critical": {
+    "id": "ds-5.4-critical",
+    "label": "关键路径",
+    "keywords": [
+      "关键路径",
+      "AOE"
+    ],
+    "section": "5.4",
+    "sectionName": "图的应用"
+  },
+  "ds-5.5-connect": {
+    "id": "ds-5.5-connect",
+    "label": "图的连通性",
+    "keywords": [
+      "连通分量",
+      "强连通",
+      "关节点"
+    ],
+    "section": "5.5",
+    "sectionName": "图的连通性"
+  },
+  "ds-6.1-search": {
+    "id": "ds-6.1-search",
+    "label": "查找的基本概念",
+    "keywords": [
+      "查找",
+      "平均查找长度",
+      "ASL"
+    ],
+    "section": "6.1",
+    "sectionName": "查找的基本概念"
+  },
+  "ds-6.2-seq": {
+    "id": "ds-6.2-seq",
+    "label": "顺序查找",
+    "keywords": [
+      "顺序查找",
+      "哨兵"
+    ],
+    "section": "6.2",
+    "sectionName": "顺序查找"
+  },
+  "ds-6.2-binary": {
+    "id": "ds-6.2-binary",
+    "label": "折半查找",
+    "keywords": [
+      "折半查找",
+      "二分查找"
+    ],
+    "section": "6.2",
+    "sectionName": "顺序查找"
+  },
+  "ds-6.2-block": {
+    "id": "ds-6.2-block",
+    "label": "分块查找",
+    "keywords": [
+      "分块查找",
+      "索引"
+    ],
+    "section": "6.2",
+    "sectionName": "顺序查找"
+  },
+  "ds-6.3-binary": {
+    "id": "ds-6.3-binary",
+    "label": "折半查找",
+    "keywords": [
+      "折半查找",
+      "判定树"
+    ],
+    "section": "6.3",
+    "sectionName": "折半查找"
+  },
+  "ds-7.1-concept": {
+    "id": "ds-7.1-concept",
+    "label": "排序的基本概念",
+    "keywords": [
+      "排序",
+      "稳定性",
+      "内部排序"
+    ],
+    "section": "7.1",
+    "sectionName": "排序的基本概念"
+  },
+  "ds-7.2-insert": {
+    "id": "ds-7.2-insert",
+    "label": "插入排序",
+    "keywords": [
+      "直接插入",
+      "折半插入",
+      "希尔排序"
+    ],
+    "section": "7.2",
+    "sectionName": "插入排序"
+  },
+  "ds-7.3-bubble": {
+    "id": "ds-7.3-bubble",
+    "label": "冒泡排序",
+    "keywords": [
+      "冒泡排序",
+      "起泡排序"
+    ],
+    "section": "7.3",
+    "sectionName": "交换排序"
+  },
+  "ds-7.3-quick": {
+    "id": "ds-7.3-quick",
+    "label": "快速排序",
+    "keywords": [
+      "快速排序",
+      "快排"
+    ],
+    "section": "7.3",
+    "sectionName": "交换排序"
+  }
+}

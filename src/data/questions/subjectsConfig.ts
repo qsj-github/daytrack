@@ -5,8 +5,8 @@ export interface SubjectEntry {
 }
 
 export const TEXTBOOK_SUBJECTS: SubjectEntry[] = [
-  { id: 'wangdao-structures',     name: '王道·数据结构',           file: () => import('./2025王道数据结构(OCR)11_exam.json') },
-  { id: 'wangdao-organization',   name: '王道·计算机组成原理',     file: () => import('./2025王道计算机组成原理(OCR)_exam.json') },
+  { id: 'wangdao-structures',     name: '王道·数据结构',           file: () => import('./2026王道数据结构_exam.json') },
+  { id: 'wangdao-organization',   name: '王道·计算机组成原理',     file: () => import('./2026王道计算机组成原理_exam.json') },
   { id: 'wangdao-network',        name: '王道·计算机网络',         file: () => import('./2026王道计算机网络_exam.json') },
   { id: 'wangdao-os',             name: '王道·操作系统',           file: () => import('./2026王道操作系统_exam.json') },
 ];

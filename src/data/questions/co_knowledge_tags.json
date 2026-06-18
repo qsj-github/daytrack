@@ -1,0 +1,351 @@
+{
+  "co-1.2-struct": {
+    "id": "co-1.2-struct",
+    "label": "计算机系统的基本组成",
+    "keywords": [
+      "硬件",
+      "软件",
+      "冯诺依曼",
+      "存储程序"
+    ],
+    "section": "1.2",
+    "sectionName": "计算机系统层次结构"
+  },
+  "co-1.3-perf": {
+    "id": "co-1.3-perf",
+    "label": "性能指标",
+    "keywords": [
+      "CPI",
+      "MIPS",
+      "CPU执行时间",
+      "吞吐量",
+      "响应时间"
+    ],
+    "section": "1.3",
+    "sectionName": "计算机性能指标"
+  },
+  "co-2.1-base": {
+    "id": "co-2.1-base",
+    "label": "进位计数制",
+    "keywords": [
+      "二进制",
+      "八进制",
+      "十六进制",
+      "BCD"
+    ],
+    "section": "2.1",
+    "sectionName": "数制与编码"
+  },
+  "co-2.1-code": {
+    "id": "co-2.1-code",
+    "label": "定点数的编码表示",
+    "keywords": [
+      "原码",
+      "反码",
+      "补码",
+      "移码"
+    ],
+    "section": "2.1",
+    "sectionName": "数制与编码"
+  },
+  "co-2.2-alu": {
+    "id": "co-2.2-alu",
+    "label": "基本运算部件",
+    "keywords": [
+      "ALU",
+      "加法器",
+      "算术逻辑部件"
+    ],
+    "section": "2.2",
+    "sectionName": "运算方法和运算电路"
+  },
+  "co-2.2-addsub": {
+    "id": "co-2.2-addsub",
+    "label": "加/减运算",
+    "keywords": [
+      "补码加减",
+      "溢出",
+      "标志位"
+    ],
+    "section": "2.2",
+    "sectionName": "运算方法和运算电路"
+  },
+  "co-2.2-muldiv": {
+    "id": "co-2.2-muldiv",
+    "label": "乘/除运算",
+    "keywords": [
+      "乘法",
+      "除法",
+      "Booth",
+      "恢复余数"
+    ],
+    "section": "2.2",
+    "sectionName": "运算方法和运算电路"
+  },
+  "co-2.3-int": {
+    "id": "co-2.3-int",
+    "label": "整数的表示和运算",
+    "keywords": [
+      "无符号",
+      "带符号",
+      "补码运算"
+    ],
+    "section": "2.3",
+    "sectionName": "整数的表示和运算"
+  },
+  "co-3.1-concept": {
+    "id": "co-3.1-concept",
+    "label": "存储器的基本概念",
+    "keywords": [
+      "存储器",
+      "SRAM",
+      "DRAM",
+      "ROM"
+    ],
+    "section": "3.1",
+    "sectionName": "存储器概述"
+  },
+  "co-3.2-main": {
+    "id": "co-3.2-main",
+    "label": "主存储器",
+    "keywords": [
+      "主存",
+      "内存条",
+      "多模块",
+      "交叉编址"
+    ],
+    "section": "3.2",
+    "sectionName": "主存储器"
+  },
+  "co-3.3-cache": {
+    "id": "co-3.3-cache",
+    "label": "Cache",
+    "keywords": [
+      "Cache",
+      "命中率",
+      "映射",
+      "替换算法",
+      "写策略"
+    ],
+    "section": "3.3",
+    "sectionName": "高速缓冲存储器"
+  },
+  "co-3.4-virtual": {
+    "id": "co-3.4-virtual",
+    "label": "虚拟存储器",
+    "keywords": [
+      "虚拟存储",
+      "页式",
+      "段式",
+      "TLB"
+    ],
+    "section": "3.4",
+    "sectionName": "虚拟存储器"
+  },
+  "co-3.5-disk": {
+    "id": "co-3.5-disk",
+    "label": "辅助存储器",
+    "keywords": [
+      "磁盘",
+      "SSD",
+      "RAID"
+    ],
+    "section": "3.5",
+    "sectionName": "辅助存储器"
+  },
+  "co-3.6-system": {
+    "id": "co-3.6-system",
+    "label": "存储系统",
+    "keywords": [
+      "存储层次",
+      "局部性",
+      "一致性"
+    ],
+    "section": "3.6",
+    "sectionName": "存储系统"
+  },
+  "co-4.1-inst": {
+    "id": "co-4.1-inst",
+    "label": "指令系统的基本概念",
+    "keywords": [
+      "指令",
+      "指令系统",
+      "CISC",
+      "RISC"
+    ],
+    "section": "4.1",
+    "sectionName": "指令系统"
+  },
+  "co-4.2-format": {
+    "id": "co-4.2-format",
+    "label": "指令格式",
+    "keywords": [
+      "操作码",
+      "地址码",
+      "定长",
+      "变长"
+    ],
+    "section": "4.2",
+    "sectionName": "指令格式"
+  },
+  "co-4.3-addr": {
+    "id": "co-4.3-addr",
+    "label": "寻址方式",
+    "keywords": [
+      "立即寻址",
+      "直接寻址",
+      "间接寻址",
+      "寄存器",
+      "基址",
+      "变址"
+    ],
+    "section": "4.3",
+    "sectionName": "寻址方式"
+  },
+  "co-5.1-cpu": {
+    "id": "co-5.1-cpu",
+    "label": "CPU的基本结构",
+    "keywords": [
+      "CPU",
+      "运算器",
+      "控制器",
+      "寄存器"
+    ],
+    "section": "5.1",
+    "sectionName": "CPU的功能和基本结构"
+  },
+  "co-5.2-datapath": {
+    "id": "co-5.2-datapath",
+    "label": "数据通路",
+    "keywords": [
+      "数据通路",
+      "总线",
+      "ALU"
+    ],
+    "section": "5.2",
+    "sectionName": "数据通路的功能和基本结构"
+  },
+  "co-5.3-ctrl": {
+    "id": "co-5.3-ctrl",
+    "label": "控制器",
+    "keywords": [
+      "硬布线",
+      "微程序",
+      "微指令"
+    ],
+    "section": "5.3",
+    "sectionName": "控制器的功能和工作原理"
+  },
+  "co-5.4-interrupt": {
+    "id": "co-5.4-interrupt",
+    "label": "异常和中断",
+    "keywords": [
+      "中断",
+      "异常",
+      "中断响应",
+      "中断处理"
+    ],
+    "section": "5.4",
+    "sectionName": "异常和中断机制"
+  },
+  "co-5.5-pipeline": {
+    "id": "co-5.5-pipeline",
+    "label": "指令流水线",
+    "keywords": [
+      "流水线",
+      "冒险",
+      "数据冒险",
+      "控制冒险"
+    ],
+    "section": "5.5",
+    "sectionName": "指令流水线"
+  },
+  "co-5.6-multi": {
+    "id": "co-5.6-multi",
+    "label": "多处理器",
+    "keywords": [
+      "SISD",
+      "SIMD",
+      "MIMD",
+      "多核",
+      "SMP"
+    ],
+    "section": "5.6",
+    "sectionName": "多处理器基本概念"
+  },
+  "co-6.1-bus": {
+    "id": "co-6.1-bus",
+    "label": "总线",
+    "keywords": [
+      "总线",
+      "数据总线",
+      "地址总线",
+      "控制总线"
+    ],
+    "section": "6.1",
+    "sectionName": "总线概述"
+  },
+  "co-6.2-arbit": {
+    "id": "co-6.2-arbit",
+    "label": "总线仲裁",
+    "keywords": [
+      "仲裁",
+      "集中",
+      "分布"
+    ],
+    "section": "6.2",
+    "sectionName": "总线仲裁"
+  },
+  "co-7.1-io": {
+    "id": "co-7.1-io",
+    "label": "I/O系统",
+    "keywords": [
+      "I/O",
+      "接口",
+      "端口"
+    ],
+    "section": "7.1",
+    "sectionName": "I/O系统概述"
+  },
+  "co-7.2-interface": {
+    "id": "co-7.2-interface",
+    "label": "I/O接口",
+    "keywords": [
+      "接口",
+      "端口",
+      "编址"
+    ],
+    "section": "7.2",
+    "sectionName": "I/O接口"
+  },
+  "co-7.3-polling": {
+    "id": "co-7.3-polling",
+    "label": "程序查询方式",
+    "keywords": [
+      "轮询",
+      "查询"
+    ],
+    "section": "7.3",
+    "sectionName": "I/O方式"
+  },
+  "co-7.3-interrupt": {
+    "id": "co-7.3-interrupt",
+    "label": "程序中断方式",
+    "keywords": [
+      "中断方式",
+      "中断响应"
+    ],
+    "section": "7.3",
+    "sectionName": "I/O方式"
+  },
+  "co-7.3-dma": {
+    "id": "co-7.3-dma",
+    "label": "DMA方式",
+    "keywords": [
+      "DMA",
+      "DMA控制器"
+    ],
+    "section": "7.3",
+    "sectionName": "I/O方式"
+  }
+}
