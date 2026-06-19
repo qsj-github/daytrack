@@ -4,18 +4,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-DayTrack (行迹录) is a desktop-grade web app for **考研408智能刷题** (postgraduate exam 408 smart practice). It's a React SPA with Electron packaging, using local-first storage via IndexedDB.
+DayTrack (行迹录) is a web app for **考研408智能刷题** (postgraduate exam 408 smart practice). It's a React SPA using local-first storage via IndexedDB.
 
 ## Commands
 
 ```bash
 # Development
 npm run dev              # Vite dev server (HMR)
-npm run electron:dev     # Electron desktop dev
 
 # Build
 npm run build            # TypeScript check + Vite build
-npm run electron:build   # Full Electron build (outputs to release/)
 
 # Testing
 npm test                 # Run all tests once (vitest run)
@@ -107,7 +105,6 @@ Integrated into practice flow via `useWrongNoteStore` — wrong answers schedule
 - **Math**: KaTeX (LaTeX rendering in questions)
 - **Diagrams**: Mermaid
 - **PDF**: pdfjs-dist
-- **Desktop**: Electron 33
 - **PWA**: vite-plugin-pwa with Workbox
 - **Testing**: Vitest + Testing Library + jsdom + fake-indexeddb
 - **Build**: Vite 5, target ES2022

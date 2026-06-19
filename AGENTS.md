@@ -56,7 +56,6 @@ npm run test:watch   # Vitest watch mode
 ## Build & Deploy
 
 - **Web**: `npm run build` → `dist/`
-- **Electron**: `npm run electron:build` (requires `tsc -p tsconfig.electron.json`)
 - **PWA**: Configured via `vite-plugin-pwa` (auto-update, offline support)
 - **Static serve**: `npx serve -s dist -l 3000` (see `DayTrack.bat`)
 
