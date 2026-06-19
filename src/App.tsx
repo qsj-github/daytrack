@@ -1,4 +1,4 @@
-import { useEffect, Component, type ReactNode, type ErrorInfo } from 'react';
+import { useEffect, Suspense, lazy, Component, type ReactNode, type ErrorInfo } from 'react';
 import { BrowserRouter, Routes, Route, Outlet, Navigate } from 'react-router-dom';
 import { Calendar, LogOut, Shield } from 'lucide-react';
 import { format } from 'date-fns';
@@ -6,23 +6,14 @@ import { zhCN } from 'date-fns/locale';
 import { Toaster } from 'react-hot-toast';
 
 import { Sidebar } from './components/Sidebar';
-import { MaterialsPage } from './pages/MaterialsPage';
-import { MaterialDetailPage } from './pages/MaterialDetailPage';
-import { StatsPage } from './pages/StatsPage';
-import { TasksPage } from './pages/TasksPage';
-import { DocPage } from './pages/DocPage';
-import { SettingsPage } from './pages/SettingsPage';
 import { LoginPage } from './pages/LoginPage';
 import { PracticePage } from './pages/PracticePage';
 import { HomePage } from './pages/HomePage';
-import { WrongNoteSummaryPage } from './pages/WrongNoteSummaryPage';
-import WrongQuestionAnalysis from './pages/WrongQuestionAnalysis';
-
-import { KnowledgeGraphPage } from './pages/KnowledgeGraphPage';
+import { TasksPage } from './pages/TasksPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { AiQuestionGenPage } from './pages/AiQuestionGenPage';
 import { MockExamPage } from './pages/MockExamPage';
 import { BreakthroughPage } from './pages/BreakthroughPage';
-import DashboardPage from './pages/DashboardPage';
 import FlashcardPage from './pages/FlashcardPage';
 import ProfilePage from './pages/ProfilePage';
 import { KnowledgeQAPage } from './pages/KnowledgeQAPage';
@@ -31,6 +22,16 @@ import { useAuthStore } from './store/useAuthStore';
 import { checkAndNotify, requestNotificationPermission } from './services/reminderService';
 import { OfflineBanner } from './components/OfflineBanner';
 import { AuthGuard } from './components/AuthGuard';
+
+// ─── Lazy-loaded heavy pages (split vendor chunks) ───
+const MaterialsPage = lazy(() => import('./pages/MaterialsPage').then(m => ({ default: m.MaterialsPage })));
+const MaterialDetailPage = lazy(() => import('./pages/MaterialDetailPage').then(m => ({ default: m.MaterialDetailPage })));
+const StatsPage = lazy(() => import('./pages/StatsPage').then(m => ({ default: m.StatsPage })));
+const DocPage = lazy(() => import('./pages/DocPage').then(m => ({ default: m.DocPage })));
+const WrongNoteSummaryPage = lazy(() => import('./pages/WrongNoteSummaryPage').then(m => ({ default: m.WrongNoteSummaryPage })));
+const WrongQuestionAnalysis = lazy(() => import('./pages/WrongQuestionAnalysis'));
+const KnowledgeGraphPage = lazy(() => import('./pages/KnowledgeGraphPage').then(m => ({ default: m.KnowledgeGraphPage })));
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 
 // ──────────────────── Error Boundary ────────────────────
 
@@ -120,7 +121,16 @@ function MasterLayout() {
         </header>
 
         <div className="flex-1 overflow-y-auto scrollbar-thin">
-          <Outlet />
+          <Suspense fallback={
+            <div className="flex items-center justify-center h-full">
+              <div className="flex flex-col items-center gap-3">
+                <div className="w-8 h-8 border-2 border-sky-500 border-t-transparent rounded-full animate-spin" />
+                <span className="text-sm" style={{ color: 'var(--color-steel)' }}>加载中…</span>
+              </div>
+            </div>
+          }>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
     </div>
