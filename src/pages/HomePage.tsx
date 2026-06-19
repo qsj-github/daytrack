@@ -6,8 +6,8 @@ import {
 import { cn } from '@/utils/cn';
 import { usePracticeStore } from '@/store/usePracticeStore';
 import { useStudyProgressStore } from '@/store/useStudyProgressStore';
-import { getAvailableChapters, getTextbookQuestions, getExamQuestionsById, preloadExamCounts } from '@/data/questions';
-import { TEXTBOOK_SUBJECTS, EXAM_SUBJECTS } from '@/data/questions/subjectsConfig';
+import { getAvailableChapters, getTextbookQuestions, preloadExamCounts } from '@/data/questions';
+import { TEXTBOOK_SUBJECTS, EXAM_SUBJECTS, EXAM_CATEGORIES } from '@/data/questions/subjectsConfig';
 import { SubjectCard } from '@/components/SubjectCard';
 import { ChapterList } from '@/components/ChapterList';
 import { ExamPaperCard } from '@/components/ExamPaperCard';
@@ -67,8 +67,13 @@ export function HomePage() {
     completedChapters.includes(ch)
   ).length;
 
-  // 真题按年份倒序
-  const sortedExams = [...EXAM_SUBJECTS].sort((a, b) => b.year - a.year);
+  // 真题数据（包含分类信息）
+  const examsWithCategory = EXAM_SUBJECTS.map((e) => ({
+    id: e.id,
+    name: e.name,
+    year: e.year,
+    category: e.category,
+  }));
 
   // 章节题数
   const chapterQuestionsCount = useCallback(
@@ -174,7 +179,7 @@ export function HomePage() {
             )}
             {activeTab === 'exams' && (
               <ExamsTab
-                exams={sortedExams}
+                exams={examsWithCategory}
                 examCounts={examCounts}
                 onStartExam={async (examId) => {
                   const ok = await store.startExamPaperPractice(examId);
@@ -239,10 +244,23 @@ function ExamsTab({
   examCounts,
   onStartExam,
 }: {
-  exams: { id: string; name: string; year: number }[];
+  exams: { id: string; name: string; year: number; category: string }[];
   examCounts: Record<string, number>;
   onStartExam: (examId: string) => void;
 }) {
+  const [activeCategory, setActiveCategory] = useState<string>(EXAM_CATEGORIES[0]?.id || '');
+
+  // 按分类筛选并按年份倒序
+  const filteredExams = exams
+    .filter((e) => e.category === activeCategory)
+    .sort((a, b) => b.year - a.year);
+
+  // 统计每个分类的试卷数量
+  const categoryCounts = EXAM_CATEGORIES.map((cat) => ({
+    ...cat,
+    count: exams.filter((e) => e.category === cat.id).length,
+  }));
+
   if (exams.length === 0) {
     return (
       <EmptyState
@@ -254,17 +272,55 @@ function ExamsTab({
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {exams.map((exam) => (
-        <ExamPaperCard
-          key={exam.id}
-          id={exam.id}
-          year={exam.year}
-          name={exam.name}
-          questionCount={examCounts[exam.id] ?? 0}
-          onStart={() => onStartExam(exam.id)}
+    <div className="space-y-5">
+      {/* 科目分类 Tab */}
+      <div className="flex items-center gap-2 p-1 bg-gray-100 dark:bg-gray-800 rounded-xl w-fit">
+        {categoryCounts.map((cat) => (
+          <button
+            key={cat.id}
+            onClick={() => setActiveCategory(cat.id)}
+            className={cn(
+              'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200',
+              activeCategory === cat.id
+                ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm'
+                : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+            )}
+          >
+            <span>{cat.icon}</span>
+            <span>{cat.label}</span>
+            <span className={cn(
+              'px-1.5 py-0.5 rounded-md text-xs font-semibold',
+              activeCategory === cat.id
+                ? 'bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300'
+                : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400'
+            )}>
+              {cat.count}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      {/* 年份列表 */}
+      {filteredExams.length === 0 ? (
+        <EmptyState
+          icon={<BarChart3 size={32} />}
+          title="暂无试卷"
+          desc="该分类下暂无真题数据"
         />
-      ))}
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {filteredExams.map((exam) => (
+            <ExamPaperCard
+              key={exam.id}
+              id={exam.id}
+              year={exam.year}
+              name={exam.name}
+              questionCount={examCounts[exam.id] ?? 0}
+              onStart={() => onStartExam(exam.id)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
