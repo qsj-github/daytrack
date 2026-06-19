@@ -34,30 +34,28 @@ export async function getNextHint(
   const nextLevel = currentLevel + 1;
   const prompt = buildHintPrompt(question, nextLevel);
 
+  let responseText: string | undefined;
   try {
-    const response = await callAI(settings, prompt);
-    const parsed = JSON.parse(response);
+    responseText = await callAI(settings, prompt);
+    const parsed = JSON.parse(responseText);
     return {
       level: nextLevel,
       hint: parsed.hint || '暂无提示',
       reveals: parsed.reveals || '',
     };
   } catch {
-    // JSON 解析失败，尝试直接用文本作为提示
-    try {
-      const response = await callAI(settings, prompt);
+    if (responseText) {
       return {
         level: nextLevel,
-        hint: response,
-        reveals: '',
-      };
-    } catch {
-      return {
-        level: nextLevel,
-        hint: '暂时无法获取提示，请稍后重试',
+        hint: responseText,
         reveals: '',
       };
     }
+    return {
+      level: nextLevel,
+      hint: '暂时无法获取提示，请稍后重试',
+      reveals: '',
+    };
   }
 }
 

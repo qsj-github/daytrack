@@ -54,7 +54,7 @@ export function calculateNextReview(
     // 首次作答
     const ef = calculateEF(INITIAL_EF, quality);
     const reps = quality >= 3 ? 1 : 0;
-    const interval = quality >= 3 ? 1 : 1; // 首次间隔 1 天
+    const interval = 1; // 首次间隔 1 天
     return {
       questionId,
       efFactor: ef,

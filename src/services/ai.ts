@@ -8,7 +8,7 @@ export function isAnthropicFormat(settings: AppSettings) {
 
 export function getBaseUrl(settings: AppSettings) {
   return settings.aiCustomBaseUrl
-    || (isAnthropicFormat(settings) ? 'http://8.219.164.50' : 'https://api.openai.com/v1');
+    || (isAnthropicFormat(settings) ? 'https://api.anthropic.com' : 'https://api.openai.com/v1');
 }
 
 function shouldUseCorsProxy(settings: AppSettings, baseUrl: string) {
@@ -193,15 +193,14 @@ const buildErrorAnalysisPrompt = (error: AiError, config: { subjects: string[]; 
 };
 
 export async function analyzeError(error: AiError, settings: AppSettings, config: { subjects: string[]; tags: string[]; showKnowledge: boolean; showRelated: boolean }) {
-  const baseUrl = getBaseUrl(settings);
-  const { finalMessagesUrl, finalCompletionsUrl, proxyPrefix } = buildApiUrl(settings);
+  const { finalMessagesUrl, finalCompletionsUrl } = buildApiUrl(settings);
   const headers = buildHeaders(settings);
   const body = buildRequestBody(settings, buildErrorAnalysisPrompt(error, config), 4096);
   const isAnthropic = isAnthropicFormat(settings);
 
   const targetUrl = isAnthropic ? finalMessagesUrl : finalCompletionsUrl;
 
-  const response = await fetch(`${proxyPrefix}${targetUrl}`, {
+  const response = await fetch(targetUrl, {
     method: 'POST',
     headers,
     body: JSON.stringify(body),
@@ -213,7 +212,7 @@ export async function analyzeError(error: AiError, settings: AppSettings, config
   }
 
   const data = await response.json();
-  return isAnthropic ? data.content[0].text : data.choices[0].message.content;
+  return isAnthropic ? (data.content?.[0]?.text ?? '') : (data.choices?.[0]?.message?.content ?? '');
 }
 
 /**
@@ -245,15 +244,14 @@ export function parseAiResponse(response: string) {
 }
 
 export async function testConnection(settings: AppSettings) {
-  const baseUrl = getBaseUrl(settings);
-  const { finalMessagesUrl, finalCompletionsUrl, proxyPrefix } = buildApiUrl(settings);
+  const { finalMessagesUrl, finalCompletionsUrl } = buildApiUrl(settings);
   const headers = buildHeaders(settings);
   const isAnthropic = isAnthropicFormat(settings);
   const targetUrl = isAnthropic ? finalMessagesUrl : finalCompletionsUrl;
   const testBody = buildRequestBody(settings, 'Hello', 10);
 
   try {
-    const response = await fetch(`${proxyPrefix}${targetUrl}`, {
+    const response = await fetch(targetUrl, {
       method: 'POST',
       headers,
       body: JSON.stringify(testBody),

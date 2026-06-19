@@ -38,6 +38,6 @@ export const api = {
 
 export interface LoginResult {
   token: string;
-  user: { id: string; username: string; is_paid: boolean };
+  user: { id: string; username: string; is_paid: boolean; role?: string };
 }
 

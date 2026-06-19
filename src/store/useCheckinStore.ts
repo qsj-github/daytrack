@@ -112,13 +112,14 @@ export const useCheckinStore = create<CheckinState>()(
       },
 
       autoCheckin: async (questionCount: number, correctCount: number) => {
+        const userId = useAuthStore.getState().currentUser?.id || 'main';
         const today = getTodayStr();
         const existing = get().checkins.get(today);
         const isNew = !existing;
 
         const record: CheckinDay = {
-          id: `local-${today}`,
-          userId: 'local',
+          id: `${userId}-${today}`,
+          userId,
           date: today,
           timestamp: existing ? existing.timestamp : Date.now(),
           questionCount: existing ? existing.questionCount + questionCount : questionCount,

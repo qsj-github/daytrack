@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import { db } from '../lib/db';
 import { type User, type UserRole, type UserProfile } from '../types';
 import { api, type LoginResult } from '../services/api';
+import { useQuestionNoteStore } from './useQuestionNoteStore';
 import toast from 'react-hot-toast';
 
 async function hashPassword(password: string): Promise<string> {
@@ -124,6 +125,7 @@ export const useAuthStore = create<AuthState>()(
 
       logout: () => {
         set({ currentUser: null, isAuthenticated: false, token: null, isPaid: false, paidUntil: null });
+        useQuestionNoteStore.getState().clearNotes();
         toast.success('已退出登录');
       },
 
@@ -144,7 +146,7 @@ export const useAuthStore = create<AuthState>()(
             id: data.user.id,
             username: data.user.username,
             passwordHash: '',
-            role: 'user',
+            role: (data.user.role as UserRole) || 'user',
             nickname: data.user.username,
             avatar: '📚',
             createdAt: Date.now(),
@@ -173,7 +175,7 @@ export const useAuthStore = create<AuthState>()(
             id: data.user.id,
             username: data.user.username,
             passwordHash: '',
-            role: 'user',
+            role: (data.user.role as UserRole) || 'user',
             nickname: data.user.username,
             avatar: '📚',
             createdAt: Date.now(),
@@ -210,7 +212,10 @@ export const useAuthStore = create<AuthState>()(
     {
       name: 'daytrack-auth',
       partialize: (state) => ({
-        currentUser: state.currentUser,
+        currentUser: state.currentUser ? {
+          ...state.currentUser,
+          passwordHash: undefined as unknown as string,
+        } : null,
         isAuthenticated: state.isAuthenticated,
         token: state.token,
         isPaid: state.isPaid,

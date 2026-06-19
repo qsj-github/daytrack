@@ -8,6 +8,7 @@ interface QuestionNoteState {
   loadNote: (questionId: string) => Promise<QuestionNote | undefined>;
   saveNote: (questionId: string, content: string, extra?: Partial<Pick<QuestionNote, 'knowledgePoint' | 'pdfMaterialId' | 'pdfPage'>>) => Promise<QuestionNote>;
   deleteNote: (questionId: string) => Promise<void>;
+  clearNotes: () => void;
 }
 
 function getUserId() {
@@ -20,7 +21,11 @@ export const useQuestionNoteStore = create<QuestionNoteState>((set, get) => ({
   loadNote: async (questionId: string) => {
     const existing = get().notes.get(questionId);
     if (existing) return existing;
-    const note = await db.questionNotes.where('questionId').equals(questionId).first();
+    const userId = getUserId();
+    const note = await db.questionNotes
+      .where('questionId').equals(questionId)
+      .and(n => n.userId === userId)
+      .first();
     if (note) {
       set(state => {
         const next = new Map(state.notes);
@@ -33,7 +38,11 @@ export const useQuestionNoteStore = create<QuestionNoteState>((set, get) => ({
 
   saveNote: async (questionId: string, content: string, extra) => {
     const now = Date.now();
-    const existing = await db.questionNotes.where('questionId').equals(questionId).first();
+    const userId = getUserId();
+    const existing = await db.questionNotes
+      .where('questionId').equals(questionId)
+      .and(n => n.userId === userId)
+      .first();
     let note: QuestionNote;
     if (existing) {
       note = { ...existing, content, ...extra, updatedAt: now };
@@ -42,7 +51,7 @@ export const useQuestionNoteStore = create<QuestionNoteState>((set, get) => ({
       note = {
         id: crypto.randomUUID(),
         questionId,
-        userId: getUserId(),
+        userId,
         content,
         ...extra,
         createdAt: now,
@@ -59,11 +68,19 @@ export const useQuestionNoteStore = create<QuestionNoteState>((set, get) => ({
   },
 
   deleteNote: async (questionId: string) => {
-    await db.questionNotes.where('questionId').equals(questionId).delete();
+    const userId = getUserId();
+    await db.questionNotes
+      .where('questionId').equals(questionId)
+      .and(n => n.userId === userId)
+      .delete();
     set(state => {
       const next = new Map(state.notes);
       next.delete(questionId);
       return { notes: next };
     });
+  },
+
+  clearNotes: () => {
+    set({ notes: new Map() });
   },
 }));

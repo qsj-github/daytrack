@@ -346,6 +346,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
   },
 
   submitAnswer: async (questionId, userAnswer) => {
+    if (get().results[questionId]) return;
     const { questions, currentIndex } = get();
     const question = questions[currentIndex];
     if (!question) return;
