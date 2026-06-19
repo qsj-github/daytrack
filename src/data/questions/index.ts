@@ -361,8 +361,7 @@ function enrichQuestion(raw: Record<string, unknown>, source: QuestionSource, so
     question: questionText,
     contentBlocks,
     imageDir,
-    // 非简答题：图片已保留在 stem 中作为 contentBlocks 内联渲染，清空 relatedImages 避免重复
-    relatedImages: type === 'essay' ? relatedImages : undefined,
+    relatedImages,
     options,
     answer,
     explanation: raw.explanation != null ? cleanText(raw.explanation) : undefined,

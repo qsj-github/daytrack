@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   Plus, GraduationCap, Search,
   Brain, Sparkles, Network, LayoutDashboard,
-  Zap,
+  Zap, MessageCircle,
   type LucideIcon,
 } from 'lucide-react';
 import { usePageStore } from '../store/usePageStore';
@@ -27,6 +27,7 @@ const learningItems: NavItemDef[] = [
   { path: '/breakthrough', icon: Zap, label: '专项突破' },
   { path: '/wrong-note-summary', icon: Sparkles, label: '错题本' },
   { path: '/knowledge', icon: Network, label: '知识图谱' },
+  { path: '/knowledge-qa', icon: MessageCircle, label: '知识问答' },
   { path: '/materials', icon: GraduationCap, label: '资料库' },
   { path: '/ai-gen', icon: Sparkles, label: 'AI 出题' },
 ];

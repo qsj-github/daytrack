@@ -3,6 +3,7 @@ import { BarChart3, Target, BookOpen, Brain, AlertTriangle, PieChart, TrendingUp
 import { PageCover } from '@/components/PageCover';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { db } from '@/lib/db';
+import { useAuthStore } from '@/store/useAuthStore';
 import { SUBJECTS } from '@/data/knowledgeBase';
 import { DifficultyPieChart } from '@/components/charts/DifficultyPieChart';
 import { SubjectBarChart } from '@/components/charts/SubjectBarChart';
@@ -47,7 +48,11 @@ export function StatsPage() {
   const loadData = async () => {
     setIsLoading(true);
     try {
-      const practice = await db.practiceRecords.orderBy('answeredAt').reverse().toArray() as PracticeRecord[];
+      const userId = useAuthStore.getState().currentUser?.id || 'main';
+      const practice = (await db.practiceRecords
+        .where('userId').equals(userId)
+        .toArray())
+        .sort((a, b) => b.answeredAt - a.answeredAt) as PracticeRecord[];
       setPracticeRecords(practice);
     } catch {
       // 静默失败，显示空数据

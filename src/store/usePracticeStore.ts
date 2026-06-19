@@ -8,6 +8,7 @@ import { useQuestionMarkStore } from './useQuestionMarkStore';
 import type { PracticeQuestion, PracticeRecord } from '../types';
 import { getTextbookQuestions, getQuestionById, getExamQuestionsById, loadExamQuestionsById } from '../data/questions';
 import { checkAnswer } from '@/utils/answerCheck';
+import { mapToQuality, calculateNextReview, getSM2Progress } from '@/services/sm2Service';
 
 type PracticeMode = 'chapter' | 'exam' | 'wrong-questions' | 'weak-spot' | null;
 
@@ -22,6 +23,17 @@ interface PracticeResult {
   userAnswer: string;
   isCorrect: boolean;
   answeredAt: number;
+}
+
+/** 离开页面后可恢复的最近一次练习结果快照 */
+interface LastSessionSnapshot {
+  mode: PracticeMode;
+  subject: string | null;
+  chapter: string | null;
+  questions: PracticeQuestion[];
+  results: Record<string, PracticeResult>;
+  finishedAt: number;
+  examElapsed: number;
 }
 
 interface PracticeState {
@@ -46,6 +58,12 @@ interface PracticeState {
   /** 最近一次提交的正确性，驱动动画方向 */
   lastSubmitCorrect: boolean | null;
 
+  /** 最近一次练习结果快照（持久化，离开页面后可恢复） */
+  lastSession: LastSessionSnapshot | null;
+
+  /** 考试计时器 interval ID，存入 store 避免 HMR 丢失引用 */
+  timerInterval: ReturnType<typeof setInterval> | null;
+
   startChapterPractice: (subject: string, chapter: string) => Promise<void>;
   startExamPractice: (subject: string, timeLimitMinutes?: number) => Promise<void>;
   startExamPaperPractice: (examId: string, timeLimitMinutes?: number) => Promise<boolean>;
@@ -68,8 +86,6 @@ function getUserId(): string {
   return useAuthStore.getState().currentUser?.id || 'main';
 }
 
-let timerInterval: ReturnType<typeof setInterval> | null = null;
-
 export const usePracticeStore = create<PracticeState>((set, get) => ({
   mode: null,
   subject: null,
@@ -88,6 +104,15 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
 
   flowPhase: 'idle',
   lastSubmitCorrect: null,
+
+  timerInterval: null,
+
+  lastSession: (() => {
+    try {
+      const raw = localStorage.getItem('daytrack-last-session');
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  })(),
 
   goToQuestion: (index) => {
     const { questions } = get();
@@ -145,9 +170,9 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
 
     const shuffled = [...chapterQuestions].sort(() => Math.random() - 0.5);
 
-    if (timerInterval) {
-      clearInterval(timerInterval);
-      timerInterval = null;
+    if (get().timerInterval) {
+      clearInterval(get().timerInterval!);
+      set({ timerInterval: null });
     }
 
     await useQuestionMarkStore.getState().fetchAll();
@@ -156,7 +181,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     await useWrongNoteStore.getState().startSession(subject);
     const now = Date.now();
 
-    timerInterval = setInterval(() => {
+    set({ timerInterval: setInterval(() => {
       const { examStartTime: startTime, examTimeLimit: limit } = get();
       if (!startTime) return;
       const elapsed = Math.floor((Date.now() - startTime) / 1000);
@@ -164,7 +189,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       if (elapsed >= limit * 60) {
         get().forceSubmit();
       }
-    }, 1000);
+    }, 1000) });
 
     set({
       mode: 'exam',
@@ -207,9 +232,9 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       return na - nb;
     });
 
-    if (timerInterval) {
-      clearInterval(timerInterval);
-      timerInterval = null;
+    if (get().timerInterval) {
+      clearInterval(get().timerInterval!);
+      set({ timerInterval: null });
     }
 
     await useQuestionMarkStore.getState().fetchAll();
@@ -218,7 +243,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     await useWrongNoteStore.getState().startSession(examId);
     const now = Date.now();
 
-    timerInterval = setInterval(() => {
+    set({ timerInterval: setInterval(() => {
       const { examStartTime: startTime, examTimeLimit: limit } = get();
       if (!startTime) return;
       const elapsed = Math.floor((Date.now() - startTime) / 1000);
@@ -226,7 +251,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       if (elapsed >= limit * 60) {
         get().forceSubmit();
       }
-    }, 1000);
+    }, 1000) });
 
     set({
       mode: 'exam',
@@ -355,20 +380,60 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
 
     useWrongNoteStore.getState().recordSessionAnswer(questionId, isCorrect);
 
-    if (!isCorrect) {
-      const record: PracticeRecord = {
-        id: crypto.randomUUID(), questionId: question.id, userId: getUserId(), userAnswer,
-        correctAnswer: question.answer, isCorrect, subject: question.subject, chapter: question.chapter,
-        nodeId: question.nodeId, source: question.source, sourceLabel: question.sourceLabel,
-        answeredAt: Date.now(), reviewedCount: 0,
-      };
-      await db.practiceRecords.add(record);
-      useWrongNoteStore.getState().processWrongAnswer(record);
+    // SM-2: 查找该题已有进度，计算下次复习
+    const userId = getUserId();
+    const existingSM2 = await db.practiceRecords
+      .where('questionId').equals(question.id)
+      .and(r => r.userId === userId && r.sm2EfFactor != null)
+      .last();
+    const currentSM2 = existingSM2?.sm2EfFactor != null
+      ? {
+          questionId: question.id,
+          efFactor: existingSM2.sm2EfFactor!,
+          interval: existingSM2.sm2Interval ?? 1,
+          repetitions: existingSM2.sm2Repetitions ?? 0,
+          nextReviewAt: existingSM2.nextReviewAt ?? Date.now(),
+          lastReviewAt: existingSM2.lastReviewedAt ?? existingSM2.answeredAt,
+          lastQuality: (existingSM2.sm2LastQuality ?? 3) as import('@/types').SM2Quality,
+        }
+      : null;
+    const quality = mapToQuality(isCorrect, userAnswer, question.answer);
+    const sm2 = calculateNextReview(currentSM2, question.id, quality);
 
-      const { token } = useAuthStore.getState();
-      if (token) {
-        api.post('/api/sync/practice', { records: [record] }).catch(() => {});
+    // 始终入库——正确和错误答案都保存，确保完整学习历史和 SM-2 调度
+    const record: PracticeRecord = {
+      id: crypto.randomUUID(), questionId: question.id, userId, userAnswer,
+      correctAnswer: question.answer, isCorrect, subject: question.subject, chapter: question.chapter,
+      nodeId: question.nodeId, source: question.source, sourceLabel: question.sourceLabel,
+      answeredAt: Date.now(), reviewedCount: 0,
+      sm2EfFactor: sm2.efFactor, sm2Interval: sm2.interval,
+      sm2Repetitions: sm2.repetitions, sm2LastQuality: sm2.lastQuality,
+      nextReviewAt: sm2.nextReviewAt,
+    };
+    await db.practiceRecords.add(record);
+
+    if (isCorrect) {
+      // 查找该题曾经的错题记录，关联补弱计划并推进阶段
+      const priorWrongRecords = await db.practiceRecords
+        .where('questionId').equals(question.id)
+        .and(r => r.userId === getUserId() && !r.isCorrect && r.id !== record.id)
+        .toArray();
+      const priorWrongIds = new Set(priorWrongRecords.map(r => r.id));
+      const plans = useWrongNoteStore.getState().plans;
+      for (const plan of plans) {
+        if (plan.recordIds.some(rid => priorWrongIds.has(rid))) {
+          useWrongNoteStore.getState().processCorrectAnswer(
+            plan.subject, plan.knowledgePoint, plan.errorCategory
+          );
+        }
       }
+    } else {
+      useWrongNoteStore.getState().processWrongAnswer(record);
+    }
+
+    const { token } = useAuthStore.getState();
+    if (token) {
+      api.post('/api/sync/practice', { records: [record] }).catch(() => {});
     }
 
     set((state) => ({
@@ -398,7 +463,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
   },
 
   finishPractice: () => {
-    const { mode, subject, chapter, results, questions } = get();
+    const { mode, subject, chapter, results, questions, examElapsed } = get();
     useWrongNoteStore.getState().endSession();
 
     if (mode === 'chapter' && subject && chapter) {
@@ -413,27 +478,76 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       useStudyProgressStore.getState().recordMockExamScore(subject, correct, questions.length);
     }
 
-    if (timerInterval) {
-      clearInterval(timerInterval);
-      timerInterval = null;
+    if (get().timerInterval) {
+      clearInterval(get().timerInterval!);
+      set({ timerInterval: null });
     }
 
-    set({ isFinished: true, currentQuestion: null });
+    // 保存结果快照，离开页面后可恢复
+    const snapshot: LastSessionSnapshot = {
+      mode, subject, chapter, questions, results,
+      finishedAt: Date.now(),
+      examElapsed,
+    };
+    try { localStorage.setItem('daytrack-last-session', JSON.stringify(snapshot)); } catch {}
+
+    set({ isFinished: true, currentQuestion: null, lastSession: snapshot });
   },
 
   forceSubmit: async () => {
-    if (timerInterval) {
-      clearInterval(timerInterval);
-      timerInterval = null;
+    if (get().timerInterval) {
+      clearInterval(get().timerInterval!);
+      set({ timerInterval: null });
     }
 
     const { results, questions } = get();
+    const userId = getUserId();
+    const newRecords: PracticeRecord[] = [];
+
     for (let i = 0; i < questions.length; i++) {
       const q = questions[i];
       if (!results[q.id]) {
         const isCorrect = false;
         const result: PracticeResult = { question: q, userAnswer: '(未作答)', isCorrect, answeredAt: Date.now() };
         set((state) => ({ results: { ...state.results, [q.id]: result } }));
+
+        // SM-2: 未答题 = quality 1
+        const existingSM2 = await db.practiceRecords
+          .where('questionId').equals(q.id)
+          .and(r => r.userId === userId && r.sm2EfFactor != null)
+          .last();
+        const currentSM2 = existingSM2?.sm2EfFactor != null
+          ? {
+              questionId: q.id,
+              efFactor: existingSM2.sm2EfFactor!,
+              interval: existingSM2.sm2Interval ?? 1,
+              repetitions: existingSM2.sm2Repetitions ?? 0,
+              nextReviewAt: existingSM2.nextReviewAt ?? Date.now(),
+              lastReviewAt: existingSM2.lastReviewedAt ?? existingSM2.answeredAt,
+              lastQuality: (existingSM2.sm2LastQuality ?? 3) as import('@/types').SM2Quality,
+            }
+          : null;
+        const sm2 = calculateNextReview(currentSM2, q.id, 1);
+
+        const record: PracticeRecord = {
+          id: crypto.randomUUID(), questionId: q.id, userId, userAnswer: '(未作答)',
+          correctAnswer: q.answer, isCorrect, subject: q.subject, chapter: q.chapter,
+          nodeId: q.nodeId, source: q.source, sourceLabel: q.sourceLabel,
+          answeredAt: Date.now(), reviewedCount: 0,
+          sm2EfFactor: sm2.efFactor, sm2Interval: sm2.interval,
+          sm2Repetitions: sm2.repetitions, sm2LastQuality: sm2.lastQuality,
+          nextReviewAt: sm2.nextReviewAt,
+        };
+        newRecords.push(record);
+        useWrongNoteStore.getState().processWrongAnswer(record);
+      }
+    }
+
+    if (newRecords.length > 0) {
+      await db.practiceRecords.bulkAdd(newRecords);
+      const { token } = useAuthStore.getState();
+      if (token) {
+        api.post('/api/sync/practice', { records: newRecords }).catch(() => {});
       }
     }
 
@@ -442,9 +556,9 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
 
   reset: () => {
     useWrongNoteStore.getState().endSession();
-    if (timerInterval) {
-      clearInterval(timerInterval);
-      timerInterval = null;
+    if (get().timerInterval) {
+      clearInterval(get().timerInterval!);
+      set({ timerInterval: null });
     }
     set({
       mode: null, subject: null, chapter: null, questions: [], currentIndex: 0,

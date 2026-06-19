@@ -1,7 +1,5 @@
 import { type AppSettings, type AiError, type AiSummary, type PracticeQuestion } from '../types';
 
-const CORS_PROXY_BASE = 'https://corsproxy.io/?url=';
-
 export function isAnthropicFormat(settings: AppSettings) {
   return settings.aiProvider === 'claude';
 }
@@ -11,28 +9,16 @@ export function getBaseUrl(settings: AppSettings) {
     || (isAnthropicFormat(settings) ? 'https://api.anthropic.com' : 'https://api.openai.com/v1');
 }
 
-function shouldUseCorsProxy(settings: AppSettings, baseUrl: string) {
-  const isLocal = baseUrl.includes('localhost') || baseUrl.includes('127.0.0.1');
-  if (isLocal || baseUrl.includes(CORS_PROXY_BASE)) return false;
-  if (settings.useCorsProxy === true) return true;
-  return !isLocal;
-}
-
 export function buildApiUrl(settings: AppSettings) {
   const baseUrl = getBaseUrl(settings);
-  const useProxy = shouldUseCorsProxy(settings, baseUrl);
   return {
     baseUrl,
-    useProxy,
+    useProxy: false,
     messagesUrl: `${baseUrl}/messages`,
     completionsUrl: `${baseUrl}/chat/completions`,
-    proxyPrefix: useProxy ? CORS_PROXY_BASE : '',
-    finalMessagesUrl: useProxy
-      ? `${CORS_PROXY_BASE}${encodeURIComponent(`${baseUrl}/messages`)}`
-      : `${baseUrl}/messages`,
-    finalCompletionsUrl: useProxy
-      ? `${CORS_PROXY_BASE}${encodeURIComponent(`${baseUrl}/chat/completions`)}`
-      : `${baseUrl}/chat/completions`,
+    proxyPrefix: '',
+    finalMessagesUrl: `${baseUrl}/messages`,
+    finalCompletionsUrl: `${baseUrl}/chat/completions`,
   };
 }
 

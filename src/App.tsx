@@ -25,9 +25,12 @@ import { BreakthroughPage } from './pages/BreakthroughPage';
 import DashboardPage from './pages/DashboardPage';
 import FlashcardPage from './pages/FlashcardPage';
 import ProfilePage from './pages/ProfilePage';
+import { KnowledgeQAPage } from './pages/KnowledgeQAPage';
+import { PracticeResultPage } from './pages/PracticeResultPage';
 import { useAuthStore } from './store/useAuthStore';
 import { checkAndNotify, requestNotificationPermission } from './services/reminderService';
 import { OfflineBanner } from './components/OfflineBanner';
+import { AuthGuard } from './components/AuthGuard';
 
 // ──────────────────── Error Boundary ────────────────────
 
@@ -124,14 +127,6 @@ function MasterLayout() {
   );
 }
 
-function AuthGuard({ children }: { children: React.ReactNode }) {
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
-  return <>{children}</>;
-}
-
 export default function App() {
   return (
     <ErrorBoundary>
@@ -157,9 +152,11 @@ export default function App() {
           <Route path="weakness" element={<Navigate to="/wrong-note-summary" replace />} />
           <Route path="knowledge" element={<KnowledgeGraphPage />} />
           <Route path="knowledge/:subjectId" element={<KnowledgeGraphPage />} />
+          <Route path="knowledge-qa" element={<KnowledgeQAPage />} />
           <Route path="breakthrough" element={<BreakthroughPage />} />
           <Route path="ai-gen" element={<AiQuestionGenPage />} />
           <Route path="mock-exam" element={<MockExamPage />} />
+          <Route path="practice-result" element={<PracticeResultPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

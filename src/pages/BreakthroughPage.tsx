@@ -8,6 +8,7 @@ import { cn } from '@/utils/cn';
 import { usePracticeStore } from '@/store/usePracticeStore';
 import { useWrongNoteStore } from '@/store/useWrongNoteStore';
 import { useStudyProgressStore } from '@/store/useStudyProgressStore';
+import { useAuthStore } from '@/store/useAuthStore';
 import { getAllSubjects, getAvailableChapters, getTextbookQuestions } from '@/data/questions';
 import { db } from '@/lib/db';
 import { getReviewPriorities } from '@/services/knowledgeGraphService';
@@ -138,18 +139,19 @@ export const BreakthroughPage: React.FC = () => {
 
   useEffect(() => {
     if (!subject) return;
+    const userId = useAuthStore.getState().currentUser?.id || 'main';
     db.practiceRecords
-      .where('userId').equals('main')
+      .where('userId').equals(userId)
       .and((r) => r.subject === subject)
       .reverse()
       .sortBy('answeredAt')
       .then((rs) => setRecentRecords(rs.slice(0, 20)));
     db.practiceRecords
-      .where('userId').equals('main')
+      .where('userId').equals(userId)
       .and((r) => r.isCorrect === false && r.subject === subject)
       .count()
       .then(setWrongCount);
-    getReviewPriorities('main', 6).then(setReviewPriorities).catch(() => {});
+    getReviewPriorities(userId, 6).then(setReviewPriorities).catch(() => {});
   }, [subject]);
 
   const weakSpotCount = useMemo(

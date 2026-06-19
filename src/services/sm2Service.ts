@@ -7,6 +7,7 @@
  *   quality < 3 → 重置 repetitions，interval = 1
  */
 import type { SM2Quality, SM2Progress } from '@/types';
+export type { SM2Quality, SM2Progress };
 import { db } from '@/lib/db';
 
 const INITIAL_EF = 2.5;

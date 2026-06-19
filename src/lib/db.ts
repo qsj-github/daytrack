@@ -38,8 +38,6 @@ db.version(2).stores({
 db.version(3).stores({
   materials: 'id, type, status, difficulty, learningPathId, createdAt, *tags',
   learningPaths: 'id, createdAt',
-  xpRecords: '++id, source, earnedAt',
-  userProfile: 'id',
   settings: 'id'
 });
 
@@ -52,9 +50,6 @@ db.version(5).stores({
 });
 
 db.version(6).stores({
-  embeddingCache: 'id, sourceType, createdAt',
-  ragMessages: 'id, createdAt',
-  ragDailyQuota: 'date',
   knowledgeEntries: 'id, subject, chapter',
 });
 
@@ -113,6 +108,15 @@ db.version(17).stores({
     if (!session.syncStatus) session.syncStatus = 'synced';
     if (!session.updated_at) session.updated_at = Date.now();
   });
+});
+
+db.version(18).stores({}).upgrade(async (tx) => {
+  // 删除未使用的表
+  for (const store of ['xpRecords', 'userProfile', 'embeddingCache', 'ragMessages', 'ragDailyQuota']) {
+    if (tx.idbtrans.db.objectStoreNames.contains(store)) {
+      tx.idbtrans.db.deleteObjectStore(store);
+    }
+  }
 });
 
 export { db };

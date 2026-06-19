@@ -29,7 +29,7 @@ function spyOnFetch(response: unknown, ok = true, status = 200) {
     status,
     json: vi.fn().mockResolvedValue(response),
     text: vi.fn().mockResolvedValue(JSON.stringify(response)),
-  } as Response);
+  } as unknown as Response);
 }
 
 describe('RAGService', () => {
@@ -100,7 +100,7 @@ describe('RAGService', () => {
           status: 200,
           json: vi.fn().mockResolvedValue(mockResults),
           text: vi.fn().mockResolvedValue(''),
-        } as Response;
+        } as unknown as Response;
       });
 
       const results = await service.search('二叉树');
@@ -199,7 +199,7 @@ describe('RAGService', () => {
           status: 200,
           json: vi.fn().mockResolvedValue(data),
           text: vi.fn().mockResolvedValue(''),
-        } as Response;
+        } as unknown as Response;
       });
 
       const context = await service.retrieveContext('二叉树遍历');

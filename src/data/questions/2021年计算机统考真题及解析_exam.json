@@ -19,7 +19,7 @@
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2021/imgs"
   },
   {
@@ -51,7 +51,7 @@
       "D. 306"
     ],
     "answer": "B",
-    "explanation": "二维数组 A 按行优先存储，每个元素占用 1 个存储单元，由 A[0][0] 和 A[3][3] 的存储地址可知",
+    "explanation": "二维数组 A 按行优先存储，每个元素占用 1 个存储单元，由 A[0][0] 和 A[3][3] 的存储地址可知……（解析内容不完整，需补充后续推导）",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
@@ -76,7 +76,7 @@
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "has_image"
   },
   {
     "id": "exam-2021年计算机统考真题及解析-005",
@@ -96,7 +96,7 @@
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "has_image"
   },
   {
     "id": "exam-2021年计算机统考真题及解析-006",
@@ -117,7 +117,7 @@
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2021/imgs"
   },
   {
@@ -138,7 +138,7 @@
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2021/imgs"
   },
   {
@@ -159,7 +159,7 @@
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2021/imgs"
   },
   {
@@ -180,7 +180,7 @@
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "has_image"
   },
   {
     "id": "exam-2021年计算机统考真题及解析-010",
@@ -218,7 +218,7 @@
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "has_image"
   },
   {
     "id": "exam-2021年计算机统考真题及解析-012",
@@ -519,7 +519,7 @@
       "D. 80A01H"
     ],
     "answer": "C",
-    "explanation": "页面大小为 4KB，低 12 位是页内偏移。虚拟地址为 02A01II，页号为 02H，02H 页对应的页表项中存在位为 0，进程 P 分配的页框固定为 2，且内存中已有两个页面存在。根据 CLOCK 算法，选择将 3 号页换出，将 2 号页放入 60H 页框，经过地址变换后得到的物理地址是 60A01H。",
+    "explanation": "页面大小为 4KB，低 12 位是页内偏移。虚拟地址为 02A01H，页号为 02H，02H 页对应的页表项中存在位为 0，进程 P 分配的页框固定为 2，且内存中已有两个页面存在。根据 CLOCK 算法，选择将 3 号页换出，将 2 号页放入 60H 页框，经过地址变换后得到的物理地址是 60A01H。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
@@ -634,7 +634,7 @@
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2021/imgs"
   },
   {
@@ -709,7 +709,7 @@
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "has_image"
   },
   {
     "id": "exam-2021年计算机统考真题及解析-039",
@@ -747,7 +747,7 @@
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2021/imgs"
   },
   {
@@ -845,7 +845,7 @@
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2021/imgs"
   }
 ]

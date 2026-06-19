@@ -24,22 +24,17 @@ export const KnowledgeQAPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<QARecord[]>([]);
-  const settings = useSettingsStore();
+  const { settings: appSettings } = useSettingsStore();
 
   const handleAsk = useCallback(async () => {
-    if (!question.trim()) return;
+    if (!question.trim() || !appSettings) return;
     setLoading(true);
     setError(null);
     try {
       const { answerKnowledgeQuestion } = await import('@/services/aiWithRAG');
       const result = await answerKnowledgeQuestion(
         question,
-        {
-          aiApiKey: settings.aiApiKey,
-          aiProvider: settings.aiProvider,
-          aiModel: settings.aiModel,
-          aiCustomBaseUrl: settings.aiCustomBaseUrl,
-        },
+        appSettings,
         selectedSubject
       );
       const newRecord: QARecord = {
@@ -56,7 +51,7 @@ export const KnowledgeQAPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [question, selectedSubject, settings]);
+  }, [question, selectedSubject, appSettings]);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">

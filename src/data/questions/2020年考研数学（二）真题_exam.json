@@ -2,7 +2,7 @@
   {
     "id": "exam-2020年考研数学（二）真题-001",
     "type": "choice",
-    "question": "当  $ x \\to 0^{+} $ 时，下列无穷小量中最高阶的是（）.\n\n(",
+    "question": "当  $ x \\to 0^{+} $ 时，下列无穷小量中最高阶的是（）.",
     "options": [
       "A. $ \\int_{0}^{x}(e^{t^{2}}-1)dt $",
       "B. $ \\int_{0}^{x}\\ln(1+\\sqrt{t^{3}})dt $",
@@ -20,7 +20,7 @@
   {
     "id": "exam-2020年考研数学（二）真题-002",
     "type": "choice",
-    "question": "$ f(x)=\\frac{\\mathrm{e}^{\\frac{1}{x-1}}\\ln\\left|1+x\\right|}{(\\mathrm{e}^{x}-1)(x-2)} $的第二类间断点的个数为().\n\n(",
+    "question": "$ f(x)=\\frac{\\mathrm{e}^{\\frac{1}{x-1}}\\ln\\left|1+x\\right|}{(\\mathrm{e}^{x}-1)(x-2)} $的第二类间断点的个数为().",
     "options": [
       "A. 1",
       "B. 2",
@@ -38,7 +38,7 @@
   {
     "id": "exam-2020年考研数学（二）真题-003",
     "type": "choice",
-    "question": "$ \\int_{0}^{1}\\frac{\\arcsin\\sqrt{x}}{\\sqrt{x(1-x)}}dx= $ ___.\n\n(",
+    "question": "$ \\int_{0}^{1}\\frac{\\arcsin\\sqrt{x}}{\\sqrt{x(1-x)}}dx= $ ___.",
     "options": [
       "A. $ \\frac{\\pi^{2}}{4} $",
       "B. $ \\frac{\\pi^{2}}{8} $",
@@ -56,7 +56,7 @@
   {
     "id": "exam-2020年考研数学（二）真题-004",
     "type": "choice",
-    "question": "设 $ f(x)=x^{2}\\ln(1-x) $，当 $ n\\geqslant3 $时， $ f^{(n)}(0)=(\\quad) $.\n\n(",
+    "question": "设 $ f(x)=x^{2}\\ln(1-x) $，当 $ n\\geqslant3 $时， $ f^{(n)}(0)=(\\quad) $.",
     "options": [
       "A. $ -\\frac{n!}{n-2} $",
       "B. $ \\frac{n!}{n-2} $",
@@ -74,7 +74,7 @@
   {
     "id": "exam-2020年考研数学（二）真题-005",
     "type": "choice",
-    "question": "关于函数  $ f(x, y) = \\left\\{\\begin{aligned}&xy,&& xy \\neq 0,\\\\ &x,&& y = 0,\\\\ &y,&& x = 0,\\end{aligned}\\right. $ 给出如下结论\n\n① $ \\left.\\frac{\\partial f}{\\partial x}\\right|_{(0,0)}=1 $;\n\n② $ \\left.\\frac{\\partial^{2}f}{\\partial x\\partial y}\\right|_{(0,0)}=1 $;\n\n③ $ \\lim_{(x,y)\\to(0,0)}f(x,y)=0 $;\n\n④ $ \\lim_{y\\to0}\\lim_{x\\to0}f(x,y)=0 $.\n\n其中正确的个数是( ).\n\n(",
+    "question": "关于函数  $ f(x, y) = \\left\\{\\begin{aligned}&xy,&& xy \\neq 0,\\\\ &x,&& y = 0,\\\\ &y,&& x = 0,\\end{aligned}\\right. $ 给出如下结论\n\n① $ \\left.\\frac{\\partial f}{\\partial x}\\right|_{(0,0)}=1 $;\n\n② $ \\left.\\frac{\\partial^{2}f}{\\partial x\\partial y}\\right|_{(0,0)}=1 $;\n\n③ $ \\lim_{(x,y)\\to(0,0)}f(x,y)=0 $;\n\n④ $ \\lim_{y\\to0}\\lim_{x\\to0}f(x,y)=0 $.\n\n其中正确的个数是( ).",
     "options": [
       "A. 4",
       "B. 3",
@@ -92,7 +92,7 @@
   {
     "id": "exam-2020年考研数学（二）真题-006",
     "type": "choice",
-    "question": "设函数  $  f(x)  $ 在  $ [-2, 2] $ 上可导，且  $  f'(x) > f(x) > 0  $，则 ( ).\n\n(",
+    "question": "设函数  $  f(x)  $ 在  $ [-2, 2] $ 上可导，且  $  f'(x) > f(x) > 0  $，则 ( ).",
     "options": [
       "A. $ \\frac{f(-2)}{f(-1)}>1 $",
       "B. $ \\frac{f(0)}{f(-1)}>e $",
@@ -110,7 +110,7 @@
   {
     "id": "exam-2020年考研数学（二）真题-007",
     "type": "choice",
-    "question": "设4阶矩阵 $ \\boldsymbol{A}=(a_{ij})_{4\\times4} $不可逆， $ a_{12} $的代数余子式 $ A_{12}\\neq0,\\boldsymbol{\\alpha}_{1},\\boldsymbol{\\alpha}_{2},\\boldsymbol{\\alpha}_{3},\\boldsymbol{\\alpha}_{4} $为矩阵A的列向量组， $ \\boldsymbol{A}^{*} $为A的伴随矩阵，则方程组 $ \\boldsymbol{A}^{*}\\boldsymbol{X}=\\boldsymbol{0} $的通解为（）.\n\n(",
+    "question": "设4阶矩阵 $ \\boldsymbol{A}=(a_{ij})_{4\\times4} $不可逆， $ a_{12} $的代数余子式 $ A_{12}\\neq0,\\boldsymbol{\\alpha}_{1},\\boldsymbol{\\alpha}_{2},\\boldsymbol{\\alpha}_{3},\\boldsymbol{\\alpha}_{4} $为矩阵A的列向量组， $ \\boldsymbol{A}^{*} $为A的伴随矩阵，则方程组 $ \\boldsymbol{A}^{*}\\boldsymbol{X}=\\boldsymbol{0} $的通解为（）.",
     "options": [
       "A. $ X=k_{1}\\alpha_{1}+k_{2}\\alpha_{2}+k_{3}\\alpha_{3} $，其中 $ k_{1},k_{2},k_{3} $为任意常数",
       "B. $ X=k_{1}\\alpha_{1}+k_{2}\\alpha_{2}+k_{3}\\alpha_{4} $，其中 $ k_{1},k_{2},k_{3} $为任意常数",
@@ -128,7 +128,7 @@
   {
     "id": "exam-2020年考研数学（二）真题-008",
     "type": "choice",
-    "question": "设A为3阶矩阵， $ \\alpha_{1},\\alpha_{2} $ 为A的属于特征值1的线性无关的特征向量， $ \\alpha_{3} $ 为A的属于特征值-1的特征向量，则使得 $ P^{-1}AP=\\begin{pmatrix}1&0&0\\\\0&-1&0\\\\0&0&1\\end{pmatrix} $ 的可逆矩阵P为().\n\n(",
+    "question": "设A为3阶矩阵， $ \\alpha_{1},\\alpha_{2} $ 为A的属于特征值1的线性无关的特征向量， $ \\alpha_{3} $ 为A的属于特征值-1的特征向量，则使得 $ P^{-1}AP=\\begin{pmatrix}1&0&0\\\\0&-1&0\\\\0&0&1\\end{pmatrix} $ 的可逆矩阵P为().",
     "options": [
       "A. $ (\\alpha_{1}+\\alpha_{3},\\alpha_{2},-\\alpha_{3}) $",
       "B. $ (\\alpha_{1}+\\alpha_{2},\\alpha_{2},-\\alpha_{3}) $",

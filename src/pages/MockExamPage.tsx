@@ -12,11 +12,17 @@ import {
 import { cn } from '@/utils/cn';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
+import { useWrongNoteStore } from '@/store/useWrongNoteStore';
+import { useStudyProgressStore } from '@/store/useStudyProgressStore';
 import { PracticeCard } from '@/components/PracticeCard';
 import { TEXTBOOK_SUBJECTS } from '@/data/questions/subjectsConfig';
 import { generateExamPaper, analyzeExamResult, type ExamConfig, type ExamResult } from '@/services/mockExamService';
 import { getCachedExplanation, getOrGenerateExplanation } from '@/services/aiExplanationService';
-import type { PracticeQuestion, AiExplanation } from '@/types';
+import { db } from '@/lib/db';
+import { checkAnswer } from '@/utils/answerCheck';
+import { mapToQuality, calculateNextReview } from '@/services/sm2Service';
+import { api } from '@/services/api';
+import type { PracticeQuestion, AiExplanation, PracticeRecord, SM2Quality } from '@/types';
 
 type Phase = 'config' | 'exam' | 'result';
 
@@ -64,12 +70,90 @@ export const MockExamPage: React.FC = () => {
       const result = analyzeExamResult(questions, userAnswers, startTime, Date.now());
       setExamResult(result);
       setPhase('result');
+
+      // 持久化考试结果到 practiceRecords — 关闭数据闭环
+      const userId = currentUser?.id || 'main';
+      const records: PracticeRecord[] = [];
+      for (const q of questions) {
+        const userAnswer = userAnswers[q.id] || '(未作答)';
+        const isCorrect = userAnswer === '(未作答)' ? false : checkAnswer(userAnswer, q);
+
+        // SM-2: 查已有进度，计算调度
+        const existingSM2 = await db.practiceRecords
+          .where('questionId').equals(q.id)
+          .and(r => r.userId === userId && r.sm2EfFactor != null)
+          .last();
+        const currentSM2 = existingSM2?.sm2EfFactor != null
+          ? {
+              questionId: q.id,
+              efFactor: existingSM2.sm2EfFactor!,
+              interval: existingSM2.sm2Interval ?? 1,
+              repetitions: existingSM2.sm2Repetitions ?? 0,
+              nextReviewAt: existingSM2.nextReviewAt ?? Date.now(),
+              lastReviewAt: existingSM2.lastReviewedAt ?? existingSM2.answeredAt,
+              lastQuality: (existingSM2.sm2LastQuality ?? 3) as SM2Quality,
+            }
+          : null;
+        const quality = mapToQuality(isCorrect, userAnswer, q.answer);
+        const sm2 = calculateNextReview(currentSM2, q.id, quality);
+
+        records.push({
+          id: crypto.randomUUID(),
+          questionId: q.id,
+          userId,
+          userAnswer,
+          correctAnswer: q.answer,
+          isCorrect,
+          subject: q.subject,
+          chapter: q.chapter,
+          nodeId: q.nodeId,
+          source: q.source,
+          sourceLabel: q.sourceLabel,
+          answeredAt: Date.now(),
+          reviewedCount: 0,
+          sm2EfFactor: sm2.efFactor, sm2Interval: sm2.interval,
+          sm2Repetitions: sm2.repetitions, sm2LastQuality: sm2.lastQuality,
+          nextReviewAt: sm2.nextReviewAt,
+        });
+      }
+      await db.practiceRecords.bulkAdd(records);
+
+      // 同步到服务器（fire-and-forget）
+      api.post('/api/sync/practice', { records }).catch(() => {});
+
+      // 记录模拟考试成绩到学习进度
+      useStudyProgressStore.getState().recordMockExamScore(
+        config.subject, result.correct, result.totalQuestions,
+      );
+
+      // 结束练习会话
+      useWrongNoteStore.getState().endSession();
+
+      // 触发错误基因分析 + SM-2 复习调度
+      const wrongStore = useWrongNoteStore.getState();
+      for (const record of records) {
+        if (record.isCorrect) {
+          // 查找该题曾经的错题记录，关联补弱计划并推进阶段
+          const priorWrong = await db.practiceRecords
+            .where('questionId').equals(record.questionId)
+            .and(r => r.userId === userId && !r.isCorrect && r.id !== record.id)
+            .toArray();
+          const priorIds = new Set(priorWrong.map(r => r.id));
+          for (const plan of wrongStore.plans) {
+            if (plan.recordIds.some(rid => priorIds.has(rid))) {
+              wrongStore.processCorrectAnswer(plan.subject, plan.knowledgePoint, plan.errorCategory);
+            }
+          }
+        } else {
+          await wrongStore.processWrongAnswer(record);
+        }
+      }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : '分析失败');
     } finally {
       setIsAnalyzing(false);
     }
-  }, [questions, userAnswers, startTime]);
+  }, [questions, userAnswers, startTime, currentUser]);
 
   useEffect(() => {
     handleSubmitRef.current = handleSubmitExam;

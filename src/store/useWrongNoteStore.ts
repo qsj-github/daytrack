@@ -4,6 +4,7 @@ import { useAuthStore } from './useAuthStore';
 import { useSettingsStore } from './useSettingsStore';
 import { analyzeErrorGenes, createErrorGeneTags, createWeaknessPlan } from '../services/errorGeneService';
 import { calculateNextReview, mapToQuality, type SM2Quality } from '../services/sm2Service';
+import toast from 'react-hot-toast';
 import { getQuestionById } from '../data/questions';
 import type { PracticeRecord, WeaknessPlan, ErrorGeneTag, PracticeSession, RepairPhase, ErrorGeneCategory, MasteryLevel } from '../types';
 
@@ -182,7 +183,10 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
 
   processWrongAnswer: async (record) => {
     const { settings } = useSettingsStore.getState();
-    if (!settings?.aiApiKey) return;
+    if (!settings?.aiApiKey) {
+      toast.error('未配置 AI 密钥，无法进行错题基因分析', { id: 'no-ai-key' });
+      return;
+    }
 
     const question = getQuestionById(record.questionId);
     const result = await analyzeErrorGenes(record, question, settings);
