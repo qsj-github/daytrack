@@ -83,6 +83,7 @@ function normalizeAnswer(raw: unknown): string {
 /**
  * 判断一道题是否需要人工复核。
  * 选择题无答案、选择题无选项且题干中也提取不到 → needs_review。
+ * 题目文本引用图片（如下图/如图）但无任何图片 → needs_review。
  */
 function needsReview(raw: Record<string, unknown>): boolean {
   const type = (raw.type as string) || 'choice';
@@ -95,7 +96,20 @@ function needsReview(raw: Record<string, unknown>): boolean {
     const extracted = extractOptionsFromText((raw.question as string) || '');
     if (!extracted || extracted.length < 2) return true;
   }
+  // 题目引用图片但无任何图片 → 需复核
+  const qText = (raw.question as string) || '';
+  const hasRelatedImages = Array.isArray(raw.relatedImages) && (raw.relatedImages as string[]).length > 0;
+  const hasImgTag = /<img\s/i.test(qText);
+  if (questionReferencesImage(qText) && !hasRelatedImages && !hasImgTag) return true;
+
   return false;
+}
+
+/** 判断题目文本是否引用了图片 */
+function questionReferencesImage(text: string): boolean {
+  if (!text) return false;
+  // 明确引用图片的短语（避免"图"单独出现时误匹配"graph"含义）
+  return /下图|上图|如图|如下图|如上图|右图|左图|见图|图示|图中所示|所示.*下图|所示.*右图|所示.*左图|题\s*\d+\s*图|如题.*图/.test(text);
 }
 
 /**
@@ -324,11 +338,8 @@ function enrichQuestion(raw: Record<string, unknown>, source: QuestionSource, so
     }
   }
 
-  // 去重：简答题移除题干中与 relatedImages 重复的 <img> 标签（由 relatedImages 渲染）
-  // 非简答题保留 img 在题干中，由 contentBlocks 内联渲染
-  if (type === 'essay') {
-    questionText = stripDuplicateImgTags(questionText, relatedImages);
-  }
+  // 去重：移除题干中与 relatedImages 重复的 <img> 标签，避免 contentBlocks 和 relatedImages 双重渲染
+  questionText = stripDuplicateImgTags(questionText, relatedImages);
 
   // 去重：检测并移除整段重复的题干文本（OCR 扫描问题）
   questionText = deduplicateRepeatedText(questionText);

@@ -12,9 +12,7 @@
     "answer": "D",
     "explanation": "如图 1 所示，要删除带头结点的非空单循环链表中的第一个元素，就要先用临时指针 q 指向待删结点，q = h -> next；然后将 q 从链表中断开，h -> next = q -> next（这一步也可写成 h -> next = h -> next -> next）；此时要考虑一种特殊情况，若待删结点是链表的尾结点，即循环单链表中只有一个元素（p 和 q 指向同一个结点），如图 2 所示，则在删除后要将尾指针指向头结点，即 if(p == q) p = h；最后释放 q 结点即可，答案选 D。\n\n图1\n\n图2",
     "relatedImages": [
-      "/data/exams/exam-408-2021/imgs/img_2021_21.jpg",
-      "/data/exams/exam-408-2021/imgs/img_in_image_box_183_797_606_897.jpg",
-      "/data/exams/exam-408-2021/imgs/img_in_image_box_647_806_863_896.jpg"
+      "/data/exams/exam-408-2021/imgs/img_2021_21.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
@@ -70,13 +68,11 @@
     ],
     "answer": "C",
     "explanation": "由二叉树 T 的先序序列和中序序列可以构造出 T，如下图所示。由森林转化成二叉树的规则可知，森林中每棵树的根结点以右子树的方式相连，所以 T 中的结点 a、c、f 为 F 中树的根结点，森林 F 中有 3 棵树，故选 C。",
-    "relatedImages": [
-      "/data/exams/exam-408-2021/imgs/img_in_image_box_439_343_648_488.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "has_image"
+    "imageStatus": "no_image"
   },
   {
     "id": "exam-2021年计算机统考真题及解析-005",
@@ -90,13 +86,11 @@
     ],
     "answer": "B",
     "explanation": "对于带权值的结点，构造出哈夫曼树的带权路径长度（WPL）最小，哈夫曼树的构造过程如下图所示。求得其 WPL = (10 + 12)×3 + (30 + 16 + 21)×2 = 200，故选 B。",
-    "relatedImages": [
-      "/data/exams/exam-408-2021/imgs/img_in_image_box_148_577_925_775.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "has_image"
+    "imageStatus": "no_image"
   },
   {
     "id": "exam-2021年计算机统考真题及解析-006",
@@ -111,8 +105,7 @@
     "answer": "D",
     "explanation": "关键字23的插入位置为25的左孩子，此时破坏了平衡的性质，需要对平衡二叉树进行调整。最小不平衡子树就是该树本身，插入位置在根结点的右子树的左子树上，因此需要进行RL旋转，RL旋转过程如下图所示，旋转完成后根结点的关键字为25，故选D。",
     "relatedImages": [
-      "/data/exams/exam-408-2021/imgs/img_2021_06.jpg",
-      "/data/exams/exam-408-2021/imgs/img_in_image_box_340_923_745_1086.jpg"
+      "/data/exams/exam-408-2021/imgs/img_2021_06.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
@@ -174,13 +167,11 @@
     ],
     "answer": "A",
     "explanation": "在阶为3的B树中，每个结点至多含有2个关键字（至少1个），至多有3棵子树。本题规定第二层有4个关键字，欲使B树的结点个数达到最多，则这4个关键字包含在3个结点中，B树树形如下图所示，其中A,B,C, $ \\cdots $,M表示关键字，最多有11个结点，故选A。",
-    "relatedImages": [
-      "/data/exams/exam-408-2021/imgs/img_in_image_box_299_463_760_630.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "has_image"
+    "imageStatus": "no_image"
   },
   {
     "id": "exam-2021年计算机统考真题及解析-010",
@@ -212,13 +203,11 @@
     ],
     "answer": "B",
     "explanation": "要熟练掌握调整堆的方法，建堆的过程如下图所示，故答案选 B。",
-    "relatedImages": [
-      "/data/exams/exam-408-2021/imgs/img_in_image_box_192_876_874_1127.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "has_image"
+    "imageStatus": "no_image"
   },
   {
     "id": "exam-2021年计算机统考真题及解析-012",
@@ -703,13 +692,11 @@
     ],
     "answer": "B",
     "explanation": "TCP 连接释放的过程如下图所示。当客户机收到服务器发送的 FIN 段并向服务器发送 ACK 段后，客户机的 TCP 状态变为 TIME_WAIT，此时 TCP 连接还未释放，必须经过时间等待计时器设置的时间 2MSL（最长报文段寿命）后，客户机才进入 CLOSED（连接关闭）状态。",
-    "relatedImages": [
-      "/data/exams/exam-408-2021/imgs/img_in_image_box_245_260_848_666.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
-    "imageStatus": "has_image"
+    "imageStatus": "no_image"
   },
   {
     "id": "exam-2021年计算机统考真题及解析-039",

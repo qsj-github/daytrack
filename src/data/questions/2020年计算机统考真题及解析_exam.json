@@ -47,13 +47,11 @@
     ],
     "answer": "A",
     "explanation": "A\n【解析】由于题目明确说明只存储结点数据信息，所以采用顺序存储时要用数组的下标保存结点的父子关系，所以对于这棵二叉树存储的结果就是存储了一棵五层的满二叉树，五层的满二叉树结点个数为$1+2+4+8+16=31$，所以至少需要31个存储单元。",
-    "relatedImages": [
-      "/data/exams/exam-408-2020/imgs/img_q4_1.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2020年真题",
     "difficulty": 3,
-    "imageStatus": "has_image"
+    "imageStatus": "no_image"
   },
   {
     "id": "exam-2020年计算机统考真题及解析-004",
@@ -71,7 +69,7 @@
     "subject": "408计算机统考",
     "chapter": "2020年真题",
     "difficulty": 3,
-    "imageStatus": "has_image",
+    "imageStatus": "no_image",
     "imageDir": "/data/exams/exam-408-2020/imgs"
   },
   {
@@ -539,14 +537,11 @@
     ],
     "answer": "B",
     "explanation": "B\n【解析】最多创建文件个数=最多索引节点个数。由题，索引节点占4个字节，对应32位，最多可以表示$2^{32}$个文件，B正确。",
-    "relatedImages": [
-      "/data/exams/exam-408-2020/imgs/img_q31_1.jpg",
-      "/data/exams/exam-408-2020/imgs/img_q31_2.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2020年真题",
     "difficulty": 3,
-    "imageStatus": "has_image"
+    "imageStatus": "no_image"
   },
   {
     "id": "exam-2020年计算机统考真题及解析-031",
@@ -569,7 +564,7 @@
   {
     "id": "exam-2020年计算机统考真题及解析-032",
     "type": "choice",
-    "question": "下图描述的协议要素是（）。\nI. 语法\nII. 语义\nIII. 时序",
+    "question": "下图描述的协议要素是（）。\nI. 语法\nII. 语义\nIII. 时序\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2020/imgs/img_q32_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": [
       "A. 仅 I",
       "B. 仅 II",
@@ -606,7 +601,7 @@
   {
     "id": "exam-2020年计算机统考真题及解析-034",
     "type": "choice",
-    "question": "下图所示的网络冲突域和广播域的个数分别是（）。",
+    "question": "下图所示的网络冲突域和广播域的个数分别是（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2020/imgs/img_q34_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": [
       "A. 2, 2",
       "B. 2, 4",
@@ -700,7 +695,7 @@
   {
     "id": "exam-2020年计算机统考真题及解析-039",
     "type": "choice",
-    "question": "假设下图所示网络中的本地域名服务器只提供递归查询服务，其他域名的服务器均只提供迭代查询服务；局域网内主机访问 Internet 上各服务器的往返时间（RTT）均为 10ms，忽略其他各种时延。若主机 H 通过超链接 http://www.abc.com/index.html，请求浏览纯文本 Web 页 index.html，则从点击超链接开始到浏览器接收到 index.html 页面为止，所需最短时间与最长时间分别是（）。：41～47 小题，共 70 分。",
+    "question": "假设下图所示网络中的本地域名服务器只提供递归查询服务，其他域名的服务器均只提供迭代查询服务；局域网内主机访问 Internet 上各服务器的往返时间（RTT）均为 10ms，忽略其他各种时延。若主机 H 通过超链接 http://www.abc.com/index.html，请求浏览纯文本 Web 页 index.html，则从点击超链接开始到浏览器接收到 index.html 页面为止，所需最短时间与最长时间分别是（）。：41～47 小题，共 70 分。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2020/imgs/img_q39_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": [
       "A. 10ms, 40ms",
       "B. 10ms, 50ms",
@@ -709,11 +704,7 @@
     ],
     "answer": "D",
     "explanation": "D\n【解析】忽略各种时延情况下，最短时间，即本地域名服务器存在域名与 IP 地址映射关系，仅需主机向本地域名服务器递归查询一次 10ms，传送数据 10ms，最短时间共需 20ms；最长时间即本地域名服务器不存在域名与 IP 地址映射关系，需向本地域名服务器递归查询一次后，迭代查询各级域名服务器 3 次，需 40ms，传送数据 10ms，最长时间共需 50ms。",
-    "relatedImages": [
-      "/data/exams/exam-408-2020/imgs/img_q40_1.jpg",
-      "/data/exams/exam-408-2020/imgs/img_q40_2.jpg",
-      "/data/exams/exam-408-2020/imgs/img_q40_3.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2020年真题",
     "difficulty": 3,
@@ -762,7 +753,7 @@
   {
     "id": "exam-2020年计算机统考真题及解析-043",
     "type": "essay",
-    "question": "（10 分）假定主存地址为 32 位，按字节编址，指令 Cache 和数据 Cache 与主存之间均采用 8 路组相联映射方式、直写（Write Through）写策略和 LRU 替换算法，主存块大小为 64B，数据区容量各为 32KB，开始时 Cache 均为空。请回答下列问题：\n(1) Cache 每一行中标记（Tag）、LRU 位各占几位？是否有修改位？\n(2) 有如下 C 语言程序段:\n```javascript\nfor(k=0; k<1024; k++)\ns[k] = 2*s[k];\n```\n若数组 s 及其变量 k 均为 int 型，int 型数据占 4B，变量 k 分配在寄存器中，数组 s 在主存中的起始地址为 0080 00C0H，则该程序段执行过程中，访问数组 s 的数据 Cache 缺失次数为多少？\n（3）若 CPU 最先开始的访问操作是读取主存单元 0001 0003H 中的指令，简要说明从 Cache 中访问该指令的过程，包括 Cache 缺失处理过程。",
+    "question": "（10 分）假定主存地址为 32 位，按字节编址，指令 Cache 和数据 Cache 与主存之间均采用 8 路组相联映射方式、直写（Write Through）写策略和 LRU 替换算法，主存块大小为 64B，数据区容量各为 32KB，开始时 Cache 均为空。请回答下列问题：\n(1) Cache 每一行中标记（Tag）、LRU 位各占几位？是否有修改位？\n(2) 有如下 C 语言程序段:\n```c\nfor(k=0; k<1024; k++)\ns[k] = 2*s[k];\n```\n若数组 s 及其变量 k 均为 int 型，int 型数据占 4B，变量 k 分配在寄存器中，数组 s 在主存中的起始地址为 0080 00C0H，则该程序段执行过程中，访问数组 s 的数据 Cache 缺失次数为多少？\n（3）若 CPU 最先开始的访问操作是读取主存单元 0001 0003H 中的指令，简要说明从 Cache 中访问该指令的过程，包括 Cache 缺失处理过程。",
     "options": null,
     "answer": "（1）主存块大小为 $64B=2^{6}$ 字节，故主存地址低 6 位为块内地址，Cache 组数为 $32KB/(64B\\times8)=64=2^{6}$ ，故主存地址中间 6 位为 Cache 组号，主存地址中高 32-6-6=20 位为标记，采用 8 路组相联映射，故每行中 LRU 位占 3 位，采用直写方式，故没有修改位。 \n\n(2) 因为数组 s 的起始地址最后 6 位全为 0，故 s 位于一个主存块开始处，占 $1024 \\times 4B/64B = 64$ 个主存块；执行程序段过程中，每个主存块中的 $64B/4B = 16$ 个数组元素依次读、写 1 次，因而对于每个主存块，总是第一次访问缺失，以后每次命中。综上，数组 s 的数据 Cache 访问缺失次数为 64 次。 \n\n(3) 0001 0003H = 0000 0000 0000 0001 0000 000000 000011B，根据主存地址划分可知，组索引为 0，故该地址所在主存块被映射到指令 Cache 第 0 组；因为 Cache 初始为空，所有 Cache 行的有效位均为 0，所以 Cache 访问缺失。此时,将该主存块取出后存人指令 Cache 第 0 组的任意一行，并将主存地址高 20 位 (00010H) 填人该行标记字段，设置有效位，修改 LRU 位，最后根据块内地址 000011B 从该行中取出相应内容。",
     "explanation": null,
@@ -801,7 +792,7 @@
   {
     "id": "exam-2020年计算机统考真题及解析-046",
     "type": "essay",
-    "question": "（9 分）某校园网有两个局域网，通过路由器 R1、R2 和 R3 互联后接入 Internet，S1 和 S2 为以太网交换机。局域网采用静态 IP 地址配置，路由器部分接口以及各主机的 IP 地址如题 47 图所示：\n题47图\n假设 NAT 转换表结构为:\n<table><tr><td colspan=\"2\">外网</td><td colspan=\"2\">内网</td></tr><tr><td>IP地址</td><td>端口号</td><td>IP地址</td><td>端口号</td></tr><tr><td></td><td></td><td></td><td></td></tr></table>\n请回答下列问题:\n（1）为使 H2 和 H3 能够访问 Web 服务器（使用默认端口号），需要进行什么配置？给出具体配置。\n(2) 若 H2 主动访问 Web 服务器时, 将 HTTP 请求报文封装到 IP 数据报 P 中发送, 则 H2 发送 P 的源 IP 地址和目的 IP 地址分别是什么? 经过 R3 转发后, P 的源 IP 地址和目的 IP 地址分别是什么? 经过 R2 转发后, P 的源 IP 地址和目的 IP 地址分别是什么?\n# 2020年全国硕士研究生入学统一考试\n# 计算机科学与技术学科联考",
+    "question": "（9 分）某校园网有两个局域网，通过路由器 R1、R2 和 R3 互联后接入 Internet，S1 和 S2 为以太网交换机。局域网采用静态 IP 地址配置，路由器部分接口以及各主机的 IP 地址如题 47 图所示：\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2020/imgs/img_q46_1.jpg\" alt=\"Image\" width=\"40%\" /></div>\n假设 NAT 转换表结构为:\n<table><tr><td colspan=\"2\">外网</td><td colspan=\"2\">内网</td></tr><tr><td>IP地址</td><td>端口号</td><td>IP地址</td><td>端口号</td></tr><tr><td></td><td></td><td></td><td></td></tr></table>\n请回答下列问题:\n（1）为使 H2 和 H3 能够访问 Web 服务器（使用默认端口号），需要进行什么配置？给出具体配置。\n(2) 若 H2 主动访问 Web 服务器时, 将 HTTP 请求报文封装到 IP 数据报 P 中发送, 则 H2 发送 P 的源 IP 地址和目的 IP 地址分别是什么? 经过 R3 转发后, P 的源 IP 地址和目的 IP 地址分别是什么? 经过 R2 转发后, P 的源 IP 地址和目的 IP 地址分别是什么?",
     "options": null,
     "answer": "（1）需要静态配置 R2 的 NAT，实现 NAT 穿透，具体配置为： \n\n<table><tr><td colspan=\"2\">外网</td><td colspan=\"2\">内网</td></tr><tr><td>IP 地址</td><td>端口号</td><td>IP 地址</td><td>端口号</td></tr><tr><td>203.10.2.2</td><td>80</td><td>192.168.1.2</td><td>80</td></tr></table>\n\n（2）H2 发送的 P 的源 IP 地址和目的 IP 地址分别是：192.168.1.2 和 203.10.2.2；R3 转发后，P 的源 IP 地址和目的 IP 地址分别是：203.10.2.6 和 203.10.2.2；R2 转发后，P 的源 IP 地址和目的 IP 地址分别是：203.10.2.6 和 192.168.1.2。",
     "explanation": null,

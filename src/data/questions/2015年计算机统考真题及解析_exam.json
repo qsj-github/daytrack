@@ -83,13 +83,11 @@
     ],
     "answer": "D",
     "explanation": "画出该有向图图形如下。\n采用图的深度优先遍历，共5种可能：<v0, v1, v3, v2>, <v0, v2, v3, v1>, <v0, v2, v1, v3>, <v0, v3, v2, v1>, <v0, v3, v1>, 选D。",
-    "relatedImages": [
-      "/data/exams/exam-408-2015/imgs/img_q5_1.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2015年真题",
     "difficulty": 3,
-    "imageStatus": "has_image"
+    "imageStatus": "no_image"
   },
   {
     "id": "exam-2015年计算机统考真题及解析-006",
@@ -103,14 +101,11 @@
     ],
     "answer": "C",
     "explanation": "从$\\mathrm{V}_{4}$开始, Kruskal 算法选中的第一条边一定是权值最小的$(\\mathrm{V}_{1}, \\mathrm{V}_{4})$, B 错误。由于$\\mathrm{V}_{1}$和$V_{4}$已经可达，第二条边含有$V_{1}$和$V_{4}$的权值为8的一定符合Prim算法，排除A、D。",
-    "relatedImages": [
-      "/data/exams/exam-408-2015/imgs/img_q6_1.jpg",
-      "/data/exams/exam-408-2015/imgs/img_q6_2.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2015年真题",
     "difficulty": 3,
-    "imageStatus": "has_image",
+    "imageStatus": "no_image",
     "imageDir": "/data/exams/exam-408-2015/imgs"
   },
   {
@@ -731,18 +726,11 @@
   {
     "id": "exam-2015年计算机统考真题及解析-041",
     "type": "essay",
-    "question": "(15 分) 用单链表保存$m$个整数, 结点的结构为 [data][link], 且$|\\mathrm{data}| \\leqslant n$($n$为正整数)。现要求设计一个时间复杂度尽可能高效的算法, 对于链表中 data 的绝对值相等的结点, 仅保留第一次出现的结点而删除其余绝对值相等的结点。例如, 若给定的单链表 HEAD 如下:\n则删除结点后的 HEAD 为\n要求：\n1）给出算法的基本设计思想。\n2）使用 C 或 C++ 语言，给出单链表结点的数据类型定义。\n3）根据设计思想，采用 C 或 C++ 语言描述算法，关键之处给出注释。\n4）说明你所设计算法的时间复杂度和空间复杂度。",
+    "question": "(15 分) 用单链表保存$m$个整数, 结点的结构为 [data][link], 且$|\\mathrm{data}| \\leqslant n$($n$为正整数)。现要求设计一个时间复杂度尽可能高效的算法, 对于链表中 data 的绝对值相等的结点, 仅保留第一次出现的结点而删除其余绝对值相等的结点。例如, 若给定的单链表 HEAD 如下:\n则删除结点后的 HEAD 为\n要求：\n1）给出算法的基本设计思想。\n2）使用 C 或 C++ 语言，给出单链表结点的数据类型定义。\n3）根据设计思想，采用 C 或 C++ 语言描述算法，关键之处给出注释。\n4）说明你所设计算法的时间复杂度和空间复杂度。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2015/imgs/img_q41_1.jpg\" alt=\"Image\" width=\"40%\" /></div>\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2015/imgs/img_q41_2.jpg\" alt=\"Image\" width=\"40%\" /></div>\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2015/imgs/img_q41_3.jpg\" alt=\"Image\" width=\"40%\" /></div>\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2015/imgs/img_q41_4.jpg\" alt=\"Image\" width=\"40%\" /></div>\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2015/imgs/img_q41_5.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": null,
     "answer": "## 1）算法的基本设计思想\n\n算法的核心思想是用空间换时间。使用辅助数组记录链表中已出现的数值，从而只需对链表进行一趟扫描。 \n\n因为 $|\\mathrm{data}| \\leqslant n$ ，故辅助数组 $q$ 的大小为 $n + 1$ ，各元素的初值均为0。依次扫描链表中的各结点，同时检查 $q[|data|]$ 的值，如果为0，则保留该结点，并令 $q[|data|] = 1$ ；否则，将该结点从链表中删除。 \n\n## 2）使用 C 语言描述的单链表结点的数据类型定义\n\n```c\ntypedef struct node {\n    int data;\n    struct node *link;\n}NODE;\ntypedef NODE *PNODE; \n```\n\n## 3）算法实现\n\n```c\nvoid func (PNODE h, int n)\n{\n    PNODE p = h, r;\n    int *q, m;\n    q = (int *)malloc(sizeof(int) * (n + 1)); // 申请 n + 1 个位置的辅助空间\n    for (int i = 0; i < n + 1; i++) // 数组元素初值置 0\n    *(q + i) = 0;\n    while (p->link != NULL)\n    {\n    m = p->link->data > 0? p->link->data: -p->link->data;\n    if (* (q + m) == 0) // 判断该结点的 data 是否已出现过\n    {\n    *(q + m) = 1; // 首次出现\n    p = p->link; // 保留\n    }\n    else // 重复出现\n    { r = p->link; // 删除\n    p->link = r->link\n    free(r);\n    }\n    }\n    free(q);\n} \n```\n\n【评分说明】若考生设计的算法满足题目的功能要求且正确，则酌情给分。 \n\n4）参考答案所给算法的时间复杂度为 $O(m)$ ，空间复杂度为 $O(n)$ 。 \n\n【评分说明】若考生所估计的时间复杂度和空间复杂度与考生实现的算法一致，可给分。",
     "explanation": null,
-    "relatedImages": [
-      "/data/exams/exam-408-2015/imgs/img_q41_1.jpg",
-      "/data/exams/exam-408-2015/imgs/img_q41_2.jpg",
-      "/data/exams/exam-408-2015/imgs/img_q41_3.jpg",
-      "/data/exams/exam-408-2015/imgs/img_q41_4.jpg",
-      "/data/exams/exam-408-2015/imgs/img_q41_5.jpg",
-      "/data/exams/exam-408-2015/imgs/img_q41_6.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2015年真题",
     "difficulty": 3,
@@ -752,7 +740,7 @@
   {
     "id": "exam-2015年计算机统考真题及解析-042",
     "type": "essay",
-    "question": "（8分）已知含有5个顶点的图G如下图所示。\n请回答下列问题:\n1）写出图 G 的邻接矩阵 A（行、列下标从 0 开始）。\n2) 求$A^{2}$, 矩阵$A^{2}$中位于 0 行 3 列元素值的含义是什么?\n3）若已知具有$n (n \\geqslant 2)$个顶点的图的邻接矩阵为 B，则$B^{m} (2 \\leqslant m \\leqslant n)$中非零元素的含义是什么？",
+    "question": "（8分）已知含有5个顶点的图G如下图所示。\n请回答下列问题:\n1）写出图 G 的邻接矩阵 A（行、列下标从 0 开始）。\n2) 求$A^{2}$, 矩阵$A^{2}$中位于 0 行 3 列元素值的含义是什么?\n3）若已知具有$n (n \\geqslant 2)$个顶点的图的邻接矩阵为 B，则$B^{m} (2 \\leqslant m \\leqslant n)$中非零元素的含义是什么？\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2015/imgs/img_q42_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": null,
     "answer": "1）图 G 的邻接矩阵 A 如下： \n\n$$\nA = [ \\begin{array}{c c c c c} 0 & 1 & 1 & 0 & 1 \\\\ 1 & 0 & 0 & 1 & 1 \\\\ 1 & 0 & 0 & 1 & 0 \\\\ 0 & 1 & 1 & 0 & 1 \\\\ 1 & 1 & 0 & 1 & 0 \\end{array} ]\n$$\n\n2） $A^2$ 如下： \n\n$$\nA ^ {2} = [ \\begin{array}{c c c c c} 3 & 1 & 0 & 3 & 1 \\\\ 1 & 3 & 2 & 1 & 2 \\\\ 0 & 2 & 2 & 0 & 2 \\\\ 3 & 1 & 0 & 3 & 1 \\\\ 1 & 2 & 2 & 1 & 3 \\end{array} ]\n$$\n\n0 行 3 列的元素值 3 表示从顶点 0 到顶点 3 之间长度为 2 的路径共有 3 条。 \n\n3） $B^{m}$ （ $2 \\leqslant m \\leqslant n$ ）中位于 i 行 j 列（ $0 \\leqslant i, j \\leqslant n-1$ ）的非零元素的含义是：图中从顶点 i 到顶点 j 长度为 m 的路径条数。",
     "explanation": null,
@@ -766,7 +754,7 @@
   {
     "id": "exam-2015年计算机统考真题及解析-043",
     "type": "essay",
-    "question": "（13 分）某 16 位计算机的主存按字节编码，存取单位为 16 位；采用 16 位定长指令字格式；CPU 采用单总线结构，主要部分如下图所示。图中 R0～R3 为通用寄存器；T 为暂存器；SR 为移位寄存器，可实现直送（mov）、左移一位（left）和右移一位（right）3 种操作，控制信号为 SRop，SR 的输出由信号 SRout 控制；ALU 可实现直送 A（mova）、A 加 B（add）、A 减 B（sub）、A 与 B（and）、A 或 B（or）、非 A（not）和 A 加 1（inc）7 种操作，控制信号为 ALUop。\n请回答下列问题。\n1) 图中哪些寄存器是程序员可见的？为何要设置暂存器 T?\n2）控制信号 ALUop 和 SRop 的位数至少各是多少？\n3) 控制信号 SRout 所控制部件的名称或作用是什么?\n4) 端点①～⑨中，哪些端点须连接到控制部件的输出端？\n5）为完善单总线数据通路，需要在端点①～⑨中相应的端点之间添加必要的连线。写出连线的起点和终点，以正确表示数据的流动方向。\n6) 为什么二路选择器 MUX 的一个输入端是 2?",
+    "question": "（13 分）某 16 位计算机的主存按字节编码，存取单位为 16 位；采用 16 位定长指令字格式；CPU 采用单总线结构，主要部分如下图所示。图中 R0～R3 为通用寄存器；T 为暂存器；SR 为移位寄存器，可实现直送（mov）、左移一位（left）和右移一位（right）3 种操作，控制信号为 SRop，SR 的输出由信号 SRout 控制；ALU 可实现直送 A（mova）、A 加 B（add）、A 减 B（sub）、A 与 B（and）、A 或 B（or）、非 A（not）和 A 加 1（inc）7 种操作，控制信号为 ALUop。\n请回答下列问题。\n1) 图中哪些寄存器是程序员可见的？为何要设置暂存器 T?\n2）控制信号 ALUop 和 SRop 的位数至少各是多少？\n3) 控制信号 SRout 所控制部件的名称或作用是什么?\n4) 端点①～⑨中，哪些端点须连接到控制部件的输出端？\n5）为完善单总线数据通路，需要在端点①～⑨中相应的端点之间添加必要的连线。写出连线的起点和终点，以正确表示数据的流动方向。\n6) 为什么二路选择器 MUX 的一个输入端是 2?\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2015/imgs/img_q43_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": null,
     "answer": "1）程序员可见寄存器为通用寄存器（R0～R3）和 PC。因为采用了单总线结构，因此，若无暂存器 T，则 ALU 的 A、B 端口会同时获得两个相同的数据，使数据通路不能正常工作。 \n\n【评分说明】回答通用寄存器（R0～R3），给分；回答 PC，给分；部分正确，酌情给分。设置暂存器 T 的原因若回答用于暂时存放端口 A 的数据，则给分；其他答案，酌情给分。 \n\n2) ALU 共有 7 种操作, 故其操作控制信号 ALUop 至少需要 3 位; 移位寄存器有 3 种操作, 其操作控制信号 SRop 至少需要 2 位。 \n\n3）信号SRout所控制的部件是一个三态门，用于控制移位器与总线之间数据通路的连接与断开。 \n\n【评分说明】只要回答出三态门或者控制连接/断开，即给分。 \n\n4）端口①、②、③、⑤、⑧须连接到控制部件输出端。 \n\n【评分说明】答案包含④、⑥、⑦、⑨中任意一个，不给分；答案不全酌情给分。 \n\n5）连线1，⑥→⑨；连线2，⑦→④。 \n\n【评分说明】回答除上述连线以外的其他连线，酌情给分。 \n\n6）因为每条指令的长度为16位，按字节编址，所以每条指令占用2个内存单元，顺序执行时，下条指令地址为(PC)+2。MUX的一个输入端为2，可便于执行(PC)+2操作。",
     "explanation": null,
@@ -780,7 +768,7 @@
   {
     "id": "exam-2015年计算机统考真题及解析-044",
     "type": "essay",
-    "question": "（10分）题43中描述的计算机，其部分指令执行过程的控制信号如题44图a所示。\n题 44 图 a 部分指令控制信号\n该机指令格式如题 44 图 b 所示，支持寄存器直接和寄存器间接两种寻址方式，寻址方式位分别为 0 和 1，通用寄存器 R0～R3 的编号分别为 0、1、2 和 3。\n题 44 图 b 指令格式\n请回答下列问题。\n1）该机的指令系统最多可定义多少条指令？\n2）若 inc、shl 和 sub 指令的操作码分别为 01H、02H 和 03H，则以下指令对应的机器代码各是什么？\n```asm\ninc R1 ; R1 + 1→R1\nshl R2,R1 ; (R1) << 1→R2\nsub R3, (R1),R2 ; ((R1)) - (R2) → R3\n```\n3）假设寄存器 X 的输入和输出控制信号分别为 Xin 和 Xout，其值为 1 表示有效，为 0 表示无效（如 PCout = 1 表示 PC 内容送总线）；存储器控制信号为 MEMop，用于控制存储器的读（read）和写（write）操作。写出题图 a 中标号①～⑧处的控制信号或控制信号的取值。\n4）指令“sub R1, R3, (R2)”和“inc R1”的执行阶段至少各需要多少个时钟周期？",
+    "question": "（10分）题43中描述的计算机，其部分指令执行过程的控制信号如题44图a所示。\n题 44 图 a 部分指令控制信号\n该机指令格式如题 44 图 b 所示，支持寄存器直接和寄存器间接两种寻址方式，寻址方式位分别为 0 和 1，通用寄存器 R0～R3 的编号分别为 0、1、2 和 3。\n题 44 图 b 指令格式\n请回答下列问题。\n1）该机的指令系统最多可定义多少条指令？\n2）若 inc、shl 和 sub 指令的操作码分别为 01H、02H 和 03H，则以下指令对应的机器代码各是什么？\n```asm\ninc R1 ; R1 + 1→R1\nshl R2,R1 ; (R1) << 1→R2\nsub R3, (R1),R2 ; ((R1)) - (R2) → R3\n```\n3）假设寄存器 X 的输入和输出控制信号分别为 Xin 和 Xout，其值为 1 表示有效，为 0 表示无效（如 PCout = 1 表示 PC 内容送总线）；存储器控制信号为 MEMop，用于控制存储器的读（read）和写（write）操作。写出题图 a 中标号①～⑧处的控制信号或控制信号的取值。\n4）指令“sub R1, R3, (R2)”和“inc R1”的执行阶段至少各需要多少个时钟周期？\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2015/imgs/img_q44_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": null,
     "answer": "1）指令操作码有7位，因此最多可定义 $2^{7}=128$ 条指令。 \n\n2）各条指令的机器代码分别如下： \n\n① “inc R1” 的机器码为 0000001 0 01 0 00 0 00，即 0240H。 \n\n② “shl R2, R1” 的机器码为 0000010 0 10 0 01 0 00，即 0488H。 \n\n③ “sub R3, (R1), R2” 的机器码为 0000011 0 11 1 01 0 10，即 06EAH。 \n\n3）各标号处的控制信号或控制信号取值如下： \n\n① 0; ② mov; ③ mova; ④ left; ⑤ read; ⑥ sub; ⑦ mov; ⑧ Srout \n\n【评分说明】答对两个给分。 \n\n4）指令 “sub R1, R3, (R2)” 的执行阶段至少包含 4 个时钟周期；指令 “inc R1” 的执行阶段至少包含 2 个时钟周期。",
     "explanation": null,
@@ -794,7 +782,7 @@
   {
     "id": "exam-2015年计算机统考真题及解析-045",
     "type": "essay",
-    "question": "（9分）有 A、B 两人通过信箱进行辩论，每个人都从自己的信箱中取得对方的问题。将答案和向对方提出的新问题组成一个邮件放入对方的邮箱中。假设 A 的信箱最多放 M 个邮件，B 的信箱最多放 N 个邮件。初始时 A 的信箱中有 x 个邮件$(0 < x < M)$，B 的信箱中有 y 个$(0 < y < N)$。辩论者每取出一个邮件，邮件数减 1。A 和 B 两人的操作过程描述如下：\n## CoBegin\n<table><tr><td>A{while(TRUE){从A的信箱中取出一个邮件;回答问题并提出一个新问题;将新邮件放入B的信箱;} }</td><td>B{while(TRUE){从B的信箱中取出一个邮件;回答问题并提出一个新问题;将新邮件放入A的信箱;} }</td></tr></table>\n## CoEnd\n当信箱不为空时，辩论者才能从信箱中取邮件，否则需要等待。当信箱不满时，辩论者才能将新邮件放入信箱，否则需要等待。请添加必要的信号量和 P、V（或 wait、signal）操作，以实现上述过程的同步。要求写出完整过程，并说明信号量的含义和初值。",
+    "question": "（9分）有 A、B 两人通过信箱进行辩论，每个人都从自己的信箱中取得对方的问题。将答案和向对方提出的新问题组成一个邮件放入对方的邮箱中。假设 A 的信箱最多放 M 个邮件，B 的信箱最多放 N 个邮件。初始时 A 的信箱中有 x 个邮件$(0 < x < M)$，B 的信箱中有 y 个$(0 < y < N)$。辩论者每取出一个邮件，邮件数减 1。A 和 B 两人的操作过程描述如下：\nCoBegin\n<table><tr><td>A{while(TRUE){从A的信箱中取出一个邮件;回答问题并提出一个新问题;将新邮件放入B的信箱;} }</td><td>B{while(TRUE){从B的信箱中取出一个邮件;回答问题并提出一个新问题;将新邮件放入A的信箱;} }</td></tr></table>\nCoEnd\n当信箱不为空时，辩论者才能从信箱中取邮件，否则需要等待。当信箱不满时，辩论者才能将新邮件放入信箱，否则需要等待。请添加必要的信号量和 P、V（或 wait、signal）操作，以实现上述过程的同步。要求写出完整过程，并说明信号量的含义和初值。",
     "options": null,
     "answer": "semaphore Full_A = x; \n\n//Full_A表示A的信箱中的邮件数量 \n\n```txt\nsemaphore Empty_A = M-x; //Empty_A表示A的信箱中还可存放的邮件数量  \nsemaphore Full_B = y; //Full_B表示B的信箱中的邮件数量  \nsemaphore Empty_B = N-y; //Empty_B表示B的信箱中还可存放的邮件数量  \nsemaphore mutex_A = 1; //mutex_A用于A的信箱互斥  \nsemaphore mutex_B = 1; //mutex_B用于B的信箱互斥 \n```\n\nCobegin\n\n```c\nA{\nwhile(TRUE){\nP(Full_A);\nP(mutex_A);\n从A的信箱中取出一个邮件；\nV(mutex_A);\nV(Empty_A);\n回答问题并提出一个新问题；\nP(Empty_B);\nP(mutex_B);\n将新邮件放入B的信箱；\nV(mutex_B);\nV(Full_B);\n}\n}\nB{\nwhile(TRUE){\nP(Full_B);\nP(mutex_B);\n从B的信箱中取出一个邮件；\nV(mutex_B);\nV(Empty_B);\n回答问题并提出一个新问题；\nP(Empty_A);\nP(mutex_A);\n将新邮件放入A的信箱；\nV(mutex_A);\nV(Full_A);\n}\n} \n```\n\n## 【评分说明】\n\n1）每对信号量的定义及初值正确，给分。 \n\n2）每个互斥信号量的 P、V 操作使用正确，各给分。 \n\n3）每个同步信号量的 P、V 操作使用正确，各给分。 \n\n4）其他答案酌情给分。",
     "explanation": null,
@@ -820,7 +808,7 @@
   {
     "id": "exam-2015年计算机统考真题及解析-047",
     "type": "essay",
-    "question": "（9 分）某网络拓扑如下图所示，其中路由器内网接口、DHCP 服务器、WWW 服务器与主机 1 均采用静态 IP 地址配置，相关地址信息见图中标注；主机 2～主机 N 通过 DHCP 服务器动态获取 IP 地址等配置信息。\n请回答下列问题。\n1）DHCP 服务器可为主机 2～主机 N 动态分配 IP 地址的最大范围是什么？主机 2 使用 DHCP 协议获取 IP 地址的过程中，发送的封装 DHCP Discover 报文的 IP 分组的源 IP 地址和目\n## \n的IP地址分别是什么？\n2) 若主机 2 的 ARP 表为空, 则该主机访问 Internet 时, 发出的第一个以太网帧的目的 MAC 地址是什么? 封装主机 2 发往 Internet 的 IP 分组的以太网帧的目的 MAC 地址是什么?\n3）若主机 1 的子网掩码和默认网关分别配置为 255.255.255.0 和 111.123.15.2，则该主机是否能访问 WWW 服务器？是否能访问 Internet？请说明理由。",
+    "question": "（9 分）某网络拓扑如下图所示，其中路由器内网接口、DHCP 服务器、WWW 服务器与主机 1 均采用静态 IP 地址配置，相关地址信息见图中标注；主机 2～主机 N 通过 DHCP 服务器动态获取 IP 地址等配置信息。\n请回答下列问题。\n1）DHCP 服务器可为主机 2～主机 N 动态分配 IP 地址的最大范围是什么？主机 2 使用 DHCP 协议获取 IP 地址的过程中，发送的封装 DHCP Discover 报文的 IP 分组的源 IP 地址和目\n的IP地址分别是什么？\n2) 若主机 2 的 ARP 表为空, 则该主机访问 Internet 时, 发出的第一个以太网帧的目的 MAC 地址是什么? 封装主机 2 发往 Internet 的 IP 分组的以太网帧的目的 MAC 地址是什么?\n3）若主机 1 的子网掩码和默认网关分别配置为 255.255.255.0 和 111.123.15.2，则该主机是否能访问 WWW 服务器？是否能访问 Internet？请说明理由。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2015/imgs/img_q47_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": null,
     "answer": "1）DHCP 服务器可为主机 2～主机 N 动态分配 IP 地址的最大范围是：111.123.15.5～111.123.15.254；主机 2 发送的封装 DHCP Discover 报文的 IP 分组的源 IP 地址和目的 IP 地址分别是 0.0.0.0 和 255.255.255.255。 \n\n2) 主机 2 发出的第一个以太网帧的目的 MAC 地址是 ff-ff-ff-ff-ff-ff; 封装主机 2 发往 Internet 的 IP 分组的以太网帧的目的 MAC 地址是 00-a1-a1-a1-a1-a1。 \n\n3）主机1能访问WWW服务器，但不能访问Internet。由于主机1的子网掩码配置正确而默认网关IP地址被错误地配置为111.123.15.2（正确IP地址是111.123.15.1），所以主机1可以访问在同一个子网内的WWW服务器，但当主机1访问Internet时，主机1发出的IP分组会被路由到错误的默认网关（111.123.15.2），从而无法到达目的主机。",
     "explanation": null,
@@ -828,7 +816,7 @@
     "subject": "408计算机统考",
     "chapter": "2015年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2015/imgs"
   }
 ]
