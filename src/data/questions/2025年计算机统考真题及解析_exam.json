@@ -1,0 +1,1089 @@
+[
+  {
+    "id": "exam-2025年计算机统考真题及解析-001",
+    "type": "choice",
+    "question": "下列程序段的时间复杂度是\n$$\n\\begin{array}{l} \\text { int   count } = 0; \\quad i, j; \\\\ \\text { for } (i = 1; i * i <   = n; i + +) \\\\ \\text { for } (j = l; j = <   i; j + +) \\\\ \\text { count } + +; \\\\ \\end{array}\n$$",
+    "options": [
+      "A. $\\mathrm{O}(\\log n)$",
+      "B. O(n)",
+      "C. O(nlogn)",
+      "D. $O(\\mathfrak{n}^2)$"
+    ],
+    "answer": "D",
+    "explanation": "对于每一个 i 值，内层循环执行 i 次。因此，内层循环的总执行次数是各次外层循环中内层循环执行次数的总和。（代码时间复杂度其实求的也是内层循环总共执行多少次）\n具体来说，内层循环的总执行次数为：\n这是一个等差数列的和，其和为： $\\sqrt{n}a_{1}+\\frac{\\sqrt{n}(\\sqrt{n}-1)d}{2}=\\frac{\\sqrt{n}(\\sqrt{n}-1)}{2}$\n$\\frac{\\sqrt{n}(\\sqrt{n}-1)}{2}$ 可以近似于 $\\frac{|\\sqrt{n}|^2}{2}$ 即 $\\frac{\\mathbf{n}}{2}$ ，时间复杂度为 $O(n)$",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "ds-3-1",
+    "knowledgeNodeIds": [
+      "ds-3-1",
+      "ds-6-5",
+      "co-5-2"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-002",
+    "type": "choice",
+    "question": "已知算法 A 用于检查字符串中各类括号是否匹配, A 执行过程中使用初始为空的栈保存遇到的括号。若栈的容量是 3 , 则下列选项中, A 不能处理的是",
+    "options": [
+      "A. $(\\mathrm{a} + [\\mathrm{b} + (\\mathrm{c} + \\mathrm{d})) / \\mathrm{e}] + \\mathrm{f}) + 9 - \\mathrm{h}$",
+      "B. $[(a^{*}(b + c) / (d - e) + / g - h]$",
+      "C. $(a^{*}[b - (c - d)^{*}e / (f + g)) - h]$",
+      "D. $[a - (b + [c^{*}(d + e) - f] + g + h)$"
+    ],
+    "answer": "D",
+    "explanation": "",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "ds-1-1-3",
+    "knowledgeNodeIds": [
+      "ds-1-1-3",
+      "co-5-2"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-003",
+    "type": "choice",
+    "question": "若二叉树的节点值均为正数，采用顺序存储方式保存在数组 R 中，用 -1 表示节点不存在，则下列数组中，不能表示一棵二叉树的是",
+    "options": [
+      "A. $\\{20, 15, 40, -1, -1, 35\\}$",
+      "B. $\\{15, 40, 10, 18, 35, -1, -1, 12\\}$",
+      "C. $\\{15, 40, 10, -1, -1, -1, 12\\}$",
+      "D. $\\{17, 20, 35, -1, 18, 45, -1, -1, 19, 2\\}$"
+    ],
+    "answer": "D",
+    "explanation": "",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "ds-1-1-1",
+    "knowledgeNodeIds": [
+      "ds-1-1-1",
+      "ds-1-1-4",
+      "ds-3-1"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-004",
+    "type": "choice",
+    "question": "下列关于二叉树及森林的叙述中，正确的是",
+    "options": [
+      "A. 完全二叉树中不存在度为 1 的节点",
+      "B. 任意一个森林都可以转换为一棵二叉树",
+      "C. 二叉树的分支节点个数比叶节点个数少",
+      "D. 链式树的根中保存的是最先计算的运算符"
+    ],
+    "answer": "B",
+    "explanation": "",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "ds-3-1",
+    "knowledgeNodeIds": [
+      "ds-3-1"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-005",
+    "type": "choice",
+    "question": "设字符集 S 包含 7 个字符, 各字符的出现的的频次分别为 2, 3, 4, 6, 10, 11。为 S 中的各字符构造哈曼编码, 编码长度不小于 3 的字符个数是",
+    "options": [
+      "A. 2",
+      "B. 3",
+      "C. 4",
+      "D. 5"
+    ],
+    "answer": "",
+    "explanation": "",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "ds-3-1",
+    "knowledgeNodeIds": [
+      "ds-3-1",
+      "co-2-1",
+      "cn-2-1"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-006",
+    "type": "choice",
+    "question": "下列关于图的叙述中，正确的是",
+    "options": [
+      "A. 有向图必存在入度为0的顶点",
+      "B. 有向无环图的拓扑有序序列存在且唯一",
+      "C. 各顶点的度均大于等于 2 的无向图必有回路",
+      "D. 可用 BFS 算法求出带权图中每一对顶点间的最短路径"
+    ],
+    "answer": "C",
+    "explanation": "",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "ds-2-2",
+    "knowledgeNodeIds": [
+      "ds-2-2",
+      "ds-4-2",
+      "ds-4-4"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-007",
+    "type": "choice",
+    "question": "已知查找表中有 400 个元素，查找元素概率相同。采用分块查找法找且均匀分块。若采用顺序查找法确定元素所在块，且块内也用顺序查找法，为效率最高，每块包含元素应为",
+    "options": [
+      "A. 8",
+      "B. 10",
+      "C. 20",
+      "D. 25"
+    ],
+    "answer": "C",
+    "explanation": "分块的大小应该设置为使得块间查找和块内查找的平均查找长度之和最小。根据搜索结果中的分析, 当分块大小设置为 sqrt(n) 时 (n 为总元素数), 分块查找的平均查找长度达到最小。\n\n对于 400 个元素，sqrt(400) = 20，因此理论上每块分 20 个元素时效率最高。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "ds-5-1",
+    "knowledgeNodeIds": [
+      "ds-5-1"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-008",
+    "type": "choice",
+    "question": "给7个不同的关键字，能够构成的不同4阶B树的个数是",
+    "options": [
+      "A. 7",
+      "B. 8",
+      "C. 9",
+      "D. 10"
+    ],
+    "answer": "D",
+    "explanation": null,
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "ds-6-2",
+    "knowledgeNodeIds": [
+      "ds-6-2",
+      "ds-6-1",
+      "ds-5-2"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-009",
+    "type": "choice",
+    "question": "下列关于散列法处理冲突的叙述中，正确的是",
+    "options": [
+      "A. 只要散列表不满，线性探查再散列一定能找到一个空闲位置",
+      "B. 只要散列表不满，二次探查再散列一定能找到一个空闲位置",
+      "C. 线性探查再散列处理的冲突，一定是发生在同义词之间",
+      "D. 二次探查再散列处理的冲突，一定是发生在非同义词之间"
+    ],
+    "answer": "A",
+    "explanation": "",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "ds-5-3",
+    "knowledgeNodeIds": [
+      "ds-5-3"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-010",
+    "type": "choice",
+    "question": "下列排序算法中，最坏情况下元素移动最少的是",
+    "options": [
+      "A. 起泡排序",
+      "B. 直接插入排序",
+      "C. 快速排序",
+      "D. 简单选择排序"
+    ],
+    "answer": "D",
+    "explanation": "冒泡排序（A选项）：\n最坏情况下，移动次数为 3n(n-1)/2 次。\n直接插入排序（B选项）：\n最坏情况下，移动次数为 $(n + 2)(n - 1) / 2$ 次。\n快速排序（C选项）：\n最坏情况下，移动次数取决于具体的实现方式，但通常不会是最少的。快速排序在最坏情况下（例如，每次选择的枢轴都是最小或最大元素）的时间复杂度为 $O(n^{2})$ ，移动次数会相当多。\n简单选择排序（D选项）：\n最坏情况下，移动次数为 n 次。这是因为简单选择排序每次找到最小（或最大）元素后，只需将该元素与当前位置的元素交换一次，总共需要交换 n-1 次（对于 n 个元素），每次交换涉及两次移动（一次是原位置元素移到新位置，一次是新元素移到原位置）。因此，移动次数为 2\\*(n-1) 次，即 O(n) 次。\n综上所述，在最坏情况下，移的次数最少的排序算法是简单选择排序。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "ds-6-2",
+    "knowledgeNodeIds": [
+      "ds-6-2",
+      "ds-6-1",
+      "ds-6-3"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-011",
+    "type": "choice",
+    "question": "对含 9 个关键字的初始序列进行排序, 若序列的变化情况如下表所示, 则下列排序算法中, 采用的是\n<table><tr><td>初始序列</td><td>5, 25, 40, 30, 10, 20, 45, 15, 35</td></tr><tr><td>第1趟排序后的序列</td><td>5, 10, 20, 30, 15, 35, 45, 25, 40</td></tr><tr><td>第2趟排序后的序列</td><td>5, 10, 15, 25, 20, 30, 40, 35, 45</td></tr></table>",
+    "options": [
+      "A. 希尔排序",
+      "B. 基数排序",
+      "C. 归井排序",
+      "D. 折半插入排序"
+    ],
+    "answer": "A",
+    "explanation": "A. 希尔排序：希尔排序是一种基于插入排序的算法，它通过比较相距一定间隔的元素来工作，这个间隔在排序过程中会逐渐减小，直到最后变为 1（即进行普通的插入排序）。希尔排序的特点是在初始阶段，元素可能会进行大步长的移动，随着排序的进行，步长逐渐减小，排序变得更加精细。题目中提到的“两趟排序”和逐渐变得有序的序列与希尔排序的特点相符。  \nB. 基数排序: 基数排序是一种非比较型整数排序算法, 它按照元素的位 (如十进制数的个位、十位等) 进行排序。基数排序通常不是通过多趟类似插入排序的过程来实现的, 因此与题目描述不符。  \nC. 归并排序：归并排序是一种分治算法，它将序列分成两个子序列分别排序，然后将两个有序子序列合并成一个有序序列。归并排序的每一趟都会将序列分成更小的部分进行排序，而不是像题目中描述的那样进行两趟整体排序。  \nD. 折半插入排序：折半插入排序是插入排序的一种变体，它在插入元素时使用二分查找来确定插入位置，从而减少比较次数。但它仍然是每次插入一个元素，与题目中描述的两趟整体排序不符。\n\n综上所述，根据题目描述的两趟排序过程和结果，最符合的是希尔排序。希尔排序在初始阶段会进行大步长的排序，使得序列逐渐变得有序，随着步长的减小，排序变得更加精细，最终得到完全有序的序列。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "ds-6-4",
+    "knowledgeNodeIds": [
+      "ds-6-4",
+      "ds-6-1",
+      "ds-5-1"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-012",
+    "type": "choice",
+    "question": "在32位计算机上执行下列C语言代码，则ui的真值为\n$$\n\\text { short   si } = - 3 2 7 6 7;\n$$\n$$\n\\text { unsigned   int   ui } = \\text { si };\n$$",
+    "options": [
+      "A. ${2}^{13} - 1$",
+      "B. $2^{15} + 1$",
+      "C. ${2}^{32} - {2}^{15} - 1$",
+      "D. $2^{32} - 2^{15} + 1$"
+    ],
+    "answer": "D",
+    "explanation": "short si = -32767\n选项 A: $2^{15} - 1 = 32767$\n选项 B: $2^{15} + 1 = 32769$\n选项 C: 2^32 - 2^15 - 1 = 4294934527\n选项 D: 2^32 - 2^15 + 1 = 4294934529",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "co-5-2",
+    "knowledgeNodeIds": [
+      "co-5-2"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-013",
+    "type": "choice",
+    "question": "已知 float 型变量用 IEEE754 单精度浮点数格式表示。若 float 型变量 x 的机器数为 4730 0000H；则 x 的值为",
+    "options": [
+      "A. $0.375 \\times 2^{14}$",
+      "B. $1.375 \\times 2^{14}$",
+      "C. $0.375 \\times 2^{15}$",
+      "D. $1.375 \\times 2^{15}$"
+    ],
+    "answer": "D",
+    "explanation": "首先，将十六进制数 4730 0000H 转换为二进制数：\n4730 0000H=0100 0111 0011 0000 0000 0000 0000 0000B\n符号位 S=0 （表示正数）\n指数部分 E=10001110B=142 (十进制)\n尾数部分 M=0110000000000000000000B\n先计算指数的偏移值：对于单精度，偏移值为 127。\n实际指数 e=E-127=142-127=15\n尾数 $m = 1 + M$ (隐含了一个1在前面)\nm=1.011B=1.375(十进制)\n真值 $V=(-1)^{5} \\times m \\times 2^{e}$\n因此，答案为 D",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "co-2-3",
+    "knowledgeNodeIds": [
+      "co-2-3",
+      "co-2-1",
+      "ds-3-1"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-014",
+    "type": "choice",
+    "question": "假设 8 位字长的计算机中, 两个带符号整数 $\\mathrm{x}$ 和 $\\mathrm{y}$ 的补码表示分别为 $\\left\\lbrack  \\mathrm{x}\\right\\rbrack  _{\\text{补}} = \\mathrm{A}3\\mathrm{H}$ , ${\\left\\lbrack  y\\right\\rbrack  }_{\\text{补 }} = {75}\\mathrm{H}$ , 则通过补码加减运算器得到的 $\\mathrm{x} - \\mathrm{y}$ 的值及 OF 标志分别为",
+    "options": [
+      "A. 24,0",
+      "B. 24, 1",
+      "C. 46,0",
+      "D. 46, 1"
+    ],
+    "answer": "D",
+    "explanation": "X=A3H，转换为十进制为163，y=75H,转换为十进制117，x-y=163-117=46。\nOF=为最高位进位异或次高位进位=1",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "co-2-2",
+    "knowledgeNodeIds": [
+      "co-2-2",
+      "co-2-1",
+      "co-5-1"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-015",
+    "type": "choice",
+    "question": "某 32 计算机按字节编制, 采用小端方式存放数据, 编译器按边界对齐方式为下列 C 语言结构型数组变量 employee 分配储存空间。数组 employee 的起始地址为 0000A0B0H, employee[1]。id 的机器数为 12345678H, 则 56H 的地址是\n```\n```c\nstruct record\n{\n    int id;\n    char name[10];\n    int salary;\n} employee[200];\n```\n```",
+    "options": [
+      "A. 0000 A0C3H",
+      "B. 0000 A0C4H",
+      "C. 00000 A0C5H",
+      "D. 0000 A0C6H"
+    ],
+    "answer": "C",
+    "explanation": "因为 int 类型在小端存储中，存储顺序是低位在前，高位在后。M[1].d 的机器数为 0000A0C5H（d 的 4 字节在小段存储下，最后一个字节在 A0C5H 位置）。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "ds-1-1-4",
+    "knowledgeNodeIds": [
+      "ds-1-1-4"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-016",
+    "type": "choice",
+    "question": "下列选项中，由指令集体系结构（ISA）规定的是",
+    "options": [
+      "A. 是否采用阵列乘法器",
+      "B. 是否采用定长指令字格式",
+      "C. 是否采用微程序控制器",
+      "D. 是否采用单总线数据通路"
+    ],
+    "answer": "A",
+    "explanation": null,
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "co-5-2",
+    "knowledgeNodeIds": [
+      "co-5-2",
+      "co-5-3",
+      "co-1-1-3"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-017",
+    "type": "choice",
+    "question": "下列关于 RISC 的叙述中，错误的是",
+    "options": [
+      "A. 多采用硬连线方式实现控制器",
+      "B. 通常采用 Load/Store 型指令设计风格",
+      "C. 难以采用流水线数据通路实现微架构",
+      "D. 多采用寄存器传递过程调用时的参数"
+    ],
+    "answer": "C",
+    "explanation": "A 选项，RISC 架构通常采用 load/store 架构，这是 RISC 的典型特点，不是错误的说法。B 选项，RISC 通常采用硬连线控制逻辑，而不是微程序控制，这也是 RISC 的典型特点，不是错误的说法。C 选项，RISC 的设计目的之一就是便于采用流水线数据通路实现高效的微架构，所以这种说法是错误的。D 选项，RISC 在函数调用和返回时可以高效地处理，这是 RISC 的优势之一，不是错误的说法。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "co-5-1",
+    "knowledgeNodeIds": [
+      "co-5-1",
+      "co-4-3",
+      "co-5-3"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-018",
+    "type": "choice",
+    "question": "下列关于 CPI 和 CPU 时钟周期的叙述中，错误的是",
+    "options": [
+      "A. 不同类型指令的 CPI 可能不一样",
+      "B. 程序的 CPI Cache 缺失率无关",
+      "C. 单周期 CPU 的时钟周期以最耗时指令所用的时间为准",
+      "D. 流水线CPU的时钟周期以最长流水段所用时间为准"
+    ],
+    "answer": "B",
+    "explanation": "",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "co-1-1-3",
+    "knowledgeNodeIds": [
+      "co-1-1-3",
+      "co-5-5",
+      "co-3-3"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-019",
+    "type": "choice",
+    "question": "下列关于CPU中的数据通路和控制器的叙述中，错误的是",
+    "options": [
+      "A. 通用寄存器组中应该包含程序计数器",
+      "B. 控制器中一定包含指令操作码的译码电路",
+      "C. 单周期 CPU 中的控制器比多周期 CPU 中的更简单",
+      "D. 流水线CPU需解决数据相关和控制相关等冒险问题"
+    ],
+    "answer": "A",
+    "explanation": "A 选项，这是错误的说法。程序计数器（PC）是一个特殊的寄存器，它通常不包含在通用寄存器组中。PC 用于指示下一条要执行的指令的地址，而通用寄存器用于存储数据和操作数。C 选项，这是正确的。在单周期数据通路设计中，时钟周期需要满足所有指令中最耗时的指令的执行时间，这样才能保证所有指令在一个时钟周期内完成执行。D 选项，这是正确的。在流水线 CPU 设计中，时钟周期长度通常由流水线中最长的流水段（即执行时间最长的阶段）决定，以确保流水线能够正常工作。答案是 A. 通用寄存器包含 PC 是错误的说法。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "co-5-1",
+    "knowledgeNodeIds": [
+      "co-5-1",
+      "co-5-2",
+      "co-5-5"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-020",
+    "type": "choice",
+    "question": "某处理器总线采用同步,并行传输方式,每个总线时钟周期传送 4 次数据 (quadpumped 技术),若该总线的工作频率为 $1333 \\mathrm{MHz}$ (实际单位是 $\\mathrm{MT} / \\mathrm{s}$ , 表示每秒传送 $1333 \\mathrm{M} /$ 次), 总线宽度为 64 位, 则总线带宽约为",
+    "options": [
+      "A. $10.66 \\mathrm{~GB} / \\mathrm{s}$",
+      "B. $42.66 \\mathrm{GB} / \\mathrm{s}$",
+      "C. 85.31GB/s",
+      "D. 341.25 GB/s"
+    ],
+    "answer": "A",
+    "explanation": "",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "co-6-1",
+    "knowledgeNodeIds": [
+      "co-6-1",
+      "ds-3-1",
+      "co-1-1-3"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-021",
+    "type": "choice",
+    "question": "下列设备中，适合采用DMA输入输出的设备是\nI. 键盘\nII. 网卡\nIII. 固态硬盘\nIV. 针式打印机",
+    "options": [
+      "A. I、II",
+      "B. II、III",
+      "C. II、IV",
+      "D. III、IV"
+    ],
+    "answer": "B",
+    "explanation": "I. 键盘, 键盘是一种低速输入设备, 每次按键产生的数据量很小, 通常不需要使用 DMA 进行数据传输。CPU 可以轻松处理键盘输入的数据, 因此键盘一般不采用 DMA。 II. 网卡, 网卡通常需要处理大量的网络数据, 数据传输速率较高。为了避免 CPU 在数据传输过程中被大量占用, 网卡通常采用 DMA 技术来直接在内存和网卡之间传输数据, 提高系统效率。III. 固态硬盘, 固态硬盘 (SSD) 的数据读写速度较快, 尤其是在进行大量数据传输时。为了提高数据传输效率, SSD 通常采用 DMA 技术来直接与内存交换数据, 减少 CPU 的干预。IV. 打印机, 打印机是一种相对低速的输出设备, 每次打印的数据量通常不大, 且数据传输速度要求不高。因此, 打印机一般不需要采用 DMA 技术, CPU 可以很好地处理与打印机的数据交互。答案是 II. 网卡和 III. 固态硬盘适合采用 DMA。B 选项。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "co-5-1",
+    "knowledgeNodeIds": [
+      "co-5-1",
+      "co-7-2",
+      "ds-3-1"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-022",
+    "type": "choice",
+    "question": "下列选项中，会触发外部中断请求的事件是",
+    "options": [
+      "A. DMA 传送结束",
+      "B. 总线事务结束",
+      "C. 页故障的处理结束",
+      "D. 执行断点指令"
+    ],
+    "answer": "C",
+    "explanation": "A 选项，DMA（直接内存访问）是一种允许外部设备在不经过 CPU 干预的情况下直接访问系统内存的技术。当 DMA 传送结束时，通常会产生一个中断信号来通知 CPU 数据传输已经完成，这样 CPU 可以进行后续的数据处理等操作。所以，DMA 传送结束会触发中断。B 选项，当发生页故障（例如，程序访问的页面不在内存中）时，操作系统会进行页故障处理，如从磁盘调入页面到内存。当页故障处理结束后，会触发中断来通知 CPU 可以继续执行因页故障而暂停的程序。所以，页故障处理结束会触发中断。C 选项，总线事务通常包括数据的读取或写入操作。当总线事务结束时，一般不需要触发中断。例如，CPU 对内存的一次读操作完成后，不需要通过中断来通知 CPU（因为这是 CPU 主动发起的操作）。所以，总线事务结束通常不会触发中断。D 选项，断点指令是用于调试程序的一种特殊指令。当 CPU 执行到断点指令时，会触发中断，这样调试器可以接管控制，查看程序状态等。所以，执行断点指令会触发中断。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "co-7-2",
+    "knowledgeNodeIds": [
+      "co-7-2",
+      "co-5-1",
+      "co-6-1"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-023",
+    "type": "choice",
+    "question": "在采用页式虚拟存储管理方式的系统中, 当发生上下文切换时, 下列寄存器中操作系统不需要更新的是",
+    "options": [
+      "A. 通用寄存器",
+      "B. 页表基址寄存器",
+      "C. 程序寄存器",
+      "D. 内核中断向量表基址寄存器"
+    ],
+    "answer": "D",
+    "explanation": "A 选项，页表基址寄存器（PTBR）指向当前进程的页表。在进程上下文切换时，由于不同进程有不同的页表，PTBR 需要被更新为新进程的页表地址，所以会发生变化。B 选项，通用寄存器保存了进程执行过程中的临时数据。在进程上下文切换时，当前进程的通用寄存器值需要被保存，而下一个进程的通用寄存器值需要被恢复，所以会发生变化。C 选项，程序计数器（PC）指向当前要执行的指令地址。在进程上下文切换时，当前进程的 PC值需要被保存，而下一个进程的 PC 值需要被恢复，所以会发生变化。D 选项，中断向量表的基址寄存器通常指向系统的中断向量表，这个表是系统级别的，不依赖于具体的进程。在进程上下文切换时，不需要改变中断向量表的基址寄存器的值，因为它对所有进程都是一样的。答案是 D. 中断向量表的基址寄存器。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "co-7-2",
+    "knowledgeNodeIds": [
+      "co-7-2",
+      "os-1-1-3",
+      "co-3-4"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-024",
+    "type": "choice",
+    "question": "关于虚拟机技术，下列说法错误的是",
+    "options": [
+      "A. 操作系统可以在虚拟机上运行",
+      "B. 一台主机可以支持多个虚拟机",
+      "C. VMM 与操作系统特权级相同",
+      "D. 通过虚拟机技术, 可以用一台主机上模拟多种 ISA"
+    ],
+    "answer": "C",
+    "explanation": "第二类虚拟机（VMM）管理程序以用户态运行在宿主操作系统上，这类虚拟机所在的内核态实际是用户态，而不是真正的内核态，特权级不同。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "os-1-1-1",
+    "knowledgeNodeIds": [
+      "os-1-1-1",
+      "co-1-1-2",
+      "os-1-1-3"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-025",
+    "type": "choice",
+    "question": "某进程采用优先权调度, 采用单链表保存进程就绪队列, 高优先级进程在队头。就绪队列长度为 $n$ , 则插入进程、选出进程的时间复杂度分别是",
+    "options": [
+      "A. $O(1), O(1)$",
+      "B. $O(1), O(n)$",
+      "C. $\\mathrm{O(n)}$ , $\\mathrm{O}(1)$",
+      "D. $O(n), O(n)$"
+    ],
+    "answer": "C",
+    "explanation": "插入操作在队尾，出队在对头，故插入的时间复杂度为 O（n），出队时间复杂度为 O（1）",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "ds-1-1-3",
+    "knowledgeNodeIds": [
+      "ds-1-1-3",
+      "ds-1-1-2",
+      "os-2-1"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-026",
+    "type": "choice",
+    "question": "现有一LRU算法，固定分配局部置换，已为进程分配3个页框，页面访问序列为{0,1,2,0,5,1,4,3,0,2,3,2,0}，其中0,1,2已调入内存。则缺页次数是",
+    "options": [
+      "A. 5",
+      "B. 6",
+      "C. 7",
+      "D. 8"
+    ],
+    "answer": "B",
+    "explanation": "根据LRU调度算法依次访问",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "co-3-3",
+    "knowledgeNodeIds": [
+      "co-3-3",
+      "co-3-4",
+      "os-2-1"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-027",
+    "type": "choice",
+    "question": "确定进程运行所需的最少页框数时，要考虑的指标是",
+    "options": [
+      "A. 代码段长",
+      "B. 虚拟地址空间大小",
+      "C. 物理地址空间大小",
+      "D. 指令系统支持的寻址方式"
+    ],
+    "answer": "D",
+    "explanation": "D 选项，指令系统支持的寻址方式会影响进程对内存的访问模式。例如，如果指令系统支持大跨度的间接寻址，可能需要更多的页框来确保这些寻址操作能够正确执行。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "co-4-2",
+    "knowledgeNodeIds": [
+      "co-4-2",
+      "os-2-1",
+      "os-3-1"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-028",
+    "type": "choice",
+    "question": "关于虚拟文件系统，下列说法正确的是",
+    "options": [
+      "A. 虚拟文件系统是运行在虚拟内存的文件系统",
+      "B. VFS 可以加快文件系统的访问速度",
+      "C. VFS 定义了可访问不同文件系统的统一接口",
+      "D. VFS 只能访问本地文件系统，不能访问网络文件系统"
+    ],
+    "answer": "C",
+    "explanation": "A 选项，这个说法是错误的。VFS 并不是运行在虚拟内存中的文件系统，而是一个抽象层，用于管理不同文件系统的接口。B 选项，这个选项没有实际意义，不做考虑。C 选项，这个说法是正确的。VFS 的主要作用就是提供一个统一的接口，使得操作系统可以无缝地访问不同类型的文件系统。D 选项，这个说法是错误的。VFS 不仅可以访问本地文件系统，还可以通过网络协议访问网络文件系统，如 NFS（网络文件系统）和 CIFS（通用互联网文件系统）。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "os-4-1",
+    "knowledgeNodeIds": [
+      "os-4-1",
+      "os-3-4",
+      "ds-3-1"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-029",
+    "type": "choice",
+    "question": "某文件系统采用索引节点方式。用户在目录中新建文件F时，文件系统不会做的是",
+    "options": [
+      "A. 初始化文件 F 的索引节点",
+      "B. 在目录文件中写入 F 的索引节点号",
+      "C. 在目录文件中写入 F 的访问权限信息",
+      "D. 在目录文件中增加一条文件 F 对应的目录项"
+    ],
+    "answer": "C",
+    "explanation": "A 选项, 当用户在目录中新建文件 F 时, 文件系统会为文件 F 创建一个索引节点,并对其进行初始化, 包括设置文件的大小为 0、设置默认的访问权限等。B 选项, 文件系统会在目录文件中添加一条记录, 记录中包含文件名 F 和其对应的索引节点号, 这样通过文件名就能找到对应的索引节点。C 选项, 访问权限信息通常存储在索引节点中, 而不是目录文件中。在新建文件时, 文件系统会在索引节点中设置默认的访问权限, 而不是在目录文件中写入这些信息。D 选项, 如前所述, 文件系统会在目录文件中添加一条记录, 记录文件名F 和其对应的索引节点号, 这是新建文件时的必要操作。答案是 C. 在目录文件中写入 F 的访问权限信息。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "os-4-1",
+    "knowledgeNodeIds": [
+      "os-4-1"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-030",
+    "type": "choice",
+    "question": "关于内存映射文件，下列说法正确的是",
+    "options": [
+      "I. 可实现进程间通信",
+      "II. 实现了页面到磁盘块的映射",
+      "III. 将文件映射到进程的逻辑地址空间",
+      "IV. 将文件映射到系统的物理地址空间"
+    ],
+    "answer": "D",
+    "explanation": "Ⅰ 正确，当多个进程映射同一个文件时，它们可以共享数据。内存映射文件实现了文件到进程的逻辑地址空间，而不是系统的物理地址空间。页面属于逻辑层面，磁盘块属于物理层面。Ⅱ、Ⅲ 正确，Ⅳ 错误。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "os-4-1",
+    "knowledgeNodeIds": [
+      "os-4-1"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-031",
+    "type": "choice",
+    "question": "下列选项中，文件系统能够知道外存空闲空间的使用情况是",
+    "options": [
+      "A. 目录",
+      "C. 文件分配表 (FAT)",
+      "B. 系统文件打开表",
+      "D. 文件控制块（FCB）"
+    ],
+    "answer": "C",
+    "explanation": "目录主要用于组织和存储文件名及其对应的索引节点信息等, 它并不直接记录外存空间的使用情况。系统打开文件表主要用于记录当前系统中打开的文件信息, 包括文件的状态、读写指针位置等，它不用于记录外存空间的使用情况。文件分配表（FAT）是一种用于记录文件在磁盘上存储位置的数据结构。它通过链式结构记录了文件所占用的磁盘簇（cluster），能够准确地反映外存空间的使用情况，包括哪些簇已经被占用，哪些簇是空闲的。进程控制块（PCB）主要用于记录进程的状态信息，如进程的优先级、程序计数器、寄存器状态等，与外存空间的使用情况无关。答案是 C. 文件分配表（FAT）。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "os-2-1",
+    "knowledgeNodeIds": [
+      "os-2-1",
+      "os-4-1",
+      "os-4-3"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-032",
+    "type": "choice",
+    "question": "下列选项中，文件系统能为温彻斯特硬盘和固态硬盘提供的功能是",
+    "options": [
+      "A. 划分扇区",
+      "C. 降低寻道时间",
+      "B. 确定盘块大小",
+      "D. 实现均衡磨损"
+    ],
+    "answer": "B",
+    "explanation": "温彻斯特硬盘（HDD）和固态硬盘（SSD），SSD 不会划分扇区，A 错误。文件系统管理存储设备时,不论是 HDD 还是 SSD,都需要将存储空间划分为固定大小的块(或称为簇)来进行数据分配和寻址，B 正确。这是 HDD 的一个特点，因为 HDD 需要物理移动磁头来读取数据，而 SSD 没有机械移动部件，因此不存在寻道时间的问题，C 错误。SSD 有均衡磨损，而 HDD 没有，D 错误。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "os-4-1",
+    "knowledgeNodeIds": [
+      "os-4-1",
+      "os-4-4",
+      "co-4-2"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-033",
+    "type": "choice",
+    "question": "如下图所示, 主机 H1 向 H2 发送一个 $2 \\mathrm{MB} (1 \\mathrm{M} = 10^{6} \\mathrm{~B})$ 文件有三种方式, ①电路交换, 建立时间为 $32 \\mathrm{us}$ , 速度为 $10 \\mathrm{Mbps}$ ; ②分组交换, 文件长度为 $400 \\mathrm{~B}$ , 忽略首部; ③报文交换。电路交换的时间为 $\\mathrm{T}_{\\mathrm{cs}}$ , 报文交换的时间为 $\\mathrm{T}_{\\mathrm{ms}}$ , 分组交换的时间为 $\\mathrm{T}_{\\mathrm{ps}}$ , 则三者的大小关系是",
+    "options": [
+      "A. $\\mathrm{T_{cs} > T_{ms} > T_{ps}}$",
+      "B. $\\mathrm{T_{ms} > T_{ps} > T_{cs}}$",
+      "C. $\\mathrm{T_{ms} > T_{cs} > T_{ps}}$",
+      "D. $\\mathrm{T_{ps} > T_{ms} > T_{cs}}$"
+    ],
+    "answer": "B",
+    "explanation": "电路交换方式（TCS）在建立连接后，数据传输速度较快，且不受其他用户的影响。但是，连接建立时间和释放时间可能是一些额外的开销。\n报文交换方式（TMS）不需要建立连接，但可能受到存储转发延迟的影响，特别是当文件很大或网络拥塞时。\n分组交换方式（TPS）提供了更高的灵活性和网络利用率，但可能因为分组处理、网络拥塞和额外的分组头部信息而引入额外的延迟。\n在大多数情况下，对于大数据文件（如 2MB）的传输，电路交换方式（TCS）可能提供最\n快的传输速度，因为它提供了专用的带宽和较少的额外开销。然而，这取决于网络的具体情\n况和可用的资源。在某些情况下，特别是当网络资源丰富且分组交换网络优化得当时，分组\n交换方式（TPS）可能接近或甚至超过电路交换的性能。而报文交换方式（TMS）通常不是\n大数据传输的最佳选择，因为它可能受到较大的存储转发延迟的影响。",
+    "relatedImages": [
+      "/data/exams/exam-408-2025/imgs/1c6a1c72170f637129031a904063fbb5116493bd975918005a20da8aa8c0fc8c.jpg"
+    ],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "has_image",
+    "imageDir": "/data/exams/exam-408-2025/imgs",
+    "nodeId": "ds-3-1",
+    "knowledgeNodeIds": [
+      "ds-3-1",
+      "cn-2-1",
+      "cn-5-3"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-034",
+    "type": "choice",
+    "question": "有如下编码集{1001 1010, 0101 1100, 1111 0000, 0000 1111}, 它的检错和纠错能力是",
+    "options": [
+      "A. 不超过 2 位数错误 100% 检错，不超过 1 位数纠错",
+      "B. 不超过 2 位数错误 100% 检错，不超过 2 位数纠错",
+      "C. 不超过 3 位数错误 100% 检错，不超过 1 位数纠错",
+      "D. 不超过 3 位数错误 $100 \\%$ 检错, 不超过 2 位数纠错"
+    ],
+    "answer": "C",
+    "explanation": "计算最小海明距离：\n汉明距离是两个等长字符典之间对应位置的不同字符的个数。对于给定的编码集{10011010,\n01011100, 11110000, 00001111}, 我们需要找出任意两个编码之间的最小汉明距离。\n通过比较，我们可以发现最小海明距离是 4（例如，10011010 与 01011100 之间有 4 个位置不同）。\n然后根据海明距离判断检错和纠错能力：\n检错能力：检错能力：根据海明距离的性质，一个编码集能够检测出的错误数量最多为最小汉明距离减1。因此，这个编码集能够检测出最多3个错误（4-1=3）\n纠错能力：可以纠正不超过 $\\frac{d_{min}-1}{2}$ 位错。\n纠错能力：可以纠正不超过L $\\frac{4-1}{2}$ =1位错。\n最后根据选项判断：\n选项 C: 可以检测不超过 3 位错, 检错率 $100\\%$ ; 可纠正不超过 1 位错, 符合上述分析。\n答案是 C。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "cn-3-2",
+    "knowledgeNodeIds": [
+      "cn-3-2",
+      "ds-3-2",
+      "co-2-1"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-035",
+    "type": "choice",
+    "question": "现有一 BaseT 以太网，主机甲、乙同属一个冲突域，连续发生 11 次冲突，甲再次发送的最大时间间隔为",
+    "options": [
+      "A. $0.512 \\mathrm{~ms}$",
+      "B. $0.5632 \\mathrm{~ms}$",
+      "C. 52.3776ms",
+      "D. 104.8064ms"
+    ],
+    "answer": "C",
+    "explanation": "根据以太网的二进制指数退避算法（Binary Exponential Backoff）来计算重传时间：\n第一次冲突后，随机选择 0 或 1 个时隙后重传。\n第二次冲突后，随机选择 0、1、2 或 3 个时隙后重传。\n第三次冲突后，随机选择 0 到 7 个时隙后重传。\n依次类推，第 n 次冲突后，随机选择 0 到 $2^{n}-1$ 个时隙后重传。\n对于连续发生 11 次冲突:\n第 11 次冲突后，随机选择的范围是 0 到 $2^{10}-1$ 个时隙。\n$2^{10}=1023$ ，最大可能选择个时隙。\n每个时隙 $T = 51.2 \\mu \\mathrm{s}$ , 所以最大时间间隔 $= 1023 \\times 51.2 = 52377.6 \\mu \\mathrm{s} = 52.3776 \\mathrm{~ms}$ 。\n所以甲再次发送的最大时间间隔为 52.3776ms，答案是选项 C。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "cn-3-6",
+    "knowledgeNodeIds": [
+      "cn-3-6",
+      "co-2-1",
+      "ds-5-3"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-036",
+    "type": "choice",
+    "question": "一台新接入网络的主机 H 通过 DHCP 服务器动态请求 IP 地址过程中，与 DHCP 服务器交换 DHCP 报文过程如下图所示。封装 DHCP 的 REQUEST 报文的 IP 数据报的目的 IP 地址和源 IP 地址分别是",
+    "options": [
+      "A. 192.168.5.1, 0.0.0.0",
+      "B. 192.168.5.1, 192.168.5.9",
+      "C. 255.255.255.255, 0.0.0.0",
+      "D. 255.255.255.255, 192.168.5.9"
+    ],
+    "answer": "C",
+    "explanation": "目的IP地址：\n当 DHCP 客户端发送 REQUEST 报文时，由于此时客户端可能还没有真正拥有 IP 地址（例如在首次申请 IP 地址时）因此目的 IP 地址通常设置为广图地址 755.255.255.255。这样，\nREQUEST 报文会被发送到网络中的所有设备，DHCP 服务器会监听到这个报文并作出响应。\n源IP地址：\n在 DHCP 客户端发送 REQUEST 报文时，如果客户端还没有获得 IP 地址（例如在首次申请 IP 地址时），源 IP 地址会设置为 0.0.0.0。\n然而，在某些情况下，如果客户端已经有了 IP 地址（例如在续租 IP 地址时），REQUEST 报文可能会以单播方式发送，此时源 IP 地址将是客户端当前使用的 IP 地址。",
+    "relatedImages": [
+      "/data/exams/exam-408-2025/imgs/67cbe8fd4bf3d89157cfaaf9a6513ca9a36838d820173fa9787d3531bc116cab.jpg"
+    ],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "has_image",
+    "imageDir": "/data/exams/exam-408-2025/imgs",
+    "nodeId": "cn-4-2",
+    "knowledgeNodeIds": [
+      "cn-4-2"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-037",
+    "type": "choice",
+    "question": "假设路由器实现 NAT 功能，内网中主机 H 的 IP 地址为 192.168.1.5/24。若 H 运行某应用向 internet 发送一个 UDP 报文段，则路由器在转发封装该 UDP 报文段的 IP 数据报的过程中，UDP 报文的首部字段会被修改的是\nI. 源端口号\nII. 目的端口号\nIII. 总长度\nIV. 校验和",
+    "options": [
+      "A. 仅 I、III",
+      "B. 仅 I、IV",
+      "C. 仅 II、III",
+      "D. 仅II、IV"
+    ],
+    "answer": "B",
+    "explanation": "源端口号（I）：\nNAT路由器可能会修改源端口号，特别是在进行地址和端口转换时，以确保外部网络能够正确地将响应发送回内部网络。\n目的端口号（II）：\n目的端口号通常不会被 NAT 路由器修改，因为它指定了外部网络中接收数据的设备和服务。总长度（III）：\nUDP 数据报的总长度（包括首部和数据）通常不会被 NAT 路由器修改，因为它是由 UDP 协议本身在发送端设置的，表示整个数据报的长度。\n校验和（IV）：\n当源端口号被修改时，UDP校验和也需要重新计算，因为校验和覆盖了 UDP首部和数据部分，包括源端口号和目的端口号。\n综上所述，UDP 首部在 NAT 转发过程中可能会被修改的是源端口号和校验和。因此，正确答案是：\nI 源端口号 和 IV 校验和",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "cn-4-6",
+    "knowledgeNodeIds": [
+      "cn-4-6",
+      "cn-5-1",
+      "ds-3-1"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-038",
+    "type": "choice",
+    "question": "主机甲通过 TCP 向主机乙发送数据的部分过程如下图，seq 为序号，ack-seq 为确认序号，rcwnd 为接收窗口。甲在 $t_0$ 时刻的拥塞窗口和发送窗口均为 2000B，拥塞控制阈值为 8000B，MSS=1000B。甲始终以 MSS 发送 TCP 段。若甲在 $t_1$ 时刻收到如图所示的确认段，则甲在未收到新的确认段之前，还可以继续向乙发送的 TCP 段数是",
+    "options": [
+      "A. 2",
+      "B. 3",
+      "C. 4",
+      "D. 5"
+    ],
+    "answer": "A",
+    "explanation": "在本题中，考点是发送窗口和 MSS 对发送 TCP 段数量的影响。发送窗口（以字节为单位）决定了发送方在不等待确认的情况下能够发送的最大数据量。而 MSS 则决定了每个 TCP 段能够携带的最大数据量。\n现在，我们来计算甲在 t0 时刻能够发送给乙的 TCP 段的数量：\n发送窗口的大小是 2（这里假设是以 MSS 为单位，即 2 个 MSS）。\nMSS 是 1000B，即每个 TCP 段能够携带 1000 字节的数据。\n因此，甲在 t0 时刻能够发送的 TCP 段的数量是发送窗口大小除以 MSS，即：\n发送段数 = 发送窗口（以 MSS 为单位） = 2\n所以，甲在 t1 时刻（假设 t1 紧接着 t0，且没有新的确认或拥塞控制事件改变窗口大小）可以再给乙发送 2 个 TCP 段。这是因为发送窗口的大小限制了甲能够发送的数据量，而 MSS 则决定了每个段的大小。在这个情况下，发送窗口恰好等于 2 个 MSS，所以甲可以发送 2 个 TCP 段。",
+    "relatedImages": [
+      "/data/exams/exam-408-2025/imgs/233aa0c21068c29fa04665f0afa8731ec8a274b3d616c10477ccec5ff9f794b8.jpg"
+    ],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "has_image",
+    "imageDir": "/data/exams/exam-408-2025/imgs",
+    "nodeId": "cn-5-6",
+    "knowledgeNodeIds": [
+      "cn-5-6",
+      "cn-3-4",
+      "cn-5-2"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-039",
+    "type": "choice",
+    "question": "Time 是一个提供时间查询服务的 C/S 架构网络应用, 支持客户通过 UDP 和 TCP 向 Time 服务器请求时间。若某客户与 Time 服务器通信往返时间为 8ms, 则该客户分别通过 UDP 和 TCP 向该服务器请求服务, 所需的最少时间分别是",
+    "options": [
+      "A. 8ms, 8ms",
+      "B. 8ms, 16ms",
+      "C. $16 \\mathrm{~ms}, 8 \\mathrm{~ms}$",
+      "D. 16ms, 16ms"
+    ],
+    "answer": "B",
+    "explanation": "UDP 是一个无连接的协议，不需要在数据传输之前建立连接。因此，UDP 请求可以立即发送，无需等待连接建立。\n对于一个 UDP 请求，最短耗时将主要由 RTT 决定。由于 UDP 请求和响应都是直接发送的，没有额外的握手或确认开销，所以最短耗时接近 RTT。\n因此，使用 UDP 请求时间服务器的最短耗时大约为 8ms（RTT）。\n采用 TCP 请求时间服务器的最短耗时可以计算为：\n三次握手建立连接的时间： $1^{*}$ RTT = 8ms\n请求和响应的时间： $1^{*}$ RTT = 8ms\n两者相加，得到最短耗时为：\n8ms（连接建立）+8ms（请求和响应）=16ms",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "cn-5-1",
+    "knowledgeNodeIds": [
+      "cn-5-1",
+      "cn-5-3",
+      "co-6-3"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-040",
+    "type": "choice",
+    "question": "下列关于POP3协议的叙述，正确的是\nI. 支持用户代理从邮件服务读取邮件\nII. 支持用户代理从邮件服务发送邮件\nIII. 支持邮件服务器之间发送和接收邮件\nIV. 支持通过一条 TCP 连接收取多封邮件",
+    "options": [
+      "A. I、III",
+      "B. I、IV",
+      "C. II、III",
+      "D. I、II、III"
+    ],
+    "answer": "B",
+    "explanation": "I．支持用户代理从邮件服务器读取邮件：\n这是正确的。POP3 协议的主要功能之一就是从邮件服务器检索电子邮件至本地客户端应用程序（即用户代理）。用户代理通过 POP3 协议可以连接到邮件服务器并下载其邮箱中的新邮件。\nII. 支持用户代理向邮件服务器发送邮件：\n这是不正确的。POP3 协议主要用于从邮件服务器读取邮件，而不支持发送邮件。发送邮件通常使用 SMTP（Simple Mail Transfer Protocol，简单邮件传输协议）。\nIII. 支持邮件服务器之间发送与接收邮件：\n这是不正确的。POP3 协议不用于邮件服务器之间的通信。邮件服务器之间的邮件传输通常使用 SMTP 协议。\nIV. 支持一条 TCP 连接接收多封邮件：\n这是正确的。POP3 协议允许用户通过一条 TCP 连接从邮件服务器下载多封邮件。用户代理打开到邮件服务器端口 110 上的 TCP 连接后，就可以通过 POP3 协议下载所有未阅读的电子邮件。\n综上所述，关于POP3的上确选项是：\nI．支持用户代理从邮件服务器读取邮件\nIV．支持一条 TCP 连接接收多封邮件\n所以，正确答案是 I 和 IV。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "cn-6-4",
+    "knowledgeNodeIds": [
+      "cn-6-4",
+      "co-7-1"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-041",
+    "type": "essay",
+    "question": "（本题13分）\n设有两个长度均为 n 的一维整型数组 A 和 res, 对数组 A 中的每个元素 A[i], 计算 A[i] 与 A[j](0<=i<=j<=n-1)乘积的最大值，并将其保存到 res[i] 中。例如，若 A[ ] = {1,4,-9,6}, 则得到 res[ ]={6,24,81,36}。现给定数组 A，请设计一个时间和空间上尽可能高效的算法 calMulMax，求 res 中各元素的值。函数原型为：void calMulMax(intA[ ], int res[ ], int n), 要求:\n(1) 给出算法的基本设计思想; (4 分)\n(2) 根据设计思想, 采用 $C$ 或 $C++$ 语言描述算法, 关键之处给出注释; (7 分)\n（3）说明你所设计算法的时间复杂度和空间复杂度。（2分）",
+    "options": null,
+    "answer": "方法1:\n(1) 使用两个 for 循环遍历数组 A，需要满足 $0 \\leq i \\leq j \\leq n-1$ 。\n对于每个 i，遍历所有 j（其中 $j \\geq i$ ），计算 A[i]\\*A[j]，并记录其中的最大值到 res[] 中。\n(2)\n}\n(3) 时间复杂度 $O(n^{2})$ ，空间复杂度 $O(1)$\n方法2:\n(1) 直接找出所有元素中的最大值与最小值, 若当前元素小于 0 , 则对应 res 里应存储 A[i]乘以最小值 (此时最小值必小于 0); 若当前元素大于 0 , 则对应 res 里应存储 A[i]乘以最大值 (此时最大值必大于 0)\n(2)\n(3) 时间复杂度 O (n)，空间复杂度 O (1)",
+    "explanation": null,
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "ds-6-5",
+    "knowledgeNodeIds": [
+      "ds-6-5",
+      "ds-1-1-4",
+      "ds-3-1"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-042",
+    "type": "essay",
+    "question": "(本题10分)\n某工程包含12活动，使用题42图所示的AOE网描述，图中各边上标注了活动及其持续时间。\n请回答下列问题（活动均用活动名表示）：\n（1）完成该工程的最短时间是多少？哪些活动是关键活动？（3分）\n（2）若按照最短时间完成工程，则与活动 e 同时进行的活动可能有哪些？（3 分）",
+    "options": null,
+    "answer": "(1) 12\na, e, m, n\n(2) b, c, d\n(3) j 6\n(4) b 压缩到 4; 否则压缩 k 到 1",
+    "explanation": null,
+    "relatedImages": [
+      "/data/exams/exam-408-2025/imgs/2ea84f3f1c864692bdc236eecb268b975fa748696cbdd262cce9c87e6cd3a988.jpg"
+    ],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "has_image",
+    "imageDir": "/data/exams/exam-408-2025/imgs",
+    "nodeId": "ds-4-6",
+    "knowledgeNodeIds": [
+      "ds-4-6"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-043",
+    "type": "essay",
+    "question": "(本题 12 分)\n现有 C 语言程序 P 的部分代码如题 43 图所示, 假定运行程序 P 的计算机 M 字长为 32 位, 按字节编址, 数据 Cache 的数据区大小为 $32 \\mathrm{~KB}$ , 采用 8 路组相联映射方式, 主存块大小为 $64 \\mathrm{~B}$ , Cache 命中时间为 2 个时钟周期, 缺失损失为 200 个时钟周期: 采用页式虚拟存储管理方式, 页大小为 $4 \\mathrm{kB}$ , 数组 d 的起始虚拟地址为 0180 0020H (VA31-VA0)。\n请回答下列问题:\n(1)主存地址中 cache 组号字段和块内地址字段分别占几位？虚拟地址中哪些位可作为 cache 索引？（2 分）\n（2）d[100]的虚拟地址为多少？d[100]所在主存块对应的 cache 组号是多少？(3 分)\n(3) 假设执行 for 语句时对应代码已在 cache, 变量 $\\mathrm{i}$ 和 $\\mathrm{x}$ 已装入寄存器, 数组 d 已调入主存但不在 cache, 则 d[0]在其所在主存块内的偏移量是多少 (用十六进制), for 语句执行过程中, 访问数组 d 的 cache 缺失率和数组元素的平均访问时长是多少? (缺失率百分比保留两位) (4 分)\n(4) 数组 d 分布在几个页中? 若执行 for 语句时对应代码已经在主存, 但数组 d 还未调入主存, 则执行 for 语句过程中, 访问数组 d 所引起的缺页次数是多少? (3 分)",
+    "options": null,
+    "answer": "(1) Cache 组号和块内地址分别占 6 位, VA 中的 V11~V6 可以作为 Cache 索引。\n(2) d[100] 的 VA 是 0180 01B0H, Cache 组号为 06H。\n(3) Cache 缺失率为 129/4096 = 3.15%，平均访问时间为 202×3.15% + 2×96.85% = 8.3\n(4) 3, 3",
+    "explanation": null,
+    "relatedImages": [
+      "/data/exams/exam-408-2025/imgs/928f1e9025ad62497b08ffc41bb41a53682c75f5c763ec1170bced73f5c224bd.jpg"
+    ],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "has_image",
+    "imageDir": "/data/exams/exam-408-2025/imgs",
+    "nodeId": "co-3-3",
+    "knowledgeNodeIds": [
+      "co-3-3",
+      "co-3-4",
+      "co-2-1"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-044",
+    "type": "essay",
+    "question": "(本题9分)\n对于题 43 中计算机 M 和程序 P，假定 P 的部分机器级代码如题 44（a）图所示，其中，R0\\~R4 为通用寄存器，SEXT 表示按符号扩展；M 中补码除法器逻辑结构如题 44（b）图所示。",
+    "options": null,
+    "answer": "第二种情况: 溢出异常, d[i]为 8000 0000H, x 为 FFFF FFFFH, 在 d[i]=-2 $^{31}$ , x=-1 的情况下会发生溢出异常。\n在发生除法异常时 CPU 响应的操作：1. 关中断，修改 CPU 状态为内核态。2. 保存断点 (PC 和 PSWR 中的值)。3. 跳转到异常处理程序。",
+    "explanation": null,
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "os-1-1-3",
+    "knowledgeNodeIds": [
+      "os-1-1-3",
+      "co-5-1",
+      "co-2-2"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-045",
+    "type": "essay",
+    "question": "(本题8分)\n三个人一起植树，甲挖坑，乙放树苗入坑并填土，丙负责为新种树苗浇水。步骤依次为：挖树坑，放树苗，填土和浇水。现在有铁锹和水桶各一个，铁锹用于挖树坑，填土。水桶用于浇水。当树坑数量小于 3 时，甲才可以挖树坑。设初始坑=0，铁锹水桶均可用，定义尽可能少的信号量，用 wait() 和 signal()。操作描述植树过程中三人的同步互斥关系，并说明所用信号量的作用及其初值。",
+    "options": null,
+    "answer": "semaphore water=0; //需要浇水的树苗 2分",
+    "explanation": "semaphore water=0; //需要浇水的树苗 2分\n\n```javascript\n甲() {\n    while (1) {\n    wait(sk);\n    wait(mutexT);\n    挖坑;\n    signal(mutexT);\n    signal(empty);\n    }\n}\n\n乙() {\n    while (1) {\n    wait(empty);\n    wait(mutexT);\n    入坑并填土;\n    signal(mutexT);\n    signal(sk);\n    signal(water);\n    }\n}\n\n丙() {\n    while (1) {\n    wait(water);\n    浇水;\n    }\n}\n```",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "os-2-3",
+    "knowledgeNodeIds": [
+      "os-2-3"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-046",
+    "type": "essay",
+    "question": "（本题9分）\n某进程的虚拟地址空间如下图所示，阴影部分为未占用区域。\n<table><tr><td>内核区</td></tr><tr><td></td></tr><tr><td>用户栈</td></tr><tr><td>运行时堆</td></tr><tr><td>可读写数据区</td></tr><tr><td>只读代码区</td></tr></table>\n另现有 C 程序代码:\n```c\nchar *ptr;\nvoid main()\n{\n    int length;\n    ptr = (char*)malloc(size of(char));\n    scanf(\"%s\", ptr);\n    length = strlen(ptr);\n    printf(\"length=%d\\n\", length);\n    free(ptr);\n}\n```\n请回答下列问题，并说明理由。\n（1）上述程序执行时，PCB位于哪个区域，执行scanf()等待键盘输入时，该进程处于什么状态？（3分）\n(2) main()函数的代码位于哪个区域? 其直接调用的哪些函数的功能需要通过执行驱动程序实现? (3 分)\n(3) 变量 ptr 被分配在哪个区域? 若变量 length 没有被分配在寄存器中, 则会被分配在哪个区域? ptr 指向的字符串位于哪个区域? (3 分)",
+    "options": null,
+    "answer": null,
+    "explanation": "(1) PCB 位于内核区，执行 scanf()时，进程处于阻塞态。\n\n(2) main() 函数的代码位于只读代码段，其直接调用的 scanf() 和 printf() 需要执行驱动程序。\n\n(3)ptr 被分配在可读写数据段，length 在用户栈，ptr 指向的字符串在运行时堆。",
+    "relatedImages": [],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 3,
+    "imageStatus": "no_image",
+    "nodeId": "os-2-1",
+    "knowledgeNodeIds": [
+      "os-2-1",
+      "ds-1-1-3",
+      "ds-6-3"
+    ]
+  },
+  {
+    "id": "exam-2025年计算机统考真题及解析-047",
+    "type": "essay",
+    "question": "某公司使用天通一号卫星通信系统连接总部与工程部，网络拓扑如下图所示。其中 R1、R2 为路由器，TR1、TR2 为卫星地面站，H 为主机。\n\n(1) 忽略卫星信号中继, TR1, TR2 调制解调开销, 则 R1 到 R2 之间的卫星链路单向传播时延是多少? 主机 H 向总部服务器传输数据时可达到的最大吞吐量是多少? 若忽略各层协议首部开销, 以及以太网的传播时延, 则 H->sever 上传一个 4000B 的文件, 至少需要多长时间?\n(2) 基于 GBN 为卫星链路设计单向可靠的链路层协议 SLP, 支持 R1->R2 发送数据。SLP 数据帧长 1500B, 忽略 ACK 帧长度, 要求 SLP 单向信道利用率不低于 80% , 则发送窗口至少为? SLP 帧序号至少为多少?\n(3) 总部给工程部分配 IP 地址空间 10.10.10.0/24，再划分为 3 个子网，生活区子网不少于 120 个，作业子网，管理区子网 IP 均不少于 60 个，H 已正确配置 IP。问作，管，生子网地址各是多少？",
+    "answer": null,
+    "explanation": "## (1) 计算卫星链路单项传播时延\n\n在忽略卫星信号中继、TR1、TR2 调制解调开销的情况下，R1 到 R2 之间的卫星链路单向传播时延主要取决于电磁波在太空中的传播速度以及卫星与地球之间的距离。对于 GEO（地球同步轨道）卫星，其到地球表面的距离大约为 36000km。电磁波在太空中的传播速度接近光速，即约每秒 300000 公里。\n\n因此，R1 到 R2 之间的卫星链路单向传播时延可以计算为：\n\n时延 = 距离 / 速度 = 36.00km / (50000km/s) ≈ 0.12秒\n\n主机 H 向总部服务器传输数据时可达到的最大吞吐量：\n\n最大吞吐量与链路带宽和传播时延相关。在忽略一些开销的情况下，可以通过链路带宽和传播时延来\n\n计算。一般公式为最大吞吐量 $= \\frac{\\text{数据帧大小}}{\\text{传播时延} + \\frac{\\text{数据帧大小}}{\\text{链路带宽}}}$ 。\n\nH->Server 上传一个 4000B 文件至少需要多长时间：\n\n在忽略各层协议首部开销以及以太网的传播时延的情况下，上传一个 4000B（即 4000 字节，或 32000 比特）文件所需的时间主要取决于网络带宽，那么上传文件所需的时间 T（秒）可以计算为：\n\nT = 文件大小（比特） / 带宽（bps）\n\n(2)\n\n发送窗口大小的确定：\n\nSLP 数据帧长为 1500B。\n\n假设单向传播时延为 T（这个值在之前的问题中给出为约 119.3 毫秒，但在这里我们不需要具体数值，只需要知道它是一个固定值）。\n\n信道利用率要求不低于 80%。\n\n在 GBN 协议中，发送窗口大小（N）与信道利用率直接相关。为了最大化信道利用率，我们需要确保在发送下一个数据帧之前，当前数据帧的确认（ACK）不需要等待太长时间。然而，在单向链路中，ACK 不是即时的，因此我们需要一个足够大的发送窗口来“填充”信道，同时保持足够的帧在传输中，以满足 80% 的信道利用率要求。\n\n理论上，为了达到高信道利用率，发送窗口大小应至少为：\n\nN = 信道带宽 \\* 单向传播时延 / 帧大小 \\* 信道利用率系数\n\nSLP 帧序号至少为多少:\n\n在 GBN 协议中，帧序号用于区分不同的数据帧，并确保接收方能够按序接收和确认它们。\n\n帧序号的范围要保证能区分不通的帧，与发送窗口大小相关。考虑到确认和重传的情况，发送窗口大小的2倍，为帧序号至少大小\n\n(3) 生活区子网需要不少于 120 个 IP 地址, 由于子网内可用的 IP 地址数 (不包括网络地址和广播地址) 是 $2^{(\\text{主机位长度})} - 2$ , 我们需要找到一个主机位长度, 使得 $2^{(\\text{主机位长度})} - 2 >= 120$ 。最小的满足条件的值是 7 (因为 $2^{7} - 2 = 126$ )。所以, 生活区子网需要借用 7 位主机位作为网络位, 子网掩码将是 /27 (因为原来的 /24 表示 24 位网络位, 现在变为 27 位)。\n\n作业子网和管理区子网均需要不少于 60 个 IP 地址，同样的计算表明，最小的满足条件的子网掩码长度是 /26（因为 $2^{6} - 2 = 62$ ）。\n\n现在，我们来分配子网地址：\n\n原始网络 10.10.10.0/24 可以被划分为 3 个 /27 子网或 4 个 /26 子网。",
+    "relatedImages": [
+      "/data/exams/exam-408-2025/imgs/7c9428b630a7eaaf857eb404549739bb04235edcfd63e314e19043f59c286794.jpg"
+    ],
+    "subject": "408计算机统考",
+    "chapter": "2025年真题",
+    "difficulty": 4,
+    "imageStatus": "has_image",
+    "nodeId": "cn-3-4",
+    "knowledgeNodeIds": [
+      "cn-3-4",
+      "cn-3-6",
+      "cn-4-2"
+    ]
+  }
+]
