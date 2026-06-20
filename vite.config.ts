@@ -93,6 +93,18 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          'vendor-g6': ['@antv/g6'],
+          'vendor-blocknote': ['@blocknote/core', '@blocknote/react', '@blocknote/mantine'],
+          'vendor-pdfjs': ['pdfjs-dist'],
+          'vendor-recharts': ['recharts'],
+          'vendor-motion': ['framer-motion'],
+        },
+      },
+    },
   },
   optimizeDeps: {
     exclude: ['pdfjs-dist'],
