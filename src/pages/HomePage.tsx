@@ -7,10 +7,11 @@ import { cn } from '@/utils/cn';
 import { usePracticeStore } from '@/store/usePracticeStore';
 import { useStudyProgressStore } from '@/store/useStudyProgressStore';
 import { getAvailableChapters, getTextbookQuestions, preloadExamCounts } from '@/data/questions';
-import { TEXTBOOK_SUBJECTS, EXAM_SUBJECTS, EXAM_CATEGORIES } from '@/data/questions/subjectsConfig';
+import { TEXTBOOK_SUBJECTS, EXAM_SUBJECTS, EXAM_CATEGORIES, type ExamEntry } from '@/data/questions/subjectsConfig';
 import { SubjectCard } from '@/components/SubjectCard';
 import { ChapterList } from '@/components/ChapterList';
 import { ExamPaperCard } from '@/components/ExamPaperCard';
+import { ExamStartModal } from '@/components/ExamStartModal';
 
 // ──────────────────── Tab 定义 ────────────────────
 
@@ -40,6 +41,7 @@ export function HomePage() {
   const [activeTab, setActiveTab] = useState<TabKey>('subjects');
   const [selectedSubject, setSelectedSubject] = useState('');
   const [examCounts, setExamCounts] = useState<Record<string, number>>({});
+  const [examStartModal, setExamStartModal] = useState<{ exam: ExamEntry; questionCount: number } | null>(null);
 
   // 初始化
   useEffect(() => {
@@ -72,7 +74,7 @@ export function HomePage() {
     id: e.id,
     name: e.name,
     year: e.year,
-    category: e.category,
+    category: e.category || '408',
   }));
 
   // 章节题数
@@ -181,9 +183,11 @@ export function HomePage() {
               <ExamsTab
                 exams={examsWithCategory}
                 examCounts={examCounts}
-                onStartExam={async (examId) => {
-                  const ok = await store.startExamPaperPractice(examId);
-                  if (ok) navigate('/practice');
+                onStartExam={(examId) => {
+                  const examEntry = EXAM_SUBJECTS.find((e) => e.id === examId);
+                  if (examEntry) {
+                    setExamStartModal({ exam: examEntry, questionCount: examCounts[examId] ?? 0 });
+                  }
                 }}
               />
             )}
@@ -193,6 +197,22 @@ export function HomePage() {
           </div>
         </div>
       </div>
+
+      {/* 考试入场确认弹窗 */}
+      <ExamStartModal
+        isOpen={!!examStartModal}
+        examName={examStartModal?.exam.name ?? ''}
+        questionCount={examStartModal?.questionCount ?? 0}
+        timeLimit={examStartModal?.exam.timeLimit ?? 180}
+        onConfirm={async () => {
+          if (examStartModal) {
+            const ok = await store.startExamPaperPractice(examStartModal.exam.id, examStartModal.exam.timeLimit);
+            setExamStartModal(null);
+            if (ok) navigate('/practice');
+          }
+        }}
+        onCancel={() => setExamStartModal(null)}
+      />
     </>
   );
 }

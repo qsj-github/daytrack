@@ -1033,9 +1033,7 @@
     "options": [],
     "answer": "",
     "explanation": "因为主存储器容量为 $64K \\times 32$ 位，且 $2^{16} = 64K$ ，所以地址总线宽度为 16 位，32 位表示数据总线宽度，于是 MAR 为 16 位，PC 为 16 位，MDR 为 32 位。\n因为指令字长=存储字长=机器字长，所以 IR、ACC、MQ、X 均为 32 位。\n寄存器之间的信息通路有：\n$$\n\\begin{array}{l}\\text {PC} \\rightarrow \\text {MAR}\\\\\\text {Ad(IR)} \\rightarrow \\text {MAR}\\\\\\text {MDR} \\rightarrow \\text {IR}\\end{array}\n$$\n取数：MDR→ACC，存数：ACC→MDR\nMDR→X",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-co-2026/imgs/8434c21dd3cb1a8299ef15dbe119af422f2045b9b3631c06d4dab917a2112cb7.jpg"
-    ],
+    "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "1.3 计算机性能指标",
     "difficulty": "medium",
@@ -2283,8 +2281,8 @@
     "question": "【2018 统考真题】整数 x 的机器数为 1101 1000，分别对 x 进行逻辑右移 1 位和算术右移 1 位操作，得到的机器数各是（）。",
     "options": [
       "A.1110 1100、1110 1100",
-      "C.1110 1100、0110 1100",
       "B.0110 1100、1110 1100",
+      "C.1110 1100、0110 1100",
       "D.0110 1100、0110 1100"
     ],
     "answer": "B",
@@ -3711,8 +3709,8 @@
     "question": "某存储器容量为 $32K \\times 16$ 位，则（）。",
     "options": [
       "A.地址线为 16 根，数据线为 32 根",
-      "C.地址线为 15 根，数据线为 16 根",
       "B.地址线为 32 根，数据线为 16 根",
+      "C.地址线为 15 根，数据线为 16 根",
       "D.地址线为 15 根，数据线为 32 根"
     ],
     "answer": "C",
@@ -4587,9 +4585,7 @@
     ],
     "answer": "D",
     "explanation": "这是一个部分译码的片选信号，高8位地址中有2位 $\\left(\\mathrm{A}_{14}\\right.$ 和 $\\left.\\mathrm{A}_{16}\\right)$ 未参与译码，根据译码器电路，译码输出的逻辑表达式应为\n$$\n\\overline {{\\mathrm{CS}}} = \\overline {{\\mathrm{A} _ {1 9} (\\mathrm{A} _ {1 8} + \\mathrm{A} _ {1 7}) \\mathrm{A} _ {1 5} \\mathrm{A} _ {1 3} \\mathrm{A} _ {1 2}}}\n$$\n因此不属于此译码空间的是这几位不合该逻辑表达式的，选项 A 为 AB，即 1010 1011，去掉 14 位和 16 位为 101 111；选项 B 为 101 111；选项 C 为 111 111；选项 D 为 111 110。由逻辑表达式可知 A17 与 A18 至少有一个为 1， $A_{19}A_{15}A_{13}A_{12}$ 应全为 1，仅选项 D 无法满足。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-co-2026/imgs/703b355565e3310580ebf9e6d64c0d1e7e39fbb6e8274dc08c7670422e079f40.jpg"
-    ],
+    "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "3.3 高速缓冲存储器",
     "difficulty": "medium",
@@ -5683,8 +5679,8 @@
     "question": "为使虚拟存储系统有效地发挥其预期的作用，所运行程序应具有的特性是（）。",
     "options": [
       "A.不应含有过多的 I/O 操作",
-      "C.应具有较好的局部性",
       "B.大小不应小于实际的内存容量",
+      "C.应具有较好的局部性",
       "D.顺序执行的指令不应过多"
     ],
     "answer": "C",
@@ -6171,9 +6167,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）页大小为8KB，页内偏移地址为13位，因此A=B=32-13=19；D=13；C=24-13=11；主存块大小为64B，因此G=6。2路组相联，每组数据区容量有 $64B\\times2=128B$ ，共有 $64KB/128B=512$ 组，因此F=9；E=24-G-F=24-6-9=9。\n因此 A=19，B=19，C=11，D=13，E=9，F=9，G=6。\nTLB 中标记字段 B 的内容是虚页号，表示该 TLB 项对应哪个虚页的页表项。\n2）块号 $4099 = 000001000000000011\\mathrm{B}$ ，因此所映射的Cache组号为000000011B=3，对应的H字段内容为000001000B。\n3）Cache缺失带来的开销小，而处理缺页的开销大。因为缺页处理需要访问磁盘，而Cache缺失只要访问主存。\n4）因为采用直写法时需要同时写快速存储器和慢速存储器，而写磁盘比写主存慢很多，所以在 Cache-主存层次，Cache 可以采用直写法，而在主存-外存（磁盘）层次，修改页面\n内容时总是采用回写法。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-co-2026/imgs/14a583b045bc63754fa511011d55e4ce65a02947977a78b25a8f75f88cf9a8d6.jpg"
-    ],
+    "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "3.6 存储系统",
     "difficulty": "medium",
@@ -6187,9 +6181,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）物理地址由实页号和页内地址拼接，因此其位数为 $16 + 12 = 28$ ；或直接得 $20 + 3 + 5 = 28$ 。\n2）TLB 采用全相联映射，可把页表内容调入任意一块空 TLB 项中，TLB 中的每项都有一个比较器，没有映射规则，只要空闲就行。TLB 采用静态存储器（SRAM），读/写速度快，但成本高，多用于容量较小的高速缓冲存储器。\n3）图中可看到，Cache 中每组有两行，因此采用 2 路组相联映射方式。因为是 2 路组相联并采用 LRU 替换算法，所以每行需要 1 位 LRU 位；因为采用回写法，所以每行有 1 位修改位（脏位），根据脏位判断数据是否被更新，若脏位为 1，则需要写回内存。28 位物理地址中 Tag 字段占 20 位，组索引字段占 3 位，块内偏移地址占 5 位，因此 Cache 共有 $2^{3} = 8$ 组，每组 2 行，每行有 $2^{5} = 32B$ ；Cache 的总容量为 $8 \\times 2 \\times (20 + 1 + 1 + 1 + 32 \\times 8) = 4464b = 558B$ 。Cache 中有效位用来指出所在 Cache 行中的信息是否有效。\n4）虚拟地址分为两部分：虚页号、页内地址；物理地址分为两部分：实页号、页内地址。利用虚拟地址的虚页号部分去查找TLB表（缺失时从页表调入），将实页号取出后和虚拟地址的页内地址拼接，形成物理地址。虚页号0008CH恰好在TLB表中对应实页号0040H（有效位为1，说明存在），虚拟地址的后3位为页内地址040H，对应的物理地址是0040040H。\n物理地址为 0040040H，其中高 20 位 00400H 为标志字段，低 5 位 00000B 为块内偏移量，中间 3 位 010B 为组号 2，因此将 00400H 与 Cache 中的第 2 组两行中的标志字段同时比较，可以看出，虽然有一个 Cache 行中的标志字段与 00400H 相等，但对应的有效位为 0，而另一 Cache 行的标志字段与 00400H 不相等，因此访问 Cache 不命中。\n因为物理地址的低 12 位与虚拟地址的低 12 位相同，即为 0010 0110 0000B。根据物理地址的结构，物理地址的后八位 01100000B 的前三位 011B 是组号，因此该地址所在的主存映射到 Cache 组号为 3。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-co-2026/imgs/fb0032a87565c32d33441ed80092393cd252255cfe0922c06766b260946a6a2e.jpg"
-    ],
+    "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "3.6 存储系统",
     "difficulty": "medium",
@@ -7320,9 +7312,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）因为指令长度为16位，且下一条指令地址为 $(\\mathrm{PC}) + 2$ ，因此编址单位是字节。\n相对偏移量 OFFSET 为 8 位补码，表示范围为 -128～127，根据转移目标地址为 $(PC) + 2 + 2 \\times \\text{OFFSET}$ ，若要向后跳转，则要求 OFFSET 必须为负数，OFFSET 的最小值为 -128，但在执行转移指令之前，PC 进行了自增 +2 的操作，所以向后最多可跳转 127 条指令。\n2）指令中 C=0，Z=1，N=1，因此应根据 ZF 和 NF 的值来判断是否转移。CF=0，ZF=0，NF=1 时，需转移。已知指令中的偏移量为 1110 0011B=E3H，符号扩展后为 FFE3 H，左移一位（乘以 2）后为 FFC6H，因此 PC 的值（即转移目标地址）为 $200CH+2+FFC6H=1FD4H$ 。CF=1，ZF=0，NF=0 时不转移。PC 的值为 $200CH+2=200EH$ 。\n3）指令中的 C、Z 和 N 应分别设置为 C = Z = 1，N = 0。两个数之间的大小比较通常是对两个数做减法运算，即两个数相减当结果为 0 或为负时转移，若为 0，则 ZF 标志应当是 1，若为负，则借位标志应该是 1，而无符号数并不涉及符号标志 NF。\n4）部件①用于存放当前指令，不难得出为指令寄存器；多路选择器根据符号标志 C/Z/N 来决定下一条指令的地址是 PC + 2 还是 PC + 2 + 2×OFFSET，因此多路选择器左边线上的结果应是 PC + 2 + 2×OFFSET。根据运算的先后顺序及与 PC + 2 的连接，部件②用于左移一位实现乘以 2，为移位寄存器。部件③用于 PC + 2 和 2×OFFSET 相加，为加法器。\n部件②：移位寄存器（用于左移一位）；部件③：加法器（地址相加）。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-co-2026/imgs/4a35aad3e777a738fbbb6b2e419f914811cd53b16b99ef1e1c49d86ff8eeb5c3.jpg"
-    ],
+    "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "4.2 指令格式",
     "difficulty": "medium",
@@ -7573,9 +7563,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）M 为 CISC。M 的指令长短不一，不符合 RISC 指令系统的特点。\n2）f1 的机器代码占 96B。因为 f1 的第一条指令 “push ebp” 所在的虚拟地址为 0040 1020H，最后一条指令 “ret” 所在的虚拟地址为 0040 107FH，所以 f1 的机器指令代码长度为 0040 107FH - 0040 1020H + 1 = 60H = 96B。\n3）CF = 1。cmp 指令实现 i 与 n - 1 的比较功能，进行的是减法运算。在执行 fl(0) 的过程中，n = 0，当 i = 0 时，i = 0000 0000H，并且 n - 1 = FFFF FFFFH。因此，执行第 20 条指令时，在补码加/减运算器中执行“0 减 FFFF FFFFH”操作，即 0000 0000H + 00000000H + 1 = 0000 0001H，此时进位输出 $C_{out} = 0$ ，低位进位 Sub = 1，CF = $C_{out} \\oplus Sub = 0 \\oplus 1 = 1$ 。\n4) f2 中不能用 shl 指令实现 power \\*2。因为 shl 指令把一个整数的所有有效数位整体左移，而 f2 中的变量 power 是 float 型，其机器数中不包含最高有效数位，但包含了阶码部分，将其作为一个整体左移时并不能实现 “乘以 2” 的功能，因此 f2 中不能用 shl 指令实现 power \\*2。浮点数运算比整型运算要复杂，耗时也较长。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-co-2026/imgs/8af499e8999f7f141e74e24a9febef506e7b431051c7ca2e9ba411bd64a0d6a1.jpg"
-    ],
+    "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "4.3 寻址方式",
     "difficulty": "medium",
@@ -7589,9 +7577,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）计算 $f(10)$ 需要调用函数 f1 共 10 次，执行第 16 行的 call 指令会递归调用 f1。\n2）第 12 行的 jle 指令是条件转移指令，其含义为小于或等于时转移，本行代码的意义为：当 $n \\leqslant 1$ 时，跳转至地址 0040 1035H。第 16 行的 call 指令为函数调用指令，第 20 行的 jmp 指令为无条件转移指令，第 30 行的 ret 指令为子程序的返回指令，这三条指令一定会使程序跳转执行。\n3）在计算机 M 上按字节编址，第 16 行的 call 指令的虚拟地址为 0040 1025H，长度为 5 字节，因此第 17 行的指令的虚拟地址为 0040 1025H + 5 = 0040 102AH。第 16 行的 call 指令采用相对寻址方式，即目标地址 = (PC) + 偏移量，call 指令的目标地址为 0040 1000H，所以偏移量 = 目标地址 - (PC) = 0040 1000H - 0040 102AH = FFFF FFD6H。根据第 16 行的 call 指令的偏移量字段为 D6 FF FF FF，可以确定 M 采用小端方式。\n4）因为 $f(13)=6227020800$ ，其结果超出了 32 位 int 型数据可表示的最大范围，因此 $f(13)$ 的返回值是一个发生了溢出的错误结果。为使 fl(13) 能返回正确结果，可将函数 fl 的返回值类型改为 double（或 long long，或 long double，或 float）类型。\n5）若乘积的高33位不全为0或不全为1，则OF=1。编译器应在imul指令后加一条“溢出自陷指令”，使得CPU自动查询溢出标志OF，当OF=1时调出“溢出异常处理程序”。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-co-2026/imgs/bc3172410b7489a7037ff9d94e6c4f4f60d7f3a95520711c33fb46478ca1afe2.jpg"
-    ],
+    "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "4.3 寻址方式",
     "difficulty": "medium",
@@ -7632,9 +7618,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）最多有 $2^{5} = 32$ 个通用寄存器。M字长为32位，因此通用寄存器宽度为32位，于是shamt字段占 $\\log_232 = 5$ 位。\n2）add 指令的两个源操作数均来自通用寄存器，因此控制信号 ALUBsrc = 0。rs1 = 87654321H，rs2 = 98765432H，则 rs1 + rs2 = 87654321H + 98765432H = 1FDB9753H，在计算过程中，次高位向最高位的进位为 0，最高位产生的进位为 1，因此 OF = 0 ⊕ 1 = 1。add 做的是加法操作，sub = 0，因此 CF = 0 ⊕ 1 = 1。无符号数根据 CF 判断是否溢出。\n3）因为 slli 指令的移位位数只使用 IR[31:20] 中的低 5 位，与高位 IR[31:25] 及扩展出来的位无关，所以 Ext 取值可以是 0，也可以是 1。\n4）lw 指令的功能是将主存地址为 R[rs1] + imm 的数据加载到目标寄存器中，需要首先通过 ALU 计算访存有效地址，imm 是补码表示的 12 位有符号数，在和 R[rs1] 中的 32 位数相加时，需要进行符号扩展，R[rs1] 中的数和 imm 符号扩展后的数做的是加法。因此，Ext = 1；ALUctr = 000。\n5）因为 A040 A103H = 101000000100 00001 010 00010 0000011B，根据指令格式中 IR[6:0] = 0000011B，IR[14:12] = 010B，可以判定该指令是 1w 指令。1w 指令的高 12 位 = A04H，经过符号扩展后，得到 32 位机器码为 FFFF FA04H，所读取数据的存储地址为 FFFF A2D0H + FFFF FA04H = FFFF 9CD4H。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-co-2026/imgs/12496f9de9f95b8d14c483a36f5e6cf82c8c2c866f360144ef1191ef6a07b8f3.jpg"
-    ],
+    "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "4.3 寻址方式",
     "difficulty": "medium",
@@ -8492,8 +8476,8 @@
     "question": "【2009 统考真题】冯·诺依曼计算机中指令和数据均以二进制形式存放在存储器中，CPU 区分它们的依据是（）。",
     "options": [
       "A.指令操作码的译码结果",
-      "C.指令周期的不同阶段",
       "B.指令和数据的寻址方式",
+      "C.指令周期的不同阶段",
       "D.指令和数据所在的存储单元"
     ],
     "answer": "C",
@@ -8745,9 +8729,7 @@
     "options": [],
     "answer": "",
     "explanation": "实现 ADD R1, (R2) 的微操作序列如下:\n微操作\n```txt\n(PC) → MAR\nM → MDR\n(PC) + 1 → PC\n(MDR) → IR\n(R1) → LA\n(R2) → MAR\nM → MDR\n(MDR) → LB\n(LA) + (LB) → R1\n```",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-co-2026/imgs/a64085b5d209f8a6fa614fd76eced1ba7459b2e18bddc1ed8b1b56afea2187cc.jpg"
-    ],
+    "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "5.3 控制器的功能和工作原理",
     "difficulty": "medium",
@@ -8761,9 +8743,7 @@
     "options": [],
     "answer": "",
     "explanation": "两条指令的微操作序列和控制信号如下。\n(1) ADD B, C 指令。\n微操作\n```csv\n(PC)→MAR PCout, MARin\n(PC) +1→PC +1\nM(MAR)→MDR MDRin\nMDR→IR MDRout, IRin\n(B)→Y Bout, Yin\n(Y) + (C) → Z Cout, ALUin, “+”\n(Z) → B Zout, Bin\n```\n(2) SUB ACC, H 指令。\n```csv\n微操作 控制信号\n(PC)→MAR PCout, MARin\n(PC) +1→PC +1\nM(MAR)→MDR MDRin\nMDR→IR MDRout, IRin\n(ACC)→Y ACCout, Yin\n(Y) - (H) → Z Hout, ALUin, “-”\n(Z) → ACC Zout, ACCin\n```\n注：Y 是与 ALU 的一个输入端相连接的暂存器。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-co-2026/imgs/f38fd56e25eb0de2d68d800e7b3f5d4ec1213bfc244fe1742aec1d927cd11407.jpg"
-    ],
+    "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "5.3 控制器的功能和工作原理",
     "difficulty": "medium",
@@ -8777,9 +8757,7 @@
     "options": [],
     "answer": "",
     "explanation": "指令 ADD(R0), R1 的功能是把 R0 的内容作为地址送到主存中取得一个操作数，再与 R1 中的内容相加，最后将结果送回主存，即实现 $((R0)) + (R1) \\rightarrow (R0)$ 。其流程和控制信号如下。\n1）取指周期：公共操作。\n<table><tr><td>时序</td><td>微操作</td><td>有效控制信号</td><td>具体功能</td></tr><tr><td>1</td><td>(PC)→MAR</td><td>PCout, MARin</td><td>将PC经内部总线送至MAR</td></tr><tr><td>2</td><td>M(MAR)→MDR, Read</td><td>MemR, MARout, MDRinE</td><td>主存通过数据总线将MAR所指单元的内容送至MDR</td></tr><tr><td>3</td><td>(MDR)→IR</td><td>MDRout, IRin</td><td>将MDR的内容送至IR</td></tr><tr><td>4</td><td>指令译码</td><td>-</td><td>操作字开始控制CU</td></tr><tr><td>5</td><td>(PC) + 1→PC</td><td>-</td><td>当PC加1有效时,使PC内容加1</td></tr></table>\n2）取数周期：完成取数操作，被加数在主存中，加数已经放在寄存器 R1 中。\n<table><tr><td>时序</td><td>微操作</td><td>有效控制信号</td><td>具体功能</td></tr><tr><td>1</td><td>(R0)→MAR</td><td>R0out, MARin</td><td>将 R0 中的地址(形式地址)送至存储器地址寄存器</td></tr><tr><td>2</td><td>M(MAR)→MDR</td><td>MemR, MARout, MDRinE</td><td>主存通过数据总线将 MAR 所指单元的内容(有效地址)送至 MDR 中</td></tr><tr><td>3</td><td>(MDR)→Y</td><td>MDRout, Yin</td><td>将 MDR 中数据通过数据总线送至 Y</td></tr></table>\n3）执行周期：完成加法运算，并将结果返回主存。\n<table><tr><td>时序</td><td>微操作</td><td>有效控制信号</td><td>具体功能</td></tr><tr><td>1</td><td>(R1) + (Y) → Z</td><td>R1out, ALUin, CU向ALU发ADD控制信号</td><td>R1的内容和Y的内容相加,结果送至寄存器Z</td></tr><tr><td>2</td><td>(Z) → MDR</td><td>Zout, MDRin</td><td>将运算结果送至MDR</td></tr><tr><td>3</td><td>(MDR) → M(MAR)</td><td>MemW, MDRoutE, MARout</td><td>向主存写入数据</td></tr></table>",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-co-2026/imgs/24ab9b6178b7981d7163f649dd64e5112494ea245087ea0a22fcf87748d63d6f.jpg"
-    ],
+    "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "5.3 控制器的功能和工作原理",
     "difficulty": "medium",
@@ -8793,9 +8771,7 @@
     "options": [],
     "answer": "",
     "explanation": "1) b 单向连接微控制器，由微控制器的作用可以推出 b 是 IR；a 和 c 直接连接主存，只可能是 MDR 和 MAR，c 到主存是单向连接，a 和主存双向连接，根据指令执行的特点，MAR 只单向给主存传送地址，而 MDR 既存放从主存中取出的数据，又存放将要写入主存的数据，因此 c 为 MAR，a 为 MDR。d 具有自动加 1 的功能，且单向连接 MAR，为 PC。因此，a 为 MDR，b 为 IR，c 为 MAR，d 为 PC。\n2）将指令地址从 PC 送入 MAR，在相关的控制下从主存中取出指令送至 MDR，然后将 MDR 中的指令送至 IR，最后流向微控制器。取指令的数据通路为\n$$\n\\mathrm{PC} \\rightarrow \\mathrm{MAR} \\rightarrow \\text {主存} \\rightarrow \\mathrm{MDR} \\rightarrow \\mathrm{IR}\n$$\n3）根据 MAR 中的地址从主存取数据，将取出的数据送至 MDR，然后将 MDR 中的数据送至 ALU 进行运算，运算的结果送至 ACC。存储器读的数据通路为\nMAR（先置数据地址），主存→MDR→ALU→ACC\n将 ACC 中的结果送至 MDR，再将 MDR 中的数据写入主存。存储器写的数据通路为 MAR（先置数据地址），ACC→MDR→主存\n4）指令 LDAX 的数据通路为\n$$\n\\mathrm{X} \\rightarrow \\mathrm{MAR} \\rightarrow \\text {主存} \\rightarrow \\mathrm{MDR} \\rightarrow \\mathrm{ALU} \\rightarrow \\mathrm{ACC}\n$$\n5）指令 ADD Y 的数据通路为\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/aac77d8443b68cb954f0ab549a23676255fae2f7298ac5721b1c3975472e2d05.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n6）指令STAZ的数据通路为（ACC中的数据需放在主存中）\n$$\n\\mathrm{Z} \\rightarrow \\mathrm{MAR}, \\mathrm{ACC} \\rightarrow \\mathrm{MDR} \\rightarrow \\text {主存}\n$$",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-co-2026/imgs/fa48065be454a2035d396462b56c8baf42d4d192b5774e84c4825f2d8f368487.jpg"
-    ],
+    "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "5.3 控制器的功能和工作原理",
     "difficulty": "medium",
@@ -8809,9 +8785,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）各功能部件的连接关系及数据通路如下图所示。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/4d6ddb33d4f830b571e791eb6c555f3ed34cc9af51a9b98a1fc01e5704ab957c.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n2）分析过程如下：\n- 取指令地址送到 IR 并译码。\n- 取源操作数和目的操作数。\n- 将源操作数和目的操作数相加送到 MAR，随之送到以前目的操作数所在内存的地址。\n- 将寄存器 R2 的内容加 1。\n取指周期流程如下图所示。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/3de84eccd01eaf9dc28a6a3864dbeae26a6d61ccd4831d660f1be336f3cc3a5a.jpg\" alt=\"解析配图\" width=\"50%\" /></div>",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-co-2026/imgs/3319fc71f44bfe39639be7c4f4f088d1682be0b1307a62c9f6e720a1f43c6ada.jpg"
-    ],
+    "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "5.3 控制器的功能和工作原理",
     "difficulty": "medium",
@@ -8825,9 +8799,7 @@
     "options": [],
     "answer": "",
     "explanation": "ADD X, D 指令周期信息流程和相应的控制信号见下表。\n<table><tr><td>周期</td><td>微操作</td><td>有效控制信号</td></tr><tr><td rowspan=\"3\">取指周期</td><td>(PC)→MAR</td><td> ${\\mathrm{{PC}}}_{\\mathrm{o}},{\\mathrm{{MAR}}}_{\\mathrm{i}}$ </td></tr><tr><td>M(MAR)→MDR(PC)+1→PC</td><td> ${\\mathrm{{MAR}}}_{\\mathrm{o}},\\mathrm{R}/\\mathrm{W},{\\mathrm{{MDR}}}_{\\mathrm{i}}$ +1</td></tr><tr><td>(MDR)→IR</td><td> ${\\mathrm{{MDR}}}_{\\mathrm{o}},{\\mathrm{{IR}}}_{\\mathrm{i}}$ </td></tr><tr><td rowspan=\"6\">执行周期</td><td>(XR)+Ad(IR)→EAR</td><td> ${\\mathrm{{XR}}}_{\\mathrm{o}},{\\mathrm{{IR}}}_{\\mathrm{o}}, + ,{\\mathrm{{EAR}}}_{\\mathrm{i}}$ </td></tr><tr><td>(EAR)→MAR</td><td> ${\\mathrm{{EAR}}}_{\\mathrm{o}},{\\mathrm{{MAR}}}_{\\mathrm{i}}$ </td></tr><tr><td>M(MAR)→MDR</td><td> ${\\mathrm{{MAR}}}_{\\mathrm{o}},\\mathrm{R}/\\mathrm{W},{\\mathrm{{MDR}}}_{\\mathrm{i}}$ </td></tr><tr><td>(MDR)→X</td><td> ${\\mathrm{{MDR}}}_{\\mathrm{o}},{\\mathrm{X}}_{\\mathrm{i}}$ </td></tr><tr><td>(ACC)+(X)→LATCH</td><td> ${\\mathrm{{ACC}}}_{\\mathrm{o}},{\\mathrm{X}}_{\\mathrm{o}},{\\mathrm{K}}_{\\mathrm{i}} = + ,{\\mathrm{{LATCH}}}_{\\mathrm{i}}$ </td></tr><tr><td>(LATCH)→ACC</td><td> ${\\mathrm{{LATCH}}}_{\\mathrm{o}},{\\mathrm{{ACC}}}_{\\mathrm{i}}$ </td></tr></table>\n注：题目中的 D 即为 Ad(IR)。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-co-2026/imgs/c434a18c6a91cd60901f7abf873f4ab544e3e25536026fa945018ff322f97383.jpg"
-    ],
+    "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "5.3 控制器的功能和工作原理",
     "difficulty": "medium",
@@ -8841,9 +8813,7 @@
     "options": [],
     "answer": "",
     "explanation": "题干已给出取值和译码阶段每个节拍的功能和有效控制信号，我们应以了解取指阶段中数据通路的信息流动为突破口，读懂每个节拍的功能和有效控制信号，然后应用到解题思路中，包括划分执行步骤、确定完成的功能、需要的控制信号。\n先分析题干中提供的示例（本部分解题时不做要求）：\n取指令的功能是根据PC的内容所指的主存地址，取出指令代码，经过MDR，最终送至IR。这部分和后面的指令执行阶段的取操作数、存运算结果的方法是相通的。\nC1: (PC)→MAR\n在读/写存储器前，必须先将地址（这里为(PC)）送至 MAR。\nC2: M(MAR)→MDR, (PC) + 1→PC\n读/写的数据必须经过 MDR，指令取出后 PC 自增 1。\nC3: (MDR)→IR\n然后将读到的MDR中的指令代码送至IR进行后续操作。\n指令“ADD(R1), R0”的操作数一个在主存中，一个在寄存器中，运算结果在主存中。根据指令功能，要读出R1的内容所指的主存单元，必须先将R1的内容送至MAR，即 $(\\mathrm{R}1) \\rightarrow \\mathrm{MAR}$ 。而读出的数据必须经过MDR，即 $\\mathrm{M(MAR)} \\rightarrow \\mathrm{MDR}$ 。\n因此，将 R1 的内容所指的主存单元的数据读出到 MDR 的节拍安排如下：\nC5: (R1)→MAR\nC6: M(MAR)→MDR\nALU 一端是寄存器 A，MDR 或 R0 中必须有一个先写入 A 中，如 MDR。\nC7: (MDR)→A\n然后执行加法操作，并将结果送入寄存器 AC。\nC8: (A) + (R0) → AC\n之后将加法结果写回到 R1 的内容所指的主存单元，注意 MAR 中的内容没有改变。\nC9: (AC)→MDR\nC10: (MDR)→M(MAR)\n有效控制信号的安排并不难，只需看数据是流入还是流出，如流入寄存器 X 就是 Xin，流出寄存器 X 就是 Xout。还需注意其他特殊控制信号，如 PC + 1、Add 等。\n于是得到参考答案如下表所示。\n<table><tr><td>时钟</td><td>功能</td><td>有效控制信号</td></tr><tr><td>C5</td><td>MAR←(R1)</td><td>R1out, MARin</td></tr><tr><td>C6</td><td>MDR←M(MAR)</td><td>MemR, MDRinE</td></tr><tr><td>C7</td><td>A←(MDR)</td><td>MDRout, Ain</td></tr><tr><td>C8</td><td>AC←(A)+(R0)</td><td>R0out, ADD, ACin</td></tr><tr><td>C9</td><td>MDR←(AC)</td><td>ACout, MDRin</td></tr><tr><td>C10</td><td>M(MAR)←(MDR)</td><td>MDRoutE, MemW</td></tr></table>\n本题答案不唯一，若在 C6 执行 M(MAR)→MDR 的同时，完成(R0)→A [选择将(R0)写入 A]，并不会发生总线冲突，这种方案可节省 1 个节拍，见下表。\n<table><tr><td>时钟</td><td>功能</td><td>有效控制信号</td></tr><tr><td>C5</td><td>MAR←(R1)</td><td>R1out, MARin</td></tr><tr><td>C6</td><td>MDR←M(MAR), A←(R0)</td><td>MemR, MDRinE, R0out, Ain</td></tr><tr><td>C7</td><td>AC←(MDR) + (A)</td><td>MDRout, ADD, ACin</td></tr><tr><td>C8</td><td>MDR←(AC)</td><td>ACout, MDRin</td></tr><tr><td>C9</td><td>M(MAR)←(MDR)</td><td>MDRoutE, MemW</td></tr></table>",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-co-2026/imgs/83dff7ea3834b92378ab85743fb51ec7d89394fc87d1b77a775003aff97802ff.jpg"
-    ],
+    "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "5.3 控制器的功能和工作原理",
     "difficulty": "medium",
@@ -8857,9 +8827,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）程序员可见寄存器为通用寄存器（R0～R3）和 PC。因为采用了单总线结构，因此若无暂存器 T，则 ALU 的 A、B 端口会同时获得两个相同的数据，使数据通路不能正常工作。\n2）ALU 共有 7 种操作，其操作控制信号 ALUop 至少需要 3 位；移位寄存器有 3 种操作，其操作控制信号 SRop 至少需要 2 位。\n3）信号SRout所控制的部件是一个三态门，用于控制移位器与总线之间数据通路的连接与断开。\n4）端口①、②、③、⑤、⑧须连接到控制部件输出端。\n5）连线1，⑥→⑨；连线2，⑦→④。\n6）因为每条指令的长度为16位，按字节编址，所以每条指令占用2个内存单元，顺序执行时，下条指令地址为 $(\\mathrm{PC})+2$ 。MUX的一个输入端为2，可便于执行 $(\\mathrm{PC})+2$ 操作。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-co-2026/imgs/65413d5880554e023e6021f84bfbf795f6dc85fda51b0a66afb4dd022b0b0ebc.jpg"
-    ],
+    "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "5.3 控制器的功能和工作原理",
     "difficulty": "medium",
@@ -8873,9 +8841,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）指令操作码有7位，因此最多可定义 $2^{7}=128$ 条指令。\n2）各条指令的机器代码如下：\n① “inc R1” 的机器码为 0000001 0 01 0 00 0 00，即 0240H。\n② “shl R2, R1” 的机器码为 0000010 0 10 0 01 0 00，即 0488H。\n③ “sub R3, (R1), R2” 的机器码为 0000011 0 11 1 01 0 10，即 06EAH。\n3）各标号处的控制信号或控制信号取值如下：\n①0; ②mov; ③mova; ④left; ⑤read; ⑥sub; ⑦mov; ⑧SRout。\n4）指令 “sub R1, R3, (R2)” 的执行阶段至少包含 4 个时钟周期；指令 “inc R1” 的执行阶段至少包含 2 个时钟周期。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-co-2026/imgs/85b4e88517cd0bd696ab9e891cf3a5d0b17577d7a6938d77f0d8d6eadaa4d4e3.jpg"
-    ],
+    "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "5.3 控制器的功能和工作原理",
     "difficulty": "medium",
@@ -8889,9 +8855,7 @@
     "options": [],
     "answer": "",
     "explanation": "【解析】\n1）符号标志 SF 表示运算结果的正负性，因此 $SF = F_{15}$ 。\n对于加法运算 $\\mathrm{A} + \\mathrm{B}\\rightarrow \\mathrm{F}$ ，若A、B为负，且F为正，则说明发生溢出；或者，若A、B为正，且F为负，也说明发生溢出。因此，加运算时，溢出标志 $\\mathrm{OF} = \\overline{\\mathrm{A}_{15}}\\cdot \\overline{\\mathrm{B}_{15}}\\cdot \\mathrm{F}_{15} + \\mathrm{A}_{15}\\cdot \\mathrm{B}_{15}\\cdot \\overline{\\mathrm{F}_{15}}$ 。\n对于减法运算 A-B→F，若 A 为负、B 为正，且 F 为正，则说明发生溢出；或者，若 A 为正、B 为负，且 F 为负，也说明发生溢出。因此，减运算时，溢出标志 OF= $\\overline{A_{15}}\\cdot B_{15}\\cdot F_{15}+$\n$A_{15}\\cdot\\overline{B_{15}}\\cdot\\overline{F_{15}}$ 。\n2）因为在单总线结构中，每一时刻总线上只有一个数据有效，而 ALU 有两个输入端和一个输出端。因此，当 ALU 运算时，需要先用暂存器 Y 缓存其中一个输入端的数据，再通过总线传送另一个输入端的数据。与此同时，ALU 的输出端产生运算结果，但总线正被占用，因此需要暂存器 Z，以缓存 ALU 的输出端数据。\n3）由图可知，rs 和 rd 都是 4bit，因此 GPRs 中最多有 $2^{4} = 16$ 个通用寄存器；rs 和 rd 来自指令寄存器 IR；rd 表示寄存器编号，应连接地址译码器。\n4）取指阶段需要根据程序计数器 PC 取出主存中的指令，并将指令写入指令寄存器 IR 中。控制信号序列如下：\n```txt\n①PCout, MARin //将指令的地址写入MAR\n②Read //读主存，并将读出的数据写入MDR\n③MDRout, IRin //将MDR的内容写入指令寄存器IR\n```\n步骤①需要 1 个时钟周期，步骤②需要 5 个时钟周期，步骤③需要 1 个时钟周期，因此取指令阶段至少需要 7 个时钟周期。\n5）图中控制信号由控制部件（CU）产生。指令寄存器 IR 和标志寄存器 FR 的输出信号会连到控制部件的输入端。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-co-2026/imgs/77c71879adc0acba5a8eeb1f6adda761cc9cb1f6300547f9dc4ff6972caa81d6.jpg"
-    ],
+    "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "5.3 控制器的功能和工作原理",
     "difficulty": "medium",
@@ -9252,9 +9216,7 @@
     ],
     "answer": "C",
     "explanation": "图中 $\\mu$ PC 根据时钟信号进行自增 “+1” 操作，因此微指令的地址形成方式是增量（计数器）法。转移微指令根据标志寄存器中的标志位来决定下一条微指令的地址。 $\\mu$ PC 的位数是 8 位，能够指向 256 条微指令，其中包括若干取指微指令，因此机器指令的条数小于 256/4 = 64，选项 C 错误。控制存储器的容量为微指令所占用的存储空间，即 $256 \\times 32b = 1KB$ 。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-co-2026/imgs/86848777cd0ec8b5baa90a097e936d27280f50f1e9f8e028e40b3dd71970f271.jpg"
-    ],
+    "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "5.4 异常和中断机制",
     "difficulty": "medium",
@@ -9464,9 +9426,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）含有 ACC 的立即寻址，一个操作数隐藏在 ACC 中，立即寻址的加法指令执行周期的微操作命令及节拍安排如下：\n<table><tr><td> $T_0$ </td><td>Ad (IR)→R1</td><td>立即数→R1</td></tr><tr><td> $T_1$ </td><td>(R1) + (ACC)→R2</td><td>ACC 通过总线送 ALU</td></tr><tr><td> $T_2$ </td><td>(R2)→ACC</td><td>结果→ACC</td></tr></table>\n2）因为 $(\\mathrm{PC})+1\\rightarrow\\mathrm{PC}$ 需要由ALU完成，所以PC的值可作为ALU的一个源操作数，在ALU做加1运算得到 $(\\mathrm{PC})+1$ 后，结果送至与ALU输出端相连的R2，然后送至PC。\n此题的关键是要考虑总线冲突的问题，因此，取指周期的微操作命令及节拍安排如下：\n<table><tr><td> ${T}_{0}$ </td><td>(PC)→MAR,1→R</td><td>PC通过总线送MAR</td></tr><tr><td> ${T}_{1}$ </td><td>M(MAR)→MDR,(PC)+1→R2</td><td>PC通过总线送ALU完成加1</td></tr><tr><td> ${T}_{2}$ </td><td>(MDR)→IR,OP(IR)→微操作命令形成部件</td><td>MDR通过总线送IR</td></tr><tr><td> ${T}_{3}$ </td><td>(R2)→PC</td><td>R2通过总线送PC</td></tr></table>",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-co-2026/imgs/ba89d34f6d0797513cb01575ba204a66bcf6f7c987ec7ac6047eebb4568e8387.jpg"
-    ],
+    "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "5.4 异常和中断机制",
     "difficulty": "medium",
@@ -9659,8 +9619,8 @@
     "question": "【2016 统考真题】异常是指令执行过程中在处理器内部发生的特殊事件，中断是来自处理器外部的请求事件。下列关于中断或异常情况的叙述中，错误的是（）。",
     "options": [
       "A.“访存时缺页”属于中断",
-      "C.“DMA 传送结束” 属于中断",
       "B.“整数除以0”属于异常",
+      "C.“DMA 传送结束” 属于中断",
       "D.“存储保护错”属于异常"
     ],
     "answer": "A",
@@ -10565,8 +10525,8 @@
     "question": "【2022 统考真题】下列关于并行处理技术的叙述中，不正确的是（）。",
     "options": [
       "A.多核处理器属于 MIMD 结构",
-      "C.硬件多线程技术只可用于多核处理器",
       "B.向量处理器属于 SIMD 结构",
+      "C.硬件多线程技术只可用于多核处理器",
       "D.SMP 中所有处理器共享单一物理地址空间"
     ],
     "answer": "C",
@@ -10754,8 +10714,8 @@
     "question": "不同信号在同一条信号线上分时传输的方式称为（）。",
     "options": [
       "A.总线复用方式",
-      "C.并行传输方式",
       "B.并串行传输方式",
+      "C.并行传输方式",
       "D.串行传输方式"
     ],
     "answer": "A",
@@ -11773,8 +11733,8 @@
     "question": "采用中断方式进行打印控制时，在打印控制接口和打印机之间交换的信息不包括（）。",
     "options": [
       "A.打印字符点阵信息",
-      "C.打印机状态信息",
       "B.打印控制信息",
+      "C.打印机状态信息",
       "D.中断请求信号"
     ],
     "answer": "D",
@@ -13081,9 +13041,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）每传送一个 ASCII 码字符，需要传输的位数有 1 位起始位、7 位数据位（ASCII 码字符占 7 位）、1 位奇校验位和 1 位停止位，因此总位数为 $1 + 7 + 1 + 1 = 10$ 。\nI/O 端口每秒最多可接收 1000/0.5 = 2000 个字符。\n2）一个字符传送时间包括：设备 D 将字符送 I/O 端口的时间、中断响应时间和中断服务程序前 15 条指令的执行时间。时钟周期为 $1 \\div 50 MHz = 20 ns$ ，设备 D 将字符送 I/O 端口的时间为 $0.5 ms / 20 ns = 2.5 \\times 10^{4}$ 个时钟周期。一个字符的传送时间约为 $2.5 \\times 10^{4} + 10 + 15 \\times 4 = 25070$ 个时钟周期。完成 1000 个字符传送所需的时间约为 $1000 \\times 25070 = 25070000$ 个时钟周期。CPU 用于该任务的时间约为 $1000 \\times (10 + 20 \\times 4) = 9 \\times 10^{4}$ 个时钟周期。\n在中断响应阶段，CPU 主要进行以下操作：关中断、保护断点和程序状态、识别中断源。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-co-2026/imgs/9574602397ef771652d4bd2ad63c773e80ade29771bac85b55de72b5e561a49f.jpg"
-    ],
+    "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "7.3 I/O方式",
     "difficulty": "medium",

@@ -18,6 +18,7 @@ interface Props {
   progress?: KnowledgeProgress[];
   onClose: () => void;
   onJump?: (nodeId: string) => void;
+  onPractice?: (nodeId: string) => void;
   nodeMastery?: NodeMasteryInfo;
 }
 
@@ -44,7 +45,7 @@ function masteryBg(m: number) {
   return 'bg-red-500';
 }
 
-export function KnowledgeNodeDetail({ node, allNodes, progress = [], onClose, onJump, nodeMastery }: Props) {
+export function KnowledgeNodeDetail({ node, allNodes, progress = [], onClose, onJump, onPractice, nodeMastery }: Props) {
   const navigate = useNavigate();
   const prog = useMemo(() => progress.find((p) => p.nodeId === node.id), [progress, node.id]);
   const children = useMemo(() => allNodes.filter((n) => n.parentId === node.id), [allNodes, node.id]);
@@ -173,6 +174,24 @@ export function KnowledgeNodeDetail({ node, allNodes, progress = [], onClose, on
             </div>
           )}
         </section>
+
+        {/* practice button */}
+        {onPractice && node.subject && (
+          <button
+            onClick={() => onPractice(node.id)}
+            disabled={!node.relatedQuestions?.length && !nodeMastery?.totalQuestions}
+            className={cn(
+              'w-full py-2 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-1.5',
+              (node.relatedQuestions?.length || nodeMastery?.totalQuestions)
+                ? 'bg-primary-500 text-white hover:bg-primary-600'
+                : 'bg-gray-100 dark:bg-gray-800 text-gray-400 cursor-not-allowed',
+            )}
+          >
+            <Target size={14} />
+            针对此知识点练习
+            {(node.relatedQuestions?.length || nodeMastery?.totalQuestions) ? ` (${node.relatedQuestions?.length || nodeMastery?.totalQuestions}题)` : ''}
+          </button>
+        )}
 
         {/* exam frequency */}
         {nodeMastery && nodeMastery.examFrequency > 0 && (

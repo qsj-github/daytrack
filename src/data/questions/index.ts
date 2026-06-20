@@ -382,6 +382,7 @@ function enrichQuestion(raw: Record<string, unknown>, source: QuestionSource, so
     source,
     sourceLabel,
     year,
+    ...(typeof raw.nodeId === 'string' ? { nodeId: raw.nodeId } : {}),
     ...(markReview ? { status: 'needs_review' as const } : {}),
   };
 }

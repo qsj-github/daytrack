@@ -55,7 +55,7 @@
       "D. 仅 II、IV"
     ],
     "answer": "B",
-    "explanation": "对于此类题，每种情况只需举出一个反例即可。如图1所示，q是p的双亲，中序遍历序列为 $\\{p,q\\}$ ，I可能。如图2所示，q是p的右孩子，中序遍历序列为 $\\{p,q\\}$ ，II可能。如图4所示，q是p的双亲的双亲，中序遍历序列为 $\\{x,p,q\\}$ ，IV可能。如图3所示，q是p的右兄弟，F是q和p的父结点，中序遍历要求先遍历左子树，再访问根结点，最后遍历右子树，因此一定先访问p，再访问F，最后访问q，p和q不可能相邻出现，III不可能。\n\n![](images/1b27a59e215b7b5d99ef3935d2fb3c85a2ad150bb53531085e755b55a6371074.jpg)  \n图1\n\n![](images/fd8764775e0bf73f10a9172d7517ec0d9dcf19f59189a6fb21d3d7490acf4420.jpg)  \n图2\n\n![](images/9ffd58d4ac1b2b564d72f20f7cea537545783678e3b6e75829a9732600322844.jpg)\n\n<details>\n<summary>flowchart</summary>\n\n```mermaid\ngraph TD\n  F --> p\n  F --> q\n  p --> box1\n  p --> box2\n  q --> box3\n  q --> box4\n```\n</details>\n\n图3\n\n![](images/34c56acefd72171843ded0ecada1bba29a463e5c233f1d90b31b2019de744bda.jpg)  \n图4",
+    "explanation": "对于此类题，每种情况只需举出一个反例即可。如图1所示，q是p的双亲，中序遍历序列为 $\\{p,q\\}$ ，I可能。如图2所示，q是p的右孩子，中序遍历序列为 $\\{p,q\\}$ ，II可能。如图4所示，q是p的双亲的双亲，中序遍历序列为 $\\{x,p,q\\}$ ，IV可能。如图3所示，q是p的右兄弟，F是q和p的父结点，中序遍历要求先遍历左子树，再访问根结点，最后遍历右子树，因此一定先访问p，再访问F，最后访问q，p和q不可能相邻出现，III不可能。\n\n  \n![图1](/data/exams/exam-408-2022/imgs/1b27a59e215b7b5d99ef3935d2fb3c85a2ad150bb53531085e755b55a6371074.jpg)\n\n  \n![图2](/data/exams/exam-408-2022/imgs/fd8764775e0bf73f10a9172d7517ec0d9dcf19f59189a6fb21d3d7490acf4420.jpg)\n\n![图3](/data/exams/exam-408-2022/imgs/9ffd58d4ac1b2b564d72f20f7cea537545783678e3b6e75829a9732600322844.jpg)\n\n  \n![图4](/data/exams/exam-408-2022/imgs/34c56acefd72171843ded0ecada1bba29a463e5c233f1d90b31b2019de744bda.jpg)",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
@@ -100,7 +100,7 @@
       "D. 出现频次不同的字符在 T2 中处于相同的层"
     ],
     "answer": "D",
-    "explanation": "可以画一个简单的特例来证明。图1是满足条件的二叉树T1，图2是满足条件的二叉树T2，结点中有值表示这个结点是编码字符。T1和T2的结点数不同，A错误。T1的高度等于T2的高度，B错误。出现频次不同的字符在T1中也可能处于相同的层，C错误。对于定长编码集，所有字符一定都在T2中处于相同的层，而且都是叶子结点。\n\n![](images/d06d1ceabccab6a28202493d73ce6a2c241b8edadc672ec67a0a9853548c49d7.jpg)\n\n<details>\n<summary>flowchart</summary>\n\n```mermaid\ngraph TD\n  A[\" \"] --> B[\" \"]\n  A --> C[\"3\"]\n  B --> D[\"1\"]\n  B --> E[\"2\"]\n```\n</details>\n\n图1\n\n![](images/561230f270cb307af8c3b7ff90d5abe4b81d81a20c2854503e2d9c430c04fdb0.jpg)\n\n<details>\n<summary>flowchart</summary>\n\n```mermaid\ngraph TD\n  A[\" \"] --> B[\" \"]\n  A --> C[\" \"]\n  B --> D[\"1\"]\n  B --> E[\"2\"]\n  C --> F[\"3\"]\n```\n</details>\n\n图2",
+    "explanation": "可以画一个简单的特例来证明。图1是满足条件的二叉树T1，图2是满足条件的二叉树T2，结点中有值表示这个结点是编码字符。T1和T2的结点数不同，A错误。T1的高度等于T2的高度，B错误。出现频次不同的字符在T1中也可能处于相同的层，C错误。对于定长编码集，所有字符一定都在T2中处于相同的层，而且都是叶子结点。\n\n![图1](/data/exams/exam-408-2022/imgs/d06d1ceabccab6a28202493d73ce6a2c241b8edadc672ec67a0a9853548c49d7.jpg)\n\n![图2](/data/exams/exam-408-2022/imgs/561230f270cb307af8c3b7ff90d5abe4b81d81a20c2854503e2d9c430c04fdb0.jpg)",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
@@ -124,8 +124,12 @@
       "D. 当 |V| > |E| + 1 时，G 一定是不连通的"
     ],
     "answer": "D",
-    "explanation": "注意，V 是图的边数，E 是图的顶点数。A 和 B 明显错误，如图 1 所示，|V| < |E|，但图 G 不连通；如图 2 所示，|V| > |E|，但图 G 不连通。如图 3 所示，在无向图中至少要有 |V| - 1 个顶点才可能连通，顶点数小于 |V| - 1 一定不可能连通，C 错误，D 正确。\n\n![](images/0338b9f02febafe42e74d513daa7fe0900118532bf428e0276c9101bf79bfd66.jpg)\n\n<details>\n<summary>natural_image</summary>\n\nSimple geometric diagram with four circles connected by lines, no text or symbols present\n</details>\n\n图1\n\n![](images/ed2cc5ee48204830c194a71513a036bb663c5c579d698eb8a442c0e43c21d416.jpg)\n\n<details>\n<summary>flowchart</summary>\n\n```mermaid\ngraph TD\n  A[\" \"] --> B[\" \"]\n  A --> C[\" \"]\n  B --> D[\" \"]\n  C --> D\n  D --> E[\" \"]\n    F[\" \"]\n```\n</details>\n\n图2\n\n![](images/bda3a0fbfef8a20121b500875caeaf33aaef08bf95280d38bb53f46a6d11b34a.jpg)  \n图3",
-    "relatedImages": [],
+    "explanation": "注意，V 是图的边数，E 是图的顶点数。A 和 B 明显错误，如图 1 所示，|V| < |E|，但图 G 不连通；如图 2 所示，|V| > |E|，但图 G 不连通。如图 3 所示，在无向图中至少要有 |V| - 1 个顶点才可能连通，顶点数小于 |V| - 1 一定不可能连通，C 错误，D 正确。\n\n图1\n\n图2\n\n  \n图3",
+    "relatedImages": [
+      "/data/exams/exam-408-2022/imgs/0338b9f02febafe42e74d513daa7fe0900118532bf428e0276c9101bf79bfd66.jpg",
+      "/data/exams/exam-408-2022/imgs/ed2cc5ee48204830c194a71513a036bb663c5c579d698eb8a442c0e43c21d416.jpg",
+      "/data/exams/exam-408-2022/imgs/bda3a0fbfef8a20121b500875caeaf33aaef08bf95280d38bb53f46a6d11b34a.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
     "difficulty": 3,
@@ -143,9 +147,7 @@
     ],
     "answer": "B",
     "explanation": "在 AOE 网中, 活动的时间余量 = 结束顶点的最迟开始时间 - 开始顶点的最早开始时间 - 该活动的持续时间。根据关键路径算法得到下表。\n\n<table><tr><td>结点编号</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr><tr><td>最早开始时间 vc(i)</td><td>0</td><td>2</td><td>5</td><td>8</td><td>9</td><td>12</td></tr><tr><td>最迟开始时间 vl(i)</td><td>0</td><td>4</td><td>5</td><td>8</td><td>11</td><td>12</td></tr></table>\n\nc 的时间余量 = vl(3) - ve(2) - 1 = 5 - 2 - 1 = 2, g 的时间余量 = vl(6) - ve(3) - 1 = 12 - 5 - 1 = 6, h 的时间余量 = vl(5) - ve(4) - 1 = 11 - 8 - 1 = 2, j 的时间余量 = vl(6) - ve(5) - 1 = 12 - 9 - 1 = 2, 时间余量最大的活动是 g。",
-    "relatedImages": [
-      "/data/exams/exam-408-2022/imgs/img_q7_1.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
     "difficulty": 3,
@@ -168,9 +170,7 @@
     ],
     "answer": "D",
     "explanation": "在5阶B树中, 除根结点外的非叶结点的关键字数 $k$ 需要满足 $2 \\leq k \\leq 4$ 。当被删关键字x不在终端结点 (最低层非叶结点) 时, 可以用 x 的前驱 (或后继) 关键字y来替代x, 然后在相应结点中删除y。情况①: 删除260, 将其前驱110放入260处, 删除110后的结点<100>不满足5阶B树定义, 从左兄弟中借85, 将85放入根中, 将根中的90移入结点<100>变为<90, 100>。情况②: 删除260, 将其后继280放入260处, 结点<300>不满足5阶B树定义且左右兄弟都不够借, 结点<300>可以和左兄弟<100, 110>以及关键字280合并成一个新的结点<100, 110, 280, 300>。情况③: 在情况②中, 结点<300>也可以和右兄弟<400, 500>以及关键字350合并成一个新的结点<300, 350, 400, 500>。综上, T1根结点中的关键字序列可能是<60, 85, 110, 350>或<60, 90, 350>或<60, 90, 280>, 仅D不可能。",
-    "relatedImages": [
-      "/data/exams/exam-408-2022/imgs/img_q8_2.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
     "difficulty": 3,
@@ -329,9 +329,7 @@
     ],
     "answer": "C",
     "explanation": "页大小为 $4KB = 2^{12}B$ ，按字节编址，故页内地址为 12 位。虚拟地址空间大小为 $4GB = 2^{32}B$ ，故虚拟地址共 32 位，其中低 12 位为页内地址，高 20 位为虚页号。题中给出的虚拟地址为 00082840H，虚页号为高 20 位即 00082H（页内地址为低 12 位即 840H），82H 对应的十进制数为 130（注意题中页表的虚页号部分末尾未写 H，所以是十进制数，故查找时要先将虚页号转换为十进制数），查页表命中，且存在位为 1，对应页框号为 018H。将查找到的页框号 018H 和页内地址 840H 拼接，得到主存地址为 018840H。",
-    "relatedImages": [
-      "/data/exams/exam-408-2022/imgs/img_q15_3.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
     "difficulty": 3,
@@ -828,9 +826,7 @@
     ],
     "answer": "D",
     "explanation": "默认网关可以理解为离当前主机最近的路由器的端口地址，所以是192.168.1.62，而该主机的子网掩码和网关的子网掩码也相同，/27即为255.255.255.224。",
-    "relatedImages": [
-      "/data/exams/exam-408-2022/imgs/img_q36_3.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
     "difficulty": 3,
@@ -897,7 +893,7 @@
       "D. 1650ms, 75ms"
     ],
     "answer": "D",
-    "explanation": "TCP 连接的释放过程如下图所示。题目问的是最少时间，所以当服务器 S 收到客户 C 发送的 FIN 请求后不再发送数据，而是立马发送 FIN 请求（即第②步和第③步同时发生，忽略 FIN-WAIT-2 和 CLOSE-WAIT 状态)。C 收到 S 发来的 FIN 报文段后，进入 CLOSED 状态还需等到 TIME-WAIT 结束，总用时至少为 $1RTT + 2MSL = 50 + 800 \\times 2 = 1650ms$ 。S 进入 CLOSED 状态需要经过 3 次报文段的传输时间，即 1.5RTT = 75ms。\n\n![](images/b2c15ff772beedcef01f09473dd47daee1ad8396e26865dbc47cee003b76d57c.jpg)\n\n<details>\n<summary>flowchart</summary>\n\n```mermaid\ngraph TD\n  A[\"客户机\"] --> B[\"主动关闭\"]\n  B --> C[\"ESTABLISHED\"]\n  C --> D[\"FIN-WAIT-1\"]\n  D --> E[\"FIN-WAIT-2\"]\n  E --> F[\"TIME-WAIT\"]\n  F --> G[\"CLOSED\"]\n  G --> H[\"等待2MSL\"]\n    \n  I[\"服务器\"] --> J[\"数据传送\"]\n  J --> K[\"FIN=1, seq=u\"]\n  K --> L[\"ACK=1, seq=v, ack=u+1\"]\n  L --> M[\"数据传送\"]\n  M --> N[\"FIN=1, ACK=1, seq=w, ack=u+1\"]\n  N --> O[\"ACK=1, seq=u+1, ack=w+1\"]\n  O --> P[\"LAST-ACK\"]\n  P --> Q[\"CLOSED\"]\n    \n  R[\"通知应用进程\"] --> S[\"被动关闭\"]\n  S --> T[\"ESTABLISHED\"]\n  T --> U[\"CLOSE-WAIT\"]\n  U --> V[\"LAST-ACK\"]\n  V --> W[\"CLOSED\"]\n    \n  X[\"数据传送\"] --> Y[\"FIN=1, seq=v, ack=u+1\"]\n  Y --> Z[\"ACK=1, seq=v+1, ack=w+1\"]\n```\n</details>",
+    "explanation": "TCP 连接的释放过程如下图所示。\n\n![下图](/data/exams/exam-408-2022/imgs/b2c15ff772beedcef01f09473dd47daee1ad8396e26865dbc47cee003b76d57c.jpg)题目问的是最少时间，所以当服务器 S 收到客户 C 发送的 FIN 请求后不再发送数据，而是立马发送 FIN 请求（即第②步和第③步同时发生，忽略 FIN-WAIT-2 和 CLOSE-WAIT 状态)。C 收到 S 发来的 FIN 报文段后，进入 CLOSED 状态还需等到 TIME-WAIT 结束，总用时至少为 $1RTT + 2MSL = 50 + 800 \\times 2 = 1650ms$ 。S 进入 CLOSED 状态需要经过 3 次报文段的传输时间，即 1.5RTT = 75ms。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
@@ -939,9 +935,7 @@
     "options": null,
     "answer": "算法的基本设计思想\n\n对于采用顺序存储方式保存的二叉树，根结点保存在 SqBiTNode(0)中；当某结点保存在 SqBiTNode[]中时，若有左孩子，则其值保存在 SqBiTNode[2i+1]中；若有右孩子，则其值保存在 SqBiTNode[2i+2]中；若有双亲结点，则其值保存在 SqBiTNode1(i-1)/21中。\n\n二叉搜索树需要满足的条件是:任一结点值大于其左子树中的全部结点值，小于其右子树中的全部结点值。中序遍历二叉搜索树得到一个升序序列。使用整型变量 val 记录中序遍历过程中已遍历结点的最大值，初值为一个负整数若当前遍历的结点值小于等于 val，则算法返回 false，否则，将 val 的值更新为当前结点的值。\n\n## [解法二]\n\n对于采用顺序存储方式保存的二叉树，根结点保存在 SqBiTNode10] 中: 当某结点保存在 SqBiTNodei] 中时，若有左孩子，则其值保存在 SaBiTNode12i1] 中: 著有右孩子，则其值保存在 SqBiTNode 21+2] 中; 若有双亲结点，则其值保存在 SqBiTNode（i-1）/2] 中。\n\n二叉搜索树需要满足的条件是:任一结点值大于其左子树中的全部结点值，小于其右子树中的全部结点值。设置两个数组 pmax 和 pmin。根据二叉搜索树的定义 SqBiTNode 日]中的值应该大于以 SqBiTNode[2i+1]为根的子树中的最大值(保存在 pmax[2i+1]中)，小于以 SqBiTNode[2i2]为根的子树中的最小值(保存在 pmin(2i+1)中)。初始时，用数组 SqBiTNode 中前 ElemNum 个元素的值对数组 pmax 和 pmin 初始化。\n\n在数组 SqBiTNode 中从后向前扫描，扫描过程中逐一验证结点与子树之间是否满足上述的大小关系。",
     "explanation": "## 【答案1】\n\n## 1）算法的基本设计思想\n\n对于采用顺序存储方式保存的二叉树，根结点保存在 SqBiTNode[0] 中；当某结点保存在 SqBiTNode[i] 中时，若有左孩子，则其值保存在 SqBiTNode[2i+1] 中；若有右孩子，则其值保存在 SqBiTNode[2i+2] 中；若有双亲结点，则其值保存在 SqBiTNode[(i-1)/2] 中。\n\n二叉搜索树需要满足的条件是：任一结点值大于其左子树中的全部结点值，小于其右子树中的全部结点值。中序遍历二叉搜索树得到一个升序序列。\n\n使用整型变量 val 记录中序遍历过程中已遍历结点的最大值，初值为一个负整数。若当前遍历的结点值小于等于 val，则算法返回 false，否则，将 val 的值更新为当前结点的值。\n\n2）算法实现  \n```c\n#define false 0\n#define true 1\ntypedef int bool;\nbool judgeInOrderBST(SqBiTree bt, int k, int *val) (// 初始调用时 k 的值是 0\n    if (k < bt.ElemNum && bt.SqBiTNode[k] != -1) {\n    if (!judgeInOrderBST(bt, 2 * k + 1, val)) return false;\n    if (bt.SqBiTNode[k] <= *val) return false;\n    *val = bt.SqBiTNode[k];\n    if (!judgeInOrderBST(bt, 2 * k + 2, val)) return false;\n    }\n    return true;\n}\n```\n\n## 【答案2】\n\n## 1）算法的基本设计思想\n\n对于采用顺序存储方式保存的二叉树，根结点保存在 SqBiTNode[0] 中：当某结点保存在 SqBiTNode[i] 中时，若有左孩子，则其值保存在 SqBiTNode[2i+1] 中；若有右孩子，则其值保存在 SqBiTNode[2i+2] 中；若有双亲结点，则其值保存在 SqBiTNode[(i-1)/2] 中。\n\n二叉搜索树需要满足的条件是: 任一结点值大于其左子树中的全部结点值, 小于其右子树中的全部结点值。设置两个数组 pmax 和 pmin。根据二叉搜索树的定义, SqBiTNode[i] 中的值应该大于以 SqBiTNode[2i+1] 为根的子树中的最大值 (保存在 pmax[2i+1] 中), 小于以 SqBiTNode[2i+2] 为根的子树中的最小值 (保存在 pmin[2i+1] 中)。初始时, 用数组 SqBiTNode 中前 ElemNum 个元素的值对数组 pmax 和 pmin 初始化。\n\n在数组 SqBiTNode 中从后向前扫描, 扫描过程中逐一验证结点与子树之间是否满足上述的大小关系。\n\n2）算法实现  \n```c\n#define false 0\n#define true 1\ntypedef int bool;\nbool judgeBST(SqBiTree bt) {\n    int k, m, *pmin, *pmax;\n    pmin = (int *)malloc(sizeof(int) * (bt.ElemNum));\n    pmax = (int *)malloc(sizeof(int) * (bt.ElemNum));\n    for (k = 0; k < bt.ElemNum; k++) // 辅助数组初始化\n    pmin[k] = pmax[k] = bt.SqBiTNode[k];\n    for (k = bt.ElemNum - 1; k > 0; k--) { // 从最后一个叶结点向根遍历\n    if (bt.SqBiTNode[k] != -1) {\n    m = (k - 1) / 2; // 双亲\n    if (k & 2 == 1 && bt.SqBiTNode[m] > pmax[k]) // 其为左孩子\n    pmin[m] = pmin[k];\n    else if (k & 2 == 0 && bt.SqBiTNode[m] < pmin[k]) // 其为右孩子\n    pmax[m] = pmax[k];\n    else return false;\n    }\n    }\n    return true;\n}\n```\n\n## 【答案1】\n\n定义含 10 个元素的数组 A，初始时元素值均为该数组类型能表示的最大数 MAX。\n\nfor M 中的每个元素 s\n\nif $(s < \\Lambda[9])$ 丢弃A[9]并将s按升序插入到A中;\n\n当数据全部扫描完毕，数组 A[0]～A[9] 保存的即是最小的 10 个数。\n\n## 【答案2】\n\n定义含 10 个元素的大根堆 H，元素值均为该堆元素类型能表示的最大数 MAX。\n\nfor M 中的每个元素 s\n\nif (s < H 的堆顶元素) 删除堆顶元素并将 s 插入到 H 中;\n\n当数据全部扫描完毕，堆 H 中保存的即是最小的 10 个数。\n\n2）算法平均情况下的时间复杂度是 $O(n)$ ，空间复杂度是 $O(1)$ 。",
-    "relatedImages": [
-      "/data/exams/exam-408-2022/imgs/img_q41_4.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
     "difficulty": 3,
@@ -986,9 +980,7 @@
     "options": null,
     "answer": "（1）$\\mathrm{SF}=F_{15}$：加运算时，$\\mathrm{OF}=\\overline{A_{15}}\\cdot\\overline{B_{15}}\\cdot F_{15}+A_{15}\\cdot B_{15}\\cdot\\overline{F_{15}}$；\n\n减运算时， $ OF = \\overline{A_{15}} \\cdot B_{15} \\cdot F_{15} + A_{15} \\cdot \\overline{B_{15}} \\cdot \\overline{F_{15}} $\n\n（2）因为单总线结构中每一时刻总线上只有一个数据有效，而ALU有两个输入端和一个输出端，因而需要设置Y和Z两个暂存器，以缓存ALU的一个输入端和输出端数据。\n\n（3）GPRs中最多 $ 2^{4}=16 $个通用寄存器：rs和rd来自指令寄存器IR；rd应连接地址译码器。\n\n（4）取指阶段的控制信号序列为：①P.Cout，MARin ②Read③MDRout，IRin。取指令阶段至少需要7个时钟周期。\n\n（5）图中控制信号由控制部件（CU）产生。指令寄存器IR和标志寄存器FR的输出信号会连到控制部件的输入端。",
     "explanation": "1）符号标志 SF 表示运算结果的正负性，因此 $SF = F_{15}$ 。\n\n对于加法运算 $A + B \\rightarrow F$ ，若 $A$ 、 $B$ 为负，且 $F$ 为正，则说明发生溢出；或者，若 $A$ 、 $B$ 为正，且 $F$ 为负，也说明发生溢出。因此，加运算时，溢出标志 $OF = \\overline{A_{15}} \\cdot \\overline{B_{15}} \\cdot F_{15} + A_{15} \\cdot B_{15} \\cdot \\overline{F_{15}}$ 。对于减法运算 $A - B \\rightarrow F$ ，若 $A$ 为负、 $B$ 为正，且 $F$ 为正，则说明发生溢出；或者，若 $A$ 为正、 $B$ 为负，且 $F$ 为负，也说明发生溢出。因此，减运算时，溢出标志 $OF = \\overline{A_{15}} \\cdot B_{15} \\cdot F_{15} + A_{15} \\cdot \\overline{B_{15}} \\cdot \\overline{F_{15}}$ 。\n\n2) 因为在单总线结构中, 每一时刻总线上只有一个数据有效, 而 ALU 有两个输入端和一个输出端。因此, 当 ALU 运算时, 需要先用暂存器 Y 缓存其中一个输入端的数据, 再通过总线传送另一个输入端的数据。与此同时, ALU 的输出端产生运算结果, 但由于总线正被占用, 因此需要暂存器 Z, 以缓存 ALU 的输出端数据。\n\n3) 由图可知, rs 和 rd 都是 4bit, 因此 GPRs 中最多有 $2^{4} = 16$ 个通用寄存器; rs 和 rd 来自指令寄存器 IR; rd 表示寄存器编号, 应连接地址译码器。\n\n4）取指阶段需要根据程序计数器 PC 取出主存中的指令，并将指令写入指令寄存器 IR 中。控制信号序列如下：\n\n①PCout, MARin //将指令的地址写入 MAR  \n②Read //读主存，并将读出的数据写入MDR  \n③MDRout, IRin //将 MDR 的内容写入指令寄存器 IR\n\n步骤①需要1个时钟周期，步骤②需要5个时钟周期，步骤③需要1个时钟周期，因此取指令阶段至少需要7个时钟周期。\n\n5）图中控制信号由控制部件（CU）产生。指令寄存器 IR 和标志寄存器 FR 的输出信号会连到控制部件的输入端。",
-    "relatedImages": [
-      "/data/exams/exam-408-2022/imgs/img_q43_5.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
     "difficulty": 3,
@@ -1027,9 +1019,7 @@
     "options": null,
     "answer": "（1）目录文件stu中两个目录项的内容是：course（索引节点号2）、doc（索引节点号10）。\n\n（2）文件doc占用的磁盘块的块号x的值为30。\n\n（3）需要读2个磁盘块。先读course1的索引节点所在的磁盘块，再读course1的内容所在的磁盘块。\n\n（4）存取course2需要使用索引节点的一级和二级间接地址项。6MB大小的文件需占用6MB/4KB=1536个磁盘块。直接地址项可记录10个磁盘块号，一级间接地址块可记录4KB/4B=1024个磁盘块号，二级间接地址块可记录1024×1024个磁盘块号，而10+1024<1536<10+1024+1024×1024。",
     "explanation": "1) 在该文件系统中, 目录项由文件名和索引结点号构成。由图 a 可知, stu 目录下有两个文件, 分别是 course 和 doc。由图 b 可知, 这两个文件分别对应索引结点号 2 和 10。因此, 目录文件 stu 中两个目录项的内容是\n\n<table><tr><td>文件名</td><td>索引结点号</td></tr><tr><td>course</td><td>2</td></tr><tr><td>doc</td><td>10</td></tr></table>\n\n2）由图b可知，文件doc和文件course1对应的索引结点号都是10。说明doc和course1两个目录项共享同一个索引结点，本质上对应同一个文件。而文件course1存储在30号磁盘块，因此文件doc占用的磁盘块的块号x为30。\n\n3) 需要读 2 个磁盘块。先读 course1 的索引结点所在的磁盘块，再读 course1 的内容所在的磁盘块。目录文件 course 的内容已在内存中，即 course1、course2 对应的目录项已在内存中，根据 course1 对应的目录项可以知道其索引结点号，即可读入 course1 的索引结点所在的磁盘块；根据 course1 的索引结点可知该文件存储在 30 号磁盘块，因此可再读入 course1 的内容所在的磁盘块。\n\n4）存取 course2 需要使用索引结点的一级和二级间接地址项。6MB 大小的文件需要占用 6MB/4KB = 1536 个磁盘块。直接地址项可以记录 10 个磁盘块号，一级间接地址块可以记录 4KB/4B = 1024 个磁盘块号，二级间接地址块可以记录 1024×1024 个磁盘块号，而 10 + 1024 < 1536 < 10 + 1024 + 1024×1024。因此，6MB 大小的文件，需要使用一级间接地址项和二级间接地址项（拓展：若文件的总大小超出 10 + 1024 + 1024×1024 块，则还需使用三级间接地址项）。",
-    "relatedImages": [
-      "/data/exams/exam-408-2022/imgs/img_q45_6.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
     "difficulty": 3,

@@ -5,6 +5,7 @@ import 'katex/dist/katex.min.css';
 import { BlockMath } from 'react-katex';
 import type { PracticeQuestion, AiExplanation, ContentBlock } from '../types';
 import { useQuestionNoteStore } from '../store/useQuestionNoteStore';
+import { useAuthStore } from '../store/useAuthStore';
 import { QuestionNoteEditor } from './QuestionNoteEditor';
 import { checkMultiChoice, checkSingleChoice, isMultiChoice } from '@/utils/answerCheck';
 import { renderMathHtml } from '@/utils/mathHtml';
@@ -23,6 +24,8 @@ interface PracticeCardProps {
   lastSubmitCorrect?: boolean | null;
   /** 从 submitted 跳到 reviewing 的回调（点击遮罩或超时触发） */
   onAdvanceToReviewing?: () => void;
+  /** 考试模式：隐藏对错反馈、解析、难度等 */
+  isExamMode?: boolean;
 }
 
 const TYPE_LABEL: Record<string, string> = {
@@ -48,7 +51,7 @@ function BlockRenderer({ block, imageDir, onImageClick }: { block: ContentBlock;
         : `${imageDir || ''}/${block.src}`.replace(/\/\//g, '/');
       return (
         <div className="my-3 flex justify-center">
-          <img src={src} alt={block.alt || '题目配图'} className="max-w-full rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm img-zoomable" style={{ maxHeight: '60vh' }} onClick={() => onImageClick?.(src)} />
+          <img src={src} alt={block.alt || '题目配图'} className="rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm img-zoomable" style={{ maxWidth: '480px', maxHeight: '60vh', objectFit: 'contain' }} onClick={() => onImageClick?.(src)} />
         </div>
       );
     }
@@ -95,7 +98,7 @@ function BlockRenderer({ block, imageDir, onImageClick }: { block: ContentBlock;
   }
 }
 
-export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExplanation, isExplanationLoading, onRequestExplanation, flowPhase, lastSubmitCorrect, onAdvanceToReviewing }: PracticeCardProps) {
+export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExplanation, isExplanationLoading, onRequestExplanation, flowPhase, lastSubmitCorrect, onAdvanceToReviewing, isExamMode }: PracticeCardProps) {
   const [selected, setSelected] = useState<string>(userAnswer || '');
   const [multiSelected, setMultiSelected] = useState<Set<string>>(
     new Set(userAnswer ? userAnswer.split(',').map(s => s.trim()) : [])
@@ -106,6 +109,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
   const navigate = useNavigate();
   const { notes, loadNote } = useQuestionNoteStore();
   const hasNote = notes.has(question.id);
+  const isAdmin = useAuthStore(s => s.currentUser?.role === 'admin');
 
   useEffect(() => {
     loadNote(question.id);
@@ -151,7 +155,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
   const difficultyLabel = question.difficulty === 'easy' ? '简单' : question.difficulty === 'medium' ? '中等' : '困难';
   const typeLabel = TYPE_LABEL[question.type] || '选择题';
 
-  const animClass = flowPhase === 'submitted'
+  const animClass = flowPhase === 'submitted' && !isExamMode
     ? (lastSubmitCorrect ? 'anim-flash-correct' : 'anim-flash-wrong')
     : '';
 
@@ -165,8 +169,8 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
 
   return (
     <div className={`card-base !p-6 relative overflow-visible ${animClass}`} onClick={flowPhase === 'submitted' ? onAdvanceToReviewing : undefined}>
-      {/* submitted 状态下结果徽章覆盖层 */}
-      {flowPhase === 'submitted' && (
+      {/* submitted 状态下结果徽章覆盖层（考试模式下隐藏） */}
+      {flowPhase === 'submitted' && !isExamMode && (
         <div className="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none" style={{ backgroundColor: lastSubmitCorrect ? 'rgba(16,185,129,0.08)' : 'rgba(239,68,68,0.08)' }}>
           <div className="anim-icon-pop">
             {lastSubmitCorrect
@@ -187,10 +191,12 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
       )}
 
       <div className="flex items-center gap-2 mb-4">
-        <span className="inline-flex items-center px-2 py-0.5 rounded-sm text-caption-bold" style={diffStyle}>
-          {difficultyLabel}
-        </span>
-        {question.sourceLabel && (
+        {!isExamMode && (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-sm text-caption-bold" style={diffStyle}>
+            {difficultyLabel}
+          </span>
+        )}
+        {!isExamMode && question.sourceLabel && (
           <span className="text-caption" style={{ color: 'var(--color-steel)' }}>{question.sourceLabel}</span>
         )}
         <span className="text-caption ml-auto" style={{ color: 'var(--color-steel)' }}>{typeLabel}</span>
@@ -201,6 +207,11 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
           const blocks = question.contentBlocks;
           const isEssay = question.type === 'essay';
           const hasRelatedImages = question.relatedImages && question.relatedImages.length > 0;
+          const renderRelatedImages = () => hasRelatedImages && question.relatedImages!.map((src, idx) => (
+            <div key={`rel-img-${idx}`} className="my-3 flex justify-center">
+              <img src={src} alt="题目配图" className="rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm img-zoomable" style={{ maxWidth: '480px', maxHeight: '60vh', objectFit: 'contain' }} onClick={() => handleImageClick(src)} />
+            </div>
+          ));
 
           if (blocks && blocks.length > 0) {
             // 简答题：将图片放在题目文本和小问之间
@@ -242,6 +253,8 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
                 }
               }
               if (splitIdx > 0 || (splitIdx === 0 && splitOffset > 0)) {
+                // 简答题分割布局：题干 → contentBlock图片 → relatedImages → 小问
+                // relatedImages 在此渲染，下方不再重复
                 return (
                   <>
                     {textBefore.map((block, idx) => (
@@ -250,11 +263,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
                     {imageBlocks.map((block, idx) => (
                       <BlockRenderer key={`img-${idx}`} block={block} imageDir={question.imageDir} onImageClick={handleImageClick} />
                     ))}
-                    {hasRelatedImages && question.relatedImages!.map((src, idx) => (
-                      <div key={`rel-img-${idx}`} className="my-3 flex justify-center">
-                        <img src={src} alt="题目配图" className="max-w-full rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm img-zoomable" style={{ maxHeight: '60vh' }} onClick={() => handleImageClick(src)} />
-                      </div>
-                    ))}
+                    {renderRelatedImages()}
                     {subQBlocks.map((block, idx) => (
                       <BlockRenderer key={`sub-${idx}`} block={block} imageDir={question.imageDir} onImageClick={handleImageClick} />
                     ))}
@@ -262,28 +271,28 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
                 );
               }
             }
-            // 默认渲染：所有 contentBlocks 按原序
-            return blocks.map((block, idx) => (
-              <BlockRenderer key={idx} block={block} imageDir={question.imageDir} onImageClick={handleImageClick} />
-            ));
+            // 默认渲染：所有 contentBlocks 按原序 + relatedImages
+            return (
+              <>
+                {blocks.map((block, idx) => (
+                  <BlockRenderer key={idx} block={block} imageDir={question.imageDir} onImageClick={handleImageClick} />
+                ))}
+                {renderRelatedImages()}
+              </>
+            );
           }
-          // 无 contentBlocks 时走纯文本路径
+          // 无 contentBlocks 时走纯文本路径 + relatedImages
           return (
-            <div
-              className="text-body-md-medium leading-relaxed"
-              style={{ color: 'var(--color-ink)' }}
-              dangerouslySetInnerHTML={{ __html: renderMathHtml(question.question) }}
-            />
+            <>
+              <div
+                className="text-body-md-medium leading-relaxed"
+                style={{ color: 'var(--color-ink)' }}
+                dangerouslySetInnerHTML={{ __html: renderMathHtml(question.question) }}
+              />
+              {renderRelatedImages()}
+            </>
           );
         })()}
-        {/* 渲染 relatedImages 中的图片（简答题 + 非简答题均适用） */}
-        {question.relatedImages && question.relatedImages.length > 0 && (
-          question.relatedImages.map((src, idx) => (
-            <div key={`rel-img-${idx}`} className="my-3 flex justify-center">
-              <img src={src} alt="题目配图" className="max-w-full rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm img-zoomable" style={{ maxHeight: '60vh' }} onClick={() => handleImageClick(src)} />
-            </div>
-          ))
-        )}
         {/* 数据质量警告 */}
         {question.status === 'needs_review' && (
           <div className="mt-3 px-3 py-2 rounded-lg text-sm" style={{ background: 'var(--color-warning-bg, #fff3cd)', color: 'var(--color-warning-text, #856404)', border: '1px solid var(--color-warning-border, #ffc107)' }}>
@@ -301,7 +310,19 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
             let bgColor = 'transparent';
             let textColor = 'var(--color-ink)';
 
-            if (isAnswered) {
+            if (isExamMode) {
+              if (!isAnswered) {
+                if (multi && isMultiSelected) {
+                  borderColor = 'var(--color-primary)';
+                  bgColor = 'var(--card-tint-lavender)';
+                  textColor = 'var(--color-ink)';
+                } else if (!multi && letter === selected) {
+                  borderColor = 'var(--color-primary)';
+                  bgColor = 'var(--card-tint-lavender)';
+                  textColor = 'var(--color-ink)';
+                }
+              }
+            } else if (isAnswered) {
               if (multi) {
                 const correctLetters = question.answer.split(',').map(s => s.trim());
                 const userLetters = (userAnswer || '').split(',').map(s => s.trim());
@@ -351,24 +372,28 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
               >
                 <span className="w-6 h-6 rounded-sm flex items-center justify-center text-caption-bold shrink-0"
                   style={{
-                    backgroundColor: isAnswered
+                    backgroundColor: isExamMode
                       ? (multi
-                        ? (question.answer.split(',').map(s => s.trim()).includes(letter) ? 'var(--color-success)' : (userAnswer || '').split(',').map(s => s.trim()).includes(letter) ? 'var(--color-error)' : 'var(--color-hairline)')
-                        : (letter === question.answer ? 'var(--color-success)' : letter === userAnswer && !isCorrect ? 'var(--color-error)' : 'var(--color-hairline)'))
-                      : (multi
                         ? (isMultiSelected ? 'var(--color-primary)' : 'var(--color-hairline)')
-                        : (letter === selected ? 'var(--color-primary)' : 'var(--color-hairline)')),
-                    color: (isAnswered && ((multi && question.answer.split(',').map(s => s.trim()).includes(letter)) || letter === question.answer)) || (!isAnswered && ((multi && isMultiSelected) || letter === selected)) ? 'var(--color-on-dark)' : 'var(--color-slate)',
+                        : (letter === selected ? 'var(--color-primary)' : 'var(--color-hairline)'))
+                      : isAnswered
+                        ? (multi
+                          ? (question.answer.split(',').map(s => s.trim()).includes(letter) ? 'var(--color-success)' : (userAnswer || '').split(',').map(s => s.trim()).includes(letter) ? 'var(--color-error)' : 'var(--color-hairline)')
+                          : (letter === question.answer ? 'var(--color-success)' : letter === userAnswer && !isCorrect ? 'var(--color-error)' : 'var(--color-hairline)'))
+                        : (multi
+                          ? (isMultiSelected ? 'var(--color-primary)' : 'var(--color-hairline)')
+                          : (letter === selected ? 'var(--color-primary)' : 'var(--color-hairline)')),
+                    color: (isExamMode && ((multi && isMultiSelected) || letter === selected)) || (!isExamMode && isAnswered && ((multi && question.answer.split(',').map(s => s.trim()).includes(letter)) || letter === question.answer)) || (!isExamMode && !isAnswered && ((multi && isMultiSelected) || letter === selected)) ? 'var(--color-on-dark)' : 'var(--color-slate)',
                   }}
                 >
                   {letter}
                 </span>
                 <span className="text-body-sm" dangerouslySetInnerHTML={{ __html: renderMathHtml(opt.substring(2)) }} />
-                {isAnswered && (multi
+                {!isExamMode && isAnswered && (multi
                   ? question.answer.split(',').map(s => s.trim()).includes(letter) && <CheckCircle size={16} style={{ color: 'var(--color-success)' }} className="ml-auto shrink-0" />
                   : letter === question.answer && <CheckCircle size={16} style={{ color: 'var(--color-success)' }} className="ml-auto shrink-0" />
                 )}
-                {isAnswered && (multi
+                {!isExamMode && isAnswered && (multi
                   ? (userAnswer || '').split(',').map(s => s.trim()).includes(letter) && !question.answer.split(',').map(s => s.trim()).includes(letter) && <XCircle size={16} style={{ color: 'var(--color-error)' }} className="ml-auto shrink-0" />
                   : letter === userAnswer && !isCorrect && <XCircle size={16} style={{ color: 'var(--color-error)' }} className="ml-auto shrink-0" />
                 )}
@@ -389,6 +414,13 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
 
       {isAnswered && flowPhase !== 'submitted' && (
         <>
+          {isExamMode && question.answer && (
+            <div className="mt-4 p-3 rounded-md" style={{ backgroundColor: 'var(--card-tint-mint)', border: '1px solid var(--card-tint-mint)' }}>
+              <p className="text-caption-bold mb-1" style={{ color: 'var(--color-success)' }}>正确答案</p>
+              <div className="text-body-sm leading-relaxed" style={{ color: 'var(--color-ink)' }} dangerouslySetInnerHTML={{ __html: renderMathHtml(question.answer) }} />
+            </div>
+          )}
+
           {question.explanation && (
             <div
               className="mt-4 p-4 rounded-md"
@@ -408,7 +440,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
             </div>
           )}
 
-          {!isCorrect && (
+          {!isCorrect && (!isExamMode || isAdmin) && (
             <div className="mt-3">
               {isExplanationLoading ? (
                 <div className="p-4 rounded-md" style={{ backgroundColor: 'var(--card-tint-sky)' }}>
@@ -451,8 +483,8 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
         </>
       )}
 
-      {/* 查看解析按钮（测试阶段灵活查看） */}
-      {!isAnswered && (
+      {/* 查看解析按钮（考试模式下隐藏，管理员始终可见） */}
+      {!isAnswered && (!isExamMode || isAdmin) && (
         <button
           onClick={() => setShowAnswer(!showAnswer)}
           className="w-full flex items-center justify-center gap-2 py-2 mt-3 rounded-md text-caption transition-all"
@@ -466,7 +498,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
         </button>
       )}
 
-      {showAnswer && !isAnswered && (
+      {showAnswer && !isAnswered && (!isExamMode || isAdmin) && (
         <div className="mt-3 space-y-2">
           {question.answer && (
             <div className="p-3 rounded-md" style={{ backgroundColor: 'var(--card-tint-mint)', border: '1px solid var(--card-tint-mint)' }}>
@@ -484,11 +516,45 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
               />
             </div>
           )}
+          {/* AI 解析（查看解析视图） */}
+          {isExplanationLoading ? (
+            <div className="p-3 rounded-md" style={{ backgroundColor: 'var(--card-tint-sky)' }}>
+              <div className="flex items-center gap-2 mb-1">
+                <Sparkles size={14} style={{ color: 'var(--color-link-blue)' }} />
+                <p className="text-caption-bold" style={{ color: 'var(--color-link-blue)' }}>AI 正在生成解析</p>
+              </div>
+              <div className="space-y-2 animate-pulse">
+                <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '80%' }} />
+                <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '60%' }} />
+              </div>
+            </div>
+          ) : aiExplanation ? (
+            <div className="p-3 rounded-md" style={{ backgroundColor: 'var(--card-tint-sky)', border: '1px solid var(--card-tint-sky)' }}>
+              <div className="flex items-center gap-2 mb-1">
+                <Sparkles size={14} style={{ color: 'var(--color-link-blue)' }} />
+                <p className="text-caption-bold" style={{ color: 'var(--color-link-blue)' }}>AI 解析</p>
+              </div>
+              <div
+                className="text-body-sm leading-relaxed whitespace-pre-wrap"
+                style={{ color: 'var(--color-ink)' }}
+                dangerouslySetInnerHTML={{ __html: renderMathHtml(aiExplanation.explanation) }}
+              />
+            </div>
+          ) : !question.explanation && onRequestExplanation ? (
+            <button
+              onClick={onRequestExplanation}
+              className="w-full flex items-center justify-center gap-2 py-2 rounded-md text-caption-bold transition-all hover:scale-[1.01]"
+              style={{ backgroundColor: 'var(--card-tint-sky)', color: 'var(--color-link-blue)' }}
+            >
+              <Sparkles size={14} />
+              生成 AI 解析
+            </button>
+          ) : null}
         </div>
       )}
 
-      {/* PDF 教材溯源链接 */}
-      {isAnswered && flowPhase !== 'submitted' && question.pdfMaterialId && question.pdfPage && (
+      {/* PDF 教材溯源链接（考试模式下隐藏） */}
+      {isAnswered && flowPhase !== 'submitted' && !isExamMode && question.pdfMaterialId && question.pdfPage && (
         <button
           onClick={() => navigate(`/materials/${question.pdfMaterialId}?page=${question.pdfPage}`)}
           className="w-full flex items-center justify-center gap-2 py-2 mt-3 rounded-md text-caption transition-all hover:scale-[1.01]"
@@ -499,8 +565,8 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
         </button>
       )}
 
-      {/* 笔记按钮 */}
-      {isAnswered && flowPhase !== 'submitted' && (
+      {/* 笔记按钮（考试模式下隐藏） */}
+      {isAnswered && flowPhase !== 'submitted' && !isExamMode && (
         <button
           onClick={() => setShowNote(!showNote)}
           className="w-full flex items-center justify-center gap-2 py-2 mt-3 rounded-md text-caption transition-all"
@@ -522,7 +588,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
       {zoomedImage && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm" onClick={handleCloseZoom}>
           <div className="relative max-w-[90vw] max-h-[90vh] p-2">
-            <img src={zoomedImage} alt="放大查看" className="max-w-full max-h-[85vh] rounded-lg shadow-2xl" />
+            <img src={zoomedImage} alt="放大查看" className="rounded-lg shadow-2xl" style={{ maxWidth: '90vw', maxHeight: '85vh', objectFit: 'contain' }} />
             <button
               className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-colors"
               onClick={handleCloseZoom}

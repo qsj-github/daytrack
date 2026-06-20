@@ -69,7 +69,7 @@ export function ExamPaperCard({
 
       {/* Action */}
       <div className="flex items-center gap-1 text-sm font-medium text-primary-600 dark:text-primary-400 opacity-0 group-hover:opacity-100 transition-opacity">
-        {isCompleted ? '重新练习' : '开始练习'}
+        {isCompleted ? '重新考试' : '进入考试'}
         <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
       </div>
     </div>

@@ -11,9 +11,7 @@
     ],
     "answer": "D",
     "explanation": "如图 1 所示，要删除带头结点的非空单循环链表中的第一个元素，就要先用临时指针 q 指向待删结点，q = h -> next；然后将 q 从链表中断开，h -> next = q -> next（这一步也可写成 h -> next = h -> next -> next）；此时要考虑一种特殊情况，若待删结点是链表的尾结点，即循环单链表中只有一个元素（p 和 q 指向同一个结点），如图 2 所示，则在删除后要将尾指针指向头结点，即 if(p == q) p = h；最后释放 q 结点即可，答案选 D。\n\n图1\n\n图2",
-    "relatedImages": [
-      "/data/exams/exam-408-2021/imgs/img_2021_21.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
@@ -104,9 +102,7 @@
     ],
     "answer": "D",
     "explanation": "关键字23的插入位置为25的左孩子，此时破坏了平衡的性质，需要对平衡二叉树进行调整。最小不平衡子树就是该树本身，插入位置在根结点的右子树的左子树上，因此需要进行RL旋转，RL旋转过程如下图所示，旋转完成后根结点的关键字为25，故选D。",
-    "relatedImages": [
-      "/data/exams/exam-408-2021/imgs/img_2021_06.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
@@ -125,9 +121,7 @@
     ],
     "answer": "A",
     "explanation": "求拓扑序列的过程如下：从图中选择无入边的结点，输出该结点并删除该结点的所有出边，重复上述过程，直至全部结点都已输出，求得拓扑序列 ABCDEF。每次输出一个结点并删除该结点的所有出边后，都发现仅有一个结点无入边，因此该拓扑序列唯一，故选 A。",
-    "relatedImages": [
-      "/data/exams/exam-408-2021/imgs/img_2021_05.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
@@ -146,9 +140,7 @@
     ],
     "answer": "C",
     "explanation": "在执行 Dijkstra 算法时，首先初始化 dist[]，若顶点 1 到顶点  $ i $（ $ i=2,3,4,5 $）有边，就初始化为边的权值；若无边，就初始化为 $ \\infty $；初始化顶点集 S 只含顶点 1。Dijkstra 算法每次选择一个到顶点 1 距离最近的顶点 j 加入顶点集 S，并判断由顶点 1 绕行顶点 j 后到任一顶点 k 是否距离更短，若距离更短（即 dist[j] + w(j,k) < dist[k]），则将 dist[k] 更新为 dist[j] + w(j,k)；重复该过程，直至所有顶点都加入顶点集 S。数组 dist 的变化过程如下图所示，可知将第二个顶点 5 加入顶点集 S 后，数组 dist 更新为 21, 3, 14, 6，故选 C。",
-    "relatedImages": [
-      "/data/exams/exam-408-2021/imgs/img_2021_04.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
@@ -617,9 +609,7 @@
     ],
     "answer": "A",
     "explanation": "差分曼彻斯特编码常用于局域网传输，其规则是：若码元为1，则前半个码元的电平与上一码元的后半个码元的电平相同；若码元为0，则情形相反。差分曼彻斯特编码的特点在于，在每个时钟周期的起始处，跳变则说明该比特是0，不跳变则说明该比特是1。\n\n根据题34图，第1个码元的信号波形因缺乏上一码元的信号波形，无法判断是0还是1，但根据后面的信号波形，可以求出第2～8个码元为011 1001，因此选A。",
-    "relatedImages": [
-      "/data/exams/exam-408-2021/imgs/img_2021_01.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
@@ -728,9 +718,7 @@
     ],
     "answer": "C",
     "explanation": "依题意，甲发送完 200B 报文后，继续发送的报文段中序号字段 seq = 701。由于乙告知接收窗口为 500，且甲未收到乙对 seq = 501 报文段的确认，那么甲还能发送的报文段字节数为 500 - 200 = 300B，因此甲在未收到新的确认段之前，还能发送的数据序号范围是 701～1000。",
-    "relatedImages": [
-      "/data/exams/exam-408-2021/imgs/img_2021_02.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
     "difficulty": 3,
