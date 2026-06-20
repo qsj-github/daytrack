@@ -139,9 +139,7 @@
     ],
     "answer": "B",
     "explanation": "拓扑排序的过程如下图所示。\n可以得到 3 个不同的拓扑序列，分别为 abced、abecd、aebcd。",
-    "relatedImages": [
-      "/data/exams/exam-408-2010/imgs/img_q8_1.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2010年真题",
     "difficulty": 3,

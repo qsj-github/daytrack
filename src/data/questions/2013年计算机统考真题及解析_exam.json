@@ -139,9 +139,7 @@
     ],
     "answer": "D",
     "explanation": "此题为送分题。只要掌握 DFS 和 BFS 的遍历过程，便能轻易解决。逐个代入，手工模拟，选项 D 是深度优先遍历，而不是广度优先遍历。",
-    "relatedImages": [
-      "/data/exams/exam-408-2013/imgs/img_q8_1.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2013年真题",
     "difficulty": 3,
@@ -160,9 +158,7 @@
     ],
     "answer": "C",
     "explanation": "找出 AOE 网的全部关键路径为$(b, d, c, g)$、$(b, d, e, h)$和$(b, f, h)$。根据定义，只有关键路径上的活动时间同时减少时，才能缩短工期，即正确选项中的两条路径必须涵盖在所有关键路径之中。利用关键路径算法可求出图中的关键路径共有三条：$(b, d, c, g)$、$(b, d, e, h)$和$(b, f, h)$。由此可知，选项 A 和 B 中并不能包含$(b, f, h)$这条路径，选项 C 中，并不能包含$(b, d, c, g)$和$(b, d, e, h)$这两条路径，只有 C 包含了所有的关键路径，因此只有加快 f 和 d 的进度才能缩短工期（建\n\n议考生在图中检验）。",
-    "relatedImages": [
-      "/data/exams/exam-408-2013/imgs/img_q9_1.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2013年真题",
     "difficulty": 3,
@@ -487,9 +483,7 @@
     ],
     "answer": "C",
     "explanation": "数据块 1 从外设到用户工作区的总时间为 105，在这段时间中，数据块 2 没有进行操作。在数据块 1 进行分析处理时，数据块 2 从外设到用户工作区的总时间为 105，这段时间是并行的。再加上处理数据块 2 的时间 90，总时间为 300，答案为 C。",
-    "relatedImages": [
-      "/data/exams/exam-408-2013/imgs/img_q27_1.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2013年真题",
     "difficulty": 3,
@@ -616,9 +610,7 @@
     ],
     "answer": "A",
     "explanation": "10BaseT 即 10Mb/s 的以太网，采用曼彻斯特编码，将一个码元分成两个相等的间隔，前一个间隔为低电平后一个间隔为高电平表示码元1；码元0正好相反，也可以采用相反的规定。故对应比特串可以是00110110或11001001。",
-    "relatedImages": [
-      "/data/exams/exam-408-2013/imgs/img_q34_1.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2013年真题",
     "difficulty": 3,

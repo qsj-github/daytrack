@@ -69,6 +69,7 @@ interface PracticeState {
   startExamPaperPractice: (examId: string, timeLimitMinutes?: number) => Promise<boolean>;
   startWrongQuestionPractice: (subject: string) => Promise<void>;
   startWeakSpotPractice: (subject: string) => Promise<void>;
+  startKnowledgePointPractice: (subject: string, questionIds: string[]) => Promise<void>;
   submitAnswer: (questionId: string, userAnswer: string) => Promise<void>;
   advanceToReviewing: () => void;
   nextQuestion: () => void;
@@ -370,6 +371,32 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     });
   },
 
+  startKnowledgePointPractice: async (subject, questionIds) => {
+    if (questionIds.length === 0) return;
+    const questions: PracticeQuestion[] = [];
+    for (const id of questionIds) {
+      const q = getQuestionById(id);
+      if (q) questions.push(q);
+    }
+    if (questions.length === 0) return;
+    await useQuestionMarkStore.getState().fetchAll();
+    const bookmarkedIds = useQuestionMarkStore.getState().getMarkedIds('bookmark');
+    const markedIds = useQuestionMarkStore.getState().getMarkedIds('marked');
+    await useWrongNoteStore.getState().startSession(subject);
+    set({
+      mode: 'weak-spot',
+      subject,
+      chapter: null,
+      questions,
+      currentIndex: 0,
+      results: {},
+      isFinished: false,
+      currentQuestion: questions[0],
+      bookmarks: bookmarkedIds,
+      markedQuestions: markedIds,
+    });
+  },
+
   submitAnswer: async (questionId, userAnswer) => {
     if (get().results[questionId]) return;
     const { questions, currentIndex } = get();
@@ -436,10 +463,11 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       api.post('/api/sync/practice', { records: [record] }).catch(() => {});
     }
 
+    const isExamMode = get().mode === 'exam';
     set((state) => ({
       results: { ...state.results, [questionId]: result },
-      flowPhase: 'submitted',
-      lastSubmitCorrect: isCorrect,
+      flowPhase: isExamMode ? 'idle' : 'submitted',
+      lastSubmitCorrect: isExamMode ? null : isCorrect,
     }));
   },
 

@@ -4,10 +4,12 @@ import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, TrendingUp,
   AlertTriangle, RotateCcw, BarChart3, Timer,
-  Star, Flag, Lightbulb, HelpCircle
+  Star, Flag, Lightbulb, HelpCircle, Sparkles
 } from 'lucide-react';
 import { AIChatPanel } from '@/components/ai/AIChatPanel';
+import { ExamSubmitConfirmModal } from '@/components/ExamSubmitConfirmModal';
 import { usePracticeStore } from '@/store/usePracticeStore';
+import { useAuthStore } from '@/store/useAuthStore';
 import { useWrongNoteStore } from '@/store/useWrongNoteStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { useCheckinStore } from '@/store/useCheckinStore';
@@ -87,7 +89,11 @@ export function PracticePage() {
   const [isHintLoading, setIsHintLoading] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [showExplanationPanel, setShowExplanationPanel] = useState(false);
+  const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
   const autoAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const isExamMode = store.mode === 'exam';
+  const isAdmin = useAuthStore(s => s.currentUser?.role === 'admin');
 
   // 没有进行中的练习时，跳转回首页
   useEffect(() => {
@@ -121,9 +127,41 @@ export function PracticePage() {
     }
   }, [store.isFinished]);
 
+  // 考试模式下防止误退出
+  useEffect(() => {
+    if (!isExamMode || store.isFinished) return;
+    const handler = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [isExamMode, store.isFinished]);
+
   const handleNext = () => store.nextQuestion();
   const handlePrev = () => store.prevQuestion();
   const handleRetry = () => { store.reset(); navigate('/home', { replace: true }); };
+
+  const handleBackInExam = useCallback(() => {
+    if (isExamMode && !store.isFinished) {
+      if (window.confirm('考试尚未结束，确定要离开吗？离开后本次考试成绩将不会保存。')) {
+        store.reset();
+        navigate('/home', { replace: true });
+      }
+    } else {
+      store.reset();
+      navigate('/home', { replace: true });
+    }
+  }, [isExamMode, store.isFinished, store.reset, navigate]);
+
+  const handleEarlySubmit = useCallback(() => {
+    setShowSubmitConfirm(true);
+  }, []);
+
+  const handleConfirmSubmit = useCallback(() => {
+    setShowSubmitConfirm(false);
+    store.forceSubmit();
+  }, [store.forceSubmit]);
 
   const isAnswered = store.currentQuestion ? !!store.results[store.currentQuestion.id] : false;
 
@@ -233,11 +271,12 @@ export function PracticePage() {
   // ==================== 完成页 ====================
   if (store.isFinished) {
     const modeLabelMap: Record<string, string> = {
-      chapter: '章节练习', exam: '模拟考试', 'wrong-questions': '错题重做', 'weak-spot': '二轮弱项',
+      chapter: '章节练习', exam: '历年真题', 'wrong-questions': '错题重做', 'weak-spot': '二轮弱项',
     };
     const modeLabel = modeLabelMap[store.mode || ''] || '练习';
     const correctCount = store.results ? Object.values(store.results).filter((r) => r.isCorrect).length : 0;
     const totalCount = Object.keys(store.results).length;
+    const examFinished = store.mode === 'exam';
 
     return (
       <>
@@ -251,35 +290,54 @@ export function PracticePage() {
 
         <div className="card-feature text-center">
           <div className="w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-4"
-            style={{ backgroundColor: 'var(--color-primary)' }}
+            style={{ backgroundColor: examFinished ? 'var(--color-primary)' : 'var(--color-primary)' }}
           >
             <BarChart3 size={28} className="text-white" />
           </div>
 
-          <h2 className="text-h4 mb-2" style={{ color: 'var(--color-ink)' }}>练习完成！</h2>
-          <p className="text-body-sm mb-6" style={{ color: 'var(--color-steel)' }}>以下是你的答题统计</p>
+          <h2 className="text-h4 mb-2" style={{ color: 'var(--color-ink)' }}>
+            {examFinished ? '考试完成！' : '练习完成！'}
+          </h2>
+          <p className="text-body-sm mb-6" style={{ color: 'var(--color-steel)' }}>
+            {examFinished ? '以下是你的考试成绩' : '以下是你的答题统计'}
+          </p>
 
-          <div className="flex items-center justify-center gap-8 mb-6">
-            <StatDisplay value={totalCount} label="总题数" />
-            <div className="w-px h-10" style={{ backgroundColor: 'var(--color-hairline)' }} />
-            <StatDisplay value={correctCount} label="正确" color="var(--color-success)" />
-            <div className="w-px h-10" style={{ backgroundColor: 'var(--color-hairline)' }} />
-            <StatDisplay value={totalCount - correctCount} label="错误" color="var(--color-error)" />
-          </div>
-
-          {store.mode === 'exam' && store.examElapsed > 0 && (
-            <p className="text-caption mb-4" style={{ color: 'var(--color-steel)' }}>
-              用时 {formatTime(store.examElapsed)}
-            </p>
+          {examFinished ? (
+            <>
+              <div className="flex items-center justify-center gap-8 mb-6">
+                <StatDisplay value={`${correctCount}/${totalCount}`} label="得分" color="var(--color-primary)" />
+                <div className="w-px h-10" style={{ backgroundColor: 'var(--color-hairline)' }} />
+                <StatDisplay value={totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0} label="正确率" color="var(--color-success)" />
+              </div>
+              {store.examElapsed > 0 && (
+                <p className="text-caption mb-4" style={{ color: 'var(--color-steel)' }}>
+                  用时 {formatTime(store.examElapsed)}
+                </p>
+              )}
+            </>
+          ) : (
+            <div className="flex items-center justify-center gap-8 mb-6">
+              <StatDisplay value={totalCount} label="总题数" />
+              <div className="w-px h-10" style={{ backgroundColor: 'var(--color-hairline)' }} />
+              <StatDisplay value={correctCount} label="正确" color="var(--color-success)" />
+              <div className="w-px h-10" style={{ backgroundColor: 'var(--color-hairline)' }} />
+              <StatDisplay value={totalCount - correctCount} label="错误" color="var(--color-error)" />
+            </div>
           )}
 
           <div className="flex items-center justify-center gap-3">
             <button onClick={handleRetry} className="btn-secondary">
-              <RotateCcw size={14} /> 重新来
+              <RotateCcw size={14} /> {examFinished ? '重新考试' : '重新来'}
             </button>
-            <button onClick={() => navigate('/wrong-note-summary')} className="btn-primary">
-              查看错题分析
-            </button>
+            {examFinished ? (
+              <button onClick={() => navigate('/home')} className="btn-primary">
+                返回首页
+              </button>
+            ) : (
+              <button onClick={() => navigate('/wrong-note-summary')} className="btn-primary">
+                查看错题分析
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -294,15 +352,14 @@ export function PracticePage() {
     const total = store.questions.length;
     const current = store.mode === 'exam' ? extractQuestionNum(q.id, store.currentIndex + 1) : store.currentIndex + 1;
     const modeLabelMap: Record<string, string> = {
-      chapter: '章节练习', exam: '模拟考试', 'wrong-questions': '错题重做', 'weak-spot': '二轮弱项',
+      chapter: '章节练习', exam: '历年真题', 'wrong-questions': '错题重做', 'weak-spot': '二轮弱项',
     };
     const modeLabel = modeLabelMap[store.mode || ''] || '练习';
     const adaptiveDifficulty = weaknessStore.getAdaptiveDifficulty();
     const diffLabel = adaptiveDifficulty === 'easy' ? '简单' : adaptiveDifficulty === 'medium' ? '中等' : '困难';
     const dueReviews = weaknessStore.getDueReviews();
-    const isExam = store.mode === 'exam';
     const timeLeft = store.examTimeLimit * 60 - store.examElapsed;
-    const timeUrgent = isExam && timeLeft < 300;
+    const timeUrgent = isExamMode && timeLeft < 300;
 
     const typeLabel = TYPE_LABEL[q.type] || '选择题';
     const answeredCount = Object.keys(store.results).length;
@@ -319,14 +376,14 @@ export function PracticePage() {
         {/* 顶部栏 */}
         <div className="flex items-center justify-between px-4 py-2 border-b" style={{ borderColor: 'var(--color-hairline)' }}>
           <div className="flex items-center gap-2">
-            <button onClick={() => { store.reset(); navigate('/home'); }} className="p-1.5 rounded-md transition-colors hover:opacity-80" style={{ color: 'var(--color-steel)' }}>
+            <button onClick={handleBackInExam} className="p-1.5 rounded-md transition-colors hover:opacity-80" style={{ color: 'var(--color-steel)' }}>
               <ArrowLeft size={16} />
             </button>
             <span className="text-body-sm-medium" style={{ color: 'var(--color-ink)' }}>刷题中心</span>
             <span className="text-caption px-2 py-0.5 rounded" style={{ backgroundColor: 'var(--color-surface)', color: 'var(--color-steel)' }}>{modeLabel}</span>
           </div>
           <div className="flex items-center gap-3">
-            {isExam && (
+            {isExamMode && (
               <div
                 className="flex items-center gap-1 px-2 py-1 rounded-md"
                 style={{
@@ -338,7 +395,7 @@ export function PracticePage() {
                 <span className="text-caption-bold tabular-nums">{formatTime(timeLeft)}</span>
               </div>
             )}
-            {!isExam && (
+            {!isExamMode && (
               <div className="flex items-center gap-1 px-2 py-1 rounded-md"
                 style={{ backgroundColor: 'var(--color-surface)', color: 'var(--color-charcoal)' }}
               >
@@ -462,10 +519,11 @@ export function PracticePage() {
                 flowPhase={store.flowPhase}
                 lastSubmitCorrect={store.lastSubmitCorrect}
                 onAdvanceToReviewing={handleAdvance}
+                isExamMode={isExamMode}
               />
 
               {/* 解析面板 - 独立展示 */}
-              {showExplanationPanel && isAnswered && !isExam && (
+              {showExplanationPanel && isAnswered && (!isExamMode || isAdmin) && (
                 <div className="mt-4 p-4 rounded-lg border animate-slide-down" style={{ backgroundColor: 'var(--card-tint-sky)', borderColor: 'var(--card-tint-sky)' }}>
                   <div className="flex items-center gap-2 mb-3">
                     <Lightbulb size={16} style={{ color: 'var(--color-link-blue)' }} />
@@ -474,7 +532,7 @@ export function PracticePage() {
                       <span className="text-caption" style={{ color: 'var(--color-steel)' }}>加载中...</span>
                     )}
                   </div>
-                  
+
                   {aiExplanation ? (
                     <div
                       className="text-body-sm leading-relaxed whitespace-pre-wrap"
@@ -487,9 +545,25 @@ export function PracticePage() {
                       style={{ color: 'var(--color-ink)' }}
                       dangerouslySetInnerHTML={{ __html: renderMathHtml(q.explanation) }}
                     />
-                  ) : !isExplanationLoading ? (
-                    <p className="text-caption" style={{ color: 'var(--color-steel)' }}>暂无解析</p>
-                  ) : null}
+                  ) : isExplanationLoading ? (
+                    <div className="space-y-2 animate-pulse">
+                      <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '80%' }} />
+                      <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '60%' }} />
+                      <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '70%' }} />
+                    </div>
+                  ) : (
+                    <div>
+                      <p className="text-caption mb-2" style={{ color: 'var(--color-steel)' }}>暂无解析内容</p>
+                      <button
+                        onClick={handleRequestExplanation}
+                        className="flex items-center gap-2 px-3 py-2 rounded-md text-caption-bold transition-all hover:scale-[1.01]"
+                        style={{ backgroundColor: 'var(--color-hairline-soft)', color: 'var(--color-link-blue)' }}
+                      >
+                        <Sparkles size={14} />
+                        生成 AI 解析
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -527,27 +601,31 @@ export function PracticePage() {
               </button>
 
               <div className="flex items-center gap-2">
-                <button
-                  onClick={() => store.toggleBookmark(q.id)}
-                  className="flex items-center gap-1 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
-                  style={{
-                    backgroundColor: isBookmarked ? 'var(--card-tint-yellow)' : 'transparent',
-                    color: isBookmarked ? 'var(--color-charcoal)' : 'var(--color-steel)',
-                  }}
-                >
-                  <Star size={14} fill={isBookmarked ? 'currentColor' : 'none'} /> 收藏
-                </button>
-                <button
-                  onClick={() => store.toggleMark(q.id)}
-                  className="flex items-center gap-1 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
-                  style={{
-                    backgroundColor: isMarked ? 'var(--card-tint-rose)' : 'transparent',
-                    color: isMarked ? 'var(--color-error)' : 'var(--color-steel)',
-                  }}
-                >
-                  <Flag size={14} fill={isMarked ? 'currentColor' : 'none'} /> 标记
-                </button>
-                {isAnswered && !isExam && (
+                {!isExamMode && (
+                  <>
+                    <button
+                      onClick={() => store.toggleBookmark(q.id)}
+                      className="flex items-center gap-1 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
+                      style={{
+                        backgroundColor: isBookmarked ? 'var(--card-tint-yellow)' : 'transparent',
+                        color: isBookmarked ? 'var(--color-charcoal)' : 'var(--color-steel)',
+                      }}
+                    >
+                      <Star size={14} fill={isBookmarked ? 'currentColor' : 'none'} /> 收藏
+                    </button>
+                    <button
+                      onClick={() => store.toggleMark(q.id)}
+                      className="flex items-center gap-1 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
+                      style={{
+                        backgroundColor: isMarked ? 'var(--card-tint-rose)' : 'transparent',
+                        color: isMarked ? 'var(--color-error)' : 'var(--color-steel)',
+                      }}
+                    >
+                      <Flag size={14} fill={isMarked ? 'currentColor' : 'none'} /> 标记
+                    </button>
+                  </>
+                )}
+                {isAnswered && (!isExamMode || isAdmin) && (
                   <button
                     onClick={() => {
                       if (!aiExplanation && !isExplanationLoading) {
@@ -565,7 +643,7 @@ export function PracticePage() {
                     <Lightbulb size={14} /> 解析
                   </button>
                 )}
-                {!isAnswered && !isExam && hintLevel < 3 && (
+                {!isAnswered && !isExamMode && hintLevel < 3 && (
                   <button
                     onClick={handleRequestHint}
                     disabled={isHintLoading}
@@ -580,9 +658,9 @@ export function PracticePage() {
                 )}
               </div>
 
-              {isExam ? (
+              {isExamMode ? (
                 <button
-                  onClick={() => store.forceSubmit()}
+                  onClick={handleEarlySubmit}
                   className="px-4 py-2 rounded-md text-caption-bold text-white transition-all hover:opacity-90"
                   style={{ backgroundColor: 'var(--color-error)' }}
                 >
@@ -623,20 +701,32 @@ export function PracticePage() {
                 <span className="text-caption" style={{ color: 'var(--color-steel)' }}>未答</span>
                 <span className="text-body-sm-bold" style={{ color: 'var(--color-ink)' }}>{unansweredCount} 题</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-caption" style={{ color: 'var(--color-steel)' }}>标记</span>
-                <span className="text-body-sm-bold" style={{ color: 'var(--color-charcoal)' }}>{markedCount} 题</span>
-              </div>
+              {!isExamMode && (
+                <div className="flex items-center justify-between">
+                  <span className="text-caption" style={{ color: 'var(--color-steel)' }}>标记</span>
+                  <span className="text-body-sm-bold" style={{ color: 'var(--color-charcoal)' }}>{markedCount} 题</span>
+                </div>
+              )}
             </div>
 
-            {/* 结束练习按钮 */}
-            <button
-              onClick={() => store.finishPractice()}
-              className="w-full py-2.5 rounded-md text-caption-bold text-white transition-all hover:opacity-90 mb-6"
-              style={{ backgroundColor: 'var(--color-primary)' }}
-            >
-              结束练习
-            </button>
+            {/* 结束练习 / 提前交卷 按钮 */}
+            {isExamMode ? (
+              <button
+                onClick={handleEarlySubmit}
+                className="w-full py-2.5 rounded-md text-caption-bold text-white transition-all hover:opacity-90 mb-6"
+                style={{ backgroundColor: 'var(--color-error)' }}
+              >
+                提前交卷
+              </button>
+            ) : (
+              <button
+                onClick={() => store.finishPractice()}
+                className="w-full py-2.5 rounded-md text-caption-bold text-white transition-all hover:opacity-90 mb-6"
+                style={{ backgroundColor: 'var(--color-primary)' }}
+              >
+                结束练习
+              </button>
+            )}
 
             {/* 进度条 */}
             <div className="mb-4">
@@ -671,6 +761,16 @@ export function PracticePage() {
           onToggle={() => setChatOpen((v) => !v)}
         />
       </div>
+
+      {/* 考试交卷确认弹窗 */}
+      <ExamSubmitConfirmModal
+        isOpen={showSubmitConfirm}
+        answeredCount={answeredCount}
+        totalCount={total}
+        onConfirm={handleConfirmSubmit}
+        onCancel={() => setShowSubmitConfirm(false)}
+      />
+
       <CheckinToast message={checkinToast} />
       </>
     );
@@ -680,7 +780,7 @@ export function PracticePage() {
 }
 
 // ==================== 子组件 ====================
-function StatDisplay({ value, label, color }: { value: number; label: string; color?: string }) {
+function StatDisplay({ value, label, color }: { value: number | string; label: string; color?: string }) {
   return (
     <div className="text-center">
       <p className="text-h3" style={{ color: color || 'var(--color-ink)' }}>{value}</p>

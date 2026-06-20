@@ -1382,8 +1382,8 @@
     "question": "相对于微内核系统，（）不属于大内核操作系统的缺点。",
     "options": [
       "A.占用内存空间大",
-      "C.内核切换太慢",
       "B.缺乏可扩展性而不方便移植",
+      "C.内核切换太慢",
       "D.可靠性较低"
     ],
     "answer": "C",
@@ -1673,8 +1673,8 @@
     "question": "【2022 统考真题】下列选项中，需要在操作系统进行初始化过程中创建的是（）。",
     "options": [
       "A.中断向量表",
-      "C.硬盘分区表",
       "B.文件系统的根目录",
+      "C.硬盘分区表",
       "D.文件系统的索引节点表"
     ],
     "answer": "A",
@@ -2412,8 +2412,8 @@
     "question": "下列选项中，（）不是线程的优点。",
     "options": [
       "A.提高系统并发性",
-      "C.便于进程通信",
       "B.节约系统资源",
+      "C.便于进程通信",
       "D.增强进程安全性"
     ],
     "answer": "D",
@@ -2469,8 +2469,8 @@
     "question": "在进程转换时，下列（）转换是不可能发生的。",
     "options": [
       "A.就绪态→运行态",
-      "C.运行态→阻塞态",
       "B.运行态→就绪态",
+      "C.运行态→阻塞态",
       "D.阻塞态→运行态"
     ],
     "answer": "D",
@@ -2488,8 +2488,8 @@
     "question": "当（）时，进程从执行状态转变为就绪态。",
     "options": [
       "A.进程被调度程序选中",
-      "C.等待某一事件",
       "B.时间片到",
+      "C.等待某一事件",
       "D.等待的事件发生"
     ],
     "answer": "B",
@@ -2526,8 +2526,8 @@
     "question": "以下可能导致一个进程从运行态变为就绪态的事件是（）。",
     "options": [
       "A.一次 I/O 操作结束",
-      "C.运行进程结束",
       "B.运行进程需做 I/O 操作",
+      "C.运行进程结束",
       "D.出现了比现在进程优先级更高的进程"
     ],
     "answer": "D",
@@ -2545,8 +2545,8 @@
     "question": "（）必会引起进程切换。",
     "options": [
       "A.一个进程创建后，进入就绪态",
-      "C.一个进程从阻塞态变为就绪态",
       "B.一个进程从运行态变为就绪态",
+      "C.一个进程从阻塞态变为就绪态",
       "D.以上答案都不对"
     ],
     "answer": "B",
@@ -2564,8 +2564,8 @@
     "question": "进程处于（）时，它处于非阻塞态。",
     "options": [
       "A.等待从键盘输入数据",
-      "C.等待操作系统分配 CPU 时间",
       "B.等待协作进程的一个信号",
+      "C.等待操作系统分配 CPU 时间",
       "D.等待网络数据进入内存"
     ],
     "answer": "C",
@@ -2583,8 +2583,8 @@
     "question": "一个进程被唤醒，意味着（）。",
     "options": [
       "A.该进程可以重新竞争 CPU",
-      "C.PCB 移动到就绪队列之首",
       "B.优先级变大",
+      "C.PCB 移动到就绪队列之首",
       "D.进程变为运行态"
     ],
     "answer": "A",
@@ -2602,8 +2602,8 @@
     "question": "进程创建时，不需要做的是（）。",
     "options": [
       "A.填写一个该进程的进程表项",
-      "C.将该进程插入就绪队列",
       "B.分配该进程适当的内存",
+      "C.将该进程插入就绪队列",
       "D.为该进程分配 CPU"
     ],
     "answer": "D",
@@ -3177,9 +3177,7 @@
     "options": [],
     "answer": "",
     "explanation": "根据题意，首先由图进行分析，进程由运行态可以直接回到就绪队列的末尾，而且就绪队列中是先来先服务。那么，什么情况才能发生这样的变化呢？只有采用单一时间片轮转的调度系统，分配的时间片用完后，才会发生上述情况。因此，该系统一定采用时间片轮转调度算法，采用时间片轮转算法的操作系统一般均为交互式操作系统。由图可知，进程被阻塞时，可以进入不同的阻塞队列，等待打印机输出结果和等待磁盘读取文件。所以，它是一个多阻塞队列的时间片轮转法的调度系统。\n具体解答如下。\n1）根据题意，该系统采用的是时间片轮转法调度进程策略。\n2）可能的变化见下表。\n<table><tr><td>变化</td><td>原因</td></tr><tr><td>1</td><td>进程被调度,获得CPU,进入运行态</td></tr><tr><td>2</td><td>进程需要读文件,因I/O操作进入阻塞态</td></tr><tr><td>3</td><td>进程打印输出结果,因打印机未结束而阻塞</td></tr><tr><td>4</td><td>打印机打印结束,进程重新回归就绪态,并排在尾部</td></tr><tr><td>5</td><td>进程所需数据已从磁盘进入内存,进程回到就绪态</td></tr><tr><td>6</td><td>运行的进程因为时间片用完而让出CPU,排到就绪队列尾部</td></tr></table>",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/3c03343cfd7373c669d4b5d9001db0c5b76d45b07585a0207b21c00b7fca006b.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "2.1 进程与线程",
     "difficulty": "hard",
@@ -3382,8 +3380,8 @@
     "question": "下面有关选择进程调度算法的准则中，不正确的是（）。",
     "options": [
       "A.尽快响应交互式用户的请求",
-      "C.尽可能提高系统吞吐量",
       "B.尽量提高处理器利用率",
+      "C.尽可能提高系统吞吐量",
       "D.适当增长进程就绪队列的等待时间"
     ],
     "answer": "D",
@@ -3401,8 +3399,8 @@
     "question": "实时系统的进程调度，通常采用（）算法。",
     "options": [
       "A.先来先服务",
-      "C.抢占式的优先级高者优先",
       "B.时间片轮转",
+      "C.抢占式的优先级高者优先",
       "D.高响应比优先"
     ],
     "answer": "C",
@@ -3420,8 +3418,8 @@
     "question": "支持多道程序设计的操作系统在运行过程中，不断地选择新进程运行来实现 CPU 的共享，但其中（）不是引起操作系统选择新进程的直接原因。",
     "options": [
       "A.运行进程的时间片用完",
-      "C.运行进程要等待某一事件发生",
       "B.运行进程出错",
+      "C.运行进程要等待某一事件发生",
       "D.有新进程被创建进入就绪态"
     ],
     "answer": "D",
@@ -4251,9 +4249,7 @@
     "options": [],
     "answer": "",
     "explanation": "由题意可知，各类进程之间采用优先级调度算法，而同类进程内部采用时间片轮转调度算法。因此，系统首先对优先级为4的进程 $P_{1}, P_{2}, P_{3}$ 采用时间片轮转调度算法运行；当 $P_{1}, P_{2}, P_{3}$ 均运行结束或没有可运行的进程（ $P_{1}, P_{2}, P_{3}$ 都处于等待态；或者其中部分进程已运行结束，其余进程处于等待态）时，对优先级为3的进程 $P_{4}, P_{5}$ 采用时间片轮转调度算法运行。在此期间，若未结束的 $P_{1}, P_{2}, P_{3}$ 有一个转为就绪态，则当前时间片用完后又回到优先级4进行调度。类似地，当 $P_{1} \\sim P_{5}$ 均运行结束或没有可运行进程（ $P_{1} \\sim P_{5}$ 都处于等待态；或者其中部分进程已运行结束，其余进程处于等待态）时，对优先级为2的进程 $P_{6}, P_{7}, P_{8}$ 采用时间片轮转调度算法运行，一旦 $P_{1} \\sim P_{5}$ 中有一个转为就绪态，当前时间片用完后立即回到相应的优先级进行时间片轮转调度。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/e5e5c88b2a525018b3720267665dd359fcfdff7b976ec596ac3221686208e3ba.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "2.2 CPU调度",
     "difficulty": "medium",
@@ -4282,9 +4278,7 @@
     "options": [],
     "answer": "",
     "explanation": "作业 A、B、C 的优先级依次递减，采用不可抢占的优先级调度。\n在时刻 40，作业 C 释放 CPU，优先级较高的作业 A 获得 CPU；在时刻 60，作业 A 释放 CPU，优先级较高的作业 B 获得 CPU；在时刻 100，作业 B 释放 CPU，优先级高的作业 A 获得 CPU；在时刻 110，作业 A 释放 CPU，作业 C 获得 CPU；在时刻 130，作业 C 释放 CPU，作业 B 获得 CPU；在时刻 160，作业 B 释放 CPU，作业 A 获得 CPU。运行图如下所示。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-os-2026/imgs/e383f760124d7b7ef561475d9f225d53d4f8ada7a6527bedc5a9fcd788ca36c0.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n| Phase | Time (s) | Process | Value |\n|-------|----------|---------|-------|\n| A | 0-20 | I/O₂ | I/O₂ |\n| A | 20-40 | CPU | CPU |\n| A | 40-60 | I/O₁ | I/O₁ |\n| B | 60-80 | CPU | CPU |\n| B | 80-100 | I/O₂ | I/O₂ |\n| B | 100-120 | CPU | CPU |\n| B | 120-140 | I/O₁ | I/O₁ |\n| C | 140-160 | CPU | CPU |\n| C | 160-180 | I/O₂ | I/O₂ |\n| C | 180-200 | CPU | CPU |\n| C | 200-210 | I/O₁ | I/O₁ |\n\n1）最早结束的是作业B。\n2）最后结束的是作业A。\n3）三个作业从开始到全部执行结束，经历时间为210ms，因为是单CPU系统，CPU运行时间为各个作业的CPU运行时间之和，即 $[(20+10+20)+(40+30)+(40+20)]$ ms=180ms。因此CPU的利用率为180/210=85.7%。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/c34a808196d1b4f524bff112ce67deb56ae5125993a59fe3d8b30a62070d72d3.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "2.2 CPU调度",
     "difficulty": "medium",
@@ -4958,8 +4952,9 @@
   {
     "id": "textbook-os-268",
     "type": "choice",
-    "question": "若系统有 $n$ 个进程，则就绪队列中进程的个数最多有（①）个；阻塞队列中进程的个数最多有（②）个。\n① A. $n + 1$",
+    "question": "若系统有 $n$ 个进程，则就绪队列中进程的个数最多有（①）个；阻塞队列中进程的个数最多有（②）个。",
     "options": [
+      "A. $n + 1$",
       "B.n",
       "C.n - 1",
       "D.1"
@@ -5464,8 +5459,8 @@
     "question": "【2018 统考真题】在下列同步机制中，可以实现让权等待的是（）。",
     "options": [
       "A.Peterson 方法",
-      "C.信号量方法",
       "B.swap 指令",
+      "C.信号量方法",
       "D.TestAndSet 指令"
     ],
     "answer": "C",
@@ -5483,8 +5478,8 @@
     "question": "【2020 统考真题】下列准则中，实现临界区互斥机制必须遵循的是（）。\nI. 两个进程不能同时进入临界区\nII. 允许进程访问空闲的临界资源\nIII. 进程等待进入临界区的时间是有限的\nIV. 不能进入临界区的执行态进程立即放弃 CPU",
     "options": [
       "A.仅 I、IV",
-      "C.仅 I、II、III",
       "B.仅II、III",
+      "C.仅 I、II、III",
       "D.仅 I、III、IV"
     ],
     "answer": "C",
@@ -5573,9 +5568,7 @@
     "options": [],
     "answer": "",
     "explanation": "为了控制三个进程依次使用输入设备进行输入，需分别设置三个信号量 S1, S2, S3，其中 S1 的初值为 1，S2 和 S3 的初值为 0。使用上述信号量后，三个进程不会同时使用输入设备，因此不必再为输入设备设置互斥信号量。另外，还需要设置信号量 Sb, Sy, Sz 来表示数据 b 是否已经输入，以及 y, z 是否已计算完成，它们的初值均为 0。三个进程的动作可描述为：\n```javascript\nP1 () {\nP(S1);\n从输入设备输入数据 a;\nV(S2);\nP(Sb);\nx=a+b;\nP(Sy);\nP(Sz);\n使用打印机打印出 x, y, z 的结果；\n}\nP2 () {\nP(S2);\n从输入设备输入数据 b;\nV(S3);\nV(Sb);\ny=a*b;\nV(Sy);\nV(Sy);\n}\nP3 () {\nP(S3);\n从输入设备输入数据 c;\nP(Sy);\nZ=y+c-a;\n```\n```txt\nV(Sz);\n}\n```",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/01ee37565fcba87058da25afa61f4209d7dfa3d5d4a8b5cdba093afd38038346.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "2.3 同步与互斥",
     "difficulty": "medium",
@@ -5590,9 +5583,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）桥上每次只能有一辆车行驶，所以只要设置一个信号量bridge就可判断桥是否使用，若在使用中，等待；若无人使用，则执行P操作进入；出桥后，执行V操作。\n```txt\nsemaphore bridge=1; //用于互斥地访问桥\nNtoS() { //从北向南\nP(bridge);\n通过桥;\nV(bridge);\n}\nStoN() { //从南向北\nP(bridge);\n通过桥;\nV(bridge);\n}\n```\n2）桥上可以同方向多车行驶，需要设置 bridge，还需要对同方向车辆计数。为了防止同方向计数中同时申请 bridge 造成同方向不可同时行车的问题，要对计数过程加以保护，因此设置信号量 mutexSN 和 mutexNS。\n```c\nint countSN=0; //用于表示从南到北的汽车数量\nint countNS=0; //用于表示从北到南的汽车数量\nsemaphore mutexSN=1; //用于保护 countSN\nsemaphore mutexNS=1; //用于保护 countNS\nsemaphore bridge=1; //用于互斥地访问桥\nStoN() {\nP (mutexSN);\nif (countSN==0)\nP (bridge);\ncountSN++;\nV (mutexSN);\n过桥;\nP (mutexSN);\ncountSN--;\nif (countSN==0)\nV (bridge);\nV (mutexSN);\n}\nNtoS() {\nP (mutexNS);\nif (countNS==0)\nP (bridge);\ncountNS++;\nV (mutexNS);\n过桥;\nP (mutexNS);\ncountNS--;\nif (countNS==0)\nV (bridge);\nV (mutexNS);\n}\n```",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/4f6518c2b1d98207460c2146aa0654aaa08f767608330576f3d23defbb788e72.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "2.3 同步与互斥",
     "difficulty": "medium",
@@ -5677,9 +5668,7 @@
     "options": [],
     "answer": "",
     "explanation": "在汽车行驶过程中，驾驶员活动与售票员活动之间的同步关系为：售票员关车门后，向驾驶员发开车信号，驾驶员接到开车信号后启动车辆，在汽车正常行驶过程中售票员售票，到站时驾驶员停车，售票员在车停后开门让乘客上下车。因此，驾驶员启动车辆的动作必须与售票员关车门的动作同步；售票员开车门的动作也必须与驾驶员停车同步。应设置两个信号量 S1, S2: S1 表示是否允许驾驶员启动汽车（初值为 0）；S2 表示是否允许售票员开门（初值为 0）。\n```txt\nsemaphore S1=0,S2=0;\nProcedure driver\n{\nwhile(1)\n{\nP(S1);\nStart;\nDriving;\nStop;\nV(S2);\n}\n}\nProcedure Conductor\n{\nwhile(1)\n{\n关车门；\nV(s1);\n售票；\nP(s2);\n开车门；\n上下乘客；\n}\n}\n```",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/f9d03f187e27db8c116b818d9c18c24b31e83f9423d76dfed446038a471ceab0.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "2.3 同步与互斥",
     "difficulty": "medium",
@@ -5694,9 +5683,7 @@
     "options": [],
     "answer": "",
     "explanation": "本题是一个典型的利用信号量实现前驱关系的同步问题。\n```txt\nSemaphore a=b=c=d=e=f=g=h=0; //定义进程执行顺序的信号量\nCoBegin\nprocess P1(){\n执行 P1 的任务;\nV(a); //实现先 P1 后 P2 的同步关系\nV(b); //实现先 P1 后 P3 的同步关系\n}\nprocess P2(){\nP(a); //检查 P1 是否已运行完成\n执行 P2 的任务;\nV(c); //实现先 P2 后 P4 的同步关系\nV(d); //实现先 P2 后 P5 的同步关系\n}\nprocess P3(){\nP(b); //检查 P1 是否已运行完成\n执行 P3 的任务;\nV(e); //实现先 P3 后 P4 的同步关系\nV(f); //实现先 P3 后 P5 的同步关系\n}\nprocess P4(){\nP(c); //检查 P2 是否已运行完成\nP(e); //检查 P3 是否已运行完成\n执行 P4 的任务;\n```\n```c\nV(g); //实现先P4后P6的同步关系\n}\nprocess P5() {\nP(d); //检查P2是否已运行完成\nP(f); //检查P3是否已运行完成\n执行P5的任务;\nV(h); //实现先P5后P6的同步关系\n}\nprocess P6() {\nP(g); //检查P4是否已运行完成\nP(h); //检查P5是否已运行完成\n执行P6的任务;\nCoEnd\n```",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/9feb3077975a1878f27d8233926401e9b41089b683a0572ddd045ce0dc473be2.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "2.3 同步与互斥",
     "difficulty": "medium",
@@ -5865,9 +5852,7 @@
     "options": [],
     "answer": "",
     "explanation": "本题是一个典型的利用信号量实现前驱关系的同步问题。需要强调的是，只有不同进程之间的操作才需要进行同步。进程 T1 依次执行 A、E、F，进程 T2 依次执行 B、C、D。我们需要分析哪些操作必须在另一个进程的某个操作完成之后才能执行。由图可知，对进程 T1 来说，E 必须在进程 T2 执行完 C 后才能执行；对进程 T2 来说，C 必须在进程 T1 执行完 A 后才能执行。因此，有两对同步关系：A→C 和 C→E。为了实现这两对同步关系，定义两个同步信号量 $S_{AC}$ 和 $S_{CE}$ 。进程 T1 执行完 A 后，发出信号 signal( $S_{AC}$ )，表示 A 已执行完成；进程 T2 准备执行 C 之前，等待信号 wait( $S_{AC}$ )，检查 A 是否执行完成。同理，进程 T2 执行完 C 后，发出信号 signal( $S_{CE}$ )，表示 C 已执行完成；进程 T1 准备执行 E 之前，等待信号 wait( $S_{CE}$ )，检查 C 是否执行完成。这样就保证了两个进程之间的同步。\n<table><tr><td colspan=\"2\">semaphore $S_{AC}=0$ ; //描述 A、C 之间的同步关系semaphore $S_{CE}=0$ ; //描述 C、E 之间的同步关系</td></tr><tr><td>T1:A;signal( $S_{AC}$ ),wait( $S_{CE}$ );E;F;</td><td>T2:B;wait( $S_{AC}$ );C;signal( $S_{CE}$ );D;</td></tr></table>",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/32983cb96c2339e3f56a4f63fc4f35a2c6de0f928252b7c009a46b95785be77b.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "2.3 同步与互斥",
     "difficulty": "hard",
@@ -5882,10 +5867,7 @@
     "options": [],
     "answer": "",
     "explanation": "1) if 语句无法实现对临界区的互斥访问，因为 if 语句执行后，不论结果如何，线程都能访问临界区。本题使用 swap 指令和 lock 变量来实现对临界区的互斥访问，当线程不能进入临界区时，本身并不会主动放弃 CPU，因此需要让线程在进入区中循环检查 lock 值，可以使用 while 循环，当 lock 值为 TRUE 时，线程一直执行 while 循环的内容，直到 lock 值被修改为 FALSE 时，线程才能进入临界区，因此将进入区中的语句 “if (key == TRUE) swap key, lock” 修改为 “while (key == TRUE) swap key, lock”。在退出区中，代表该线程对临界资源的访问已经结束，此时需要将 lock 值设为 FALSE，代表其他线程可以访问临界区，因此将退出区中的语句 “lock = TRUE” 修改为 “lock = FALSE”。\n2）否。因为多个线程可以并发执行 newSwap()，newSwap() 执行时传递给形参 b 的是共享变量 lock 的地址，在 newSwap() 中对 lock 既有读操作又有写操作，并发执行时不能保证实现两个变量值的原子交换，从而导致并发执行的线程同时进入临界区。例如，线程 A 和线程 B 并发执行，初始时 lock 值为 FALSE，当线程 A 执行完 $*a=$ b 后发生了进程调度，切换到线程 B 执行，线程 B 执行完 newSwap 后发生线程切换，此时线程 A 和 B 都能进入临界区，不能实现互斥访问。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/5dc7c0349e8de4dc310c016ce1acd5570d926524682d7e146106cf70ce39cd70.jpg",
-      "/data/exams/exam-wangdao-os-2026/imgs/9955fcc9137be2dae04d5b24d6370ad159c1f546d3b0a329b14bb353fc7979f5.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "2.3 同步与互斥",
     "difficulty": "hard",
@@ -6008,8 +5990,8 @@
     "question": "死锁的避免是根据（）采取措施实现的。",
     "options": [
       "A.配置足够的系统资源",
-      "C.破坏死锁的四个必要条件之一",
       "B.使进程的推进顺序合理",
+      "C.破坏死锁的四个必要条件之一",
       "D.防止系统进入不安全状态"
     ],
     "answer": "",
@@ -6027,8 +6009,8 @@
     "question": "死锁预防是保证系统不进入死锁状态的静态策略，其解决办法是破坏产生死锁的四个必要条件之一。下列方法中破坏了“循环等待”条件的是（）。",
     "options": [
       "A.银行家算法",
-      "C.剥夺资源法",
       "B.一次性分配策略",
+      "C.剥夺资源法",
       "D.资源有序分配策略"
     ],
     "answer": "",
@@ -6046,8 +6028,8 @@
     "question": "可以防止系统出现死锁的手段是（）。",
     "options": [
       "A.用 PV 操作管理共享资源",
-      "C.采用资源静态分配策略",
       "B.使进程互斥地使用共享资源",
+      "C.采用资源静态分配策略",
       "D.定时运行死锁检测程序"
     ],
     "answer": "",
@@ -6065,8 +6047,8 @@
     "question": "某系统中有三个并发进程都需要四个同类资源，则该系统必然不会发生死锁的最少资源是（）。",
     "options": [
       "A.9",
-      "C.11",
       "B.10",
+      "C.11",
       "D.12"
     ],
     "answer": "B",
@@ -6084,8 +6066,8 @@
     "question": "某系统中共有 11 台磁带机，X 个进程共享此磁带机设备，每个进程最多请求使用 3 台，则系统必然不会死锁的最大 X 值是（）。",
     "options": [
       "A.4",
-      "C.6",
       "B.5",
+      "C.6",
       "D.7"
     ],
     "answer": "B",
@@ -6103,8 +6085,8 @@
     "question": "若系统中有 5 个某类资源供若干进程共享，则不会引起死锁的情况是（）。",
     "options": [
       "A.有 6 个进程，每个进程需 1 个资源",
-      "C.有 4 个进程，每个进程需 3 个资源",
       "B.有 5 个进程，每个进程需 2 个资源",
+      "C.有 4 个进程，每个进程需 3 个资源",
       "D.有3个进程，每个进程需4个资源"
     ],
     "answer": "A",
@@ -6998,9 +6980,7 @@
     ],
     "answer": "C",
     "explanation": "最佳适配算法是指，每次为作业分配内存空间时，总是找到能满足空间大小需要的最小空闲分区给作业，可以产生最小的内存空闲分区。从图中可以看出应选择大小为 60KB 的空闲分区，\n其首地址为 330K。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/d66b51cafc2cb7609034446c3cda6eedf53e903c30cd5b396a50f901cdd95362.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "3.1 内存管理概念",
     "difficulty": "medium",
@@ -7503,8 +7483,9 @@
   {
     "id": "textbook-os-411",
     "type": "choice",
-    "question": "当前编程人员编写好的程序经过编译转换成目标文件后，各条指令的地址编号起始一般定为（①），称为（②）地址。\n① A. 1",
+    "question": "当前编程人员编写好的程序经过编译转换成目标文件后，各条指令的地址编号起始一般定为（①），称为（②）地址。",
     "options": [
+      "A. 1",
       "B.0",
       "C.IP",
       "D.CS"
@@ -8270,10 +8251,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）由题图所示的逻辑地址结构可知：页或段的最大个数为 $2^{5} = 32$ 。若左图是段式管理，则段始址12加上偏移量586，远超第1段的段始址15，超过第4段的段始址20，所以左图是页式变换，而右图满足段式变换。对于页式管理，由逻辑地址的位移量位数可知，一页的大小为2KB。\n2）对图中的页式地址变换，其物理地址为 $12 \\times 2048 + 586 = 25162$ ；对图中的段式地址变换，其物理地址为 $4000 + 586 = 4586$ 。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/f61541c95a9e916c6cddd5e958ab30038da77b816d34b61cadaf04e8bbf312e1.jpg",
-      "/data/exams/exam-wangdao-os-2026/imgs/de504562eeae9cdc3c17fc040f8d958d9203e55f03218c9d7551762cfa1ff8ff.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "3.1 内存管理概念",
     "difficulty": "medium",
@@ -8386,9 +8364,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）因为主存按字节编址，页内偏移量是12位，所以页大小为 $2^{12}B=4KB$ 。\n页表项数为 $2^{32}/4K = 2^{20}$ ，因此该一级页表最大为 $2^{20} \\times 4B = 4MB$ 。\n2) 页目录号可表示为(((unsigned int)(LA))>>22) & 0x3FF。这里采用的方法是逻辑右移 22 位，再和 3FF（10 个 1）进行逻辑与运算，得到 10 位的页目录号。这种方法虽然效率较高，但比较难想到，采用 LA/2 $^{22}$ 的写法来取高 10 位的页目录号也是可以的。\n页表索引可表示为(((unsigned int)(LA))>>12) & 0x3FF。这里也可采用 $(\\mathrm{LA} / 2^{12})\\% 2^{10}$ 的方法来获取中间10位的页表索引号。\n3）代码页面1的逻辑地址为0000 8000H，表明其位于第8个页处，对应页表中的第8个页表项，所以第8个页表项的物理地址 = 页表始址 + 8×页表项的字节数 = 0020 0000H + 8×4 = 0020 0020H。由此可得如下图所示的答案。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-os-2026/imgs/3f978536db5af477034715295960ca4820038f5d9d8439801e27975d91765c0d.jpg\" alt=\"解析配图\" width=\"50%\" /></div>",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/694fc7478b4c41684598fa31a408fcea0ca301585cef40176736aab3c2d44fba.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "3.1 内存管理概念",
     "difficulty": "hard",
@@ -9342,9 +9318,7 @@
     ],
     "answer": "A",
     "explanation": "在任意时刻 t，都存在一个集合，它包含所有最近 k 次（该题窗口大小为 6）内存访问所访问过的页面。这个集合 $w(k, t)$ 就是工作集。题中最近 6 次访问的页面分别为 6, 0, 3, 2, 3, 2，去除重复的页面，形成的工作集为 $\\{6, 0, 3, 2\\}$ 。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/b08ddf02a3f41cb2e222ed4113547f452025e4d686babb7703061b5db010c3ad.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "3.2 虚拟内存管理",
     "difficulty": "hard",
@@ -9679,9 +9653,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）因为该计算机的逻辑地址空间和物理地址空间均为 $64\\mathrm{KB} = 2^{16}\\mathrm{B}$ ，按字节编址，且页的大小为 $1\\mathrm{K} = 2^{10}$ ，所以逻辑地址和物理地址的地址格式均为\n<table><tr><td>页号/页框号(6位)</td><td>页内偏移量(10位)</td></tr></table>\n17CAH = 0001 0111 1100 1010B，可知该逻辑地址的页号为 000101B = 5。\n2）采用 FIFO 置换算法，与最早调入的页面即 0 号页面置换，其所在的页框号为 7，于是对应的物理地址为 0001 1111 1100 1010B = 1FCAH。\n3) 采用 CLOCK 置换算法，首先从当前位置（2 号页框）开始顺时针寻找访问位为 0 的页面，当指针指向的页面的访问位为 1 时，就将该访问位清零，指针遍历一周后，回到 2 号页框，此时 2 号页框的访问位为 0，置换该页框的页面，于是对应的物理地址为 0000 1011\n1100 1010B = 0BCAH。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/cf05d8a15a94aad2e2987e6c3dd5e2727301a5a99e091a98dec3332d211d8bb2.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "3.2 虚拟内存管理",
     "difficulty": "hard",
@@ -9736,9 +9708,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）由图可知，地址总长度为32位，高20位为虚页号，低12位为页内地址，且虚页号高10位为页目录号，低10位为页号。展开成二进制表示为\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-os-2026/imgs/f3c607192c351d1240ea66f424d8504fecec8c739de01ec2cfa090f894f019f5.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n0000 0001 1000 0000 01100000 0000 1000 B\n页目录号 页号 页内地址\n\n因此十六进制表示为 0180 6008H。\n2）PDBR 为页目录基址地址寄存器（Page-Directory Base Register），其存储页目录表物理内存基地址。进程切换时，PDBR 的内容会变化；同一进程的线程切换时，PDBR 的内容不会变化。每个进程的地址空间、页目录和 PDBR 的内容存在一一对应的关系。进程切换时，地址空间发生了变化，对应的页目录及其始址也相应变化，因此需要用进程切换后当前进程的页目录始址刷新 PDBR。同一进程中的线程共享该进程的地址空间，其线程发生切换时，地址空间不变，线程使用的页目录不变，因此 PDBR 的内容也不变。\n3）改进型 CLOCK 置换算法需要用到使用位和修改位，所以需要设置访问字段（使用位）\n和修改字段（脏位）。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/7a6318e6ee4a437e20a7c25727a693478d9a7b4a52c5fe3605ffa28aeb702326.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "3.2 虚拟内存管理",
     "difficulty": "hard",
@@ -10885,9 +10855,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）要想只用到索引节点的直接块，这个文件应能全部在 10 个直接块指向的数据块中放下，而数据块的大小为 4KB，所以该文件的大小应小于或等于 $4KB \\times 10 = 40KB$ ，即文件的大小不超过 40KB 时可以只用到索引节点的直接块。\n2）只需要算出索引节点指向的所有数据块的块数，再乘以数据块的大小即可。直接块指向的数据块数 = 10 块。\n一级间接块指向的索引块里的指针数为 $4KB/4B = 1024$ ，所以一级间接块指向的数据块数为 1024 块。\n二级间接块指向的索引块里的指针数为 $4\\mathrm{KB} / 4\\mathrm{B} = 1024$ ，指向的索引块里再拥有 $4\\mathrm{KB} / 4\\mathrm{B} = 1024$ 个指针数。所以二级间接块指向的数据块数为 $(4\\mathrm{KB} / 4\\mathrm{B})^{2} = 1024^{2}$ 。\n三级间接块指向的数据块数为 $(4KB/4B)^{3}=1024^{3}$ 。所以，该索引节点能访问到的地址空间大小为\n$$\n\\left[ 1 0 + 1 \\times \\frac {4 \\mathrm{KB}}{4 \\mathrm{B}} + 1 \\times \\left(\\frac {4 \\mathrm{KB}}{4 \\mathrm{B}}\\right) ^ {2} + 1 \\times \\left(\\frac {4 \\mathrm{KB}}{4 \\mathrm{B}}\\right) ^ {3} \\right] \\times 4 \\mathrm{KB} \\approx 4 1 0 0. 0 0 \\mathrm{GB} = 4. 0 0 \\mathrm{TB}\n$$\n3）因为 $10000\\mathrm{B} / 4\\mathrm{KB} = 2.44$ ，所以第10000B的内容存放在第3个直接块中，若要读取一个文件的第10000B的内容，需要访问磁盘1次。\n4）因为 10MB 的内容需要数据块数为 $10MB/4KB = 2.5 \\times 1024$ ，直接块和一级间接块指向的数据块数 $= 10 + (4KB/4B) = 1034 < 2.5 \\times 1024$ ，直接块和一级间接块及二级间接块的数据块数 $= 10 + (4KB/4B) + (4KB/4B)^{2} > 1 \\times 1024^{2} > 2.5 \\times 1024$ ，所以第 10MB 数据应该在二级间接块下属的某个数据块中，若要读取一个文件的第 10MB 的内容，需要访问磁盘 3 次。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/c2e35690cdaec1e25f5812630a0ab4437527d8e4ca1b6b4d8f0d8d8d86b49b8c.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "4.1 文件系统基础",
     "difficulty": "medium",
@@ -10958,9 +10926,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）两个目录文件 dir 和 dir1 的内容如下表所示。\ndir目录文件\n<table><tr><td>文件名</td><td>簇号</td></tr><tr><td>dir1</td><td>48</td></tr></table>\ndir1目录文件\n<table><tr><td>文件名</td><td>簇号</td></tr><tr><td>file1</td><td>100</td></tr><tr><td>file2</td><td>200</td></tr></table>\n2）FAT 的簇号为 2 个字节，即 16 比特，因此在 FAT 表中最多允许 $2^{16}$ （65536）个表项，一个 FAT 文件最多包含 $2^{16}$ （65536）个簇。FAT 的最大长度为 $2^{16} \\times 2B = 128KB$ 。文件的最大长度是 $2^{16} \\times 4KB = 256MB$ 。\n3）在 FAT 的每个表项中存放下一个簇号。file1 的簇号 106 存放在 FAT 的 100 号表项中，簇号 108 存放在 FAT 的 106 号表项中。\n4）先在 dir 目录文件里找到 dir1 的簇号，然后读取 48 号簇，得到 dir1 目录文件，接着找到 file1 的第一个簇号，据此在 FAT 里查找 file1 的第 5000 个字节所在的簇号，最后访问磁盘中的该簇。因此，需要访问目录文件 dir1 所在的 48 号簇，及文件 file1 的 106 号簇。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/7581c6726cf53fa5f6200e41e3c483583f57b8dbcc196908ec294b02636437f5.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "4.1 文件系统基础",
     "difficulty": "hard",
@@ -10989,9 +10955,7 @@
     "options": [],
     "answer": "",
     "explanation": "1) 在该文件系统中，目录项由文件名和索引节点号构成。由图(a)可知，stu目录下有两个文件，分别是course和doc。由图(b)可知，这两个文件分别对应索引节点号2和10。因此，目录文件stu中两个目录项的内容是\n<table><tr><td>文件名</td><td>索引节点号</td></tr><tr><td>course</td><td>2</td></tr><tr><td>doc</td><td>10</td></tr></table>\n2）由图(b)可知，文件doc和文件course1对应的索引节点号都是10，说明doc和course1两个目录项共享同一个索引节点，本质上对应同一个文件。而文件course1存储在30号磁盘块，因此文件doc占用的磁盘块的块号x为30。\n3）需要读2个磁盘块。先读course1的索引节点所在的磁盘块，再读course1的内容所在的磁盘块。目录文件course的内容已在内存中，即course1、course2对应的目录项已在内存中，根据course1对应的目录项可以知道其索引节点号，即可读入course1的索引节点所在的磁盘块；根据course1的索引节点可知该文件存储在30号磁盘块，因此可再读入course1的内容所在的磁盘块。\n4）存取 course2 需要使用索引节点的一级和二级间接地址项。6MB 大小的文件需要占用 6MB/4KB = 1536 个磁盘块。直接地址项可以记录 10 个磁盘块号，一级间接地址块可以记录 4KB/4B = 1024 个磁盘块号，二级间接地址块可以记录 1024×1024 个磁盘块号，而 $10 + 1024 < 1536 < 10 + 1024 + 1024 \\times 1024$ 。因此，6MB 大小的文件，需要使用一级间接地址项和二级间接地址项（拓展：若文件的总大小超出 $10 + 1024 + 1024 \\times 1024$ 块，则还需使用三级间接地址项）。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/03527d8eee391db588817a0c79a6829125a985de5da68ccde9882fc7d1567433.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "4.1 文件系统基础",
     "difficulty": "hard",
@@ -11343,9 +11307,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）可以建立链接。因为 F 是目录而 R 是文件，所以可以建立 R 到 F 的符号链接。除了符号链接，也可以通过硬链接的方式。\n2）不一定能删除 R。由于 R 被多个目录共享，能否删除 R 取决于文件系统实现共享的方法。若采用基于索引节点的共享方法，则因删除后存在指针悬空问题而不能删除 R 节点。若采用基于符号共享的方法，则可以删除 R 节点。\n3）不一定能删除 N。因为 N 的子目录中存在共享文件 R，而 R 节点本身不一定能被删除，所以 N 也不一定能被删除。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/899b5c9276bfe50a91cf7d46f2a6e8da823265de1c9d8482acd5f90721dd77c6.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "4.2 目录",
     "difficulty": "medium",
@@ -11360,9 +11322,7 @@
     "options": [],
     "answer": "",
     "explanation": "1) ①因为目录 D 中没有已命名为 A 的文件，所以在目录 D 中，可以建立一个名为 A 的文件。②因为在文件系统的根目录下已存在一个名为 A 的目录，所以根目录下的目录 C 不能改名为 A。\n2）①用户 G 需要通过依次访问目录 K 和目录 P，才能访问文件 S 和文件 T。为了提高文件访问速度，可在目录 G 下建立两个链接文件，分别链接到文件 S 和文件 T 上。这样用户 G 就可直接访问这两个文件。②用户 E 可以修改文件 I 的存取控制表来对文件 I 加以保护，不让别的用户使用。具体实现方法是：在文件 I 的存取控制表中，只留下用户 E 的访问权限，其他用户对该文件无操作权限，从而达到不让其他用户访问的目的。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/75cf5221b5db4ed31e6ec5f4545803514a9881599df2cc563a41afb2fb7c0095.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "4.2 目录",
     "difficulty": "medium",
@@ -11377,10 +11337,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）因为磁盘块大小为 512B，所以索引块大小也为 512B，每个磁盘地址大小为 2B。因此，一个一级索引表可容纳 256 个磁盘地址。同样，一个二级索引表可容纳 256 个一级索引表地址，一个三级索引表可容纳 256 个二级索引表地址。这样，一个普通文件最多可有的文件页数为 $10 + 256 + 256 \\times 256 + 256 \\times 256 \\times 256 = 16843018$ 。\n2）由图可知，目录文件 A 和 D 中的目录项都只有两个，因此这两个目录文件都只占用一个物理块。要读文件 J 中的某一页，先从内存的根目录中找到目录文件 A 的磁盘地址，将其读入内存（已访问磁盘 1 次）。然后从目录 A 中找出目录文件 D 的磁盘地址读入内存\n（已访问磁盘2次）。再从目录D中找出文件J的FCB地址读入内存（已访问磁盘3次）。在最坏情况下，该访问页存放在三级索引下，这时候需要一级级地读三级索引块才能得到文件J的地址（已访问磁盘6次）。最后读入文件J中的相应页（共访问磁盘7次）。所以，若要读文件J中的某一页，最多启动磁盘7次。\n3）由图可知，目录文件 C 和 U 的目录项较多，可能存放在多个链接在一起的磁盘块中。在最好情况下，所需的目录项都在目录文件的第一个磁盘块中。先从内存的根目录中找到目录文件 C 的磁盘地址并读入内存（已访问磁盘 1 次）。在 C 中找出目录文件 I 的磁盘地址并读入内存（已访问磁盘 2 次）。在 I 中找出目录文件 P 的磁盘地址并读入内存（已访问磁盘 3 次）。从 P 中找到目录文件 U 的磁盘地址并读入内存（已访问磁盘 4 次）。从 U 的第一个磁盘块中找出文件 W 的 FCB 地址并读入内存（已访问磁盘 5 次）。在最好情况下，要访问的页在 FCB 的前 10 个直接块中，按照直接块指示的地址读文件 W 的相应页（已访问磁盘 6 次）。所以，若要读文件 W 中的某页，最少启动磁盘 6 次。\n4）为了减少启动磁盘的次数，可以将需要访问的 W 文件挂在根目录的最前面的目录项中。此时，只需读内存中的根目录就可找到 W 的 FCB，将 FCB 读入内存（已访问磁盘 1 次），最差情况下，需要的 W 文件的那个页挂在 FCB 的三级索引下，因此读 3 个索引块需要访问磁盘 3 次（已访问磁盘 4 次）得到该页的物理地址，再去读这个页即可（已访问磁盘 5 次）。此时，磁盘最多启动 5 次。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/b580e77520cec4efde4d4ed3cf801a064f59e91ed2c3ee22b583a40838ff5d0b.jpg",
-      "/data/exams/exam-wangdao-os-2026/imgs/b28c8161bce7cb2ed44718a21b41feabb54ba47ada3ff426c51f7d43605365fe.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "4.2 目录",
     "difficulty": "medium",
@@ -11395,9 +11352,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）根目录的第一块常驻内存（root 所指的 /bin, /dev, /etc, /boot 等可直接获得），根目录找到文件 A 需要 5 次读盘。由 $255 \\times 2 + 2 = 512$ 可知，一个物理块在链式存储结构下可放 2 条记录及下一个物理块地址，而文件 A 共有 598 条记录，因此读取 A 的所有记录所需的读盘次数为 598/2 = 299，所以将文件 A 读到内存至少需读盘 $299 + 5 = 304$ 次。\n2）当文件为连续文件时，找到文件 A 同样需要 5 次读盘，且知道文件 A 的地址后通过计算只需一次读盘即可读出第 487 条记录，所以至少需要 $5 + 1 = 6$ 次读盘。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/8c22ce5e7c39f7f472ec98c3433c61f6ed5459b848c61909b681569c332d2c94.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "4.2 目录",
     "difficulty": "medium",
@@ -12973,9 +12928,7 @@
     ],
     "answer": "C",
     "explanation": "数据块 1 从外设到用户工作区的总时间为 105，在这段时间中，数据块 2 未进行操作。在数据块 1 进行分析处理时，数据块 2 从外设到用户工作区的总时间为 105，这段时间是并行的。再加上数据块 2 进行处理的时间 90，总共是 300。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/72a031d797551077c632408878fc97fb9ca1c96bc540e5a911a053133f32ef25.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "5.2 设备管理",
     "difficulty": "hard",
@@ -13863,9 +13816,7 @@
     "options": [],
     "answer": "",
     "explanation": "磁盘逆时针方向旋转按扇区来看即 0,3,6,…这个顺序。每个号码连续的扇区正好相隔 2 个扇区，即数据从控制器传送到内存的时间，所以相当于磁头连续工作。\n1）由题中条件可知，旋转速度为3000转/分 = 50 转/秒，即20ms/转。\n读一个扇区需要的时间为 20/8 = 2.5ms。\n读一个扇区并将扇区数据送入内存需要的时间为 $2.5 \\times 3 = 7.5$ ms。\n所以读出一个磁道上的所有扇区需要的时间为 $20/2 + 8 \\times 7.5 = 70ms = 0.07s$ 。\n2）每个磁道的数据量为 $8 \\times 512 = 4KB$ 。\n所以数据传输速率为 $4KB/0.07s = 4 \\times 1024kB/(1000 \\times 0.07s) = 58.5kB/s$ 。\n\n表示存储容量、文件大小时，K 等于 1024（通常用大写的 K）；表示传输速率时，k 等于 1000（通常用小写的 k），注意区别。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/c08d3104b66554e6350cd81b3fd531a864a9492b79f6a1538135800878874cf8.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "5.3 磁盘和固态硬盘",
     "difficulty": "medium",
@@ -13880,9 +13831,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）用位图表示磁盘的空闲状态。每位表示一个磁盘块的空闲状态，共需 $16384 / 32 = 512$ 个字 $= 512\\times 4\\mathrm{B} = 2\\mathrm{KB}$ ，正好可放在系统提供的内存中。\n2）采用 C-SCAN 调度算法，访问磁道的顺序和移动的磁道数如下表所示：\n<table><tr><td>被访问的下一个磁道号</td><td>移动距离(磁道数)</td></tr><tr><td>120</td><td>20</td></tr><tr><td>30</td><td>90</td></tr><tr><td>50</td><td>20</td></tr><tr><td>90</td><td>40</td></tr></table>\n移动的磁道数为 $20 + 90 + 20 + 40 = 170$ ，因此总的移动磁道时间为 170ms。\n转速为 6000 转/分，因此平均旋转延迟为 5ms，总的旋转延迟时间 = 20ms。\n转速为 6000 转/分，因此读取一个磁道上的一个扇区的平均读取时间为 0.1ms，扇区的平均读取时间为 0.1ms，总的读取扇区的时间为 0.4ms。\n综上，读取上述磁道上所有扇区所花的总时间为190.4ms。\n3）采用先来先服务（FCFS）调度策略更高效。因为 Flash 半导体存储器的物理结构不需要考虑寻道时间和旋转延迟，可直接按 I/O 请求的先后顺序服务。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-os-2026/imgs/2c02b9ebb711d367710c99736ad375c8ba6fff0b39305347ef398cef713325ef.jpg"
-    ],
+    "relatedImages": [],
     "subject": "操作系统",
     "chapter": "5.3 磁盘和固态硬盘",
     "difficulty": "hard",

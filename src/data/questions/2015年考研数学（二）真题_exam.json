@@ -66,7 +66,7 @@
     "answer": "C",
     "explanation": "C",
     "relatedImages": [
-      "images/53b726f13d8a24d5e70197d923a7d7656eceeac515286a3be024d1b7438fa79e.jpg"
+      "/data/exams/exam-math2-2015/imgs/53b726f13d8a24d5e70197d923a7d7656eceeac515286a3be024d1b7438fa79e.jpg"
     ],
     "subject": "考研数学",
     "chapter": "2015年真题",
@@ -162,7 +162,7 @@
     "question": "（其他（高考填空））函数 $f(x) = x^{2} \\cdot 2^{x}$ 在 $x = 0$ 处的 $n$ 阶导数 $f^{(n)}(0) =$ \\_\\_\\_\\_。",
     "options": null,
     "answer": "$n(n - 1)(\\ln 2)^{n - 2}$ ",
-    "explanation": "$n(n - 1)(\\ln 2)^{n - 2}$ ",
+    "explanation": "$n(n - 1)(\\ln 2)^{n - 2}$",
     "relatedImages": [],
     "subject": "考研数学",
     "chapter": "2015年真题",
@@ -188,7 +188,7 @@
     "question": "（其他（高考填空））设函数 $y = y(x)$ 是微分方程 $y'' + y' - 2y = 0$ 的解，且在 $x = 0$ 处 $y(x)$ 取得极值3，则 $y(x) =$ \\_\\_\\_\\_。",
     "options": null,
     "answer": "$2\\mathrm{e}^{x} + \\mathrm{e}^{-2x}$ ",
-    "explanation": "$2\\mathrm{e}^{x} + \\mathrm{e}^{-2x}$ ",
+    "explanation": "$2\\mathrm{e}^{x} + \\mathrm{e}^{-2x}$",
     "relatedImages": [],
     "subject": "考研数学",
     "chapter": "2015年真题",
@@ -201,7 +201,7 @@
     "question": "（其他（高考填空））若函数 $z = z(x,y)$ 由方程 $e^{x + 2y + 3z} + xyz = 1$ 确定，则 $dz|_{(0,0)} =$",
     "options": null,
     "answer": "$-\\frac{1}{3}\\mathrm{d}x - \\frac{2}{3}\\mathrm{d}y$ ",
-    "explanation": "$-\\frac{1}{3}\\mathrm{d}x - \\frac{2}{3}\\mathrm{d}y$ ",
+    "explanation": "$-\\frac{1}{3}\\mathrm{d}x - \\frac{2}{3}\\mathrm{d}y$",
     "relatedImages": [],
     "subject": "考研数学",
     "chapter": "2015年真题",

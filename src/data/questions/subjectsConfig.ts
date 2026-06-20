@@ -46,6 +46,8 @@ export const EXAM_SUBJECTS: ExamEntry[] = [
   { id: 'exam-408-2021', name: '2021年计算机统考真题及解析', year: 2021, category: '408', file: () => import('./2021年计算机统考真题及解析_exam.json') },
   { id: 'exam-408-2022', name: '2022年计算机统考真题及解析', year: 2022, category: '408', file: () => import('./2022年计算机统考真题及解析_exam.json') },
   { id: 'exam-408-2023', name: '2023年计算机统考真题及解析', year: 2023, category: '408', file: () => import('./2023年计算机统考真题及解析_exam.json') },
+  { id: 'exam-408-2024', name: '2024年计算机统考真题及解析', year: 2024, category: '408', file: () => import('./2024年计算机统考真题及解析_exam.json') },
+  { id: 'exam-408-2025', name: '2025年计算机统考真题及解析', year: 2025, category: '408', file: () => import('./2025年计算机统考真题及解析_exam.json') },
   { id: 'exam-math2-2015', name: '2015年考研数学（二）真题', year: 2015, category: 'math', file: () => import('./2015年考研数学（二）真题_exam.json') },
   { id: 'exam-math2-2016', name: '2016年考研数学（二）真题', year: 2016, category: 'math', file: () => import('./2016年考研数学（二）真题_exam.json') },
   { id: 'exam-math2-2017', name: '2017年考研数学（二）真题', year: 2017, category: 'math', file: () => import('./2017年考研数学（二）真题_exam.json') },
@@ -54,4 +56,4 @@ export const EXAM_SUBJECTS: ExamEntry[] = [
   { id: 'exam-math2-2020', name: '2020年考研数学（二）真题', year: 2020, category: 'math', file: () => import('./2020年考研数学（二）真题_exam.json') },
 ];
 
-export const EXAM_YEARS: number[] = [2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023];
+export const EXAM_YEARS: number[] = [2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];

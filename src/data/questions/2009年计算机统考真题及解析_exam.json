@@ -47,9 +47,7 @@
     ],
     "answer": "D",
     "explanation": "分析遍历后的结点序列，可以看出根结点是在中间访问，而右子树结点在左子树之前，即遍历的方式是 RNL。本题考查的遍历方法并不是二叉树的 3 种基本遍历方法，对于考生而言，重要的是要掌握遍历的思想。",
-    "relatedImages": [
-      "/data/exams/exam-408-2009/imgs/img_q3_1.jpg"
-    ],
+    "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2009年真题",
     "difficulty": 3,

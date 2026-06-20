@@ -480,8 +480,8 @@
     "question": "下列几种描述中，（）是一个线性表。",
     "options": [
       "A.由 n 个实数组成的集合",
-      "C.所有整数组成的序列",
       "B.由 100 个字符组成的序列",
+      "C.所有整数组成的序列",
       "D.邻接表"
     ],
     "answer": "B",
@@ -499,8 +499,8 @@
     "question": "在线性表中，除开始元素外，每个元素（）。",
     "options": [
       "A.只有唯一的前驱元素",
-      "C.有多个前驱元素",
       "B.只有唯一的后继元素",
+      "C.有多个前驱元素",
       "D.有多个后继元素"
     ],
     "answer": "A",
@@ -1303,9 +1303,7 @@
     ],
     "answer": "A",
     "explanation": "结点 A 和 B 分别由指针 p 和 q 指示, 但结点 C 仅能由 p->next 间接指示, 因此在改变 p->next 之前, 必须先将 q->next 指向结点 C, 即①要在③前面, 且④要在③前面 (因为若先执行③, 则④相当于 q->prior 指向其自身, 显然矛盾)。故只能选择选项 A。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/661f43c44b5e36d981c2e6fbd2a4836b078b9ff70ff1e518356883acf40014bb.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.3 线性表的应用",
     "difficulty": "medium",
@@ -1354,8 +1352,8 @@
     "question": "与单链表相比，双链表的优点之一是（）。",
     "options": [
       "A.插入、删除操作更方便",
-      "C.可以省略表头指针或表尾指针",
       "B.可以进行随机访问",
+      "C.可以省略表头指针或表尾指针",
       "D.访问前后相邻结点更灵活"
     ],
     "answer": "D",
@@ -1390,8 +1388,8 @@
     "question": "对于一个带头结点的循环双链表 L，判断该表为空表的条件是（）。",
     "options": [
       "A.L->prior==L&&L->next==NULL",
-      "C.L->prior==NULL&&L->next==L",
       "B.L->prior==NULL&&L->next==NULL",
+      "C.L->prior==NULL&&L->next==L",
       "D.L->prior==L&&L->next==L"
     ],
     "answer": "D",
@@ -1408,8 +1406,8 @@
     "question": "一个链表最常用的操作是在末尾插入结点和删除结点，则选用（）最节省时间。",
     "options": [
       "A.带头结点的循环双链表",
-      "C.带尾指针的循环单链表",
       "B.循环单链表",
+      "C.带尾指针的循环单链表",
       "D.单链表"
     ],
     "answer": "A",
@@ -1898,9 +1896,7 @@
     "options": [],
     "answer": "",
     "explanation": "顺序遍历两个链表到尾结点时，并不能保证两个链表同时到达尾结点。这是因为两个链表的长度不同。假设一个链表比另一个链表长 k 个结点，我们先在长链表上遍历 k 个结点，之后同步遍历两个链表，这样就能够保证它们同时到达最后一个结点。因为两个链表从第一个公共结点到链表的尾结点都是重合的，所以它们肯定同时到达第一个公共结点。\n1）算法的基本设计思想：\n① 分别求出 str1 和 str2 所指的两个链表的长度 m 和 n。\n② 将两个链表以表尾对齐：令指针 p、q 分别指向 str1 和 str2 的头结点，若 $m \\geqslant n$ ，则指针 p 先走，使 p 指向链表中的第 $m - n + 1$ 个结点；若 m < n，则使 q 指向链表中的第 $n - m + 1$ 个结点，即使指针 p 和 q 所指的结点到表尾的长度相等。\n③ 反复将指针 p 和 q 同步向后移动，并判断它们是否指向同一结点。当 p、q 指向同一结点，则该点即所求的共同后缀的起始位置。\n2）本题代码如下：\n```c\ntypedef struct Node{\nchar data;\nstruct Node *next;\n} SNode;\n/*求链表长度的函数*/\nint listlen(SNode *head) {\nint len = 0;\nwhile (head->next != NULL) {\nlen++;\nhead = head->next;\n}\nreturn len;\n}\n/*找出共同后缀的起始地址*/\nSNode* find_list(SNode *str1, SNode *str2) {\nint m, n;\nSNode *p, *q;\nm = listlen(str1); // 求 str1 的长度，O(m)\nn = listlen(str2); // 求 str2 的长度，O(n)\nfor (p = str1; m > n; m--) // 若 m > n，使 p 指向链表中的第 m - n + 1 个结点\np = p->next;\nfor (q = str2; m < n; n--) // 若 m < n，使 q 指向链表中的第 n - m + 1 个结点\nq = q->next;\nwhile (p->next != NULL && p->next != q->next) { // 查找共同后缀起始点\np = p->next; // 两个指针同步向后移动\nq = q->next;\n}\nreturn p->next; // 返回共同后缀的起始地址\n}\n```\n3）时间复杂度为 $O(\\text{len1} + \\text{len2})$ 或 $O(\\text{max}(\\text{len1}, \\text{len2}))$ ，其中 len1、len2 分别为两个链表的长度。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/c71dc5ff6e79ad9fc2d33e6a91a0194bb4f6b9027fbed2c3104745a8c0ce2471.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.3 线性表的应用",
     "difficulty": "medium",
@@ -1914,9 +1910,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）算法的基本设计思想：\n- 算法的核心思想是用空间换时间。使用辅助数组记录链表中已出现的数值，从而只需对链表进行一趟扫描。\n- 因为 $|data| \\leqslant n$ ，故辅助数组 $q$ 的大小为 $n + 1$ ，各元素的初值均为 0。依次扫描链表中的各结点，同时检查 $q[|data|]$ 的值，若为 0 则保留该结点，并令 $q[|data|] = 1$ ；否\n则将该结点从链表中删除。\n2）使用 C 语言描述的单链表结点的数据类型定义：\n```c\ntypedef struct node {\nint data;\nstruct node *link;\n}NODE;\ntypedef NODE *PNODE;\n```\n3）算法实现如下：\n```c\nvoid func (PNODE h, int n) {\nPNODE p = h, r;\nint *q, m;\nq = (int *)malloc(sizeof(int) * (n + 1)); // 申请 n + 1 个位置的辅助空间\nfor (int i = 0; i < n + 1; i++) // 数组元素初值置 0\n*(q + i) = 0;\nwhile (p->link != NULL) {\nm = p->link->data > 0? p->link->data: -p->link->data;\nif(*(q + m) == 0) { // 判断该结点的 data 是否已出现过\n*(q + m) = 1; // 首次出现\np = p->link; // 保留\n}\nelse { // 重复出现\nr = p->link; // 删除\np->link = r->link;\nfree(r);\n}\n}\nfree(q);\n}\n```\n4）参考答案所给算法的时间复杂度为 $O(m)$ ，空间复杂度为 $O(n)$ 。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/89c2562cae5af10a1529a137a560d7979318c548576a46fea04c2d3cf56d38d3.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.3 线性表的应用",
     "difficulty": "medium",
@@ -3369,9 +3363,7 @@
     ],
     "answer": "C",
     "explanation": "根据题意: 入队顺序为 8, 4, 2, 5, 3, 9, 1, 6, 7, 出队顺序为 $1 \\sim 9$ 。入口和出口之间有多个队列 (n 条轨道), 且每个队列 (轨道) 可容纳多个元素 (多列列车), 为便于区分, 队列用字母编号。分析如下: 显然先入队的元素必须小于后入队的元素 (否则, 若 8 和 4 入同一个队列, 8 在 4 前面, 则出队时也只能 8 在 4 前面), 这样 8 入队列 A, 4 入队列 B, 2 入队列 C, 5 入队列 B (按照前述原则 “大的元素在小的元素后面” 也可将 5 入队列 C, 但这时剩下的元素 3 就必须放入一个新的队列中, 无法确保 “至少”), 3 入队列 C, 9 入队列 A, 这时共占了 3 个队列, 后面还有元素 1, 直接再用一个新的队列 D, 1 从队列 D 出队后, 剩下的元素 6 和 7 或入队列 B, 或入队列 C。综上, 共占用了 4 个队列。当然还有其他的入队、出队情况, 请读者自己推演, 但要确保满足: ① 队列中后面的元素大于前面的元素; ② 确保占用最少 (满足题意中 “至少”) 的队列。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/ee8f5632a64e66805f273784f8749d1bfce241ef2cb29a648609fa925283e4fe.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "3.3 栈和队列的链式存储结构",
     "difficulty": "medium",
@@ -4857,8 +4849,8 @@
     "question": "在任何一棵二叉树中，若结点 $a$ 有左孩子 $b$ 、右孩子 $c$ ，则在结点的先序序列、中序序列、后序序列中，（）。",
     "options": [
       "A.结点 b 一定在结点 a 的前面",
-      "C.结点 b 一定在结点 c 的前面",
       "B.结点 $a$ 一定在结点 $c$ 的前面",
+      "C.结点 b 一定在结点 c 的前面",
       "D.结点 a 一定在结点 b 的前面"
     ],
     "answer": "C",
@@ -5439,9 +5431,7 @@
     ],
     "answer": "D",
     "explanation": "分析遍历后的结点序列，可以看出根结点是在中间被访问的，而且右子树结点在左子树之前，则遍历的方法是 RNL。本题考查的遍历方法并不是二叉树遍历的 3 种基本遍历方法，对于考生而言，重要的是掌握遍历的思想。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/66a8a4f8ce68a0187838bbf9720b4dfb05911fdc7ea1a141fb5ee0fa5c2b24ab.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
     "difficulty": "medium",
@@ -5457,9 +5447,7 @@
     ],
     "answer": "D",
     "explanation": "题中所给二叉树的后序序列为 dbca。结点 d 无前驱和左子树，左链域空，无右子树，右链域指向其后继结点 b；结点 b 无左子树，左链域指向其前驱结点 d；结点 c 无左子树，左链域指向其前驱结点 b，无右子树，右链域指向其后继结点 a。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/5db0d1884ffb96f2c31a4db5de500617936bf2317afca41c72a5c3cb10ebc2e0.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
     "difficulty": "medium",
@@ -5532,9 +5520,7 @@
     ],
     "answer": "D",
     "explanation": "线索二叉树的线索实际上指向的是相应遍历序列特定结点的前驱结点和后继结点，所以先写出二叉树的中序遍历序列 debxac，中序遍历中在 x 左边和右边的字符，就是它在中序线索化的左、右线索，即 b, a。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/25ea640dda43d1fbc32123142942d1707cd410512b5a38aff43882bb1d548fc7.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
     "difficulty": "medium",
@@ -5571,9 +5557,7 @@
     ],
     "answer": "B",
     "explanation": "后序序列先访问左子树，接着访问右子树，最后访问父结点，递归进行。根结点左子树的叶结点首先被访问，它是 $e$ 。接下来是它的父结点 $a$ ，然后是 $a$ 的父结点 $c$ 。接着访问根结点的右子树。它的叶结点 $b$ 首先被访问，然后是 $b$ 的父结点 $d$ ，再后是 $d$ 的父结点 $g$ ，最后是根结点 $f$ ，如下图所示。因此 $d$ 与 $a$ 同层，选项B正确。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/02385887d398e0e5c91b643fa1e9cde1645cdc4b65946b3c81fc394ded9d0523.jpg\" alt=\"解析配图\" width=\"50%\" /></div>",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/d304d65acaa92f6c40169aeba0b525064b3f59acef651a60b5a8f17bc62adf1d.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
     "difficulty": "medium",
@@ -5586,8 +5570,8 @@
     "question": "【2017 统考真题】要使一棵非空二叉树的先序序列与中序序列相同，其所有非叶结点须\n满足的条件是（）。",
     "options": [
       "A.只有左子树",
-      "C.结点的度均为 1",
       "B.只有右子树",
+      "C.结点的度均为 1",
       "D.结点的度均为2"
     ],
     "answer": "B",
@@ -5628,9 +5612,7 @@
     ],
     "answer": "A",
     "explanation": "根据二叉树的树形和后序遍历序列，可以轻松地将各字母填入结点中，如下图所示。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/a304fa1c97c2f87298aba5c141ccf254eae423bf9be19e759174361ede7b03a6.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n然后对该二叉树进行先序遍历，得到序列 aedfbc。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/fa308e0328c6dd928b03be2d48dd910d4a0e3c9cd92f7c253ace865c1ebbc06d.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
     "difficulty": "medium",
@@ -5857,10 +5839,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）算法的基本设计思想。\n表达式树的中序序列加上必要的括号即等价的中缀表达式。可以基于二叉树的中序遍历策略得到所需的表达式。\n表达式树中分支结点所对应的子表达式的计算次序，由该分支结点所处的位置决定。为得到正确的中缀表达式，需要在生成遍历序列的同时，在适当位置增加必要的括号。显然，表达式的最外层（对应根结点）和操作数（对应叶结点）不需要添加括号。\n2）算法实现。\n将二叉树的中序遍历递归算法稍加改造即可得本题的答案。除根结点和叶结点外，遍历到其他结点时在遍历其左子树之前加上左括号，遍历完右子树后加上右括号。\n```c\nvoid BtreeToE(BTree *root) {\nBtreeToExp(root, 1); // 根的高度为 1\n}\nvoid BtreeToExp(BTree *root, int deep) {\nif (root == NULL) return; // 空结点返回\nelse if (root->left == NULL && root->right == NULL) // 若为叶结点\nprintf(\"%s\", root->data); // 输出操作数，不加括号\nelse {\nif (deep > 1) printf(\" \"; // 若有子表达式则加一层括号\n```\n```c\nBtreeToExp(root->left, deep+1);\nprintf(\"%s\", root->data); // 输出操作符\nBtreeToExp(root->right, deep+1);\nif (deep>1) printf(\")); // 若有子表达式则加一层括号\n}\n```",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/a17112e40af9c1be61ebc270f56a64b7e9c1deeb6631b45206fb60a4cfa196a2.jpg",
-      "/data/exams/exam-wangdao-ds-2026/imgs/b4c5b73265185d1acf9252240994aab4b9b76e40b150c7e49a5894445dc8f0ee.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
     "difficulty": "medium",
@@ -5874,10 +5853,7 @@
     "options": [],
     "answer": "",
     "explanation": "【解答1】\n## 1）算法的基本设计思想。\n对于采用顺序存储方式保存的二叉树，根结点保存在 SqBiTNode[0] 中；当某结点保存在 SqBiTNode[i] 中时，若有左孩子，则其值保存在 SqBiTNode[2i+1] 中；若有右孩子，则其值保存在 SqBiTNode[2i+2] 中；若有双亲结点，则其值保存在 SqBiTNode[(i-1)/2] 中。\n二叉搜索树需要满足的条件是：任意一个结点值大于其左子树中的全部结点值，小于其右子树中的全部结点值。中序遍历二叉搜索树得到一个升序序列。\n使用整型变量 val 记录中序遍历过程中已遍历结点的最大值，初值为一个负整数。若当前遍历的结点值小于或等于 val，则算法返回 false，否则，将 val 的值更新为当前结点的值。\n## 2）算法实现。\n```txt\nc\n#define false 0\n#define true 1\ntypedef int bool;\nbool judgeInOrderBST(SqBiTree bt, int k, int *val) { // 初始调用时 k 的值是 0\nif (k < bt.ElemNum && bt.SqBiTNode[k] != -1) {\nif (!judgeInOrderBST(bt, 2 * k + 1, val)) return false;\nif (bt.SqBiTNode[k] <= *val) return false;\n*val = bt.SqBiTNode[k];\nif (!judgeInOrderBST(bt, 2 * k + 2, val)) return false;\n}\nreturn true;\n}\n```\n## 【解答2】\n## 1）算法的基本设计思想。\n对于采用顺序存储方式保存的二叉树，根结点保存在 SqBiTNode[0] 中；当某结点保存在 SqBiTNode[i] 中时，若有左孩子，则其值保存在 SqBiTNode[2i+1] 中；若有右孩子，则其值保存在 SqBiTNode[2i+2] 中；若有双亲结点，则其值保存在 SqBiTNode[(i-1)/2] 中。\n二叉搜索树需要满足的条件是：任意一个结点值大于其左子树中的全部结点值，小于其右子树中的全部结点值。设置两个数组 pmax 和 pmin。根据二叉搜索树的定义，SqBiTNode[i] 中的值应该大于以 SqBiTNode[2i+1] 为根的子树中的最大值（保存在 pmax[2i+1] 中），小于以 SqBiTNode[2i+2] 为根的子树中的最小值（保存在 pmin[2i+1] 中）。初始时，用数组 SqBiTNode 中前 ElemNum 个元素的值对数组 pmax 和 pmin 初始化。\n在数组 SqBiTNode 中从后向前扫描，扫描过程中逐一验证结点与子树之间是否满足上述的大小关系。\n## 2）算法实现。\n```c\n#define false 0\n#define true 1\ntypedef int bool;\nbool judgeBST(SqBiTree bt){\nint k,m,*pmin,*pmax;\npmin=(int *)malloc(sizeof(int)*(bt.ElemNum));\npmax=(int *)malloc(sizeof(int)*(bt.ElemNum));\nfor(k=0;k<bt.ElemNum;k++) //辅助数组初始化\n```\n```javascript\npmin[k]=pmax[k]=bt.SqBiTNode[k];\nfor(k=bt.ElemNum-1;k>0;k--) { //从最后一个叶结点向根遍历\nif(bt.SqBiTNode[k]!=-1){\nm=(k-1)/2; //双亲\nif(k%2==1&&bt.SqBiTNode[m]>pmax[k]) //其为左孩子\npmin[m]=pmin[k];\nelse if(k%2==0&&bt.SqBiTNode[m]<pmin[k]) //其为右孩子\npmax[m]=pmax[k];\nelse return false;\n}\n}\nreturn true;\n```",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/8a4db58a7ca44797252302da3145cfefe0232d26789924741c56340c6432834e.jpg",
-      "/data/exams/exam-wangdao-ds-2026/imgs/5cafde465b96f8a4cdd574912eec185243e1cc220f687acaccba48317765c086.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
     "difficulty": "medium",
@@ -6112,9 +6088,7 @@
     ],
     "answer": "C",
     "explanation": "若 $T$ 采用双亲表示法存储，则除根结点外，其余每个结点都有指向其双亲的指针， $T$ 共有10个结点，于是有9个指向双亲的指针，选项A正确。若 $T$ 采用孩子表示法存储，则每个结点的孩子被视为一个线性表，且以单链表作为存储结构，只要遍历该单链表，就能找到某个结点的所有孩子，而双亲表示法要寻找某个结点的孩子，就必须遍历整棵树，选项B正确。若 $T$ 采用孩子兄弟表示法，则在 $T$ 中查找某个结点的双亲也必须遍历整棵树，时间复杂度为 $O(n)$ ，选项C错误。选项D显然正确。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/0ca1e2d5965ca831f60f70b765030cfebaf987ee0b240d179af424e54b209e49.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.4 图的应用",
     "difficulty": "medium",
@@ -6267,10 +6241,7 @@
     "options": [],
     "answer": "",
     "explanation": "根据树与二叉树“左孩子右兄弟”的转换规则，将森林转换为二叉树的过程如下：①将每棵树的根结点也视为兄弟关系，在兄弟结点之间加一连线。②对每个结点，只保留它与第一个子结点的连线，与其他子结点的连线全部抹掉。③以树根为轴心，顺时针旋转 $45^{\\circ}$ 。结果如下图所示。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/ef3ba05027f9558eaaebc29b74c31884ff1ff0f39b48442b23aead9bdd8b8d0e.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/3e8ad78067853e64475038f220922982437ade770ecaab0e2ed0fab2a66323cd.jpg\" alt=\"解析配图\" width=\"50%\" /></div>",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/a8a2c7d831cf21d28f0f8e6ed05e1ef764f00007e191f10c2cc8bbb2859cfb44.jpg",
-      "/data/exams/exam-wangdao-ds-2026/imgs/c19e74cf6ea1ba5fbfaad86f1e36788856b9ac8f9a99b03dd47c2c67e8b07fad.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.4 图的应用",
     "difficulty": "medium",
@@ -6343,9 +6314,7 @@
     ],
     "answer": "C",
     "explanation": "首先，3 和 5 构造为一棵子树，其根权值为 8，然后该子树与 6 构造为一棵新子树，根权值为 14，再后 9 与 12 构造为一棵子树，最后两棵子树共同构造为一棵哈夫曼树。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/e4af8e4e8fa511b366bec36864edba862ca312f205945f0441f316f3bfb9cee3.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.5 图的连通性",
     "difficulty": "medium",
@@ -6980,9 +6949,7 @@
     ],
     "answer": "B",
     "explanation": "强连通分量是极大强连通子图，任意两个顶点之间有方向相反的两条路径。由定义不难得出，若一个顶点只有出边或入边，则该顶点必定单独构成一个连通分量。图中，顶点 B 只有出边，其他所有顶点都不可能有到顶点 B 的路径，所以顶点 B 单独构成一个强连通分量。在顶点 A、C、D、E 中，任意两个顶点之间都有方向相反的两条路径，所以可构成一个强连通分量。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/7f8deee211d820e037ad3ec6810ddc0a66eab02d46e46840bbc401055514752b.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.1 查找的基本概念",
     "difficulty": "medium",
@@ -7170,8 +7137,8 @@
     "question": "带权有向图 G 用邻接矩阵存储，则 $v_{i}$ 的入度等于邻接矩阵中（）。",
     "options": [
       "A.第 $i$ 行非 $\\infty$ 的元素个数",
-      "C.第 $i$ 行非 $\\infty$ 且非0的元素个数",
       "B.第 $i$ 列非 $\\infty$ 的元素个数",
+      "C.第 $i$ 行非 $\\infty$ 且非0的元素个数",
       "D.第 $i$ 列非 $\\infty$ 且非0的元素个数"
     ],
     "answer": "D",
@@ -7203,8 +7170,9 @@
   {
     "id": "textbook-ds-416",
     "type": "choice",
-    "question": "从邻接矩阵 $A = \\begin{bmatrix} 0 & 1 & 0 \\\\ 1 & 0 & 1 \\\\ 0 & 1 & 0 \\end{bmatrix}$ 可以看出，该图共有（①）个顶点；若是有向图，则该图共有（②）条弧；若是无向图，则共有（③）条边。\n①A. 9",
+    "question": "从邻接矩阵 $A = \\begin{bmatrix} 0 & 1 & 0 \\\\ 1 & 0 & 1 \\\\ 0 & 1 & 0 \\end{bmatrix}$ 可以看出，该图共有（①）个顶点；若是有向图，则该图共有（②）条弧；若是无向图，则共有（③）条边。",
     "options": [
+      "A. 9",
       "B.3",
       "C.6",
       "D.1"
@@ -7445,9 +7413,7 @@
     ],
     "answer": "B",
     "explanation": "在邻接多重表中，统计一个结点的入度、出度或度数（入度+出度）时，只需考虑所有的边结点。下图是邻接多重表的边结点的结构：\n<table><tr><td>ivex</td><td>ilink</td><td>jvex</td><td>jlink</td><td>info</td></tr></table>\n其中，ivex 表示弧头的编号，ilink 域指向下一个弧头相同的边结点，jvex 表示弧尾的编号，jlink 域指向下一个弧尾相同的边结点。根据定义可知：求 x 号结点的入度时，只需统计 jvex 域等于 x 的边结点个数；求 x 号结点的出度时，只需统计 ivex 域等于 x 的边结点个数；x 号结点的度数为入度和出度之和。顶点 b 的编号为 1，统计可知：入度为 1，出度为 1，度数为 2。顶点 d 的编号为 3，统计可知：入度为 1，出度为 3，度数为 4。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/40e525a1512c48c0c88cedfb6db8a05b396708b08b31605b6c2b0a7ad9f4ca69.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
     "difficulty": "medium",
@@ -7461,9 +7427,7 @@
     "options": [],
     "answer": "",
     "explanation": "带权有向图 G 如下图所示。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/3197fb8533811cde1ede08402ae44c724f0df6f1a888f99cf27029b30c2bb9c0.jpg\" alt=\"解析配图\" width=\"50%\" /></div>",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/2a52a111cc3f491491a486fa6ea8032fadcdf06a902aa74960e97d9ecc525efc.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
     "difficulty": "medium",
@@ -7477,9 +7441,7 @@
     "options": [],
     "answer": "",
     "explanation": "其邻接矩阵存储如下所示。\n$$\n\\left[ \\begin{array}{c c c c c} 0 & 1 & 1 & 1 & 0 \\\\ 1 & 0 & 1 & 1 & 1 \\\\ 1 & 1 & 0 & 1 & 0 \\\\ 1 & 1 & 1 & 0 & 1 \\\\ 0 & 1 & 0 & 1 & 0 \\end{array} \\right]\n$$\n在邻接表中，每条边存储了2次，在没有特殊说明时，通常默认其为无向图（当然，无向\n图也可视为具有对边的有向图)。该邻接表对应的图 G 如下图所示。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/6824904b0db0d7dcb9090d99415c67c25781861032822bdcf10a2e41d82ec2a7.jpg\" alt=\"解析配图\" width=\"50%\" /></div>",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/3621c71170a6320bb60d2f7b0cee924360d6ef9c7a9cb988e6e25ef7efd9a0c4.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
     "difficulty": "medium",
@@ -7532,9 +7494,7 @@
     "options": [],
     "answer": "",
     "explanation": "考查图的邻接矩阵的性质。\n1）图 G 的邻接矩阵 A 如下：\n$$\n\\boldsymbol {A} = \\left[ \\begin{array}{c c c c c} 0 & 1 & 1 & 0 & 1 \\\\ 1 & 0 & 0 & 1 & 1 \\\\ 1 & 0 & 0 & 1 & 0 \\\\ 0 & 1 & 1 & 0 & 1 \\\\ 1 & 1 & 0 & 1 & 0 \\end{array} \\right]\n$$\n2） $A^{2}$ 如下：\n$$\n\\boldsymbol {A} ^ {2} = \\left[ \\begin{array}{c c c c c} 3 & 1 & 0 & 3 & 1 \\\\ 1 & 3 & 2 & 1 & 2 \\\\ 0 & 2 & 2 & 0 & 2 \\\\ 3 & 1 & 0 & 3 & 1 \\\\ 1 & 2 & 2 & 1 & 3 \\end{array} \\right]\n$$\n0 行 3 列的元素值 3 表示从顶点 0 到顶点 3 之间长度为 2 的路径共有 3 条。\n3） $B^{m}(2\\leqslant m\\leqslant n)$ 中位于i行j列 $(0\\leqslant i,j\\leqslant n-1)$ 的非零元素的含义是，图中从顶点i到顶点j的长度为m的路径条数。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/127cca2f6b9ca49ee3d52b12525d588113e6353a9abba2013519d111eaff3a98.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
     "difficulty": "medium",
@@ -7561,10 +7521,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）算法的基本设计思想：\n采用邻接矩阵表示有向图时，一行中 1 的个数为该行对应顶点的出度，一列中 1 的个数为该列对应顶点的入度。使用一个初值为零的计数器记录 K 顶点的个数。对图 G 的每个顶点，根据邻接矩阵计算其出度 outdegree 和入度 indegree。若 outdegree-indegree>0，则输出该顶点且计数器加 1。最后返回计数器的值。\n2）用 C 语言描述的算法：\n```c\nint printVertices(MGraph G) {\n//采用邻接矩阵存储，输出 K 顶点，返回个数\nint indegree, outdegree, k, m, count = 0;\nfor (k = 0; k < G.numVertices; k++) {\n```\n```txt\nindegree=outdegree=0;\nfor(m=0;m<G.numVertices;m++) //计算顶点的出度\noutdegree+=G.Edge[k][m];\nfor(m=0;m<G.numVertices;m++) //计算顶点的入度\nindegree+=G.Edge[m][k];\nif(outdegree>indegree){\nprintf(\"%c\",G.VerticesList[k]);\ncount++;\n}\nreturn count; //返回K顶点的个数\n```",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/4748ae7492fef2ec3083715aa8d1fc1312a3818632aae472b041ccc68bd28d35.jpg",
-      "/data/exams/exam-wangdao-ds-2026/imgs/728bd45cdea09e66b2b7edb229a44acae2529a8d463416e4e1599463b60affc7.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
     "difficulty": "medium",
@@ -7704,9 +7661,7 @@
     "options": [],
     "answer": "D",
     "explanation": "仅 1 和 4 正确。以 2 为例，遍历到 c 之后，与 c 邻接且未被访问的结点为空集，所以应为 a 的邻接点 b 或 e 入栈。以 3 为例，因为遍历要按栈退回，所以是先 b 后 c，而不能先 c 后 b。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/b17326103b6a28a218edd8895ceb40539fd500e2aa44000b97377f1436b41a42.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
     "difficulty": "medium",
@@ -7759,9 +7714,7 @@
     ],
     "answer": "",
     "explanation": "A、B\nDFS 序列产生的路径为<1,2>,<2,5>,<5,4>,<3,6>; BFS 序列产生的路径为<1,2>,<1,4>,<2,5>,<3,6>。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/d12b465d77f132f4c66c23b8cc94518fdaa9951f62e2d0fc728a29942b1ad60b.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
     "difficulty": "medium",
@@ -7870,9 +7823,7 @@
     ],
     "answer": "D",
     "explanation": "只要掌握 DFS 和 BFS 的遍历过程，便能轻易解决。逐个代入，手工模拟，选项 D 是深度优先遍历，而不是广度优先遍历。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/46da88185a417e8595ab98eb951dd4bd24696c6e8e7fc75ced9f065e2c24e72f.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
     "difficulty": "medium",
@@ -7909,9 +7860,7 @@
     ],
     "answer": "D",
     "explanation": "按深度优先遍历的策略进行遍历。对于选项 A：先访问 $V_{1}$ ，然后访问与 $V_{1}$ 邻接且未被访问的任意一个顶点（满足的有 $V_{2}, V_{3}$ 和 $V_{5}$ ），此时访问 $V_{5}$ ，然后从 $V_{5}$ 出发，访问与 $V_{5}$ 邻接且未被访问的任意一个顶点（满足的只有 $V_{4}$ ），然后从 $V_{4}$ 出发，访问与 $V_{4}$ 邻接且未被访问的任意一个顶点（满足的只有 $V_{3}$ ），然后从 $V_{3}$ 出发，访问与 $V_{3}$ 邻接且未被访问的任意一个顶点（满足的只有 $V_{2}$ ），结束遍历。选项 B 和 C 的分析方法与 A 相同。对于选项 D，首先访问 $V_{1}$ ，然后从 $V_{1}$ 出发，访问与 $V_{1}$ 邻接且未被访问的任意一个顶点（满足的有 $V_{2}, V_{3}$ 和 $V_{5}$ ），然后从 $V_{2}$ 出发，访问与 $V_{2}$ 邻接且未被访问的任意一个顶点（满足的只有 $V_{5}$ ），按规则本应该访问 $V_{5}$ ，但选项 D 却访问了 $V_{3}$ ，错误。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/0ee0866db05515839be446a99640f357052225d36e1876da31358c8edaf87f54.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
     "difficulty": "medium",
@@ -7925,9 +7874,7 @@
     "options": [],
     "answer": "",
     "explanation": "根据 G 的邻接表不难画出图(a)。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/a6c04a9c9f79d450cc03cde09a9b06312c37d542035db08dade8f229b50c729a.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n(a) 图G\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/4ca8c1b9ed31f33acac1312bc63a1092ea4257271cc6e699cc1150a8a9d5218d.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n(b) 深度优先生成树\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/46a5700e90e8fe06a4177dd13340c6855ba2749452c87b2a441d030b3a918a1f.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n(c) 广度优先生成树\n1）采用深度优先遍历。深度优先搜索总是尽可能“深”地搜索图，根据存储结构可知深度优先搜索的路径次序为(1,2),(2,3),(3,4),(4,5)，深度优先生成树如图(b)所示。需要注意的是，当存储结构固定时，生成树的树形也就固定了，比如不能先搜索(1,3)。\n2）采用广度优先遍历。广度优先搜索总是尽可能“广”地搜索图，一层一层地向外扩展，根据存储结构可知广度优先搜索的路径次序为(1,2)，(1,3)，(1,4)，(2,5)，广度优先生成树如图(c)所示。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/b202c809268762b2867870b0f87400886020f9c744e19397f025fd9256ea8374.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
     "difficulty": "medium",
@@ -7941,10 +7888,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）右图不能被二分，左图能被二分，染色情况如下图所示。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/4446caea681d254059a717394b5a994481fd0f30d697fe65c0e09f1e872e0603.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n2）从任意一个结点开始，将其染成红色，并从该结点开始对整个图进行遍历，在遍历过程中，若当前遍历的结点 a 有一条边指向 b，则可能出现三种情况：①b 未被染色，将它染成与结点 a 不同的颜色，并且继续遍历与 b 相连的结点；②a 与 b 的颜色相同，说明该图不能被二分，直接返回；③a 与 b 的颜色不同，跳过 b 点。\n3）上述遍历无论是使用深度优先还是使用广度优先，时间复杂度都为 $O(n + m)$ ，其中的 n 和 m 分别是顶点数和边数。需要一个数组来存储各结点的颜色及是否已访问，空间复杂度为 $O(n)$ 。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/58c32b07504e264912f80b66e89c72eb67588eb32b8d03831338a0cb5485c454.jpg",
-      "/data/exams/exam-wangdao-ds-2026/imgs/58f0ec9a6967bd9172c7f44af96bbec32706e72c898f03c68c1d82ed8096804e.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
     "difficulty": "medium",
@@ -7997,18 +7941,7 @@
     "options": [],
     "answer": "C",
     "explanation": "若选取边(1,3)则会构成回路。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/f6a15f0b573ba927af3d1aa82bc06664060c8f482f4597546c98eac43351c721.jpg",
-      "/data/exams/exam-wangdao-ds-2026/imgs/d1f3cb94aff8e8527c4985311d65d9a4fda8be50ca73ac0ef3fe97b92619161c.jpg",
-      "/data/exams/exam-wangdao-ds-2026/imgs/6bbf220fb732e773248f489cacce98d2f9d842260231c25bec139014f66d1bb9.jpg",
-      "/data/exams/exam-wangdao-ds-2026/imgs/a837baf15fd2abe053c6f9403486d81a687604c065f6d59375fa192f104342ea.jpg",
-      "/data/exams/exam-wangdao-ds-2026/imgs/49d78fbce472fcde4e7d4a5812e600116ba294dbf97651aee20d99f5c1f47072.jpg",
-      "/data/exams/exam-wangdao-ds-2026/imgs/c5dce6f3d2a0b978efc093d52160d20a94b57ce0f1492f4eb7541ad281c69688.jpg",
-      "/data/exams/exam-wangdao-ds-2026/imgs/356b1e6aee4aefcf3ceaa3d6e1edf7d65bf8242307fd65bb1d898c4a846ad46e.jpg",
-      "/data/exams/exam-wangdao-ds-2026/imgs/c1ff978c96cf03c544c9ae42a419e4a9573c98c3226259e810049195652c2fc9.jpg",
-      "/data/exams/exam-wangdao-ds-2026/imgs/dfc238919f1ae075120a3c41766cdf97d4d78dd33b8e1886b654f425d77ffa45.jpg",
-      "/data/exams/exam-wangdao-ds-2026/imgs/5d7e67fd65de7e189d2385e7b770d94d6af2a0576cc9ec88402b0e8da25d4889.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
     "difficulty": "medium",
@@ -8297,9 +8230,7 @@
     ],
     "answer": "C",
     "explanation": "本图的拓扑排序序列有 ABCFDEG, ABCDFEG, ABCDEFG, ABDCFEG 和 ABDCEFG。读者应能把这一类经典习题的拓扑序列全部写出来。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/6347caeabdbf6c1336fbbe842d58bfcc2511b6a63ca8588fa48516f1f95e2d25.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
     "difficulty": "medium",
@@ -8498,9 +8429,7 @@
     ],
     "answer": "B",
     "explanation": "拓扑排序的过程如下图所示。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/5296613122af438b477dc00d30ff96cbd5a24b4dd67585097ef483fcd2dd3a7f.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n可以得到 3 种不同的拓扑序列，即 abced, abecd 和 aebcd。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/9550e8a19849c4230f583c02b990f9e6fe5a35b217c3a71b569622e890bd5dc1.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
     "difficulty": "medium",
@@ -8537,9 +8466,7 @@
     ],
     "answer": "C",
     "explanation": "从 a 到各顶点的最短路径的求解过程下:\n<table><tr><td>顶点</td><td>第1轮</td><td>第2轮</td><td>第3轮</td><td>第4轮</td><td>第5轮</td></tr><tr><td>b</td><td>(a,b)2</td><td></td><td></td><td></td><td></td></tr><tr><td>c</td><td>(a,c)5</td><td>(a,b,c)3</td><td></td><td></td><td></td></tr><tr><td>d</td><td>∞</td><td>(a,b,d)5</td><td>(a,b,d)5</td><td>(a,b,d)5</td><td></td></tr><tr><td>e</td><td>∞</td><td>∞</td><td>(a,b,c,e)7</td><td>(a,b,c,e)7</td><td>(a,b,d,e)6</td></tr><tr><td>f</td><td>∞</td><td>∞</td><td>(a,b,c,f)4</td><td></td><td></td></tr><tr><td>集合S</td><td>{a,b}</td><td>{a,b,c}</td><td>{a,b,c,f}</td><td>{a,b,c,f,d}</td><td>{a,b,c,f,d,e}</td></tr></table>\n后续目标顶点依次为f,d,e。\n本题也可用排除法：对于 A，若下一个顶点为 d，路径 a, b, d 的长度为 5，而 a, b, c, f 的长度仅为 4，显然错误。同理可排除 B。将 f 加入集合 S 后，采用上述方法也可排除 D。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/1ba381c4401d71968eebd64e91a51b9c0d9d3bec43cb3c0a207008fc3588e47d.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
     "difficulty": "medium",
@@ -8576,9 +8503,7 @@
     ],
     "answer": "C",
     "explanation": "找出 AOE 网的全部关键路径为 bdcg、bdeh 和 bfh。根据性质，只有当所有关键路径的活动时间同时减少时，才能缩短工期。即正确选项中的路径必须能涵盖所有的关键路径。选项 A 和 B 不能涵盖 bfh 这条路径，选项 D 不能涵盖 bdcg 这条路径，只有选项 C 能涵盖所有关键路径，因此只有加快 f 和 d 的进度才能缩短工期（建议在图中检验）。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/1e7063ffa5f2367c81eb0d572ad7a66028974ae2d6ea7dfe83273ac9ad0a6ebb.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
     "difficulty": "medium",
@@ -8597,9 +8522,7 @@
     ],
     "answer": "D",
     "explanation": "按照拓扑排序的算法，每次都选择入度为 0 的结点从图中删除，此图中一开始只有结点 3 的入度为 0；删除结点 3 后，只有结点 1 的入度为 0；删除结点 1 后，只有结点 4 的入度为 0；删除结点 4 后，结点 2 和结点 6 的入度都为 0，此时选择删除不同的结点，会得出不同的拓扑序列，分别处理完毕后可知可能的拓扑序列为 3, 1, 4, 2, 6, 5 和 3, 1, 4, 6, 2, 5。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/985197a54eb3181a31d3dc1cb4a209d1b0817bd90646fffc9ce0114a8f3205e6.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
     "difficulty": "medium",
@@ -8618,9 +8541,7 @@
     ],
     "answer": "C",
     "explanation": "从 $V_{4}$ 开始，Kruskal 算法选中的第一条边一定是权值最小的 $(V_{1}, V_{4})$ ，B 错误。 $V_{1}$ 和 $V_{4}$ 已经可达，因此含有 $V_{1}$ 和 $V_{4}$ 的权值为 8 的第二条边一定符合 Prim 算法，排除 A 和 D。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/4ccb3c24ac10d0750368c39d12698615e95811464abdc83a9baa5dbe00d920ae.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
     "difficulty": "medium",
@@ -8657,9 +8578,7 @@
     ],
     "answer": "B",
     "explanation": "根据 Dijkstra 算法，从顶点 1 到其余各顶点的最短路径如下表所示。\n<table><tr><td>顶点</td><td>第1轮</td><td>第2轮</td><td>第3轮</td><td>第4轮</td><td>第5轮</td></tr><tr><td>2</td><td> $5$ ${v}_{1} \\rightarrow {v}_{2}$ </td><td> $5$ ${v}_{1} \\rightarrow {v}_{2}$ </td><td></td><td></td><td></td></tr><tr><td>3</td><td> $\\infty$ </td><td> $\\infty$ </td><td> $7$ ${v}_{1} \\rightarrow {v}_{2} \\rightarrow {v}_{3}$ </td><td></td><td></td></tr><tr><td>4</td><td> $\\infty$ </td><td> $11$ ${v}_{1} \\rightarrow {v}_{5} \\rightarrow {v}_{4}$ </td><td> $11$ ${v}_{1} \\rightarrow {v}_{5} \\rightarrow {v}_{4}$ </td><td> $11$ ${v}_{1} \\rightarrow {v}_{5} \\rightarrow {v}_{4}$ </td><td> $11$ ${v}_{1} \\rightarrow {v}_{5} \\rightarrow {v}_{4}$ </td></tr><tr><td>5</td><td> $4$ ${v}_{1} \\rightarrow {v}_{5}$ </td><td></td><td></td><td></td><td></td></tr><tr><td>6</td><td> $\\infty$ </td><td> $9$ ${v}_{1} \\rightarrow {v}_{5} \\rightarrow {v}_{6}$ </td><td> $9$ ${v}_{1} \\rightarrow {v}_{5} \\rightarrow {v}_{6}$ </td><td> $9$ ${v}_{1} \\rightarrow {v}_{5} \\rightarrow {v}_{6}$ </td><td></td></tr><tr><td>集合S</td><td> $\\{ 1,5\\}$ </td><td> $\\{ 1,5,2\\}$ </td><td> $\\{ 1,5,2,3\\}$ </td><td> $\\{ 1,5,2,3,6\\}$ </td><td> $\\{ 1,5,2,3,6,4\\}$ </td></tr></table>\n快速解法。依次观察从顶点 1 到其他顶点的最短路径长度：顶点 1 到顶点 2 的最短路径长度为 5；顶点 1 到顶点 3 的最短路径长度为 $5 + 2 = 7$ ；顶点 1 到顶点 4 的最短路径长度为 11；顶点 1 到顶点 5 的最短路径长度为 4；顶点 1 到顶点 6 的最短路径长度为 $4 + 5 = 9$ ；最终 dist[] = {0, 5, 7, 11, 4, 9}，根据 dist 数组值从小到大选择顶点顺序为 1, 5, 2, 3, 6, 4。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/759f4d39cfa8362bf4e0287074c537172bd5988068fe37ed7545ad0fd3f2a457.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
     "difficulty": "medium",
@@ -8696,9 +8615,7 @@
     ],
     "answer": "D",
     "explanation": "拓扑排序每次选取入度为 0 的结点输出，经观察不难发现拓扑序列前两位一定是 1, 5 或 5, 1（因为只有 1 和 5 的入度均为 0，且其他结点都不满足仅有 1 或仅有 5 作为前驱）。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/8bf6975782c3299597447054e298eefaf7d68efdfb72679c61679c32a0a1d304.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
     "difficulty": "medium",
@@ -8717,9 +8634,7 @@
     ],
     "answer": "C",
     "explanation": "活动 d 的最早开始时间等于该活动弧的起点所表示的事件的最早发生时间，活动 d 的最早开始时间等于事件 2 的最早发生时间 $\\max\\{a,b+c\\}=\\max\\{3,12\\}=12$ 。活动 d 的最迟开始时间等于该活动弧的终点所表示的事件的最迟发生时间与该活动所需时间之差，先算出图中关键路径长度为 27（对于不复杂的选择题，找出所有路径计算长度），那么事件 4 的最迟发生时间为 $\\min\\{27-g\\}=\\min\\{27-6\\}=21$ ，活动 d 的最迟开始时间为 21-d=21-7=14 。\n常规方法：按照关键路径算法算得到下表。\n<table><tr><td></td><td> ${v}_{1}$ </td><td> ${v}_{2}$ </td><td> ${v}_{3}$ </td><td> ${v}_{4}$ </td><td> ${v}_{5}$ </td><td> ${v}_{6}$ </td></tr><tr><td> ${v}_{e}\\left( i\\right)$ </td><td>0</td><td>12</td><td>8</td><td>19</td><td>18</td><td>27</td></tr><tr><td> ${v}_{l}\\left( i\\right)$ </td><td>0</td><td>12</td><td>8</td><td>21</td><td>18</td><td>27</td></tr></table>\n<table><tr><td></td><td>a</td><td>b</td><td>c</td><td>d</td><td>e</td><td>f</td><td>g</td><td>h</td></tr><tr><td> $e(i)$ </td><td>0</td><td>8</td><td>0</td><td>12</td><td>12</td><td>8</td><td>19</td><td>18</td></tr><tr><td> $l(i)$ </td><td>9</td><td>8</td><td>0</td><td>14</td><td>12</td><td>8</td><td>21</td><td>18</td></tr><tr><td> $l(i)-e(i)$ </td><td>9</td><td>0</td><td>0</td><td>2</td><td>0</td><td>0</td><td>2</td><td>0</td></tr></table>\n从表中可知，活动 d 的最早开始时间和最迟开始时间分别为 12 和 14，所以选择选项 C。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/0b4ec4350a37a31124bf996db6855ab0d1625b3b833e035cb88035e1bb2fdf4b.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
     "difficulty": "medium",
@@ -8756,9 +8671,7 @@
     ],
     "answer": "A",
     "explanation": "Kruskal 算法：按权值递增顺序依次选取 n-1 条边，并保证这 n-1 条边不构成回路。初始构造一个仅含 n 个顶点的森林；第一步，选取权值最小的边 $(b, f)$ 加入最小生成树；第二步，剩余边中权值最小的边为 $(b, d)$ ，加入最小生成树，第二步操作后权值最小的边 $(d, f)$ 不能选，因为会与之前已选取的边形成回路；接下来依次选取权值 9、10、11 对应的边加入最小生成树，此时 6 个顶点形成了一棵树，最小生成树构造完成。按照上述过程，加到最小生成树的边依次为 $(b, f)$ ， $(b, d)$ ， $(a, e)$ ， $(c, e)$ ， $(b, e)$ 。其生成过程如下所示。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/83614c33d4615a4df3ed4e8ed52ea1167f7e33567e0f65e27680d488dc2d6b10.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n第一步\n选取边<b,f>\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/c0ead59616033c5cbd7efb7abe65cd8914507e93adfe1961bcf799da66dbf019.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n第二步\n选取边<b,d>\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/84dee05d5a2fd0a1e4b3aad7c2dacdebbb0f6677c6676fb3c00a8e116378c891.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n第三步\n选取边<a, e>\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/42547b89e42bbb653a02c4635773abb720b3a9bef58167b0bc3504dd38dd2ee7.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n第四步\n选取边<c, e>\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/3ea3852169fd505518d6dee2576b56cb486532d30d2f15d4911852bfb649d1b9.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n第五步\n选取边<b, e>",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/71cff05826a24f99cf86ea0123d304c9f9e6c39654995c93faaa86508986c2a7.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
     "difficulty": "medium",
@@ -8813,9 +8726,7 @@
     ],
     "answer": "A",
     "explanation": "求拓扑序列的过程：从图中选择无入边的结点，输出该结点并删除该结点的所有出边，重复上述过程，直至全部结点都已输出，这样求得的拓扑序列为 ABCDEF。每次输出一个结点并删除该结点的所有出边后，都发现有且仅有一个结点无入边，因此该拓扑序列唯一。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/89205d67705fba16c6672881a90927a55eed313ab32fe7d99bd9a59c9d7d51eb.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
     "difficulty": "medium",
@@ -8834,10 +8745,7 @@
     ],
     "answer": "C",
     "explanation": "在执行 Dijkstra 算法时，首先初始化 dist[]，若顶点 1 到顶点 i（i = 2, 3, 4, 5）有边，就初始化为边的权值；若无边，就初始化为 $\\infty$ ；初始化顶点集 S 只含顶点 1。Dijkstra 算法每次选择一个到顶点 1 距离最近的顶点 j 加入顶点集 S，并判断由顶点 1 绕行顶点 j 后到任意一个顶点 k 是否距离更短，若距离更短（dist[j] + arcs[j][k] < dist[k]），则将 dist[x] 更新为 dist[j] + arcs[j][k]；重复该过程，直至所有顶点都加入顶点集 S。数组 dist 的变化过程如下图所示，可知将第二个顶点 5 加入顶点集 S 后，数组 dist 更新为 21, 3, 14, 6。\n$$\n\\mathrm{dist} \\{2 6, 3, \\infty , 6 \\} \\xrightarrow {\\text {顶点} 3 \\text {入} S} \\{2 5, 3, \\infty , 6 \\} \\xrightarrow {\\text {顶点} 5 \\text {入} S} \\{2 1, 3, 1 4, 6 \\}\n$$",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/5dacf0aca6010e6c0d93883901409a3b9d9a58f4956a160e974c35449c99fe4d.jpg",
-      "/data/exams/exam-wangdao-ds-2026/imgs/2ee2cbb124d96525f4448d95fe6728917e2e1c88c17472174dcd4238f5a76356.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
     "difficulty": "medium",
@@ -8856,9 +8764,7 @@
     ],
     "answer": "B",
     "explanation": "在 AOE 网中，活动的时间余量 = 结束顶点的最迟开始时间 - 开始顶点的最早开始时间 - 该活动的持续时间。根据关键路径算法得到下表：\n<table><tr><td>结点编号</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr><tr><td>最早开始时间 ${v}_{e}\\left( i\\right)$ </td><td>0</td><td>2</td><td>5</td><td>8</td><td>9</td><td>12</td></tr><tr><td>最迟开始时间 ${v}_{i}\\left( i\\right)$ </td><td>0</td><td>4</td><td>5</td><td>8</td><td>11</td><td>12</td></tr></table>\nc 的时间余量 = $v_{l}(3) - v_{e}(2) - 1 = 5 - 2 - 1 = 2$ ，g 的时间余量 = $v_{l}(6) - v_{e}(3) - 1 = 12 - 5 - 1 = 6$ ，h 的时间余量 = $v_{l}(5) - v_{e}(4) - 1 = 11 - 8 - 1 = 2$ ，j 的时间余量 = $v_{l}(6) - v_{e}(5) - 1 = 12 - 9 - 1 = 2$ 。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/4feaf317340738fbbda20447c9ca04c1854fba3a385a0c4db9ae9c9b9bb83228.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
     "difficulty": "medium",
@@ -8903,9 +8809,7 @@
     "options": [],
     "answer": "",
     "explanation": "关于图的遍历、连通性、生成树、关键路径的几个要点\n1）在执行图的遍历时，因为图中可能存在回路，且图的任意一个顶点都可能与其他顶点相连，所以在访问完某个顶点后可能会沿某些边又回到了曾经访问过的顶点。因此，需要设置一个辅助数组 visited[] 标记顶点是否已被访问过，避免重复访问。\n2）深度优先搜索时利用回溯法对图遍历，一般利用递归方法实现，每当向前递归查找某一邻接结点之前，必须判断该结点是否访问过。另外，递归算法均可借助栈来实现非递归算法，深度优先搜索也不例外，具体程序见6.3.4节的综合应用题03。\n3）广度优先搜索是一种分层的遍历过程，每向前走一步可能访问一批顶点，不像深度优先搜索那样有回退的情况。因此，它不是一个递归的过程。\n4）一个给定的图的邻接矩阵表示是唯一的，但对于邻接表来说，若边的输入先后次序不同，则生成的邻接表表示也不同。\n5）图的最小生成树首先必须是带权连通图，其次要在 n 个顶点的图中选择 n-1 条边将其连通，使得其权值总和达到最小，且不出现回路。\n6）加速某一关键活动不一定能缩短整个工程的工期，因为 AOE 网中可能存在多条关键路径。可能存在称为桥的一种特殊关键活动，它位于所有的关键路径上，只有它加速才会缩短整个工期。\n## 思维拓展\n## 王道计算机教育\nwww.cskaoyan.com\n【网易有道笔试题】求一个无向连通图的割点。割点的定义是，若除去此结点和与其相关的边，无向图不再连通，描述算法。\n## 提示\n要判断一个点是否为割点，最简单直接的方法是，先把这个点和所有与它相关的边从图中去掉，再用深搜或广搜来判断剩下的图的连通性，这种方法适合判断给定结点是否为割点；还有一种比较复杂的方法可以快速找出所有割点，有兴趣的读者可自行搜索相关资料。\n## 查找\n## 【考纲内容】\n（一）查找的基本概念\n（二）顺序查找法\n（三）分块查找法\n（四）折半查找法\n（五）树形查找\n二叉搜索树；平衡二叉树；红黑树\n（六）B树及其基本操作、B+树的基本概念\n（七）散列（Hash）表\n（八）查找算法的分析及应用\n【知识框架】\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/0f3f05a4ea0dd45ea6a7a779b1d9e83ccc4f30bd25fa1ae5ae90ded255277491.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n扫一扫\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/b50f5b7ecc50ac461460ea2ec68baf6705c4dd8756d37f1d1a8d6aa0e40699a3.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n视频讲解\n## 【复习提示】\n本章是考研命题的重点。对于折半查找，应掌握折半查找的过程、构造判定树、分析平均查找长度等。对于二叉排序树、二叉平衡树和红黑树，要了解它们的概念、性质和相关操作等。B树和B+树是本章的难点。对于B树，考研大纲要求掌握插入、删除和查找的操作过程；对于B+树，仅要求了解其基本概念和性质。对于散列查找，应掌握散列表的构造、冲突处理方法（各种方法的处理过程）、查找成功和查找失败的平均查找长度、散列查找的特征和性能分析。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/f2e3f98ed14ee5bc4b76fa261826b2250d65e4f3c2df55d35182f97f42727085.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
     "difficulty": "medium",
@@ -8920,9 +8824,7 @@
     "options": [],
     "answer": "",
     "explanation": "根据 Dijkstra 算法，求从顶点 1 到其余各顶点的最短路径如下表所示。\n<table><tr><td rowspan=\"2\">顶点</td><td colspan=\"5\">从顶点1到各终点的dist值</td></tr><tr><td>第1轮</td><td>第2轮</td><td>第3轮</td><td>第4轮</td><td></td></tr><tr><td>2</td><td>7 ${v}_{1},{v}_{2}$ </td><td></td><td></td><td></td><td></td></tr><tr><td>3</td><td>11 ${v}_{1},{v}_{3}$ </td><td>11 ${v}_{1},{v}_{3}$ </td><td></td><td></td><td></td></tr><tr><td>4</td><td>∞</td><td>16 ${v}_{1},{v}_{2},{v}_{4}$ </td><td>16 ${v}_{1},{v}_{2},{v}_{4}$ </td><td></td><td></td></tr><tr><td>5</td><td>∞</td><td>∞</td><td>18 ${v}_{1},{v}_{3},{v}_{5}$ </td><td>18 ${v}_{1},{v}_{3},{v}_{5}$ </td><td></td></tr><tr><td>6</td><td>∞</td><td>∞</td><td>19 ${v}_{1},{v}_{3},{v}_{6}$ </td><td>19 ${v}_{1},{v}_{3},{v}_{6}$ </td><td>19 ${v}_{1},{v}_{3},{v}_{6}$ </td></tr><tr><td>集合S</td><td>{1,2}</td><td>{1,2,3}</td><td>{1,2,3,4}</td><td>{1,2,3,4,5}</td><td>{1,2,3,4,5,6}</td></tr></table>",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/b11b3b57fa5a97316b2bbab584ae348f7c143014398cd17cdfd22e8434d404d5.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
     "difficulty": "medium",
@@ -8936,9 +8838,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）该图的邻接表表示如下图所示。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/c628bf5cdcd917daa09ee8b6dcf358ab8220c8324e61594a91899cacc004c60a.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n求关键路径的算法如下:\n① 输入 e 条弧<j, k>，建立 AOE 网的存储结构。\n②从源点 $v_{1}$ 出发，令 $v_{e}(1)=0$ ，求 $v_{e}(j)$ ， $2\\leqslant j\\leqslant n$ 。\n③从汇点 $v_{n}$ 出发，令 $v_{1}(n)=v_{e}(n)$ ，求 $v_{1}(i)$ ， $1\\leqslant i\\leqslant n-1$ 。\n④ 根据各顶点的 $v_{e}$ 和 $v_{1}$ 值，求每条弧 s（活动）的最早开始时间 $e(s)$ 和最晚开始时间 $l(s)$ ，其中 $e(s)=l(s)$ 为关键活动。\n2）根据以上算法可以得到至少需要时间16。\n3）关键路径为 $(V_{1}, V_{3}, V_{5}, V_{7}, V_{9})$ 。\n4) 活动 $a_{2}, a_{6}, a_{9}, a_{12}$ 加速，可以缩短工程所需的时间。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/1d0fa33a1fafbff2cdb622a6b1fa5493668a21cb6ad8c81a90206e07db1a9321.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
     "difficulty": "medium",
@@ -9017,9 +8917,7 @@
     "options": [],
     "answer": "",
     "explanation": "本题初看起来感觉难度较大，但仔细分析就可发现考查的其实是邻接表的数据结构。\n1）图题中给出的是一个简单的网络拓扑图，可以抽象为无向图。\n2）图的常用存储结构有邻接矩阵法和邻接表法，其中邻接表法属于链式存储结构，因此本题的基本思路就是写出邻接表的数据类型定义，并根据题意调整相应的边表结点和顶点表结点的成员变量。具体分析如下：邻接表由表头顶点和弧顶点组成。根据题目给出的图和表，可将顶点分为三类：路由器、网络和链路。路由器是连接网络和链路的载体，因此可将它作为表头顶点。网络和链路则是连接路由器的边，因此可将它们作为弧顶\n点。为了简化代码，可将网络和链路的结构合并为一个，用一个标志位来区分它们，这样就可用邻接表来实现图的存储。链式存储结构如下图所示。\n弧结点的两种基本形态\n<table><tr><td>Flag=1</td><td>Next</td></tr><tr><td colspan=\"2\">ID</td></tr><tr><td colspan=\"2\">IP</td></tr><tr><td colspan=\"2\">Metric</td></tr></table>\n其数据类型定义如下：\n```c\ntypedef struct {\nunsigned int ID, IP;\n}LinkNode; //Link 的结构\ntypedef struct {\nunsigned int Prefix, Mask;\n}NetNode; //Net 的结构\ntypedef struct Node {\nint Flag; //Flag=1 为 Link;Flag=2 为 Net\nunion{\nLinkNode Lnode;\nNetNode Nnode\n}LinkORNet;\nUnsigned int Metric;\nstruct Node *next;\n}ArcNode; //弧结点\ntypedef struct hNode {\nunsigned int RouterID;\nArcNode *LN_link;\nStruct hNode *next;\n}HNODE; //表头结点\n```\n对应表的链式存储结构示意图如下所示。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/bf0ac2171a193c0778876701863cb0f849b8a11d4feb5bcf9d9f4b7c0974ce2a.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n3）计算结果如下表所示。\n<table><tr><td></td><td>目的网络</td><td>路径</td><td>代价(费用)</td></tr><tr><td>步骤1</td><td>192.1.1.0/24</td><td>直接到达</td><td>1</td></tr><tr><td>步骤2</td><td>192.1.5.0/24</td><td>R1→R3→192.1.5.0/24</td><td>3</td></tr><tr><td>步骤3</td><td>192.1.6.0/24</td><td>R1→R2→192.1.6.0/24</td><td>4</td></tr><tr><td>步骤4</td><td>192.1.7.0/24</td><td>R1→R2→R4→192.1.7.0/24</td><td>8</td></tr></table>",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/134cd026dda5372629644d1c8d012654aeb940fb80ac6cf79af848d2ada6d9a1.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
     "difficulty": "medium",
@@ -9033,9 +8931,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）Prim 算法属于贪心策略。算法从一个任意的顶点开始，一直长大到覆盖图中的所有顶点为止。算法的每一步在连接树集合 S 的顶点和其他顶点的边中，选择一条使得树的总权重增加最小的边加入集合 S。当算法终止时，S 就是最小生成树。\n① S 中顶点为 A，候选边为 $(A, D)$ ， $(A, B)$ ， $(A, E)$ ，选择 $(A, D)$ 加入 S。\n② S 中顶点为 A, D，候选边为 $(A, B)$ , $(A, E)$ , $(D, E)$ , $(C, D)$ ，选择 $(D, E)$ ，加入 S。\n③ S 中顶点为 A, D, E，候选边为 $(A, B)$ , $(C, D)$ , $(C, E)$ ，选择 $(C, E)$ 加入 S。\n④ S 中顶点为 A, D, E, C，候选边为 $(A, B)$ , $(B, C)$ ，选择 $(B, C)$ 加入 S。\n⑤ S 就是最小生成树。\n依次选出的边为\n$$\n(A, D), (D, E), (C, E), (B, C)\n$$\n2）图 G 的 MST 是唯一的。第一小题的最小生成树包括了图中权值最小的 4 条边，其他边除 $(A, E)$ 外都比这 4 条边大，但若用 $(A, E)$ 替换同权值的 $(C, E)$ ，A, D, E 三个顶点构成了回路，因此不能替换，所以此图的 MST 唯一。\n3）当带权连通图的任意一个环中所包含的边的权值均不相同时，其 MST 是唯一的。此题不要求回答充分必要条件，所以回答一个限制边权值的充分条件即可。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/a573aa3a67554229b45b17d8b2a0b460f993e98116e40def6e3be19f0899ff5d.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
     "difficulty": "medium",
@@ -9049,9 +8945,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）为了求解最经济的方案，可把问题抽象为求无向带权图的最小生成树。可以采用手动Prim算法或Kruskal算法作图。注意本题的最小生成树有两种构造，如下图所示。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/69cb308392fb91dee39f4375249793ded526d1c303735e942e3499d88bf6e8b1.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n方案1\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/752630597b8a8a2ecffbf6bed4d7e41c715b6ad60f2132ba6dd16d6750dc8e1c.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n方案2\n方案的总费用为 16。\n2）存储题中的图可采用邻接矩阵（或邻接表）。构造最小生成树采用 Prim 算法（或 Kruskal 算法）。\n3）TTL = 5，即 IP 分组的生存时间（最大传递距离）为 5，方案 1 中 TL 和 BJ 的距离过远，TTL = 5 不足以让 IP 分组从 H1 传送到 H2，因此 H2 不能收到 IP 分组。而方案 2 中 TL 和 BJ 邻近，H2 可以收到 IP 分组。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/d31e89451a8aacfebeb7ffc1494a7b4cdca21f3935de925ca18e13a4239d95e4.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
     "difficulty": "medium",
@@ -9993,9 +9887,7 @@
     ],
     "answer": "B",
     "explanation": "插入结点 2 且将其染成红色后违反不红红原则，并且叔结点是黑色，应进行 LL 旋转，将结点 3 右旋旋转到结点 5 的位置，结点 2 和结点 5 分别成为结点 3 的左、右孩子，然后将结点 3 染成黑色，结点 2 和结点 5 染成红色。因此，下一步应进行右旋操作。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/72a05e843131a66aaaa9e0df79f0a67e60707d0ab4bae0a1735218a4a8cd1fd1.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
     "difficulty": "medium",
@@ -10011,9 +9903,7 @@
     ],
     "answer": "B",
     "explanation": "根据平衡二叉树的定义，任意结点的左、右子树高度差的绝对值不超过1。而其余3个答案均可以找到不满足条件的结点。答题时可以把每个非叶结点的平衡因子都写出来。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/574d7fd665beef54e2f755a28ddc28ae8af467ebb1cd990b726345276fa7c060.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
     "difficulty": "medium",
@@ -10032,9 +9922,7 @@
     ],
     "answer": "C",
     "explanation": "插入 48 以后，该二叉树根结点的平衡因子由 -1 变为 -2，在最小不平衡子树根结点的右子树（R）的左子树（L）中插入新结点引起的不平衡属于 RL 型平衡旋转（先右旋后左旋）。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/6ba654fd782c96f07d51060b9033fa57e9fff976c4d24ca0255f1f2963ce074e.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n调整后，关键字 37 所在结点的左、右子结点中保存的关键字分别是 24、53。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/b9c4fc4135920676fb5c88df1d8837892a881e8d7a3209cd0314e5ac4c2d7318.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
     "difficulty": "medium",
@@ -10143,9 +10031,7 @@
     ],
     "answer": "C",
     "explanation": "根据二叉排序树的特性：中序遍历（LNR）得到的是一个递增序列。图中二叉排序树的中序遍历序列为 $x_{1}, x_{3}, x_{5}, x_{4}, x_{2}$ ，可知 $x_{3} < x_{5} < x_{4}$ 。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/186ac68c1caa06e8a70adfbc07ae070bb754f04d142ee572734771cc544d8571.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
     "difficulty": "medium",
@@ -10182,9 +10068,7 @@
     ],
     "answer": "B",
     "explanation": "每个选项都逐一验证，选项 B 生成二叉排序树的过程如下图所示，显然错误。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/00c52d8243a34eda1e547a0f4c72ad44062ece1d4b638867848a2c3c6ea89791.jpg\" alt=\"解析配图\" width=\"50%\" /></div>",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/1442dcd9557f46be74491c5c6d063606e9ae3ae371fbc5f16a05a3cccbd8b4a2.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
     "difficulty": "medium",
@@ -10203,9 +10087,7 @@
     ],
     "answer": "D",
     "explanation": "关键字 23 的插入位置为 25 的左孩子，此时破坏了平衡的性质，需要对平衡二叉树进行调整。最小不平衡子树就是该树本身，插入位置在根结点的右子树的左子树上，因此需要进行 RL 旋转，RL 旋转过程如下图所示，旋转完成后根结点的关键字为 25，所以选择选项 D。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/8fd64fc2b41ea9e0718af9fb92f297a48b9d7ec9a08c976993a699a6a9274c47.jpg\" alt=\"解析配图\" width=\"50%\" /></div>",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/1febd8637b8b82e6308050ccc8a3b2b9452153ecb01ac18b78ca19ea3871d511.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
     "difficulty": "medium",
@@ -10224,9 +10106,7 @@
     ],
     "answer": "D",
     "explanation": "在二叉搜索树中，每个结点的左子树中的所有关键字都小于该结点的关键字，右子树中的所有关键字都大于该结点的关键字。 $k_{2}$ 、 $k_{3}$ 所在结点都在 $k_{1}$ 所在结点的右子树中，因此 $k_{2}>k_{1}$ 、 $k_{3}>k_{1}$ ； $k_{3}$ 所在结点在 $k_{2}$ 所在结点的左子树中，因此 $k_{3}<k_{2}$ ；子树T是 $k_{3}$ 所在结点的右子树，因此子树T中任意结点的关键字x满足 $x>k_{3}$ 。综合可得， $k_{3}<x<k_{2}$ 。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/22b909458f4eeaab20ee7fb73d0c67426b8b48595714c8a3240411a8652342fd.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
     "difficulty": "medium",
@@ -10375,9 +10255,7 @@
     ],
     "answer": "D",
     "explanation": "关键字数目比子树数目少1，首先可排除B+树。对于4阶B树，根结点至少有2棵子树（关键字数至少为1），其他非叶结点至少有 $\\left\\lceil n/2\\right\\rceil=2$ 棵子树（关键字数至少为1）、至多有4棵子树（关键字数至多为3）。5阶B树和6阶B树的分析也类似。题目所示的B树，同时满足4阶B树、5阶B树和6阶B树的要求，因此不能确定是哪种类型的B树。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/c149ef99472fa087d42d06d2da3783a75ecf8c38437d8175995fe0a960d55521.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.4 选择排序",
     "difficulty": "medium",
@@ -10630,9 +10508,7 @@
     ],
     "answer": "D",
     "explanation": "对于图中所示的 3 阶 B 树，被删关键字 78 所在的结点在删除前的关键字个数 = 1 = $\\left\\lceil 3/2 \\right\\rceil - 1$ ，且其左兄弟结点的关键字个数 = 2 ≥ $\\left\\lceil 3/2 \\right\\rceil$ ，属于“兄弟够借”的情况，因此要把该结点的左兄弟结点中的最大关键字上移到双亲结点中，同时把双亲结点中大于上移关键字的关键字下移到要删除关键字的结点中，这样就达到了新的平衡，如下图所示。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/51c6cd17ed02f57cdd9e7d035e1b5b7588e0731ba7d4a62e41bd93f969fbb33d.jpg\" alt=\"解析配图\" width=\"50%\" /></div>",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/d5a89e9cac8feb4c93ba1cd7fa147455a665ebd871ecbd26e6de4744d7ff6658.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.4 选择排序",
     "difficulty": "medium",
@@ -10777,9 +10653,7 @@
     ],
     "answer": "D",
     "explanation": "在 5 阶 B 树中，除根结点外的非叶结点的关键字数 k 需要满足 $2 \\leqslant k \\leqslant 4$ 。当被删关键字 x 不在终端结点（最底层非叶结点）时，可以用 x 的前驱（或后继）关键字 y 来替代 x，然后在相应结点中删除 y。情况①：删除 260，将其前驱 110 放入 260 处，删除 110 后的结点 <100 > 不满足 5 阶 B 树定义，从左兄弟中借 85，将 85 放入根中，将根中的 90 移入结点 <100 > 变为 <90, 100>。情况②：删除 260，将其后继 280 放入 260 处，结点 <300 > 不满足 5 阶 B 树定义且左右兄弟都不够借，结点 <300 > 可以和左兄弟 <100, 110 > 以及关键字 280 合并成一个新的结点 <100, 110, 280, 300>。情况③：在情况②中，结点 <300 > 也可以和右兄弟 <400, 500 > 以及关键字 350 合并成一个新的结点 <300, 350, 400, 500>。综上， $T_{1}$ 根结点中的关键字序列可能是 <60, 85, 110, 350 > 或 <60, 90, 350 > 或 <60, 90, 280>，仅选项 D 不可能。\n快速解法：假如选项 D 的 60, 90, 110, 350 作为根结点，则在 90 和 110 之间只有 100 这一个数据，显然不符合 5 阶 B 树的定义，因此选项 D 不可能。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/9a56d2a2354c3471a20b8af606fadda88c042dd9223d1cdf6bbf81def2609f48.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.4 选择排序",
     "difficulty": "medium",
@@ -10824,9 +10698,7 @@
     "options": [],
     "answer": "",
     "explanation": "1）插入90：将90插入100所在的结点，插入90后该结点中的元素个数不超过 $\\lceil 3 / 2\\rceil = 2$ 不会引起结点的分裂，插入后的B树如下图所示。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/a1902b8155e85114285dd86f69f4984d8f1d6133867aaef99cb35c78194910e3.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n2）插入 25：将 25 插入 8, 20 所在的结点，插入后结点内的元素个数为 3，引起分裂。所以将结点内的中间元素 20 上升到父结点中，此时父结点中的元素个数为 2（元素 20 和 30），不会引起继续分裂，插入 25 后的 B 树如下图所示。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/0ea325c62d5890eb4f4b5a113aff30324a66853ef32748375520fba43a323c13.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n3）插入 45：将 45 插入 35, 40 所在的结点，引起分裂，中间元素 40 上升到父结点（20, 30 所在的结点）中，引起父结点分裂，中间元素 30 上升到父结点（50 所在的结点）中，两次分裂后的 B 树如下图所示。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/8058562825732c02d0ff8b0d4601f1bf0754caaef16a769debc93acb4681559d.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n4）删除 60：删除 60 后，其所在的结点元素为空，从而导致借用右兄弟结点的元素，调整后的 B 树如下图所示。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/a71b081bf3fa957332590a775a257126001408c91446d0a0cd2485f78626eb29.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n5）删除80：删除80后，导致80所在结点的父结点与其右兄弟结点合并，这时父结点元素个数为0，再次对父结点进行调整。将50与40合并成一个新结点，则90,100所在结点为这个结点的子结点。从而构造的B树如下图所示。注意，这次调整的过程实际上包含多次调整过程，希望读者对照考点讲解中的删除过程仔细思考。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/c83ad66cf5fe042cc56867fc7beae26f8450c4ae340cf4ebdf7e28cdc5eb7934.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n## 注意\nB 树中结点的插入、删除操作（特别是插入、删除后的结点分裂与合并）是本节的重点，也是难点，请读者务必熟练掌握。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/c6e8dd4ddc084108932f4cf2485c360adb04e9498259f2503d1807fe69dce6f8.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.4 选择排序",
     "difficulty": "medium",
@@ -11065,8 +10937,9 @@
   {
     "id": "textbook-ds-637",
     "type": "choice",
-    "question": "若采用链地址法构造散列表，散列函数为 H(key)=key mod 17，则需（①）个链表。这些链的链首指针构成一个指针数组，数组的下标范围为（②）。\n①A. 17",
+    "question": "若采用链地址法构造散列表，散列函数为 H(key)=key mod 17，则需（①）个链表。这些链的链首指针构成一个指针数组，数组的下标范围为（②）。",
     "options": [
+      "A. 17",
       "B.13",
       "C.16",
       "D.任意"
@@ -12645,9 +12518,7 @@
     "options": [],
     "answer": "",
     "explanation": "【解析】\n1）除最后一个分支结点外，其余每个分支结点都有4个孩子，所以该树是完全4叉树。插入元素65后，再删除堆顶元素的树形分别如下图1和图2所示。\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/094172025e1ae9367b7d023f92ec82442713d274a732bdefac486da1475b9ed5.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n图 1 插入 65 后的树形\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-ds-2026/imgs/cc34d33131475963fe12a8478311365923d04ea6ef8c4bd6d4e2ba566d6b9159.jpg\" alt=\"解析配图\" width=\"50%\" /></div>\n\n图 2 删除堆顶元素后的树形\n2）父结点的编号为 $(k-1)/4$ ，第i个孩子的编号为 $4\\times k+i$ ，i=1,2,3,4。\n3）与二叉堆类似，插入和删除操作都有向上、向下调整的过程，操作时间都与树的高度有关。因此，插入和删除操作的时间复杂度都为 $O(\\log_{m}n)$ ，其中 n 为元素个数。",
-    "relatedImages": [
-      "/data/exams/exam-wangdao-ds-2026/imgs/d250fe1156a4430fd037745b8fb5e9212079c27686e50d6e795df8f09ae3c4f6.jpg"
-    ],
+    "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.4 置换-选择排序",
     "difficulty": "medium",
@@ -13607,8 +13478,9 @@
   {
     "id": "textbook-ds-786",
     "type": "choice",
-    "question": "在做 m 路平衡归并排序的过程中, 为实现输入/内部归并/输出的并行处理, 需要设置(①)个输入缓冲区和(②)个输出缓冲区。\n① A. 2",
+    "question": "在做 m 路平衡归并排序的过程中, 为实现输入/内部归并/输出的并行处理, 需要设置(①)个输入缓冲区和(②)个输出缓冲区。",
     "options": [
+      "A. 2",
       "B.m",
       "C.2m - 1",
       "D.2m"
