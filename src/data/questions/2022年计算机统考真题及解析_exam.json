@@ -60,7 +60,7 @@
     "subject": "408计算机统考",
     "chapter": "2022年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "nodeId": "ds-3-2",
     "knowledgeNodeIds": [
       "ds-3-2",
@@ -105,7 +105,7 @@
     "subject": "408计算机统考",
     "chapter": "2022年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "nodeId": "ds-3-5",
     "knowledgeNodeIds": [
       "ds-3-5",
@@ -898,7 +898,7 @@
     "subject": "408计算机统考",
     "chapter": "2022年真题",
     "difficulty": 3,
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "nodeId": "cn-5-2",
     "knowledgeNodeIds": [
       "cn-5-2"

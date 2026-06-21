@@ -81,7 +81,7 @@
       "D. 链式树的根中保存的是最先计算的运算符"
     ],
     "answer": "B",
-    "explanation": "",
+    "explanation": null,
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2025年真题",
@@ -127,7 +127,7 @@
       "D. 可用 BFS 算法求出带权图中每一对顶点间的最短路径"
     ],
     "answer": "C",
-    "explanation": "因为 int 类型在小端存储中，存储顺序是低位在前，高位在后。M[1].d 的机器数为 0000A0C5H（d 的 4 字节在小段存储下，最后一个字节在 A0C5H 位置）。\n## 16. ISA 规定了（）。\nA. 定长指令字 B. 阵列乘法器\nC. 微程序控制器 D. 单总线数据通路",
+    "explanation": null,
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2025年真题",
@@ -197,7 +197,7 @@
       "D. 二次探查再散列处理的冲突，一定是发生在非同义词之间"
     ],
     "answer": "A",
-    "explanation": "A 选项，这是错误的说法。程序计数器（PC）是一个特殊的寄存器，它通常不包含在通用寄存器组中。PC 用于指示下一条要执行的指令的地址，而通用寄存器用于存储数据和操作数。C 选项，这是正确的。在单周期数据通路设计中，时钟周期需要满足所有指令中最耗时的指令的执行时间，这样才能保证所有指令在一个时钟周期内完成执行。D 选项，这是正确的。在流水线 CPU 设计中，时钟周期长度通常由流水线中最长的流水段（即执行时间最长的阶段）决定，以确保流水线能够正常工作。答案是 A. 通用寄存器包含 PC 是错误的说法。",
+    "explanation": null,
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2025年真题",
@@ -1038,7 +1038,7 @@
     "question": "(本题8分)\n三个人一起植树，甲挖坑，乙放树苗入坑并填土，丙负责为新种树苗浇水。步骤依次为：挖树坑，放树苗，填土和浇水。现在有铁锹和水桶各一个，铁锹用于挖树坑，填土。水桶用于浇水。当树坑数量小于 3 时，甲才可以挖树坑。设初始坑=0，铁锹水桶均可用，定义尽可能少的信号量，用 wait() 和 signal()。操作描述植树过程中三人的同步互斥关系，并说明所用信号量的作用及其初值。",
     "options": null,
     "answer": "semaphore water=0; //需要浇水的树苗 2分",
-    "explanation": "semaphore water=0; //需要浇水的树苗 2分\n\n```javascript\n甲() {\n    while (1) {\n    wait(sk);\n    wait(mutexT);\n    挖坑;\n    signal(mutexT);\n    signal(empty);\n    }\n}\n\n乙() {\n    while (1) {\n    wait(empty);\n    wait(mutexT);\n    入坑并填土;\n    signal(mutexT);\n    signal(sk);\n    signal(water);\n    }\n}\n\n丙() {\n    while (1) {\n    wait(water);\n    浇水;\n    }\n}\n```",
+    "explanation": "semaphore water=0; //需要浇水的树苗 2分\n\n```\n甲() {\n    while (1) {\n    wait(sk);\n    wait(mutexT);\n    挖坑;\n    signal(mutexT);\n    signal(empty);\n    }\n}\n\n乙() {\n    while (1) {\n    wait(empty);\n    wait(mutexT);\n    入坑并填土;\n    signal(mutexT);\n    signal(sk);\n    signal(water);\n    }\n}\n\n丙() {\n    while (1) {\n    wait(water);\n    浇水;\n    }\n}\n```",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2025年真题",

@@ -1289,6 +1289,59 @@ const LATEX_TEXT_COMMAND: AnomalyPattern = {
   fixStrategy: 'auto',
 };
 
+/** P54: IMAGE-STATUS-MISMATCH — imageStatus 与实际图片标签不匹配 */
+const IMAGE_STATUS_MISMATCH: AnomalyPattern = {
+  id: 'P54-IMAGE-STATUS-MISMATCH',
+  name: 'imageStatus与实际图片不匹配',
+  description: 'imageStatus 字段为 "no_image" 但题干或解析中包含 <img> 标签或 markdown 图片引用，或者 imageStatus 为 "has_image" 但实际无图片引用。',
+  severity: 'warning',
+  detect: (q) => {
+    const text = String(q.question || '') + ' ' + String(q.explanation || '');
+    const hasImgTag = /<img[^>]+src="[^"]+"/.test(text) || /!\[.*?\]\([^)]+\)/.test(text);
+    const hasRelatedImages = (q.relatedImages as string[] || []).length > 0;
+    const hasImage = hasImgTag || hasRelatedImages;
+    const status = String(q.imageStatus || '');
+    if (hasImage && status === 'no_image') return true;
+    if (!hasImage && status === 'has_image') return true;
+    return false;
+  },
+  fix: (q) => {
+    const text = String(q.question || '') + ' ' + String(q.explanation || '');
+    const hasImgTag = /<img[^>]+src="[^"]+"/.test(text) || /!\[.*?\]\([^)]+\)/.test(text);
+    const hasRelatedImages = (q.relatedImages as string[] || []).length > 0;
+    const hasImage = hasImgTag || hasRelatedImages;
+    return { ...q, imageStatus: hasImage ? 'has_image' : 'no_image' };
+  },
+  fixStrategy: 'auto',
+};
+
+/** P55: EXPLANATION-MISALIGNED-EMPTY — 选择题解析为空 */
+const EXPLANATION_EMPTY: AnomalyPattern = {
+  id: 'P55-EXPLANATION-EMPTY',
+  name: '选择题解析为空',
+  description: '选择题的 explanation 字段为 null 或空字符串，源数据缺失解析内容。',
+  severity: 'warning',
+  detect: (q) => {
+    if (q.type !== 'choice' && q.type !== 'multi-choice') return false;
+    const exp = q.explanation;
+    return exp === null || exp === undefined || String(exp).trim() === '';
+  },
+  fixStrategy: 'manual',
+};
+
+/** P56: CHOICE-ANSWER-EMPTY — 选择题答案为空字符串（非 null） */
+const CHOICE_ANSWER_EMPTY_STRING: AnomalyPattern = {
+  id: 'P56-CHOICE-ANSWER-EMPTY-STRING',
+  name: '选择题答案为空字符串',
+  description: '选择题的 answer 字段为空字符串 ""（不是 null），数据导入时未填充答案。',
+  severity: 'error',
+  detect: (q) => {
+    if (q.type !== 'choice' && q.type !== 'multi-choice') return false;
+    return q.answer === '';
+  },
+  fixStrategy: 'manual',
+};
+
 // ──────────────────── 导出 ────────────────────
 
 export const ALL_PATTERNS: AnomalyPattern[] = [
@@ -1331,6 +1384,9 @@ export const ALL_PATTERNS: AnomalyPattern[] = [
   QUESTION_FIELD_CONTAMINATION,
   LATEX_FLOOR_CEILING,
   LATEX_TEXT_COMMAND,
+  IMAGE_STATUS_MISMATCH,
+  EXPLANATION_EMPTY,
+  CHOICE_ANSWER_EMPTY_STRING,
 ];
 
 export interface AnomalyReport {
