@@ -748,7 +748,7 @@
     "type": "essay",
     "question": "（8分）已知含有5个顶点的图G如下图所示。\n请回答下列问题:\n1）写出图 G 的邻接矩阵 A（行、列下标从 0 开始）。\n2) 求$A^{2}$, 矩阵$A^{2}$中位于 0 行 3 列元素值的含义是什么?\n3）若已知具有$n (n \\geqslant 2)$个顶点的图的邻接矩阵为 B，则$B^{m} (2 \\leqslant m \\leqslant n)$中非零元素的含义是什么？\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2015/imgs/img_q42_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": null,
-    "answer": "1）图 G 的邻接矩阵 A 如下： \n\n$$\nA = [ $\\begin{array}${c c c c c} 0 & 1 & 1 & 0 & 1 \\\\ 1 & 0 & 0 & 1 & 1 \\\\ 1 & 0 & 0 & 1 & 0 \\\\ 0 & 1 & 1 & 0 & 1 \\\\ 1 & 1 & 0 & 1 & 0 \\end{array} ]\n$$\n\n2） $A^2$ 如下： \n\n$$\nA ^ {2} = [ $\\begin{array}${c c c c c} 3 & 1 & 0 & 3 & 1 \\\\ 1 & 3 & 2 & 1 & 2 \\\\ 0 & 2 & 2 & 0 & 2 \\\\ 3 & 1 & 0 & 3 & 1 \\\\ 1 & 2 & 2 & 1 & 3 \\end{array} ]\n$$\n\n0 行 3 列的元素值 3 表示从顶点 0 到顶点 3 之间长度为 2 的路径共有 3 条。 \n\n3） $B^{m}$ （ $2 \\leqslant m \\leqslant n$ ）中位于 i 行 j 列（ $0 \\leqslant i, j \\leqslant n-1$ ）的非零元素的含义是：图中从顶点 i 到顶点 j 长度为 m 的路径条数。",
+    "answer": "1）图 G 的邻接矩阵 A 如下： \n\n$$\nA = [ \\begin{array}{c c c c c} 0 & 1 & 1 & 0 & 1 \\\\ 1 & 0 & 0 & 1 & 1 \\\\ 1 & 0 & 0 & 1 & 0 \\\\ 0 & 1 & 1 & 0 & 1 \\\\ 1 & 1 & 0 & 1 & 0 \\end{array} ]\n$$\n\n2） $A^2$ 如下： \n\n$$\nA ^ {2} = [ \\begin{array}{c c c c c} 3 & 1 & 0 & 3 & 1 \\\\ 1 & 3 & 2 & 1 & 2 \\\\ 0 & 2 & 2 & 0 & 2 \\\\ 3 & 1 & 0 & 3 & 1 \\\\ 1 & 2 & 2 & 1 & 3 \\end{array} ]\n$$\n\n0 行 3 列的元素值 3 表示从顶点 0 到顶点 3 之间长度为 2 的路径共有 3 条。 \n\n3） $B^{m}$ （ $2 \\leqslant m \\leqslant n$ ）中位于 i 行 j 列（ $0 \\leqslant i, j \\leqslant n-1$ ）的非零元素的含义是：图中从顶点 i 到顶点 j 长度为 m 的路径条数。",
     "explanation": null,
     "relatedImages": [
       "/data/exams/exam-408-2015/imgs/img_q42_1.jpg"

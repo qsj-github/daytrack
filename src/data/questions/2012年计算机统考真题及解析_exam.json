@@ -10,7 +10,7 @@
       "D. $O(n^{2})$"
     ],
     "answer": "B",
-    "explanation": "本算法是一个递归运算，即算法中出现了调用自身的情形。递归的边界条件是$n \\leqslant 1$，每调用一次 fact()，传入该层 fact() 的参数值减 1。采用递归式来表示时间复杂度有$$T (n) = \\left\\{ $\\begin{array}${c c} O (1) & n \\leqslant 1 \\\\ T (n - 1) + 1 & n > 1 \\end{array} \\right.$$则$T(n)=T(n-1)+1=T(n-2)+2=$\\cdot$s=T(1)+n-1=O(n)$，故时间复杂度为$O(n)$。",
+    "explanation": "本算法是一个递归运算，即算法中出现了调用自身的情形。递归的边界条件是$n \\leqslant 1$，每调用一次 fact()，传入该层 fact() 的参数值减 1。采用递归式来表示时间复杂度有$$T (n) = \\left\\{ \\begin{array}{c c} O (1) & n \\leqslant 1 \\\\ T (n - 1) + 1 & n > 1 \\end{array} \\right.$$则$T(n)=T(n-1)+1=T(n-2)+2=$\\cdot$s=T(1)+n-1=O(n)$，故时间复杂度为$O(n)$。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2012年真题",

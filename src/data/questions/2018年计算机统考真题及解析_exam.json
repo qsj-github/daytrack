@@ -428,7 +428,7 @@
       "D. 75μs"
     ],
     "answer": "D",
-    "explanation": "由优先权可知，进程的执行顺序为$P_{2} \\rightarrow P_{3} \\rightarrow P_{1}$。$\\mathrm{P}_2$的周转时间：$1 + 15 + 24 = 40\\mu \\mathrm{s}$$\\mathrm{P}_{3}$的周转时间：$18 + 1 + 24 + 1 + 36 = 80\\mu \\mathrm{s}$$\\mathrm{P}_{1}$的周转时间：$30 + 1 + 24 + 1 + 36 + 1 + 12 = 105\\mu \\mathrm{s}$平均周转时间：$(40+80+105)/3=225/3=75\\mu s$，故答案选D。",
+    "explanation": "由优先权可知，进程的执行顺序为$P_{2} \\rightarrow P_{3} \\rightarrow P_{1}$。$\\mathrm{P}_2$的周转时间：$1 + 15 + 24 = 40\\mu $\\mathrm{s}$$$\\mathrm{P}_{3}$的周转时间：$18 + 1 + 24 + 1 + 36 = 80\\mu \\mathrm{s}$$$\\mathrm{P}$_{1}$的周转时间：$30 + 1 + 24 + 1 + 36 + 1 + 12 = 105\\mu \\mathrm{s}$平均周转时间：$(40+80+105)/3=225/3=75\\mu s$，故答案选D。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2018年真题",

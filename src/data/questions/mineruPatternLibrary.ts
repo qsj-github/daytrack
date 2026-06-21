@@ -1405,16 +1405,17 @@ const BARE_LATEX_AUTO_FIX: AnomalyPattern = {
   fix: (q) => {
     const wrapLatex = (text: string): string => {
       if (!text) return text;
-      // 智能包裹：匹配独立 LaTeX 命令（避免已包裹的重复包裹）
-      // 匹配模式：\\command{...} 或 \\command 后接非空格
-      return text.replace(
-        /(?<!\$)(\\mathrm\{[^}]+\}|\\textbf\{[^}]+\}|\\textit\{[^}]+\}|\\log(?:_\{[^}]+\})?(?:\s|$)|\\frac\{[^}]+\}\{[^}]+\}|\\sqrt\{[^}]+\}|\\overline\{[^}]+\}|\\cdot|\\times|\\approx|\\lceil|\\rceil|\\begin\{[^}]+\}|\\text\{[^}]+\})(?!\$)/g,
-        (match) => {
-          // 如果匹配到的内容长度合理，包裹 $...$
+      // 分段处理：只处理 $$...$$ 块外的内容
+      const segments = text.split(/(\$\$[\s\S]*?\$\$)/g);
+      const latexRe = /(?<!\$)(\\mathrm\{[^}]+\}|\\textbf\{[^}]+\}|\\textit\{[^}]+\}|\\log(?:_\{[^}]+\})?(?:\s|$)|\\frac\{[^}]+\}\{[^}]+\}|\\sqrt\{[^}]+\}|\\overline\{[^}]+\}|\\cdot|\\times|\\approx|\\lceil|\\rceil|\\begin\{[^}]+\}|\\text\{[^}]+\})(?!\$)/g;
+      return segments.map((seg) => {
+        // 跳过 $$...$$ 块内的内容，只处理块外内容
+        if (seg.startsWith('$$') && seg.endsWith('$$')) return seg;
+        return seg.replace(latexRe, (match) => {
           if (match.length < 100) return `$${match}$`;
           return match;
-        }
-      );
+        });
+      }).join('');
     };
     const result = { ...q };
     if (typeof result.question === 'string') result.question = wrapLatex(result.question);

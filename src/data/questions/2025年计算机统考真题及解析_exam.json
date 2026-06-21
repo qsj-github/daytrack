@@ -2,7 +2,7 @@
   {
     "id": "exam-2025年计算机统考真题及解析-001",
     "type": "choice",
-    "question": "下列程序段的时间复杂度是\n$$\n$\\begin{array}${l} \\text { int   count } = 0; \\quad i, j; \\\\ \\text { for } (i = 1; i * i <   = n; i + +) \\\\ \\text { for } (j = l; j = <   i; j + +) \\\\ \\text { count } + +; \\\\ \\end{array}\n$$",
+    "question": "下列程序段的时间复杂度是\n$$\n\\begin{array}{l} \\text { int   count } = 0; \\quad i, j; \\\\ \\text { for } (i = 1; i * i <   = n; i + +) \\\\ \\text { for } (j = l; j = <   i; j + +) \\\\ \\text { count } + +; \\\\ \\end{array}\n$$",
     "options": [
       "A. $\\mathrm{O}(\\log n)$",
       "B. O(n)",
@@ -95,15 +95,15 @@
   {
     "id": "exam-2025年计算机统考真题及解析-005",
     "type": "choice",
-    "question": "设字符集 S 包含 7 个字符, 各字符的出现的的频次分别为 2, 3, 4, 6, 10, 11。为 S 中的各字符构造哈夫曼编码, 编码长度不小于 3 的字符个数是",
+    "question": "设字符集 S 包含 7 个字符, 各字符出现的频次分别为 2, 3, 4, 6, 8, 10, 11。为 S 中的各字符构造哈夫曼编码, 编码长度不小于 3 的字符个数是",
     "options": [
       "A. 2",
       "B. 3",
       "C. 4",
       "D. 5"
     ],
-    "answer": "",
-    "explanation": "",
+    "answer": "D",
+    "explanation": "通过构造哈夫曼树，编码长度不小于 3 的字符有 5 个，分别是频次为 2, 3, 4, 6, 8 的字符，其编码长度分别为 4, 4, 3, 3, 3。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2025年真题",
