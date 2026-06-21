@@ -102,7 +102,9 @@
     ],
     "answer": "A",
     "explanation": "A\n【解析】先将所有边按权值排序，然后依次取权值最小的边但不能在图中形成环，此时取得权值序列为5,6，此时7不能取因为形成了环，接下来取9,10,11，按权值对应的边分别为(b,f),(b,d),(a,e),(c,e),(b,e)。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2020/imgs/img_q7_1.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2020年真题",
     "difficulty": 3,
@@ -571,7 +573,9 @@
     ],
     "answer": "C",
     "explanation": "C\n【解析】网络协议主要由语义、语法和时序（一般教材定义为同步）三部分组成，即协议三要素。语义：规定通信双方彼此“讲什么”，规定所要完成的功能，如规定通信双方要发出什么控制信息，执行的动作和返回的应答。语法：规定通信双方彼此“如何讲”，即规定传输数据的格式，如数据和控制信息的格式。时序：或称同步，规定了信息交流的次序。由图可知发送方与接收方依次交换信息，体现了协议三要素中的时序要素。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2020/imgs/img_q32_1.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2020年真题",
     "difficulty": 3,
@@ -608,7 +612,9 @@
     ],
     "answer": "C",
     "explanation": "C\n【解析】网络层设备路由器可以隔离广播域和冲突域，链路层设备普通交换机只能隔离冲突域，物理层设备集线器、中继器既不能隔离冲突域也不能隔离广播域。题中共有2个广播域，4个冲突域。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2020/imgs/img_q34_1.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2020年真题",
     "difficulty": 3,
@@ -645,7 +651,9 @@
     ],
     "answer": "A",
     "explanation": "A\n【解析】为了尽量避免碰撞，802.11规定，所有的站在完成发送后，必须再等待一段很短的时间(继续监听)才能发送下一帧。这段时间通称为帧间间隔IFS(Inter Frame Space)。帧间间隔的长短取决于该站要发送的帧的类型。IEEE802.11推荐使用3种帧间隔（IFS），以便提供基于优先级的访问控制。DIFS(分布式协调IFS):最长的IFS，优先级最低，用于异步帧竞争访问的时延。PIFS（点协调IFS）：中等长度的IFS，优先级居中，在PCF操作中使用。SIFS（短IFS）：最短的IFS，优先级最高，用于需要立即响应的操作。网络中的控制帧以及对所接收数据的确认帧都采用SIFS作为发送之前的等待时延。当结点要发送数据帧时，载波监听到信道空闲时，需等待DIFS后发送RTS预约信道，，IFS1对应的帧间隔DIFS，时间最长，图中IFS2，IFS3，IFS4对应SIFS。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2020/imgs/img_q37_1.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2020年真题",
     "difficulty": 3,
@@ -700,7 +708,9 @@
     ],
     "answer": "D",
     "explanation": "D\n【解析】忽略各种时延情况下，最短时间，即本地域名服务器存在域名与 IP 地址映射关系，仅需主机向本地域名服务器递归查询一次 10ms，传送数据 10ms，最短时间共需 20ms；最长时间即本地域名服务器不存在域名与 IP 地址映射关系，需向本地域名服务器递归查询一次后，迭代查询各级域名服务器 3 次，需 40ms，传送数据 10ms，最长时间共需 50ms。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2020/imgs/img_q39_1.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2020年真题",
     "difficulty": 3,
@@ -792,7 +802,9 @@
     "options": null,
     "answer": "（1）需要静态配置 R2 的 NAT，实现 NAT 穿透，具体配置为： \n\n<table><tr><td colspan=\"2\">外网</td><td colspan=\"2\">内网</td></tr><tr><td>IP 地址</td><td>端口号</td><td>IP 地址</td><td>端口号</td></tr><tr><td>203.10.2.2</td><td>80</td><td>192.168.1.2</td><td>80</td></tr></table>\n\n（2）H2 发送的 P 的源 IP 地址和目的 IP 地址分别是：192.168.1.2 和 203.10.2.2；R3 转发后，P 的源 IP 地址和目的 IP 地址分别是：203.10.2.6 和 203.10.2.2；R2 转发后，P 的源 IP 地址和目的 IP 地址分别是：203.10.2.6 和 192.168.1.2。",
     "explanation": null,
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2020/imgs/img_q46_1.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2020年真题",
     "difficulty": 3,

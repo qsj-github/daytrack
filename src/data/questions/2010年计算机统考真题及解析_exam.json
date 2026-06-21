@@ -47,7 +47,12 @@
     ],
     "answer": "D",
     "explanation": "题中所给二叉树的后序序列为 d, b, c, a。结点 d 无前驱和左子树，左链域空，无右子树，右链域指向其后继结点 b；结点 b 无左子树，左链域指向其前驱结点 d；结点 c 无左子树，左链域指向其前驱结点 b，无右子树，右链域指向其后继结点 a。故选 D。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2010/imgs/img_q3_1.jpg",
+      "/data/exams/exam-408-2010/imgs/img_q3_2.jpg",
+      "/data/exams/exam-408-2010/imgs/img_q3_3.jpg",
+      "/data/exams/exam-408-2010/imgs/img_q3_4.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2010年真题",
     "difficulty": 3,
@@ -66,7 +71,9 @@
     ],
     "answer": "C",
     "explanation": "插入 48 以后，该二叉树根结点的平衡因子由-1 变为-2，在最小不平衡子树根结点的右子树（R）的左子树（L）中插入新结点引起的不平衡属于 RL 型平衡旋转，需要做两次旋转操作（先右旋后左旋）。\n调整后，关键字 37 所在结点的左、右子结点中保存的关键字分别是 24、53。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2010/imgs/img_q4_1.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2010年真题",
     "difficulty": 3,
@@ -139,7 +146,9 @@
     ],
     "answer": "B",
     "explanation": "拓扑排序的过程如下图所示。\n可以得到 3 个不同的拓扑序列，分别为 abced、abecd、aebcd。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2010/imgs/img_q8_1.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2010年真题",
     "difficulty": 3,
@@ -608,7 +617,9 @@
     ],
     "answer": "C",
     "explanation": "分组大小为 1000B，其中分组头大小为 20B，则分组携带的数据大小为 980B，文件长度为 980000B，需拆分为 1000 个分组，加上头部后，每个分组大小为 1000B，总共需要传送的数据量大小为 1MB。由于所有链路的数据传输速度相同，因此文件传输经过最短路径时所需时间最少，最短路径经过 2 个分组交换机。\n当$t = 1 \\mathrm{M} \\times 8 / (100 \\mathrm{Mb/s}) = 80 \\mathrm{ms}$时，H1 发送完最后一个比特。\n当 H1 发送完最后一个分组时，该分组需要经过 2 个分组交换机的转发，在 2 次转发完成后，所有分组均到达 H2。每次转发的时间为$t_{0}=1\\mathrm{K}\\times8/(100\\mathrm{Mb/s})=0.08\\mathrm{ms}$。\n所以，在不考虑分组拆装时间和传播延迟的情况下，当$t = 80 \\, ms + 2t_{0} = 80.16 \\, ms$时，H2 接收完文件，即所需的时间至少为 80.16ms。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2010/imgs/img_q34_1.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2010年真题",
     "difficulty": 3,
@@ -769,11 +780,15 @@
     "options": null,
     "answer": "1）每个 Cache 行对应一个标记项，如下图所示。 \n\n<table><tr><td>有效位</td><td>脏位</td><td>替换控制位</td><td>标记位</td></tr></table>\n\n不考虑用于 Cache 一致性维护和替换算法的控制位。地址总长度为 28 位（ $2^{28} = 256\\mathrm{M}$ ），块内地址 6 位（ $2^6 = 64$ ），Cache 块号 3 位（ $2^3 = 8$ ），故 Tag 的位数为 28-6-3 = 19 位，还需使用一个有效位，故题中数据 Cache 行的结构如下图所示。 \n\n<img src=\"/data/exams/exam-408-2010/imgs/b5ee6fede0ef50e938bae69dace7860d629d4b25a794fc1d3e5c9c24411ee96d.jpg\" alt=\"答案配图\">\n\n数据 Cache 共有 8 行，因此数据 Cache 的总容量为 $8 \\times (64 + 20/8)B = 532B$ 。 \n\n2）数组 a 在主存的存放位置及其与 Cache 之间的映射关系如下图所示。 \n\n<img src=\"/data/exams/exam-408-2010/imgs/26f688334927f27815d35121595755cef6fd611d4407ad6df5c409f218f19b22.jpg\" alt=\"答案配图\">\n\n数组按行优先方式存放，首地址为 320，数组元素占 4 字节。a[0][31]所在的主存块对应的 Cache 行号为 $(320 + 31 \\times 4)/64 = 6$ ；a[1][1]所在的主存块对应的 Cache 行号为 $(320 + 256 \\times 4 + 1 \\times 4)/64 \\% 8 = 5$ 。 \n\n【另解】由1）可知主存和Cache的地址格式如下图所示。 \n\n<img src=\"/data/exams/exam-408-2010/imgs/11156e480cd4dd942eff176eb489b69bb2d6dbd04c19ed3e3c4f6488f34ca14e.jpg\" alt=\"答案配图\">\n\n数组按行优先方式存放，首地址320，数组元素占4字节。a[0][31]的地址为 $320+31\\times4=1$ 1011 1100B，故其对应的Cache行号为 $110B=6$ ; a[1][1]的地址为 $320+256\\times4+1\\times4=1348=10101000100B$ ，故其对应的Cache行号为 $101B=5$ 。 \n\n3）数组 a 的大小为 $256 \\times 256 \\times 4B = 2^{18}B$ ，占用 $2^{18}/64 = 2^{12}$ 个主存块，按行优先存放，程序 A 逐行访问数组 a，共需访问的次数为 $2^{16}$ 次，未命中次数为 $2^{12}$ 次（即每个字块的第一个数未命中），因此程序 A 的命中率为 $(2^{16} - 2^{12})/2^{16} \\times 100\\% = 93.75\\%$ . \n\n【另解】数组 a 按行存放，程序 A 按行存取。每个字块中存放 16 个 int 型数据，除访问的第一个不命中，随后的 15 个全都命中，访问全部字块都符合这一规律，且数组大小为字块大小的整数倍，故程序 A 的命中率为 $15/16 = 93.75\\%$ . \n\n程序 B 逐列访问数组 a，Cache 总容量为 $64B \\times 8 = 512B$ ，数组 a 一行的大小为 1KB，正好是 Cache 容量的 2 倍，可知不同行的同一列数组元素使用的是同一个 Cache 单元，故逐列访问每个数据时，都会将之前的字块置换出，也即每次访问都不会命中，命中率为 0。 \n\n由于从 Cache 读数据比从主存读数据快很多，所以程序 A 的执行比程序 B 快得多。 \n\n注意: 本题考查 Cache 容量计算, 直接映射方式的地址计算, 以及命中率计算 (注意: 行优先遍历与列优先遍历命中率差别很大)。",
     "explanation": null,
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2010/imgs/b5ee6fede0ef50e938bae69dace7860d629d4b25a794fc1d3e5c9c24411ee96d.jpg",
+      "/data/exams/exam-408-2010/imgs/26f688334927f27815d35121595755cef6fd611d4407ad6df5c409f218f19b22.jpg",
+      "/data/exams/exam-408-2010/imgs/11156e480cd4dd942eff176eb489b69bb2d6dbd04c19ed3e3c4f6488f34ca14e.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2010年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "has_image"
   },
   {
     "id": "exam-2010年计算机统考真题及解析-045",
@@ -782,7 +797,9 @@
     "options": null,
     "answer": "1）用位图表示磁盘的空闲状态。每位表示一个磁盘块的空闲状态，共需要 $16\\ 384/32 = 512$ 字 = $512 \\times 4$ 字节 = 2KB，正好可放在系统提供的内存中。 \n\n2）采用 CSCAN 调度算法，访问磁道的顺序和移动的磁道数见下表。 \n\n<table><tr><td>被访问的下一个磁道号</td><td>移动距离(磁道数)</td></tr><tr><td>120</td><td>20</td></tr><tr><td>30</td><td>90</td></tr><tr><td>50</td><td>20</td></tr><tr><td>90</td><td>40</td></tr></table>\n\n移动的磁道数为 $20 + 90 + 20 + 40 = 170$ ，故总的移动磁道时间为 170ms。 \n\n由于转速为 6000rpm，则平均旋转延迟为 5ms，总的旋转延迟时间 = 20ms。 \n\n由于转速为 6000rpm，则读取一个磁道上一个扇区的平均读取时间为 0.1ms，总的读取扇区的时间为 0.4ms。 \n\n综上，读取上述磁道上所有扇区所花的总时间为 190.4ms。 \n\n3）采用 FCFS（先来先服务）调度策略更高效。因为 Flash 半导体存储器的物理结构不需要考虑寻道时间和旋转延迟，可直接按 I/O 请求的先后顺序服务。",
     "explanation": null,
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2010/imgs/img_q45_1.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2010年真题",
     "difficulty": 3,
@@ -796,7 +813,9 @@
     "options": null,
     "answer": "1）由于该计算机的逻辑地址空间和物理地址空间均为 $64KB = 2^{16}B$ ，按字节编址，且页的大小为 $1KB = 2^{10}B$ ，故逻辑地址和物理地址的地址格式均为 \n\n<table><tr><td>页号/页框号(6位)</td><td>页内偏移量(10位)</td></tr></table>\n\n17CAH = 0001 0111 1100 1010B，可知该逻辑地址的页号为 000101B = 5。 \n\n2）根据FIFO算法，需要替换装入时间最早的页，故需要置换装入时间最早的0号页，即将5号页装入7号页框中，所以物理地址为0001 1111 1100 1010B = 1FCAH。 \n\n3）根据 CLOCK 算法，如果当前指针所指页框的使用位为 0，则替换该页；否则将使用位清零，并将指针指向下一个页框，继续查找。根据题设和示意图，将从 2 号页框开始，前 4 次查找页框号的顺序为 $2 \\rightarrow 4 \\rightarrow 7 \\rightarrow 9$ ，并将对应页框的使用位清零。在第 5 次查找中，指针指向 2 号页框，因 2 号页框的使用位为 0，故淘汰 2 号页框对应的 2 号页，把 5 号页装入 2 号页框中，并将对应使用位设置为 1，所以对应的物理地址为 0000 1011 1100 1010B = 0BCAH。",
     "explanation": null,
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2010/imgs/img_q46_1.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2010年真题",
     "difficulty": 3,
@@ -810,10 +829,13 @@
     "options": null,
     "answer": "1）显然当甲和乙同时向对方发送数据时，信号在信道中发生冲突后，冲突信号继续向两个方向传播。这种情况下两台主机均检测到冲突需要经过的时间最短： \n\n$$\nT _ {(\\mathrm{a})} = 1 \\mathrm{km} / 2 0 0 0 0 0 \\mathrm{km} / \\mathrm{s} \\times 2 = 0. 0 1 \\mathrm{ms} = \\mathrm{单程传播时延} t _ {0}\n$$\n\n设甲先发送数据，当数据即将到达乙时，乙也开始发送数据，此时乙将立刻检测到冲突，而甲要检测到冲突还需等待冲突信号从乙传播到甲。两台主机均检测到冲突的时间最长： \n\n$$\nT _ {(\\mathrm{b})} = 2 \\mathrm{km} / 2 0 0 0 0 0 \\mathrm{km} / \\mathrm{s} \\times 2 = 0. 0 2 \\mathrm{ms} = \\text { 双程传播时延 } 2 t _ {0}\n$$\n\n<img src=\"/data/exams/exam-408-2010/imgs/8f15990cd3d0da74da3aed4d7f132cc653556b19079f2f4b5a4343e85101acb7.jpg\" alt=\"答案配图\">\n\n(a) 时间最短的情况\n\n<img src=\"/data/exams/exam-408-2010/imgs/68824cde15fef20b2f1c2b33a51cd81f864abea65c23203cdce7b95cab3e2be6.jpg\" alt=\"答案配图\">\n\n(b) 时间最长的情况\n\n2）甲发送一个数据帧的时间，即发送时延 $t_{1}=1518\\times8\\mathrm{bit}/(10\\mathrm{Mb/s})=1.2144\\mathrm{ms}$ ; 乙每成功收到一个数据帧后，向甲发送一个确认帧，确认帧的发送时延 $t_{2}=64\\times8\\mathrm{bit}/10\\mathrm{Mb/s}=0.0512\\mathrm{ms}$ ; 主机甲收到确认帧后，即发送下一数据帧，故主机甲的发送周期 T= 数据帧发送时延 $t_{1}+$ 确认帧发送时延 $t_{2}+$ 双程传播时延 $=t_{1}+t_{2}+2t_{0}=1.2856\\mathrm{ms}$ 。于是主机甲的有效数据传输率为 $1500\\times8/T=12000\\mathrm{bit}/1.2856\\mathrm{ms}\\approx9.33\\mathrm{Mb/s}$ （以太网帧的数据部分为 1500B）。",
     "explanation": null,
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2010/imgs/8f15990cd3d0da74da3aed4d7f132cc653556b19079f2f4b5a4343e85101acb7.jpg",
+      "/data/exams/exam-408-2010/imgs/68824cde15fef20b2f1c2b33a51cd81f864abea65c23203cdce7b95cab3e2be6.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2010年真题",
     "difficulty": 3,
-    "imageStatus": "no_image"
+    "imageStatus": "has_image"
   }
 ]

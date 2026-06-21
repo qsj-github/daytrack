@@ -65,7 +65,9 @@
     ],
     "answer": "D",
     "explanation": "线索二叉树的线索实际上指向的是相应遍历序列特定结点的前驱结点和后继结点，所以先写出二叉树的中序遍历序列 debxac，中序遍历中在 x 左边和右边的字符，就是它在中序线索化的左、右线索，即 b、a，选 D。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2014/imgs/img_q4_1.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2014年真题",
     "difficulty": 3,
@@ -120,7 +122,9 @@
     ],
     "answer": "D",
     "explanation": "按照拓扑排序的算法，每次都选择入度为 0 的结点从图中删去，此图中一开始只有结点 3 的入度为 0；删掉结点 3 后，只有结点 1 的入度为 0；删掉结点 1 后，只有结点 4 的入度为 0；删掉结点 4 后，结点 2 和结点 6 的入度都为 0，此时选择删去不同的结点，会得出不同的拓扑序列，分别处理完毕后可知可能的拓扑序列为 3, 1, 4, 2, 6, 5 和 3, 1, 4, 6, 2, 5，选 D。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2014/imgs/img_q7_1.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2014年真题",
     "difficulty": 3,
@@ -607,7 +611,9 @@
     ],
     "answer": "B",
     "explanation": "主机 00-e1-d5-00-23-a1 向 00-e1-d5-00-23-c1 发送数据帧时，交换机转发表中没有 00-e1-d5-00-23-c1 这项，所以向除 1 接口外的所有接口广播这帧，即 2、3 端口会转发这帧，同时因为转发表中并没有 00-e1-d5-00-23-a1 这项，所以转发表会把（目的地址 00-e1-d5-00-23-a1，端口 1）这项加入转发表。而当 00-e1-d5-00-23-c1 向 00-e1-d5-00-23-a1 发送确认帧时，由于转发表已经有 00-e1-d5-00-23-a1 这项，所以交换机只向 1 端口转发，选 B。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2014/imgs/img_q34_1.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2014年真题",
     "difficulty": 3,
@@ -742,7 +748,10 @@
     "options": null,
     "answer": "很多考生乍看之下以为是网络的题目，其实该题本身并没有涉及太多的网络知识点，只是应用了网络的模型，实际上考查的还是数据结构的内容。 \n\n## (1) 图 (1 分)\n\n题中给出的是一个简单的网络拓扑图，可以抽象为无向图。 \n\n## 【评分说明】\n\n只要考生的答案中给出与图含义相似的描述，例如，“网状结构”“非线性结构”等，同样给分。 \n\n(2) 链式存储结构的如下图所示。 \n\n弧结点的两种基本形态\n\n<table><tr><td>Flag=1</td><td>Next</td></tr><tr><td colspan=\"2\">Prefix</td></tr><tr><td colspan=\"2\">Mask</td></tr><tr><td colspan=\"2\">Metric</td></tr></table>\n\n其数据类型定义如下：（3分）\n\n```c\ntypedef struct {\n    unsigned int ID, IP;\n}LinkNode; // Link 的结构\ntypedef struct {\n    unsigned int Prefix, Mask;\n}NetNode; // Net 的结构\ntypedef struct Node {\n    int Flag; // Flag=1 为 Link;Flag=2 为 Net\n    union {\n    LinkNode Lnode;\n    NetNode Nnode\n    }LinkORNet;\n    unsigned int Metric;\n    struct Node *next;\n}ArcNode; // 弧结点\ntypedef struct HNode {\n    unsigned int RouterID;\n    ArcNode *LN_link;\n    struct HNode *next;\n}HNODE; // 表头结点 \n```\n\n对应上述链式存储结构的示意图如下。(2 分)\n\n<img src=\"/data/exams/exam-408-2014/imgs/7d74a61d856fcfc4cf39dc91de2b3349f79a80e6fe8714975b65fbdb54444531.jpg\" alt=\"答案配图\">\n\n## 【评分说明】\n\n① 若考生给出的答案是将链表中的表头结点保存在一个一维数组中（即采用邻接表形式），同样给分。 \n\n② 若考生给出的答案中，弧结点没有使用 union 定义，而是采用两种不同的结构分别表示 Link 和 Net，同时在表头结点中定义了两个指针，分别指向由这两种类型的结点构成的两个链表，同样给分。 \n\n③ 考生所给答案的弧结点中, 可以在单独定义的域中保存各直连网络 IP 地址的前缀长度, 也可以与网络地址保存在同一个域中。 \n\n④ 数据类型定义中，只要采用了可行的链式存储结构，并保存了题目中所给的 LSI 信息，如将网络抽象为一类结点，写出含 8 个表头结点的链式存储结构，均可参照①～③的标准给分。 \n\n⑤ 若考生给出的答案中，图示部分与其数据类型定义部分一致，图示只要能够体现链式存储结构和网络连接关系（可以不给出结点内细节信息），即可给分。 \n\n⑥ 若解答不完全正确，酌情给分。 \n\n(3) 计算结果如下表所示。(4 分) \n\n<table><tr><td></td><td>目的网络</td><td>路径</td><td>代价(费用)</td></tr><tr><td>步骤1</td><td>192.1.1.0/24</td><td>直接到达</td><td>1</td></tr><tr><td>步骤2</td><td>192.1.5.0/24</td><td>R1→R3→192.1.5.0/24</td><td>3</td></tr><tr><td>步骤3</td><td>192.1.6.0/24</td><td>R1→R2→192.1.6.0/24</td><td>4</td></tr><tr><td>步骤4</td><td>192.1.7.0/24</td><td>R1→R2→R4→192.1.7.0/24</td><td>8</td></tr></table>\n\n## 【评分说明】\n\n① 若考生给出的各条最短路径的结果部分正确，可酌情给分。 \n\n② 若考生给出的从 R1 到达子网 192.1.x.x 的最短路径及代价正确,但不完全符合代价不减的次序,可酌情给分。",
     "explanation": null,
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2014/imgs/img_q42_1.jpg",
+      "/data/exams/exam-408-2014/imgs/7d74a61d856fcfc4cf39dc91de2b3349f79a80e6fe8714975b65fbdb54444531.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2014年真题",
     "difficulty": 3,

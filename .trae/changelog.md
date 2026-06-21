@@ -1,54 +1,48 @@
 # Changelog
 
-## [2026-06-22] 修改批次 2 — 2025 年真题 + patternLibrary 扩充 + 脚本清理
+## [2026-06-22] 修改批次 3 — 图片显示修复（3 个问题）
 
 ### 变更文件
 | 文件路径 | 操作类型 | 修改说明 |
 |---------|---------|---------|
-| `scripts/fix-2025-from-mineru.cjs` | 新增 | 2025 年真题从 MinerU 源文件修复脚本 |
-| `src/data/questions/mineruPatternLibrary.ts` | 修改 | 新增 P54/P55/P56 三个检测模式 |
-| `src/data/questions/2025年计算机统考真题及解析_exam.json` | 修改 | 清空 Q004/Q006/Q009 的错位解析 |
-| `tmp_img_check.cjs` | 删除 | 临时诊断脚本 |
+| `scripts/fix-images-global.cjs` | 新增 | 全局图片修复脚本：markdown→HTML、relatedImages 同步 |
+| `scripts/diagnose-images.cjs` | 新增/删除 | 临时诊断脚本，用后即删 |
+| `2009-2024 共 16 个 _exam.json` | 修改 | relatedImages 从 HTML img 标签同步（93 题） |
 
 ### 修复内容
 
-#### 1. 清理临时脚本
-- 删除 `tmp_img_check.cjs`（临时的图片诊断脚本）
-- 其核心功能（检测 question/explanation 中的 img 标签并与 relatedImages 对比）已抽象为 P54
+#### 1. 2024 Q47 缺图
+- **问题**：题干提到"如题47图所示"和"题47图"，但无 `<img>` 标签，只有 relatedImages 指向文件
+- **修复**：将题干中的"题47图"文本替换为 `<div><img src="9facf34d...jpg" alt="题47图" /></div>`
 
-#### 2. patternLibrary 新增 3 个模式
+#### 2. 2024 Q44 多余图片
+- **问题**：`relatedImages` 包含 `865b1913...jpg`（题44图），但题干已包含完整的内存内容文本，前端多渲染了一张重复图片
+- **修复**：从 `relatedImages` 中移除该图片引用
 
-| ID | 名称 | 严重度 | 策略 | 说明 |
-|----|------|--------|------|------|
-| P54 | IMAGE-STATUS-MISMATCH | warning | auto | imageStatus 与实际的 img 标签或 relatedImages 不匹配 |
-| P55 | EXPLANATION-EMPTY | warning | manual | 选择题解析为 null 或空字符串 |
-| P56 | CHOICE-ANSWER-EMPTY-STRING | error | manual | 选择题答案为空字符串（非 null） |
+#### 3. 解析图片不能显示（全局修复）
+- **根因**：后端导数据时使用了 markdown 图片语法 `![图2](/data/exams/xxx/xxx.jpg)`，前端 `renderMathHtml()` 只处理 KaTeX，不处理 markdown，导致显示为原始文本
+- **修复**：将 6 处 markdown 图片自动转换为 HTML `<img>` 标签
+  - 2022 Q003 explanation（4张）
+  - 2022 Q005 explanation（2张）
+  - 2022 Q039 explanation（1张）
+  - 2023 Q004 explanation（1张）
+  - 2024 Q009 explanation（5张）
+  - 2024 Q036 explanation（1张）
 
-#### 3. 从 MinerU 源文件修复 2025 年真题
-- 新增 MinerU 源目录 `25年408.pdf-616ba0e5-833b-499e-bebc-93d6c5d2e676/`
-- 对比 full.md + content_list_v2 确认：
+#### 4. relatedImages 自动同步
+- **修复**：扫描所有 exam 文件，从 `<img>` 标签提取图片路径并同步到 `relatedImages`（共 93 道题）
+- **覆盖年份**：2009-2024 的 16 个计算机统考真题文件
 
-| 题目 | 状态 | 修复 |
-|------|------|------|
-| Q004 | answer="B" 正确，explanation 错位（含 Q19 PC/CPU 内容） | 清空 explanation |
-| Q005 | answer=""，源文件也无答案（OCR 截断，频率数列只有6个值） | 标记 needs_review |
-| Q006 | answer="C" 正确，explanation 错位（含 Q15 小端存储） | 清空 explanation |
-| Q008 | explanation=null，源文件也无解析 | 标记 needs_review |
-| Q009 | explanation 错位（含 Q19 PC/CPU 内容） | 清空 explanation |
-| Q020 | answer="A" 正确，explanation=""，源文件也无解析 | 标记 needs_review |
+### 已验证
+| 检查项 | 状态 |
+|--------|------|
+| Q009 explanation 图片显示 | ✅ `![图2]`→`<img>` 标签 |
+| Q036 explanation 图片显示 | ✅ `![下图]`→`<img>` 标签 |
+| Q047 题47图渲染 | ✅ 添加 `<img>` 标签 |
+| Q044 多余图片 | ✅ 从 relatedImages 移除 |
+| Q009 relatedImages | ✅ 5 张图片同步 |
+| 2022/2023 年解析图片 | ✅ 全部转为 HTML |
 
-#### 4. 全局校验脚本保留
-- `scripts/validate-all-exams.cjs` → 保留，可重复运行
-- `scripts/fix-2024-images.cjs` → 保留
-- `scripts/fix-all-exams.cjs` → 保留
-
-### 待处理问题（需人工复核）
-
-| 文件 | 问题 | 严重度 |
-|------|------|--------|
-| 2025年 Q005 | 答案和解析均为空（源文件 OCR 截断） | error |
-| 2025年 Q004/Q006/Q008/Q009/Q020 | 解析为空（源文件无解析内容） | warning |
-| 2024年 4张图片 | `135e394a...jpg` 等未被任何题目引用 | info |
-
-### 已知设计
-- 2025 年 MinerU 源文件中，参考区（答案解析）对 Q4/Q5/Q6/Q8/Q9/Q20 仅有答案无解析，因此无法从源文件恢复解析
+### 待处理（非本次修复范围）
+- 2009-2021 年简答题 question/explanation 中使用 HTML `<img>` 标签但未同步到 relatedImages 的问题已在本次修复中覆盖
+- 2025 年真题 Q005 答案和解析均为空（MinerU 源文件 OCR 截断）

@@ -83,7 +83,9 @@
     ],
     "answer": "B",
     "explanation": "后序序列是先左子树，接着右子树，最后父结点，递归进行。根结点左子树的叶结点首先被访问，它是 e。接下来是它的父结点 a，然后是 a 的父结点 c。接着访问根结点的右子树。它的叶结点 b 首先被访问，然后是 b 的父结点 d，再者是 d 的父结点 g。最后是根结点 f。因此 d 与 a 同层，B 正确。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2017/imgs/img_q5_1.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2017年真题",
     "difficulty": 3,
@@ -138,7 +140,12 @@
     ],
     "answer": "A",
     "explanation": "折半查找判定树实际上是一棵二叉排序树，它的中序序列是一个有序序列。可以在树结点上依次填上相应的元素，符合折半查找规则的树即是所求。\nB 选项，4、5 相加除 2 向上取整，7、8 相加除 2 向下取整，矛盾。C 选项，3、4 相加除 2 向上取整，6、7 相加除 2 向下取整，矛盾。D 选项，1、10 相加除 2 向下取整，6、7 相加除 2 向上取整，矛盾。选项 A 符合折半查找规则，因此正确。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2017/imgs/img_q8_1.jpg",
+      "/data/exams/exam-408-2017/imgs/img_q8_2.jpg",
+      "/data/exams/exam-408-2017/imgs/img_q8_3.jpg",
+      "/data/exams/exam-408-2017/imgs/img_q8_4.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2017年真题",
     "difficulty": 3,
@@ -625,7 +632,9 @@
     ],
     "answer": "B",
     "explanation": "IEEE 802.11 数据帧有四种子类型，分别是 IBSS、From AP、To AP、WDS。这里的数据帧 F 是从笔记本电脑发送往访问接入点（AP），所以属于 To AP 子类型。这种帧地址 1 是 RA（BSSID），地址 2 是 SA，地址 3 是 DA。RA 是 Receiver Address 的缩写，BSSID 是 basic service set identifier 的缩写，SA 是 source address 的缩写，DA 是 destination address 的缩写。因此地址 1 是 AP 的 MAC，地址 2 是 H 的 MAC，地址 3 是 R 的 MAC，答案选 B。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2017/imgs/img_q35_1.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2017年真题",
     "difficulty": 3,
@@ -743,7 +752,9 @@
     "options": null,
     "answer": "（1）Prim 算法属于贪心策略。算法从一个任意的顶点开始，一直长大到覆盖图中所有顶点为止。算法每一步在连接树集合 S 中顶点和其他顶点的边中，选择一条使得树的总权重增加最小的边加入集合 S。当算法终止时，S 就是最小生成树。 \n\n① S 中顶点为 A，候选边为(A, D), (A, B), (A, E)，选择(A, D)加入 S。 \n\n② S 中顶点为 A, D，候选边为(A, B), (A, E), (D, E), (C, D)，选择(D, E)，加入 S。 \n\n③ S 中顶点为 A, D, E，候选边为(A, B), (C, D), (C, E)，选择(C, E)加入 S。 \n\n④ S 中顶点为 A, D, E, C，候选边为(A, B), (B, C)，选择(B, C)加入 S。 \n\n⑤ S 就是最小生成树。 \n\n依次选出的边为 \n\n$$\n(A, D), (D, E), (C, E), (B, C) \\quad (4 \\text {分})\n$$\n\n【评分说明】每正确选对一条边且次序正确，给 1 分。若考生选择的边正确，但次序不完全正确，酌情给分。 \n\n(2) 图 G 的 MST 是唯一的。(2 分) 第一小题的最小生成树包括了图中权值最小的四条边, 其他边都比这四条边大, 所以此图的 MST 唯一。 \n\n（3）当带权连通图的任意一个环中所包含的边的权值均不相同时，其 MST 是唯一的。（2分）此题不要求回答充分必要条件，所以回答一个限制边权值的充分条件即可。 \n\n【评分说明】① 若考生答案中给出的是其他充分条件，例如 “带权连通图的所有边的权值均不相同”，同样给分。 \n\n② 若考生给出的充分条件对图的顶点数和边数做了某些限制，例如，限制了图中顶点的个数（顶点个数少于3个）、限制了图的形状（图中没有环）等，则最高给1分。 \n\n③ 答案部分正确，酌情给分。",
     "explanation": null,
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2017/imgs/img_q42_1.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2017年真题",
     "difficulty": 3,
@@ -809,7 +820,9 @@
     "options": null,
     "answer": "(1) $t_0$ 时刻到 $t_1$ 时刻期间, 甲方可以断定乙方已正确接收了 3 个数据帧, (1 分) 分别是 $\\mathbf{S}_{0,0}, \\mathbf{S}_{1,0}, \\mathbf{S}_{2,0}$ (1 分)。R$_{3,3}$ 说明乙发送的数据帧确认号是 3 , 即希望甲发送序号 3 的数据帧, 说明乙已经接收了序号为 0~2 的数据帧。 \n\n(2) 从 $t_1$ 时刻起, 甲方最多还可以发送 5 个数据帧 (1 分), 其中第一个帧是 $\\mathbf{S}_{5,2}$ (1 分), 最后一个数据帧是 $\\mathbf{S}_{1,2}$ (1 分)。发送序号 3 位, 有 8 个序号。在 GBN 协议中, 序号个数 $\\geqslant$ 发送窗口 +1 , 所以这里发送窗口最大为 7 。此时已发送了 $\\mathbf{S}_{3,0}$ 和 $\\mathbf{S}_{4,1}$ , 所以最多还可以发送 5 个帧。 \n\n(3) 甲方需要重发 3 个数据帧 (1 分), 重发的第一个帧是 $\\mathrm{S}_{2,3}$ (1 分)。在 GBN 协议中, 接收方发送了 $N$ 帧后, 检测出错, 则需要发送出错帧及其之后的帧。 $\\mathrm{S}_{2,0}$ 超时, 所以重发的第 \n\n一帧是 $S_{2}$ 。已收到乙的 $R_{2}$ 帧，所以确认号应为 3。 \n\n（4）甲方可以达到的最大信道利用率是 \n\n$$\n\\frac{7\\times\\frac{8\\times1000}{100\\times10^{6}}}{0.96\\times10^{-3}+2\\times\\frac{8\\times1000}{100\\times10^{6}}}\\times 100\\% = 50\\% \\mathrm{(2分)}\n$$\n\nU = 发送数据的时间/从开始发送第一帧到收到第一个确认帧的时间 = NTd/(Td + RTT + Ta) \n\nU 是信道利用率，N 是发送窗口的最大值，Td 是发送一数据帧的时间，RTT 是往返时间，Ta 是发送一确认帧的时间。这里采用捎带确认，Td = Ta。 \n\n【评分说明】答案部分正确，酌情给分。",
     "explanation": null,
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2017/imgs/img_q47_1.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2017年真题",
     "difficulty": 3,
