@@ -1342,6 +1342,133 @@ const CHOICE_ANSWER_EMPTY_STRING: AnomalyPattern = {
   fixStrategy: 'manual',
 };
 
+/** P57: KNOWLEDGE-NODE-VALIDATION — 知识点 ID 不属于已知知识点树 */
+const VALID_KNOWLEDGE_NODES = new Set([
+  // 数据结构
+  'ds-1','ds-1-1','ds-1-1-1','ds-1-1-2','ds-1-1-3','ds-1-1-4',
+  'ds-2','ds-2-1','ds-2-2','ds-2-3',
+  'ds-3','ds-3-1','ds-3-2','ds-3-3','ds-3-4','ds-3-5',
+  'ds-4','ds-4-1','ds-4-2','ds-4-3','ds-4-4','ds-4-5','ds-4-6',
+  'ds-5','ds-5-1','ds-5-2','ds-5-3',
+  'ds-6','ds-6-1','ds-6-2','ds-6-3','ds-6-4','ds-6-5',
+  // 计算机组成原理
+  'co-1','co-1-1','co-1-1-1','co-1-1-2','co-1-1-3',
+  'co-2','co-2-1','co-2-2','co-2-3','co-2-4',
+  'co-3','co-3-1','co-3-2','co-3-3','co-3-4',
+  'co-4','co-4-1','co-4-2','co-4-3',
+  'co-5','co-5-1','co-5-2','co-5-2-1',
+  'co-6','co-6-1','co-6-2','co-6-3',
+  // 计算机网络
+  'cn-1','cn-1-1','cn-1-1-1','cn-1-1-2','cn-1-1-3','cn-1-1-4',
+  'cn-2','cn-2-1','cn-2-2','cn-2-3',
+  'cn-3','cn-3-1','cn-3-2','cn-3-3','cn-3-4','cn-3-5','cn-3-6','cn-3-7','cn-3-8',
+  'cn-4','cn-4-1','cn-4-2','cn-4-3','cn-4-4',
+  'cn-5','cn-5-1','cn-5-2','cn-5-3',
+  'cn-6','cn-6-1','cn-6-2','cn-6-3',
+  // 操作系统
+  'os-1','os-1-1','os-1-1-1','os-1-1-2','os-1-1-3','os-1-1-4',
+  'os-2','os-2-1','os-2-2','os-2-3','os-2-4',
+  'os-3','os-3-1','os-3-2','os-3-3','os-3-4','os-3-5',
+  'os-4','os-4-1','os-4-2','os-4-3','os-4-4',
+  'os-5','os-5-1','os-5-2','os-5-3',
+]);
+const KNOWLEDGE_NODE_VALIDATION: AnomalyPattern = {
+  id: 'P57-KNOWLEDGE-VALIDATION',
+  name: '知识点ID校验',
+  description: 'knowledgeNodeIds 中存在不属于已知知识点树的 ID，可能导致弱项分析和图谱功能异常。',
+  severity: 'warning',
+  detect: (q) => {
+    const ids = q.knowledgeNodeIds as string[] | undefined;
+    if (!ids || !Array.isArray(ids) || ids.length === 0) return false;
+    return ids.some(id => !VALID_KNOWLEDGE_NODES.has(id));
+  },
+  fix: (q) => {
+    const ids = (q.knowledgeNodeIds as string[]) || [];
+    const valid = ids.filter(id => VALID_KNOWLEDGE_NODES.has(id));
+    return { ...q, knowledgeNodeIds: valid };
+  },
+  fixStrategy: 'auto',
+};
+
+/** P58: BARE-LATEX-AUTO-FIX — 自动将无 $ 包裹的 LaTeX 命令包裹 $...$ */
+const BARE_LATEX_AUTO_FIX: AnomalyPattern = {
+  id: 'P58-BARE-LATEX-AUTO-FIX',
+  name: '裸LaTeX自动包裹',
+  description: 'LaTeX 命令（如 \\log_2、\\mathrm{F}、\\overline{x}）未包裹在 $...$ 中，前端 KaTeX 无法渲染。自动添加 $...$ 包裹。',
+  severity: 'warning',
+  detect: (q) => {
+    const text = String(q.question || '') + ' ' + String(q.explanation || '') + ' ' + String(q.answer || '');
+    // 排除已在 $ 内的，检测裸 LaTeX 命令
+    const stripped = text.replace(/\$\$[\s\S]*?\$\$/g, '').replace(/\$[^$]+\$/g, '');
+    return /(?<!\$)\\mathrm\{|\\textbf\{|\\textit\{|\\log_|\\log\s|\\frac[{\\]|\\sqrt\{|\\overline\{|\\cdot|\\times\b|\\approx\b|\\sum_|\\int_|\\left[\\{]|\\right[\\}]|\\lceil|\\rceil|\\begin\{|\\text\{/.test(stripped);
+  },
+  fix: (q) => {
+    const wrapLatex = (text: string): string => {
+      if (!text) return text;
+      // 智能包裹：匹配独立 LaTeX 命令（避免已包裹的重复包裹）
+      // 匹配模式：\\command{...} 或 \\command 后接非空格
+      return text.replace(
+        /(?<!\$)(\\mathrm\{[^}]+\}|\\textbf\{[^}]+\}|\\textit\{[^}]+\}|\\log(?:_\{[^}]+\})?(?:\s|$)|\\frac\{[^}]+\}\{[^}]+\}|\\sqrt\{[^}]+\}|\\overline\{[^}]+\}|\\cdot|\\times|\\approx|\\lceil|\\rceil|\\begin\{[^}]+\}|\\text\{[^}]+\})(?!\$)/g,
+        (match) => {
+          // 如果匹配到的内容长度合理，包裹 $...$
+          if (match.length < 100) return `$${match}$`;
+          return match;
+        }
+      );
+    };
+    const result = { ...q };
+    if (typeof result.question === 'string') result.question = wrapLatex(result.question);
+    if (typeof result.explanation === 'string') result.explanation = wrapLatex(result.explanation);
+    if (typeof result.answer === 'string') result.answer = wrapLatex(result.answer);
+    return result;
+  },
+  fixStrategy: 'auto',
+};
+
+/** P59: MULTI-CHOICE-DOWNGRADE — 多选题答案仅单字母应降级为单选题 */
+const MULTI_CHOICE_DOWNGRADE: AnomalyPattern = {
+  id: 'P59-MULTI-CHOICE-DOWNGRADE',
+  name: '多选题应降级为单选题',
+  description: '题目 type 为 multi-choice 但答案仅含单个字母，不符合多选定义，应降级为 choice。',
+  severity: 'warning',
+  detect: (q) => {
+    if (q.type !== 'multi-choice') return false;
+    const answer = String(q.answer || '');
+    const letters = answer.replace(/[^A-D]/g, '');
+    return letters.length <= 1;
+  },
+  fix: (q) => {
+    return { ...q, type: 'choice' };
+  },
+  fixStrategy: 'auto',
+};
+
+/** P60: CODE-BLOCK-INDENTATION — 代码块缩进校验 */
+const CODE_BLOCK_INDENTATION: AnomalyPattern = {
+  id: 'P60-CODE-BLOCK-INDENT',
+  name: '代码块缩进校验',
+  description: 'contentBlocks 中 type=code 的代码块缺少合理缩进，可能因 OCR 解析导致格式丢失。',
+  severity: 'info',
+  detect: (q) => {
+    const blocks = (q.contentBlocks as Array<Record<string, unknown>>) || [];
+    return blocks.some(b => {
+      if (b.type !== 'code') return false;
+      const code = String(b.code || '');
+      if (!code.includes('\n')) return false; // 单行代码无需检查
+      // 检查是否所有行都无缩进（非空行）
+      const lines = code.split('\n').filter(l => l.trim().length > 0);
+      if (lines.length < 2) return false;
+      const hasIndent = lines.some(l => /^\s/.test(l));
+      return !hasIndent;
+    });
+  },
+  fix: (q) => {
+    // 代码块缩进丢失无法自动恢复，标记提示
+    return q;
+  },
+  fixStrategy: 'auto',
+};
+
 // ──────────────────── 导出 ────────────────────
 
 export const ALL_PATTERNS: AnomalyPattern[] = [
@@ -1387,6 +1514,10 @@ export const ALL_PATTERNS: AnomalyPattern[] = [
   IMAGE_STATUS_MISMATCH,
   EXPLANATION_EMPTY,
   CHOICE_ANSWER_EMPTY_STRING,
+  KNOWLEDGE_NODE_VALIDATION,
+  BARE_LATEX_AUTO_FIX,
+  MULTI_CHOICE_DOWNGRADE,
+  CODE_BLOCK_INDENTATION,
 ];
 
 export interface AnomalyReport {

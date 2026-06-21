@@ -31,8 +31,9 @@ function cleanText(text: unknown): string {
   // 将 <br> / <br/> 转为换行
   s = s.replace(/<br\s*\/?>/gi, '\n');
   // 剥除排版/样式标签，保留内容；<img>/<pre>/<code>/<table> 由 parseRawContentBlocks 处理
+  // 保留 <a> <ul> <ol> <li> <h1-6> 等结构化标签
   // 注意：使用 \b 词边界防止 i 匹配 <img>、a 匹配 <article> 等
-  s = s.replace(/<\/?(?:div|p|span|font|strong|b|i|em|u|center|a|ul|ol|li|h[1-6])\b[^>]*>/gi, '');
+  s = s.replace(/<\/?(?:div|p|span|font|strong|b|i|em|u|center)\b[^>]*>/gi, '');
   // 只移除独占一行的孤立 ( 或 （（OCR 扫描残留）
   s = s.replace(/\n\s*[（(]\s*(?=\n|$)/g, '');
   // 去除末尾多余换行

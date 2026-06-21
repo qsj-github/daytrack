@@ -31,7 +31,7 @@
       "D. 4,1,3,2,5"
     ],
     "answer": "D",
-    "explanation": "假设队列左端允许入队和出队，右端只能入队。对于A，依次从右端入队1，2，再从左端入队3，4，5。对于B，从右端入队1，2，然后从左端入队3，再从右端入队4，最后从左端入队5。对于C，从左端入队1，2，然后从右端入队3，再从左端入队4，最后从右端入队5。无法验证D的出队序列，故选D。\n\n $$ \\begin{aligned}&\\xrightarrow{\\quad}\\quad\\overline{54312}\\quad\\xleftarrow{\\quad}\\quad\\begin{array}{c}\\longrightarrow\\\\ \\longrightarrow\\quad\\overline{53124}\\end{array}\\quad\\xleftarrow{\\quad}\\quad\\begin{array}{c}\\longrightarrow\\\\ \\longrightarrow\\quad\\overline{42135}\\end{array}\\quad\\xleftarrow{\\quad}\\quad\\\\ &\\xleftarrow{\\quad}\\quad\\overline{A}\\quad\\xleftarrow{\\quad}\\quad\\overline{B}\\quad\\xleftarrow{\\quad}\\quad\\overline{C}\\\\ \\end{aligned} $$ \n\n【另解】队列两端都可以入队，入队结束后，队列中的序列（或逆序）可视为出队序列。由于入队序列是从小到大的顺序，因此左端入队的子序列满足从大到小的顺序，右端入队的子序列满足从小到大的顺序。A、B 和 C 都满足这样特点，只有 D 不满足，故选 D。",
+    "explanation": "假设队列左端允许入队和出队，右端只能入队。对于A，依次从右端入队1，2，再从左端入队3，4，5。对于B，从右端入队1，2，然后从左端入队3，再从右端入队4，最后从左端入队5。对于C，从左端入队1，2，然后从右端入队3，再从左端入队4，最后从右端入队5。无法验证D的出队序列，故选D。\n\n $$ $\\begin{aligned}$&\\xrightarrow{\\quad}\\quad$\\overline{54312}$\\quad\\xleftarrow{\\quad}\\quad$\\begin{array}${c}\\longrightarrow\\\\ \\longrightarrow\\quad$\\overline{53124}$\\end{array}\\quad\\xleftarrow{\\quad}\\quad$\\begin{array}${c}\\longrightarrow\\\\ \\longrightarrow\\quad$\\overline{42135}$\\end{array}\\quad\\xleftarrow{\\quad}\\quad\\\\ &\\xleftarrow{\\quad}\\quad$\\overline{A}$\\quad\\xleftarrow{\\quad}\\quad$\\overline{B}$\\quad\\xleftarrow{\\quad}\\quad$\\overline{C}$\\\\ \\end{aligned} $$ \n\n【另解】队列两端都可以入队，入队结束后，队列中的序列（或逆序）可视为出队序列。由于入队序列是从小到大的顺序，因此左端入队的子序列满足从大到小的顺序，右端入队的子序列满足从小到大的顺序。A、B 和 C 都满足这样特点，只有 D 不满足，故选 D。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
@@ -166,7 +166,7 @@
       "D. 8"
     ],
     "answer": "A",
-    "explanation": "在阶为3的B树中，每个结点至多含有2个关键字（至少1个），至多有3棵子树。本题规定第二层有4个关键字，欲使B树的结点个数达到最多，则这4个关键字包含在3个结点中，B树树形如下图所示，其中A,B,C, $ \\cdots $,M表示关键字，最多有11个结点，故选A。",
+    "explanation": "在阶为3的B树中，每个结点至多含有2个关键字（至少1个），至多有3棵子树。本题规定第二层有4个关键字，欲使B树的结点个数达到最多，则这4个关键字包含在3个结点中，B树树形如下图所示，其中A,B,C, $ $\\cdot$s $,M表示关键字，最多有11个结点，故选A。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
@@ -256,7 +256,7 @@
       "D. 2.5"
     ],
     "answer": "A",
-    "explanation": "本题使用排除法。\n\n选项B：1.25 = 1.01B×2⁰；选项C：2.0 = 1.0B×2¹；选项D：2.5 = 1.01B×2¹。\n\n因此，选项 B、C 和 D 均可以用 IEEE 754 浮点格式精确表示。\n\n选项 A 的十进制小数 1.2 转换成二进制的结果是无限循环小数  $ 1.001100110011\\cdots $，无法用精度有限的 IEEE 754 格式精确表示。",
+    "explanation": "本题使用排除法。\n\n选项B：1.25 = 1.01B×2⁰；选项C：2.0 = 1.0B×2¹；选项D：2.5 = 1.01B×2¹。\n\n因此，选项 B、C 和 D 均可以用 IEEE 754 浮点格式精确表示。\n\n选项 A 的十进制小数 1.2 转换成二进制的结果是无限循环小数  $ 1.001100110011$\\cdot$s $，无法用精度有限的 IEEE 754 格式精确表示。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
@@ -266,7 +266,7 @@
   {
     "id": "exam-2021年计算机统考真题及解析-015",
     "type": "choice",
-    "question": "某计算机的存储器总线中有 24 位地址线和 32 位数据线，按字编址，字长为 32 位。如果  $ 00\\ 0000H \\sim 3F\\ FFFFH $ 为 RAM 区，那么需要  $ 512K \\times 8 $ 位的 RAM 芯片数为（）。",
+    "question": "某计算机的存储器总线中有 24 位地址线和 32 位数据线，按字编址，字长为 32 位。如果  $ 00\\ 0000H \\sim 3F\\ FFFFH $ 为 RAM 区，那么需要  $ 512K $\\times$ 8 $ 位的 RAM 芯片数为（）。",
     "options": [
       "A. 8",
       "B. 16",
@@ -673,7 +673,7 @@
       "D. 9, 20, 28, 20"
     ],
     "answer": "D",
-    "explanation": "根据距离向量路由算法，E 收到相邻路由器的距离向量后，更新它的路由表：\n\n① 当原路由表中没有目的网络时，把该项目添加到路由表中。\n\n② 发来的路由信息中有一条到达某个目的网络的路由，该路由与当前使用的路由相比，有较短的距离，就用经过发送路由信息的结点的新路由替换。\n\n分析题意可知，E 与邻居路由器 A、B、C 和 D 之间的直接链路距离分别是 8, 10, 12 和 6。到达 Net1～Net4 没有直接链路，需要通过邻居路由器。从上述算法可知，E 到达目的网络一定是经过 A，B，C 和 D 中距离最小的。根据题中所给的距离信息，计算 E 经邻居路由器到达目的网络 Net1～Net4 的距离，如下表所示，选择到达每个目的网络距离的最短值。\n\n<table border=1 style='margin: auto; word-wrap: break-word;'><tr><td style='text-align: center; word-wrap: break-word;'>目的网络</td><td style='text-align: center; word-wrap: break-word;'>经过A需要的距离</td><td style='text-align: center; word-wrap: break-word;'>经过B需要的距离</td><td style='text-align: center; word-wrap: break-word;'>经过C需要的距离</td><td style='text-align: center; word-wrap: break-word;'>经过D需要的距离</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>Net1</td><td style='text-align: center; word-wrap: break-word;'>$ \\underline{9} $</td><td style='text-align: center; word-wrap: break-word;'>33</td><td style='text-align: center; word-wrap: break-word;'>32</td><td style='text-align: center; word-wrap: break-word;'>28</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>Net2</td><td style='text-align: center; word-wrap: break-word;'>$ \\underline{\\text{20}} $</td><td style='text-align: center; word-wrap: break-word;'>45</td><td style='text-align: center; word-wrap: break-word;'>42</td><td style='text-align: center; word-wrap: break-word;'>34</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>Net3</td><td style='text-align: center; word-wrap: break-word;'>32</td><td style='text-align: center; word-wrap: break-word;'>$ \\underline{\\text{28}} $</td><td style='text-align: center; word-wrap: break-word;'>$ \\underline{\\text{28}} $</td><td style='text-align: center; word-wrap: break-word;'>42</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>Net4</td><td style='text-align: center; word-wrap: break-word;'>44</td><td style='text-align: center; word-wrap: break-word;'>40</td><td style='text-align: center; word-wrap: break-word;'>$ \\underline{\\text{20}} $</td><td style='text-align: center; word-wrap: break-word;'>30</td></tr></table>\n\n所以距离分别是9,20,28,20。",
+    "explanation": "根据距离向量路由算法，E 收到相邻路由器的距离向量后，更新它的路由表：\n\n① 当原路由表中没有目的网络时，把该项目添加到路由表中。\n\n② 发来的路由信息中有一条到达某个目的网络的路由，该路由与当前使用的路由相比，有较短的距离，就用经过发送路由信息的结点的新路由替换。\n\n分析题意可知，E 与邻居路由器 A、B、C 和 D 之间的直接链路距离分别是 8, 10, 12 和 6。到达 Net1～Net4 没有直接链路，需要通过邻居路由器。从上述算法可知，E 到达目的网络一定是经过 A，B，C 和 D 中距离最小的。根据题中所给的距离信息，计算 E 经邻居路由器到达目的网络 Net1～Net4 的距离，如下表所示，选择到达每个目的网络距离的最短值。\n\n<table border=1 style='margin: auto; word-wrap: break-word;'><tr><td style='text-align: center; word-wrap: break-word;'>目的网络</td><td style='text-align: center; word-wrap: break-word;'>经过A需要的距离</td><td style='text-align: center; word-wrap: break-word;'>经过B需要的距离</td><td style='text-align: center; word-wrap: break-word;'>经过C需要的距离</td><td style='text-align: center; word-wrap: break-word;'>经过D需要的距离</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>Net1</td><td style='text-align: center; word-wrap: break-word;'>$ \\underline{9} $</td><td style='text-align: center; word-wrap: break-word;'>33</td><td style='text-align: center; word-wrap: break-word;'>32</td><td style='text-align: center; word-wrap: break-word;'>28</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>Net2</td><td style='text-align: center; word-wrap: break-word;'>$ \\underline{$\\text{20}$} $</td><td style='text-align: center; word-wrap: break-word;'>45</td><td style='text-align: center; word-wrap: break-word;'>42</td><td style='text-align: center; word-wrap: break-word;'>34</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>Net3</td><td style='text-align: center; word-wrap: break-word;'>32</td><td style='text-align: center; word-wrap: break-word;'>$ \\underline{$\\text{28}$} $</td><td style='text-align: center; word-wrap: break-word;'>$ \\underline{$\\text{28}$} $</td><td style='text-align: center; word-wrap: break-word;'>42</td></tr><tr><td style='text-align: center; word-wrap: break-word;'>Net4</td><td style='text-align: center; word-wrap: break-word;'>44</td><td style='text-align: center; word-wrap: break-word;'>40</td><td style='text-align: center; word-wrap: break-word;'>$ \\underline{$\\text{20}$} $</td><td style='text-align: center; word-wrap: break-word;'>30</td></tr></table>\n\n所以距离分别是9,20,28,20。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2021年真题",
