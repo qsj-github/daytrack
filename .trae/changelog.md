@@ -1,5 +1,164 @@
 # Changelog
 
+## [2026-06-22 13:05] 修改批次 8 — Q44 表格格式化 + 代码围栏渲染
+
+### 变更文件
+| 文件路径 | 操作类型 | 修改说明 |
+|---------|---------|---------|
+| `src/utils/mathHtml.ts` | 修改 | 新增 Step 0.3：markdown 代码围栏 ` ```lang\ncode``` → `<pre data-language>` |
+| `src/utils/mathHtml.ts` | 修改 | Step 0.5 `<pre>` 处理：提取 `data-language` 渲染语言标签栏 |
+| `src/data/questions/2024年计算机统考真题及解析_exam.json` | 修改 | Q44 题干地址表用 ` ```txt ` 包裹 |
+
+### 问题 1：Q44 地址表无格式化
+**现状**：指令序列 S 用 ` ```txt ` 渲染为代码块，但下面的地址表（地址 0 1 2 3 4 5 6 7）是纯文本，阅读时不易区分。
+**修复**：将地址表用 ` ```txt ` 包裹，与指令序列一致的代码块渲染：
+```
+```txt
+0013 DFF0 FF FF FF 7C 70 FE FF FF
+0013 DFF8 00 00 00 0C 3C 02 01 FF
+0013 E000 F0 F1 00 00 DC EC FF FF
+0013 E008 FF FF 01 02 00 00 01 02
+```
+```
+
+### 问题 2：解析中 ``` 代码围栏显示为纯文本
+**现状**：`renderMathHtml()` 只处理 HTML `<pre>` 标签，不处理 markdown 代码围栏。Q41 等题目解析中的 ` ```c ` 代码块显示为纯文本（反引号可见）。
+**修复**：新增 Step 0.3，在 Step 0.5（标签保护）之前将 ` ```lang\ncode``` ` 转换为 `<pre data-language="lang"><code>code</code></pre>`，后续由 Step 0.5 统一处理。
+
+**成熟方案参考**：GitHub、LeetCode、Stack Overflow 等成熟产品的做法：
+1. 原始 markdown 中 ` ```lang ` → 渲染为带语言标签头的代码块
+2. 语言标签显示在代码块顶部的 header bar 中（"C"、"txt" 等）
+3. 代码块使用等宽字体 + 圆角边框 + 浅灰背景 + 横向滚动
+
+### 代码块渲染效果
+```
+┌──────────────┐
+│ C            │  ← 语言标签行（仅当有指定语言时显示）
+├──────────────┤
+│ int unique() │  ← 等宽字体代码内容
+│ {            │
+│   return 1;  │
+│ }            │
+└──────────────┘
+```
+
+## [2026-06-22 12:53] 修改批次 7b — 修复 renderMathHtml 裸LaTeX检测破坏 %%PRESERVED 占位符
+
+### 变更文件
+| 文件路径 | 操作类型 | 修改说明 |
+|---------|---------|---------|
+| `src/utils/mathHtml.ts` | 修改 | 将 HTML 标签保护提到裸 LaTeX 检测之前 + 保护 %%PRESERVED_N%% 占位符 |
+
+### 两次修复迭代
+
+#### 第一次（失败）：
+只把 HTML 标签保护提前，但 `%%PRESERVED_N%%` 占位符中的 `PRESERVED_N` 仍被裸 LaTeX 正则 `([A-Za-z0-9]+(?:_[^$\s{}]+)+)` 匹配（`_N` 看起来像下标），KaTeX 渲染后占位符破损，`%%PRESERVED_5%%` 变成 `%%<span class="katex">PRESERVED_5</span>%%`，Step 5 无法恢复。
+
+#### 第二次（修复）：
+在裸 LaTeX 检测 (Step 0.7) 中增加对 `%%PRESERVED_N%%` 模式的使用 `protectedZones` 保护，使其跳过裸 LaTeX 检测。
+
+### 最终步骤顺序
+| 步骤 | 操作 |
+|------|------|
+| Step 0 | 标准化 `<img>` 标签，`<br>`→`\n` |
+| Step 0.2 | 字面量 `\n`→换行符 |
+| Step 0.5 | 保护白名单标签 → `%%PRESERVED_N%%` |
+| Step 0.6 | `<eq>`→`$...$` |
+| Step 0.7 | 保护已有 `$..$` + `%%PRESERVED_N%%`，然后裸 LaTeX 检测 |
+| Step 1-7 | 提取公式 → 剥离标签 → 转义 → 恢复 → 渲染 |
+
+## [2026-06-22 12:40] 修改批次 7 — 解析图片渲染到题干的全局修复
+
+### 变更文件
+| 文件路径 | 操作类型 | 修改说明 |
+|---------|---------|---------|
+| `src/data/questions/index.ts` | 修改 | `enrichQuestion()` 运行时过滤 `relatedImages`：排除仅属于解析的图片 |
+| `scripts/fix-2024-images.cjs` | 修改 | 新增 `fixExplanationImages()` 函数，直接清洗 JSON 数据 |
+| `scripts/diagnose-explanation-images.cjs` | 新增 | 诊断脚本，检测所有试卷中解析图片错误出现在 `relatedImages` 的情况 |
+| `src/data/questions/2022-2024 年 *_exam.json` | 修改 | 清洗 6 道题的 `relatedImages`，移除解析专属图片 |
+
+### 根因分析
+**问题**：题目 `relatedImages` 字段中包含了仅出现在解析 (`explanation`) 中的图片 `<img>` 标签，前端 PracticeCard 无条件渲染 `relatedImages` 到题目区域，导致解析图片错误显示在题目位置。
+
+**修复方案**（双层防护）：
+1. **数据层**（`scripts/fix-2024-images.cjs`）：直接清洗 JSON，从 `relatedImages` 中移除解析专属图片
+2. **运行时层**（`src/data/questions/index.ts`）：`enrichQuestion()` 加载时自动过滤
+
+### 受影响题目
+| 年份 | 题目 | 移除图片数 | 说明 |
+|------|------|-----------|------|
+| 2022 | Q003 | 4 张 | 二叉树解析图（img_q3_1~4） |
+| 2022 | Q005 | 2 张 | 解析示意图（img_q5_1~2） |
+| 2022 | Q039 | 1 张 | 解析配图（img_q39_1） |
+| 2023 | Q004 | 1 张 | 解析图（img_q4_1） |
+| 2024 | Q009 | 5 张 | 堆排序解析图（img_q9_1~5） |
+| 2024 | Q036 | 1 张 | CSMA/CA 流程图（img_q36_1） |
+| **总计** | **6 道** | **14 张** | |
+
+### 图片文件清理
+| 年份 | 说明 |
+|------|------|
+| 2022 | 删除 35 个未引用的 hash 命名图片 |
+| 2023 | 删除 18 个未引用的 hash 命名图片 |
+| 2024 | 删除 17 个 hash 命名图片（保留 14 个 img_q 别名文件） |
+| 2025 | 删除 33 个未引用的 hash 命名图片 |
+
+### 关键逻辑（`enrichQuestion`）
+```typescript
+// 若图片仅在解析中有 <img> 标签而题干没有，从 relatedImages 中移除
+// 保留条件：题干有 <img> 标签 / 题干文字引用图片（如"题4图"）
+if (questionSrcs.length === 0 && explanationSrcs.length > 0) {
+  if (!questionReferencesImage(rawQ)) {
+    relatedImages = filtered;  // 排除解析图片
+  }
+}
+```
+
+### 保留不受影响的图片
+- Q4（邻接多重表）：通过文字引用 "题4图"，保留 relatedImages ✓
+- Q7（二叉搜索树）：通过文字引用 "题7图"，保留 relatedImages ✓
+- Q33/Q35/Q37：通过文字引用，保留 relatedImages ✓
+- Q43（指令格式+数据通路）：通过文字引用 "题43图(a)/(b)"，保留 relatedImages ✓
+- Q47（AS 拓扑）：题干有 `<img>` 标签，保留 relatedImages ✓
+
+## [2026-06-22 12:00] 修改批次 6 — 2024 Q47 图片引用修正
+
+### 变更文件
+| 文件路径 | 操作类型 | 修改说明 |
+|---------|---------|---------|
+| `src/data/questions/2024年计算机统考真题及解析_exam.json` | 修改 | 将 2024 Q47 题干和 `relatedImages` 中的图片引用从 `img_q47_1.jpg` 修正为实际存在的 `4cb810c965af82d743f08c18c7dc9b8d4ebce8f7032ccc44396cc5460c3ce289.jpg` |
+
+### 代码摘要
+```typescript
+// src/data/questions/2024年计算机统考真题及解析_exam.json 关键变更
+- /data/exams/exam-408-2024/imgs/img_q47_1.jpg
++ /data/exams/exam-408-2024/imgs/4cb810c965af82d743f08c18c7dc9b8d4ebce8f7032ccc44396cc5460c3ce289.jpg
+```
+
+## [2026-06-22] 修改批次 5 — 图片命名规范化
+
+### 变更文件
+| 文件路径 | 操作类型 | 修改说明 |
+|---------|---------|---------|
+| `scripts/fix-image-naming.cjs` | 新增 | 图片命名规范化修复脚本 |
+| `src/data/questions/mineruPatternLibrary.ts` | 修改 | 新增 P61-IMAGE-NAMING-CONVENTION |
+| `src/data/questions/2022-2025 年 *.json` | 修改 | 图片引用路径 hash→img_q{n}_{m} |
+| `public/data/exams/exam-408-{22,23,24,25}/imgs/` | 修改 | 38 张图片复制为 img_q{n}_{m}.jpg |
+
+### 修复内容
+| 年份 | hash 图片数 | 说明 |
+|------|------------|------|
+| 2022 | 10 张 | Q3(4张) Q5(2张) Q6(3张) Q39(1张) |
+| 2023 | 7 张 | Q4/Q5/Q38/Q41/Q47 |
+| 2024 | 14 张 | Q4/Q7/Q9(5张)/Q33/Q35/Q36/Q37/Q43(2张)/Q47 |
+| 2025 | 7 张 | Q33/Q36/Q38/Q42/Q43/Q44/Q47 |
+
+### 新增 Pattern
+
+| ID | 名称 | 严重度 | 策略 | 说明 |
+|----|------|--------|------|------|
+| P61 | IMAGE-NAMING-CONVENTION | info | manual | 图片文件应使用 img_q{n}_{m}.jpg 命名，检测 hash 命名 |
+
 ## [2026-06-22] 修改批次 3 — 图片显示修复（3 个问题）
 
 ### 变更文件

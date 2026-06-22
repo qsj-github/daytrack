@@ -22,17 +22,71 @@ export function renderMathHtml(text: string): string {
   });
   html = html.replace(/<br\s*\/?>/gi, '\n');
 
-  // ── Step 0.5: MinerU <eq> 标签转换为 $...$ ──
+  // ── Step 0.2: 将字面量 \n（反斜杠+n）转换为实际换行符 ──
+  // 必须在保护 table 标签之前执行，否则 table 内容中的 \n 会被原样保留
+  html = html.replace(/\\n/g, '\n');
+
+  // ── Step 0.3: 将 markdown 代码围栏 ```lang\ncode``` 转换为 <pre><code> 标签 ──
+  // 必须在此处转换，使 Step 0.5 能统一保护 <pre> 标签，避免 ``` 围栏在解析中显示为纯文本
+  // 匹配格式：```lang\n代码内容``` 或 ```\n代码内容```（不指定语言）
+  html = html.replace(/```(\w*)\n?([\s\S]*?)```/g, (_match, lang, code) => {
+    const langAttr = lang ? ` data-language="${lang}"` : '';
+    return `<pre${langAttr} class="code-fence"><code>${code.trimEnd()}</code></pre>`;
+  });
+
+  // ── Step 0.5: 用占位符保护白名单标签，防止后续正则破坏标签内属性 ──
+  // 必须在 Step 0.6（裸 LaTeX 检测）之前执行，避免 file:///img_q9_1.jpg 被误认为裸 LaTeX
+  const preserved: string[] = [];
+  const preserve = (tagHtml: string) => {
+    preserved.push(tagHtml);
+    return `%%PRESERVED_${preserved.length - 1}%%`;
+  };
+
+  // 保护 <pre>...</pre> 代码块（提取 data-language 显示语言标签）
+  html = html.replace(/<pre[^>]*>([\s\S]*?)<\/pre>/gi, (fullMatch, inner) => {
+    const langM = fullMatch.match(/data-language=["'](\w*)["']/);
+    const lang = langM ? langM[1] : '';
+    const langLabel = lang
+      ? `<div class="px-3 py-1 bg-gray-100 dark:bg-gray-800 text-[10px] font-mono text-gray-500 uppercase tracking-wider border-b border-gray-200 dark:border-gray-800">${lang}</div>`
+      : '';
+    return preserve(`${langLabel}<pre class="p-3 overflow-x-auto text-sm font-mono rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200">${inner}</pre>`);
+  });
+  // 保护 <code>...</code> 行内代码
+  html = html.replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, (_, inner) =>
+    preserve(`<code class="px-1.5 py-0.5 rounded text-sm font-mono bg-gray-100 dark:bg-gray-800 text-pink-600 dark:text-pink-400">${inner}</code>`)
+  );
+  // 保护 <img> 标签
+  html = html.replace(/<img\s+[^>]*\/?>/gi, (match) => preserve(match));
+  // 保护 <table>...</table> 完整表格
+  html = html.replace(/<table[^>]*>([\s\S]*?)<\/table>/gi, (_, inner) => {
+    const rowCount = (inner.match(/<tr[\s>]/gi) || []).length;
+    if (rowCount <= 1) {
+      return preserve(`<table class="inline-table text-sm border-collapse" style="margin:4px 0;vertical-align:middle">${inner.replace(/<td/g, '<td style="border:1px solid var(--color-hairline,#d1d5db);padding:2px 8px"')}</table>`);
+    }
+    return preserve(`<div class="my-4 overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800"><table class="w-full text-left border-collapse text-sm">${inner}</table></div>`);
+  });
+  // 保护 text-align:center 的 div
+  html = html.replace(/<div[^>]*style=["'][^"']*text-align\s*:\s*center[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi, (_, content) =>
+    preserve(`<div style="text-align:center">${content.trim()}</div>`)
+  );
+
+  // ── Step 0.6: MinerU <eq> 标签转换为 $...$ ──
   html = html.replace(/<eq>([\s\S]*?)<\/eq>/gi, (_, content) => `$${content}$`);
 
-  // ── Step 0.6: 检测裸 LaTeX 模式（无 $ 定界符），自动包装 ──
-  // 先标记已有的 $..$ 区域，避免重复包装（占位符避免含 _ 或 \ 防止被误匹配）
+  // ── Step 0.7: 检测裸 LaTeX 模式（无 $ 定界符），自动包装 ──
+  // 此时 HTML 标签已被保护，不会误伤属性中的路径如 img_q9_1.jpg
+  // 先标记已有的 $..$ 区域和 %%PRESERVED_..%% 区域，避免重复包装
   const protectedZones: string[] = [];
   html = html.replace(/\$\$([\s\S]*?)\$\$/g, (m) => {
     protectedZones.push(m);
     return `%%XZONE${protectedZones.length - 1}X%%`;
   });
   html = html.replace(/\$((?!\$)[\s\S]*?)\$/g, (m) => {
+    protectedZones.push(m);
+    return `%%XZONE${protectedZones.length - 1}X%%`;
+  });
+  // 保护 %%PRESERVED_N%% 占位符，避免 PRESERVED_N 被识别为裸 LaTeX（变量_下标）
+  html = html.replace(/%%PRESERVED_\d+%%/g, (m) => {
     protectedZones.push(m);
     return `%%XZONE${protectedZones.length - 1}X%%`;
   });
@@ -64,41 +118,6 @@ export function renderMathHtml(text: string): string {
   html = html.replace(/\$\$([\s\S]*?)\$\$/g, (_, latex) => formulaPlaceholder(latex.trim(), true));
   // $...$ 行内公式
   html = html.replace(/\$((?!\$)[\s\S]*?)\$/g, (_, latex) => formulaPlaceholder(latex.trim(), false));
-
-  // ── Step 0.7: 将字面量 \n（反斜杠+n，charCode 92+110）转换为实际换行符 ──
-  // 必须在 Step 2（保护 table 标签）之前执行，否则 table 内容中的 \n 会被原样保留
-  html = html.replace(/\\n/g, '\n');
-
-  // ── Step 2: 用占位符保护白名单标签（pre/code/img/table），防止转义破坏 ──
-  const preserved: string[] = [];
-  const preserve = (tagHtml: string) => {
-    preserved.push(tagHtml);
-    return `%%PRESERVED_${preserved.length - 1}%%`;
-  };
-
-  // 保护 <pre>...</pre> 代码块
-  html = html.replace(/<pre[^>]*>([\s\S]*?)<\/pre>/gi, (_, inner) =>
-    preserve(`<pre class="p-3 overflow-x-auto text-sm font-mono rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200">${inner}</pre>`)
-  );
-  // 保护 <code>...</code> 行内代码
-  html = html.replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, (_, inner) =>
-    preserve(`<code class="px-1.5 py-0.5 rounded text-sm font-mono bg-gray-100 dark:bg-gray-800 text-pink-600 dark:text-pink-400">${inner}</code>`)
-  );
-  // 保护 <img> 标签
-  html = html.replace(/<img\s+[^>]*\/?>/gi, (match) => preserve(match));
-  // 保护 <table>...</table> 完整表格
-  // 简单表格（≤1行）内联渲染，不加重型容器
-  html = html.replace(/<table[^>]*>([\s\S]*?)<\/table>/gi, (_, inner) => {
-    const rowCount = (inner.match(/<tr[\s>]/gi) || []).length;
-    if (rowCount <= 1) {
-      return preserve(`<table class="inline-table text-sm border-collapse" style="margin:4px 0;vertical-align:middle">${inner.replace(/<td/g, '<td style="border:1px solid var(--color-hairline,#d1d5db);padding:2px 8px"')}</table>`);
-    }
-    return preserve(`<div class="my-4 overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800"><table class="w-full text-left border-collapse text-sm">${inner}</table></div>`);
-  });
-  // 保护 text-align:center 的 div
-  html = html.replace(/<div[^>]*style=["'][^"']*text-align\s*:\s*center[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi, (_, content) =>
-    preserve(`<div style="text-align:center">${content.trim()}</div>`)
-  );
 
   // ── Step 3: 剥除其余 HTML 标签 ──
   html = html.replace(/<\/?(?:div|p|span|font|strong|b|i|em|u|center|a|ul|ol|li|h[1-6])[^>]*>/gi, '');

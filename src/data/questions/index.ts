@@ -322,7 +322,36 @@ function enrichQuestion(raw: Record<string, unknown>, source: QuestionSource, so
   const type = (raw.type as PracticeQuestion['type']) || 'choice';
   let options = raw.options as string[] | undefined;
   let questionText = cleanText(raw.question);
-  const relatedImages = Array.isArray(raw.relatedImages) ? raw.relatedImages as string[] : undefined;
+  const rawRelatedImages = Array.isArray(raw.relatedImages) ? raw.relatedImages as string[] : undefined;
+
+  // 过滤 relatedImages：排除仅出现在解析中的图片，避免解析图片渲染到题目区域。
+  // 解析图片通过解析字段自身的 <img> 标签渲染，不需要重复添加到 relatedImages。
+  let relatedImages = rawRelatedImages;
+  if (relatedImages && relatedImages.length > 0) {
+    const explanationText = typeof raw.explanation === 'string' ? raw.explanation : '';
+    const rawQ = typeof raw.question === 'string' ? raw.question : '';
+    // 提取文本中的 <img> src
+    const extractImgSrcs = (text: string): string[] => {
+      const result: string[] = [];
+      const re = /<img\s+[^>]*src=["']([^"']+)["'][^>]*>/gi;
+      let match;
+      while ((match = re.exec(text)) !== null) result.push(match[1]);
+      return result;
+    };
+    const questionSrcs = extractImgSrcs(rawQ);
+    const explanationSrcs = extractImgSrcs(explanationText);
+    // 若图片仅在解析中有 <img> 标签而题干没有，从 relatedImages 中移除
+    // （解析 <img> 标签会被 renderMathHtml 保留，无需通过 relatedImages 展示）
+    if (questionSrcs.length === 0 && explanationSrcs.length > 0) {
+      const filtered = relatedImages.filter(ri =>
+        !explanationSrcs.some(es => es === ri || es.endsWith(ri) || ri.endsWith(es))
+      );
+      // 若题干通过文字引用图片（如"题4图"），图片仍需通过 relatedImages 展示，保留原值
+      if (!questionReferencesImage(rawQ)) {
+        relatedImages = filtered;
+      }
+    }
+  }
 
   // 选项为空时，尝试从题干文本中提取
   if ((!options || options.length === 0) && type === 'choice') {

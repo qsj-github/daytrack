@@ -101,7 +101,7 @@
   {
     "id": "exam-2009年计算机统考真题及解析-006",
     "type": "choice",
-    "question": "将森林转换为对应的二叉树, 若在二叉树中, 结点$\\mathrm{u}$是结点$\\mathrm{v}$的父结点的父结点, 则在原来的森林中,$\\mathrm{u}$和$\\mathrm{v}$可能具有的关系是（）。\nI. 父子关系\nII. 兄弟关系\nIII. u 的父结点与 v 的父结点是兄弟关系",
+    "question": "将森林转换为对应的二叉树, 若在二叉树中, 结点$\\mathrm{u}\\mathrm{v}\\mathrm{u}\\mathrm{v}$可能具有的关系是（）。\nI. 父子关系\nII. 兄弟关系\nIII. u 的父结点与 v 的父结点是兄弟关系",
     "options": [
       "A. 只有 II",
       "B. I 和 II",
@@ -289,7 +289,7 @@
       "D. 2009H"
     ],
     "answer": "C",
-    "explanation": "相对寻址$\\mathrm{EA} = ($\\mathrm{PC}$) + \\mathrm{A}$，首先要求的是取指令后 PC 的值。转移指令由两个字节组成，每取一个字节 PC 值自动加 1，因此取指令后 PC 值为$2000$\\mathrm{H}$ + 2$\\mathrm{H}$ = 2002\\mathrm{H}$，故$\\mathrm{EA} = ($\\mathrm{PC}$) + $\\mathrm{A}$ = 2002$\\mathrm{H}$ + 06$\\mathrm{H}$ = 2008\\mathrm{H}$。\n【易错点】本题易误选 A 或 B。选项 A 没有考虑 PC 值的自动更新，选项 B 虽然考虑了 PC 值要自动更新，但没有注意到该转移指令是一条两字节指令，PC 值仅仅 “+1” 而不是 “+2”。",
+    "explanation": "相对寻址\\mathrm{PC}$) + \\mathrm{A}$，首先要求的是取指令后 PC 的值。转移指令由两个字节组成，每取一个字节 PC 值自动加 1，因此取指令后 PC 值为\\mathrm{H}\\mathrm{H}$ = 2002\\mathrm{H}\\mathrm{EA} = ($\\mathrm{PC}\\mathrm{A}\\mathrm{H}\\mathrm{H}$ = 2008\\mathrm{H}$。\n【易错点】本题易误选 A 或 B。选项 A 没有考虑 PC 值的自动更新，选项 B 虽然考虑了 PC 值要自动更新，但没有注意到该转移指令是一条两字节指令，PC 值仅仅 “+1” 而不是 “+2”。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2009年真题",
@@ -317,7 +317,7 @@
   {
     "id": "exam-2009年计算机统考真题及解析-018",
     "type": "choice",
-    "question": "某计算机的指令流水线由四个功能段组成, 指令流经各功能段的时间 (忽略各功能段之间的缓存时间) 分别为$90 $\\mathrm{~ns}$ 、 80 $\\mathrm{~ns}$ 、 70 $\\mathrm{~ns}$ 、$和$60 \\mathrm{~ns}$, 则该计算机的 CPU 时钟周期至少是 （）。",
+    "question": "某计算机的指令流水线由四个功能段组成, 指令流经各功能段的时间 (忽略各功能段之间的缓存时间) 分别为\\mathrm{~ns}\\mathrm{~ns}\\mathrm{~ns}$ 、$和$60 \\mathrm{~ns}$, 则该计算机的 CPU 时钟周期至少是 （）。",
     "options": [
       "A. 90ns",
       "B. 80ns",
@@ -361,7 +361,7 @@
       "D. 80MB/s"
     ],
     "answer": "B",
-    "explanation": "总线带宽是指单位时间内总线上传输数据的位数，通常用每秒钟传送信息的字节数来衡量，单位 B/s。由题意可知，在 1 个总线周期（=2 个时钟周期）内传输了 4 字节信息，时钟周期 = 1/10MHz = 0.1μs，故总线带宽为$4$\\mathrm{B}$/(2$\\times$0.1\\mu$\\mathrm{s}$)=4$\\mathrm{B}$/(0.2$\\times$10^{-6}$\\mathrm{s}$)=20$\\mathrm{MB}$/\\mathrm{s}$。",
+    "explanation": "总线带宽是指单位时间内总线上传输数据的位数，通常用每秒钟传送信息的字节数来衡量，单位 B/s。由题意可知，在 1 个总线周期（=2 个时钟周期）内传输了 4 字节信息，时钟周期 = 1/10MHz = 0.1μs，故总线带宽为\\mathrm{B}$/(2$\\times\\mathrm{s}\\mathrm{B}$/(0.2$\\times\\mathrm{s}\\mathrm{MB}$/\\mathrm{s}$。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2009年真题",
@@ -433,7 +433,7 @@
       "D. 高响应比优先调度算法"
     ],
     "answer": "D",
-    "explanation": "在高响应比优先调度算法中，选出响应比最高的进程投入执行，响应比 R 定义如下：响应比$R = ($\\mathrm{等待时间}$ + $\\mathrm{执行时间}$) / \\mathrm{执行时间}$。它综合考虑了每个进程的等待时间和执行时间，对于同时到达的长进程和短进程，短进程会优先执行，以提高系统吞吐量；而长进程的响应比可以随等待时间的增加而提高，不会产生进程无法调度的情况。",
+    "explanation": "在高响应比优先调度算法中，选出响应比最高的进程投入执行，响应比 R 定义如下：响应比\\mathrm{等待时间}\\mathrm{执行时间}$) / \\mathrm{执行时间}$。它综合考虑了每个进程的等待时间和执行时间，对于同时到达的长进程和短进程，短进程会优先执行，以提高系统吞吐量；而长进程的响应比可以随等待时间的增加而提高，不会产生进程无法调度的情况。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2009年真题",
@@ -659,7 +659,7 @@
   {
     "id": "exam-2009年计算机统考真题及解析-037",
     "type": "choice",
-    "question": "在一个采用 CSMA/CD 协议的网络中, 传输介质是一根完整的电缆, 传输速率为 1Gbps, 电缆中的信号传播速度为$200000 $\\mathrm{~km}$ / \\mathrm{s}$。若最小数据帧长度减少 800bit, 则最远的两个站点之间的距离至少需要 （）。",
+    "question": "在一个采用 CSMA/CD 协议的网络中, 传输介质是一根完整的电缆, 传输速率为 1Gbps, 电缆中的信号传播速度为\\mathrm{~km}$ / \\mathrm{s}$。若最小数据帧长度减少 800bit, 则最远的两个站点之间的距离至少需要 （）。",
     "options": [
       "A. 增加 $160 \\mathrm{~m}$",
       "B. 增加 80m",
@@ -703,7 +703,7 @@
       "D. 16KB"
     ],
     "answer": "C",
-    "explanation": "在发生超时后, 慢开始门限 ssthresh 变为$16 $\\mathrm{~KB}$ / 2 = 8 \\mathrm{~KB}$, 拥塞窗口变为$1 \\mathrm{~KB}$。在接下来的 3 个 RTT 内, 执行慢开始算法, 拥塞窗口大小依次为$2 $\\mathrm{~KB}$ 、 4 $\\mathrm{~KB}$ 、 8 \\mathrm{~KB}$, 由于慢开始门限 ssthresh为 8KB，因此之后转而执行拥塞避免算法，即拥塞窗口开始 “加法增大”。因此第 4 个 RTT 结束后，拥塞窗口的大小为 9KB。",
+    "explanation": "在发生超时后, 慢开始门限 ssthresh 变为\\mathrm{~KB}$ / 2 = 8 \\mathrm{~KB}$, 拥塞窗口变为$1 \\mathrm{~KB}$。在接下来的 3 个 RTT 内, 执行慢开始算法, 拥塞窗口大小依次为\\mathrm{~KB}\\mathrm{~KB}$ 、 8 \\mathrm{~KB}$, 由于慢开始门限 ssthresh为 8KB，因此之后转而执行拥塞避免算法，即拥塞窗口开始 “加法增大”。因此第 4 个 RTT 结束后，拥塞窗口的大小为 9KB。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2009年真题",
@@ -791,7 +791,7 @@
   {
     "id": "exam-2009年计算机统考真题及解析-045",
     "type": "essay",
-    "question": "(7 分) 三个进程$\\mathrm{P}_{1} 、 $\\mathrm{P}$_{2} 、 $\\mathrm{P}$_{3}$互斥使用一个包含$N (N > 0)$个单元的缓冲区。$\\mathrm{P}_{1}$每次用 produce() 生成一个正整数并用 put() 送入缓冲区某一空单元中;$\\mathrm{P}_{2}$每次用 getodd() 从该缓冲区中取出一个奇数并用 countodd() 统计奇数个数;$\\mathrm{P}_{3}$每次用 geteven() 从该缓冲区中取出一个偶数并用 counteven() 统计偶数个数。请用信号量机制实现这三个进程的同步与互斥活动, 并说明所定义信号量的含义 (要求用伪代码描述)。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2009/imgs/img_q45_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
+    "question": "(7 分) 三个进程\\mathrm{P}\\mathrm{P}$_{3}$互斥使用一个包含$N (N > 0)\\mathrm{P}_{1}$每次用 produce() 生成一个正整数并用 put() 送入缓冲区某一空单元中;$\\mathrm{P}_{2}$每次用 getodd() 从该缓冲区中取出一个奇数并用 countodd() 统计奇数个数;$\\mathrm{P}_{3}$每次用 geteven() 从该缓冲区中取出一个偶数并用 counteven() 统计偶数个数。请用信号量机制实现这三个进程的同步与互斥活动, 并说明所定义信号量的含义 (要求用伪代码描述)。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2009/imgs/img_q45_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": null,
     "answer": "互斥资源：缓冲区只能互斥访问，因此设置互斥信号量 mutex。 \n\n同步问题: $P_{1} 、 P_{2}$ 因为奇数的放置与取用而同步, 设同步信号量 odd; $P_{1} 、 P_{3}$ 因为偶数的放置与取用而同步, 设置同步信号量 even; $P_{1} 、 P_{2} 、 P_{3}$ 因为共享缓冲区, 设同步信号量 empty, 初值为 N。程序如下: \n\n```txt\nsemaphore mutex=1;\nsemaphore odd=0,even=0;\nsemaphore empty=N;\nmain()\ncobegin{\n    Process P1()\n    while(True)\n    {\n    x=produce();    //生成一个数\n    P(empty);    //判断缓冲区是否有空单元\n    P(mutex);    //缓冲区是否被占用\n    Put();\n    V(mutex);    //释放缓冲区\n    if(x%2==0)\n    V(even);    //如果是偶数，向P3发出信号\n    else\n    V(odd);    //如果是奇数，向P2发出信号\n    }\n    Process P2()\n    while(True)\n    {\n    P(odd);    //收到P1发来的信号，已产生一个奇数\n    P(mutex);    //缓冲区是否被占用\n    getodd();\n    V(mutex);    //释放缓冲区\n    V(empty);    //向P1发信号，多出一个空单元\n    countodd();\n    }\n    Process P3()\n    while(True)\n    {\n    P(even);    //收到P1发来的信号，已产生一个偶数\n    P(mutex);    //缓冲区是否被占用\n    geteven();\n    V(mutex);    //释放缓冲区\n    V(empty);    //向P1发信号，多出一个空单元\n    counteven();\n    }\n} coend \n```",
     "explanation": null,
@@ -808,7 +808,7 @@
     "type": "essay",
     "question": "（8分）请求分页管理系统中，假设某进程的页表内容见下表。\n<table><tr><td>页号</td><td>页框(Page Frame)号</td><td>有效位(存在位)</td></tr><tr><td>0</td><td>101H</td><td>1</td></tr><tr><td>1</td><td></td><td>0</td></tr><tr><td>2</td><td>254H</td><td>1</td></tr></table>\n页面大小为 4KB，一次内存的访问时间为 100ns，一次快表（TLB）的访问时间为 10ns，处理一次缺页的平均时间为$10^{8}$ns（已含更新 TLB 和页表的时间），进程的驻留集大小固定为 2，采用最近最少使用置换算法（LRU）和局部淘汰策略。假设①TLB 初始为空；②地址转换时先访问 TLB，若 TLB 未命中，再访问页表（忽略访问页表之后的 TLB 更新时间）；③有效位为 0 表示页面不在内存中，产生缺页中断，缺页中断处理后，返回到产生缺页中断的指令处重新执行。设有虚地址访问序列 2362H、1565H、25A5H，请问：\n1）依次访问上述三个虚地址，各需多少时间？给出计算过程。\n2）基于上述访问序列，虚地址 1565H 的物理地址是多少？请说明理由。",
     "options": null,
-    "answer": "1) 根据页式管理的工作原理, 应先考虑页面大小, 以便将页号和页内位移分解出来。页面大小为 $4 \\mathrm{~KB}$ , 即 $2^{12}$ , 则得到页内位移占虚地址的低 12 位, 页号占剩余高位。可得三个虚地址的页号 $\\mathbf{P}$ 如下 (十六进制的一位数字转换成 4 位二进制, 因此, 十六进制的低三位正好为页内位移, 最高位为页号): \n\n2362H: P = 2, 访问快表 10ns, 因初始为空, 访问页表 100ns 得到页框号, 合成物理地址后访问主存 100ns, 共计 $10$\\mathrm{ns}$ + 100$\\mathrm{ns}$ + 100$\\mathrm{ns}$ = 210\\mathrm{ns}$ 。 \n\n1565H: P = 1, 访问快表 10ns, 落空, 访问页表 100ns 落空, 进行缺页中断处理 $10^{8}\\mathrm{ns}$ , 访问快表 10ns, 合成物理地址后访问主存 100ns, 共计 $10$\\mathrm{ns}$ + 100$\\mathrm{ns}$ + 10^{8}$\\mathrm{ns}$ + 10$\\mathrm{ns}$ + 100$\\mathrm{ns}$ = 100000220\\mathrm{ns}$ 。 \n\n25A5H: P = 2，访问快表，因第一次访问已将该页号放入快表，因此花费 10ns 便可合成物理地址，访问主存 100ns，共计 $10ns + 100ns = 110ns$ 。 \n\n2) 当访问虚地址 $1565 \\mathrm{~H}$ 时, 产生缺页中断, 合法驻留集为 2 , 必须从页表中淘汰一个页面, 根据题目的置换算法, 应淘汰 0 号页面, 因此 $1565 \\mathrm{H}$ 的对应页框号为 $101 \\mathrm{H}$ 。由此可得 $1565 \\mathrm{H}$ 的物理地址为 $101565 \\mathrm{H}$ 。",
+    "answer": "1) 根据页式管理的工作原理, 应先考虑页面大小, 以便将页号和页内位移分解出来。页面大小为 $4 \\mathrm{~KB}$ , 即 $2^{12}$ , 则得到页内位移占虚地址的低 12 位, 页号占剩余高位。可得三个虚地址的页号 $\\mathbf{P}$ 如下 (十六进制的一位数字转换成 4 位二进制, 因此, 十六进制的低三位正好为页内位移, 最高位为页号): \n\n2362H: P = 2, 访问快表 10ns, 因初始为空, 访问页表 100ns 得到页框号, 合成物理地址后访问主存 100ns, 共计 \\mathrm{ns}\\mathrm{ns}\\mathrm{ns}$ = 210\\mathrm{ns}$ 。 \n\n1565H: P = 1, 访问快表 10ns, 落空, 访问页表 100ns 落空, 进行缺页中断处理 $10^{8}\\mathrm{ns}$ , 访问快表 10ns, 合成物理地址后访问主存 100ns, 共计 \\mathrm{ns}\\mathrm{ns}\\mathrm{ns}\\mathrm{ns}\\mathrm{ns}$ = 100000220\\mathrm{ns}$ 。 \n\n25A5H: P = 2，访问快表，因第一次访问已将该页号放入快表，因此花费 10ns 便可合成物理地址，访问主存 100ns，共计 $10ns + 100ns = 110ns$ 。 \n\n2) 当访问虚地址 $1565 \\mathrm{~H}$ 时, 产生缺页中断, 合法驻留集为 2 , 必须从页表中淘汰一个页面, 根据题目的置换算法, 应淘汰 0 号页面, 因此 $1565 \\mathrm{H}$ 的对应页框号为 $101 \\mathrm{H}$ 。由此可得 $1565 \\mathrm{H}$ 的物理地址为 $101565 \\mathrm{H}$ 。",
     "explanation": null,
     "relatedImages": [],
     "subject": "408计算机统考",
