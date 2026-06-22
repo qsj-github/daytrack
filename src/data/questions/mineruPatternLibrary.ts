@@ -1470,6 +1470,26 @@ const CODE_BLOCK_INDENTATION: AnomalyPattern = {
   fixStrategy: 'auto',
 };
 
+/** P61: IMAGE-NAMING-CONVENTION — 图片命名应为 img_q{题号}_{序号}.jpg */
+const IMAGE_NAMING_CONVENTION: AnomalyPattern = {
+  id: 'P61-IMAGE-NAMING-CONVENTION',
+  name: '图片命名规范',
+  description: '图片文件应使用 img_q{题号}_{序号}.jpg 命名（如 img_q47_1.jpg），便于追溯图片归属。hash 命名（SHA256）无法直接关联题目。',
+  severity: 'info',
+  detect: (q) => {
+    const text = String(q.question || '') + ' ' + String(q.explanation || '') + ' ' + String(q.answer || '');
+    const imgs = [...text.matchAll(/src="([^"]+\.(?:jpg|png|gif))"/g)].map(m => m[1]);
+    const related = (q.relatedImages as string[]) || [];
+    const allPaths = [...imgs, ...related];
+    return allPaths.some(p => {
+      const name = p.split('/').pop() || '';
+      // hash 名称：64 位 hex（SHA256）
+      return /^[a-f0-9]{64}\.jpg$/i.test(name);
+    });
+  },
+  fixStrategy: 'manual',
+};
+
 // ──────────────────── 导出 ────────────────────
 
 export const ALL_PATTERNS: AnomalyPattern[] = [
@@ -1519,6 +1539,7 @@ export const ALL_PATTERNS: AnomalyPattern[] = [
   BARE_LATEX_AUTO_FIX,
   MULTI_CHOICE_DOWNGRADE,
   CODE_BLOCK_INDENTATION,
+  IMAGE_NAMING_CONVENTION,
 ];
 
 export interface AnomalyReport {

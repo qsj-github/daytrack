@@ -55,12 +55,12 @@
       "D. 仅 II、IV"
     ],
     "answer": "B",
-    "explanation": "对于此类题，每种情况只需举出一个反例即可。如图1所示，q是p的双亲，中序遍历序列为 $\\{p,q\\}$ ，I可能。如图2所示，q是p的右孩子，中序遍历序列为 $\\{p,q\\}$ ，II可能。如图4所示，q是p的双亲的双亲，中序遍历序列为 $\\{x,p,q\\}$ ，IV可能。如图3所示，q是p的右兄弟，F是q和p的父结点，中序遍历要求先遍历左子树，再访问根结点，最后遍历右子树，因此一定先访问p，再访问F，最后访问q，p和q不可能相邻出现，III不可能。\n\n  \n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2022/imgs/1b27a59e215b7b5d99ef3935d2fb3c85a2ad150bb53531085e755b55a6371074.jpg\" alt=\"图1\" style=\"max-width: 80%;\" /></div>\n\n  \n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2022/imgs/fd8764775e0bf73f10a9172d7517ec0d9dcf19f59189a6fb21d3d7490acf4420.jpg\" alt=\"图2\" style=\"max-width: 80%;\" /></div>\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2022/imgs/9ffd58d4ac1b2b564d72f20f7cea537545783678e3b6e75829a9732600322844.jpg\" alt=\"图3\" style=\"max-width: 80%;\" /></div>\n\n  \n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2022/imgs/34c56acefd72171843ded0ecada1bba29a463e5c233f1d90b31b2019de744bda.jpg\" alt=\"图4\" style=\"max-width: 80%;\" /></div>",
+    "explanation": "对于此类题，每种情况只需举出一个反例即可。如图1所示，q是p的双亲，中序遍历序列为 $\\{p,q\\}$ ，I可能。如图2所示，q是p的右孩子，中序遍历序列为 $\\{p,q\\}$ ，II可能。如图4所示，q是p的双亲的双亲，中序遍历序列为 $\\{x,p,q\\}$ ，IV可能。如图3所示，q是p的右兄弟，F是q和p的父结点，中序遍历要求先遍历左子树，再访问根结点，最后遍历右子树，因此一定先访问p，再访问F，最后访问q，p和q不可能相邻出现，III不可能。\n\n  \n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2022/imgs/img_q3_1.jpg\" alt=\"图1\" style=\"max-width: 80%;\" /></div>\n\n  \n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2022/imgs/img_q3_2.jpg\" alt=\"图2\" style=\"max-width: 80%;\" /></div>\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2022/imgs/img_q3_3.jpg\" alt=\"图3\" style=\"max-width: 80%;\" /></div>\n\n  \n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2022/imgs/img_q3_4.jpg\" alt=\"图4\" style=\"max-width: 80%;\" /></div>",
     "relatedImages": [
-      "/data/exams/exam-408-2022/imgs/1b27a59e215b7b5d99ef3935d2fb3c85a2ad150bb53531085e755b55a6371074.jpg",
-      "/data/exams/exam-408-2022/imgs/fd8764775e0bf73f10a9172d7517ec0d9dcf19f59189a6fb21d3d7490acf4420.jpg",
-      "/data/exams/exam-408-2022/imgs/9ffd58d4ac1b2b564d72f20f7cea537545783678e3b6e75829a9732600322844.jpg",
-      "/data/exams/exam-408-2022/imgs/34c56acefd72171843ded0ecada1bba29a463e5c233f1d90b31b2019de744bda.jpg"
+      "/data/exams/exam-408-2022/imgs/img_q3_1.jpg",
+      "/data/exams/exam-408-2022/imgs/img_q3_2.jpg",
+      "/data/exams/exam-408-2022/imgs/img_q3_3.jpg",
+      "/data/exams/exam-408-2022/imgs/img_q3_4.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
@@ -105,10 +105,10 @@
       "D. 出现频次不同的字符在 T2 中处于相同的层"
     ],
     "answer": "D",
-    "explanation": "可以画一个简单的特例来证明。图1是满足条件的二叉树T1，图2是满足条件的二叉树T2，结点中有值表示这个结点是编码字符。T1和T2的结点数不同，A错误。T1的高度等于T2的高度，B错误。出现频次不同的字符在T1中也可能处于相同的层，C错误。对于定长编码集，所有字符一定都在T2中处于相同的层，而且都是叶子结点。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2022/imgs/d06d1ceabccab6a28202493d73ce6a2c241b8edadc672ec67a0a9853548c49d7.jpg\" alt=\"图1\" style=\"max-width: 80%;\" /></div>\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2022/imgs/561230f270cb307af8c3b7ff90d5abe4b81d81a20c2854503e2d9c430c04fdb0.jpg\" alt=\"图2\" style=\"max-width: 80%;\" /></div>",
+    "explanation": "可以画一个简单的特例来证明。图1是满足条件的二叉树T1，图2是满足条件的二叉树T2，结点中有值表示这个结点是编码字符。T1和T2的结点数不同，A错误。T1的高度等于T2的高度，B错误。出现频次不同的字符在T1中也可能处于相同的层，C错误。对于定长编码集，所有字符一定都在T2中处于相同的层，而且都是叶子结点。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2022/imgs/img_q5_1.jpg\" alt=\"图1\" style=\"max-width: 80%;\" /></div>\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2022/imgs/img_q5_2.jpg\" alt=\"图2\" style=\"max-width: 80%;\" /></div>",
     "relatedImages": [
-      "/data/exams/exam-408-2022/imgs/d06d1ceabccab6a28202493d73ce6a2c241b8edadc672ec67a0a9853548c49d7.jpg",
-      "/data/exams/exam-408-2022/imgs/561230f270cb307af8c3b7ff90d5abe4b81d81a20c2854503e2d9c430c04fdb0.jpg"
+      "/data/exams/exam-408-2022/imgs/img_q5_1.jpg",
+      "/data/exams/exam-408-2022/imgs/img_q5_2.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
@@ -134,9 +134,9 @@
     "answer": "D",
     "explanation": "注意，V 是图的边数，E 是图的顶点数。A 和 B 明显错误，如图 1 所示，|V| < |E|，但图 G 不连通；如图 2 所示，|V| > |E|，但图 G 不连通。如图 3 所示，在无向图中至少要有 |V| - 1 个顶点才可能连通，顶点数小于 |V| - 1 一定不可能连通，C 错误，D 正确。\n\n图1\n\n图2\n\n  \n图3",
     "relatedImages": [
-      "/data/exams/exam-408-2022/imgs/0338b9f02febafe42e74d513daa7fe0900118532bf428e0276c9101bf79bfd66.jpg",
-      "/data/exams/exam-408-2022/imgs/ed2cc5ee48204830c194a71513a036bb663c5c579d698eb8a442c0e43c21d416.jpg",
-      "/data/exams/exam-408-2022/imgs/bda3a0fbfef8a20121b500875caeaf33aaef08bf95280d38bb53f46a6d11b34a.jpg"
+      "/data/exams/exam-408-2022/imgs/img_q6_1.jpg",
+      "/data/exams/exam-408-2022/imgs/img_q6_2.jpg",
+      "/data/exams/exam-408-2022/imgs/img_q6_3.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
@@ -906,9 +906,9 @@
       "D. 1650ms, 75ms"
     ],
     "answer": "D",
-    "explanation": "TCP 连接的释放过程如下图所示。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2022/imgs/b2c15ff772beedcef01f09473dd47daee1ad8396e26865dbc47cee003b76d57c.jpg\" alt=\"下图\" style=\"max-width: 80%;\" /></div>题目问的是最少时间，所以当服务器 S 收到客户 C 发送的 FIN 请求后不再发送数据，而是立马发送 FIN 请求（即第②步和第③步同时发生，忽略 FIN-WAIT-2 和 CLOSE-WAIT 状态)。C 收到 S 发来的 FIN 报文段后，进入 CLOSED 状态还需等到 TIME-WAIT 结束，总用时至少为 $1RTT + 2MSL = 50 + 800 $\\times$ 2 = 1650ms$ 。S 进入 CLOSED 状态需要经过 3 次报文段的传输时间，即 1.5RTT = 75ms。",
+    "explanation": "TCP 连接的释放过程如下图所示。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2022/imgs/img_q39_1.jpg\" alt=\"下图\" style=\"max-width: 80%;\" /></div>题目问的是最少时间，所以当服务器 S 收到客户 C 发送的 FIN 请求后不再发送数据，而是立马发送 FIN 请求（即第②步和第③步同时发生，忽略 FIN-WAIT-2 和 CLOSE-WAIT 状态)。C 收到 S 发来的 FIN 报文段后，进入 CLOSED 状态还需等到 TIME-WAIT 结束，总用时至少为 $1RTT + 2MSL = 50 + 800 $\\times$ 2 = 1650ms$ 。S 进入 CLOSED 状态需要经过 3 次报文段的传输时间，即 1.5RTT = 75ms。",
     "relatedImages": [
-      "/data/exams/exam-408-2022/imgs/b2c15ff772beedcef01f09473dd47daee1ad8396e26865dbc47cee003b76d57c.jpg"
+      "/data/exams/exam-408-2022/imgs/img_q39_1.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",

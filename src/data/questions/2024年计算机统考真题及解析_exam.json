@@ -72,7 +72,7 @@
     "answer": "B",
     "explanation": "本题考查无向图邻接多重表的存储方式。\n\n本题有两种做法, 一种是根据邻接多重表还原图, 另一种是直接数出 abcd 对应的 1234 出现的次数, 由下图可知, b 对应的 1 出现了 2 次, 度为 2, d 对应的 3 出现了 4 次。度为 4。故本题选 B。",
     "relatedImages": [
-      "/data/exams/exam-408-2024/imgs/9110b03395542d6fc35b61c8cc6a10a6bf5695c13cac40594e31e7ab64ab99af.jpg"
+      "/data/exams/exam-408-2024/imgs/img_q4_1.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2024年真题",
@@ -134,7 +134,7 @@
     "answer": "D",
     "explanation": "本题考查二叉搜索树的基本性质。二叉搜索树，即二叉排序树。由二叉排序（搜索）树的性质：若它的左子树不空，则左子树上所有结点的值均小于它的根结点的值；若它的右子树不空, 则右子树上所有结点的值均大于它的根结点的值。那么大小顺序应该是: K1<K3<T<K2, T 中任意结点均满足该大小顺序。而 X 是 T 中的一个结点, 故本题选 D。",
     "relatedImages": [
-      "/data/exams/exam-408-2024/imgs/e592fdf0ab2b60c46d5e39943df60ca3ce2a7a865406e86c16c8418b10d786ad.jpg"
+      "/data/exams/exam-408-2024/imgs/img_q7_1.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2024年真题",
@@ -174,13 +174,13 @@
       "D. 20, 19, 8, 12, 15, 5"
     ],
     "answer": "B",
-    "explanation": "本题考查堆排序的过程。\n\n堆的删除操作是把根结点和最后一个结点直接交换，删掉（在最后一个结点处的）根结点，再从根结点向下调整。向下调整：<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2024/imgs/44825f6bf1d667f02f9df56ab857bf3e6b552a150bad47eb0926d985564a0bf3.jpg\" alt=\"图4\" style=\"max-width: 80%;\" /></div>在该结点的左右子树中，找一个最大的，与该结点交换，重复此过程直到叶子节点。因此删除结点的结构如下图所示。<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2024/imgs/1bf575d151fbf3983d59b220465a6a27ce57f2a70f3b500c1fa7055c30d18f14.jpg\" alt=\"图1\" style=\"max-width: 80%;\" /></div>\n\n原大根堆：<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2024/imgs/d4ddfedd37358fb351526d12447a9a788f50f2ed6729840c3d2497b1cba212a1.jpg\" alt=\"图2\" style=\"max-width: 80%;\" /></div>\n\n原大根堆：\n\n删除结点 28:<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2024/imgs/cdf0e697f3da6b4fc3925908ae2968489440134671bb457147462bb3e4e1b27f.jpg\" alt=\"图3\" style=\"max-width: 80%;\" /></div>\n\n调整：\n\n删除结点22:<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2024/imgs/c8372d123debfc8a10c2ba9a769c9d1e38d9e8dccf7d680df0dc21da778124a8.jpg\" alt=\"图5\" style=\"max-width: 80%;\" /></div>\n\n调整：\n\n进行两次删除操作后，得到的新堆是20，19，15，5，8，12；故本题选B。",
+    "explanation": "本题考查堆排序的过程。\n\n堆的删除操作是把根结点和最后一个结点直接交换，删掉（在最后一个结点处的）根结点，再从根结点向下调整。向下调整：<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2024/imgs/img_q9_1.jpg\" alt=\"图4\" style=\"max-width: 80%;\" /></div>在该结点的左右子树中，找一个最大的，与该结点交换，重复此过程直到叶子节点。因此删除结点的结构如下图所示。<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2024/imgs/img_q9_2.jpg\" alt=\"图1\" style=\"max-width: 80%;\" /></div>\n\n原大根堆：<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2024/imgs/img_q9_3.jpg\" alt=\"图2\" style=\"max-width: 80%;\" /></div>\n\n原大根堆：\n\n删除结点 28:<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2024/imgs/img_q9_4.jpg\" alt=\"图3\" style=\"max-width: 80%;\" /></div>\n\n调整：\n\n删除结点22:<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2024/imgs/img_q9_5.jpg\" alt=\"图5\" style=\"max-width: 80%;\" /></div>\n\n调整：\n\n进行两次删除操作后，得到的新堆是20，19，15，5，8，12；故本题选B。",
     "relatedImages": [
-      "/data/exams/exam-408-2024/imgs/44825f6bf1d667f02f9df56ab857bf3e6b552a150bad47eb0926d985564a0bf3.jpg",
-      "/data/exams/exam-408-2024/imgs/1bf575d151fbf3983d59b220465a6a27ce57f2a70f3b500c1fa7055c30d18f14.jpg",
-      "/data/exams/exam-408-2024/imgs/d4ddfedd37358fb351526d12447a9a788f50f2ed6729840c3d2497b1cba212a1.jpg",
-      "/data/exams/exam-408-2024/imgs/cdf0e697f3da6b4fc3925908ae2968489440134671bb457147462bb3e4e1b27f.jpg",
-      "/data/exams/exam-408-2024/imgs/c8372d123debfc8a10c2ba9a769c9d1e38d9e8dccf7d680df0dc21da778124a8.jpg"
+      "/data/exams/exam-408-2024/imgs/img_q9_1.jpg",
+      "/data/exams/exam-408-2024/imgs/img_q9_2.jpg",
+      "/data/exams/exam-408-2024/imgs/img_q9_3.jpg",
+      "/data/exams/exam-408-2024/imgs/img_q9_4.jpg",
+      "/data/exams/exam-408-2024/imgs/img_q9_5.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2024年真题",
@@ -666,7 +666,7 @@
     "answer": "B",
     "explanation": "带宽指的是网络或通信链路在单位时间内能够承载或传输的最大数据量，吞吐量指的是实际在某一段时间内成功传输的数据量。如果链路的传输速率限制了数据的发送或接收速度，那么即使其他链路可以更快地传输数据，也无法提升整体的吞吐量。\n\n在本题中，H1 和 H2 之间的数据传输有三种可能的路径：1、经过两条带宽为 $1000 $\\mathrm{Mb}$ / \\mathrm{s}$ 的路径；2、经过一条带宽为 $1 $\\mathrm{Mb}$ / \\mathrm{s}$ 的路径；3、经过两条 $100 $\\mathrm{Mb}$ / \\mathrm{s}$ 的路径。无论选择哪种路径，数据传输都必须经过带宽为 $10 $\\mathrm{Mb}$ / \\mathrm{s}$ 的链路（H1 到路由）和 $10 $\\mathrm{Mb}$ / \\mathrm{s}$ 的链路（路由到 H2）。在理想环境下（即未提及拥塞或数据包丢失的情况），整体吞吐量由瓶颈链路的带宽决定。因此，这三种不同路径的整体数据吞吐量分别为： $10 $\\mathrm{Mb}$ / $\\mathrm{s}$ 、 1 $\\mathrm{Mb}$ / $\\mathrm{s}$ 、 10 $\\mathrm{Mb}$ / \\mathrm{s}$ ，因此，最大吞吐量为 $10 $\\mathrm{Mb}$ / \\mathrm{s}$ 。\n\n选项B是正确答案。",
     "relatedImages": [
-      "/data/exams/exam-408-2024/imgs/35f7f601a76477f52e1a0c0ac2e68edd6bf465e28a7dff602014a7f5699a55a4.jpg"
+      "/data/exams/exam-408-2024/imgs/img_q33_1.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2024年真题",
@@ -708,7 +708,7 @@
     "answer": "D",
     "explanation": "H4 与其他主机通过支持 VLAN 划分的交换机连接，该交换机按端口划分了不同的 VLAN，因此不同 VLAN 之间的主机无法直接通信。ARP 表中仅存储与 H4 处于同一 VLAN 内的主机的 IP 地址与 MAC 地址映射关系。因此，H4 只能通过 ARP 获得与其处于同一 VLAN 的主机信息，跨 VLAN 的主机不会出现在 H4 的 ARP 表中。H4 位于 VLAN1，选项 D 中的主机 H6 位于 VLAN3，无法与 H4 直接通信，因此不会出现在 H4 的 ARP 表中。而选项 A、B、C 中的主机 H2、H1 和 H3 都与 H4 同处 VLAN1，可能出现在 H4 的 ARP 表中。选项 D 是正确答案。",
     "relatedImages": [
-      "/data/exams/exam-408-2024/imgs/cf08303fb808fd1d03d63d9659e2b145d915c5d02a66c3e3c72abce1e74fb786.jpg"
+      "/data/exams/exam-408-2024/imgs/img_q35_1.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2024年真题",
@@ -728,9 +728,9 @@
       "D. ${513\\mu }\\mathrm{s}$"
     ],
     "answer": "B",
-    "explanation": "在 CSMA/CA 协议中，当主机 A 打算发送数据时，它会通过发送 RTS 帧来通知接收设备 AP。接收设备在发送 CTS 帧时，会在帧中包含一个 NAV 字段，指示接下来通信的时间长度。收到 CTS 帧的其他设备（如隐藏站 B）读取 NAV 值，知道在这段时间内信道会被占用，从而不再尝试占用信道。NAV 设置了一个倒计时器，当倒计时结束时，设备才会再次检测信道是否空闲，以决定是否可以发起新的通信。\n\n所以本道题中我们需要计算的 NAV 值，也就是主机 B 收到 CTS 帧后，AP 与主机 A 之间通信的持续时间的值，也就是主机 A 收到 AP 发送 CTS 帧后（由于题目中忽略信号传播时延，故 CTS 帧从 AP 到 B 的时间与到 A 的时间相同）开始发送数据，到 AP 接收到数据并发送 ACK 帧完成通信的时间，具体过程如下图。<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2024/imgs/aa76688ff96c1aec24ff14ff57ee9d7dbbd72313586dac2778fd828fd29b3d0f.jpg\" alt=\"下图\" style=\"max-width: 80%;\" /></div>\n\n依图可知, $NAV = SIFS +$ 数据帧传输时延 $+SIFS + ACK$ 传输时延。由于数据帧长度为 $1998 \\mathrm{~B}$ ,无限链路带宽为 $54 $\\mathrm{Mb}$ / \\mathrm{s}$ , 所以数据帧传输时延为 $296 \\mu \\mathrm{s}$ 。将对应数值带入公式, 求得 $NAV = 28 \\mu $\\mathrm{s}$ + 296 \\mu $\\mathrm{s}$ + 28 \\mu $\\mathrm{s}$ + 2 \\mu $\\mathrm{s}$ = 354 \\mu \\mathrm{s}$ 。选项 B 是正确答案。",
+    "explanation": "在 CSMA/CA 协议中，当主机 A 打算发送数据时，它会通过发送 RTS 帧来通知接收设备 AP。接收设备在发送 CTS 帧时，会在帧中包含一个 NAV 字段，指示接下来通信的时间长度。收到 CTS 帧的其他设备（如隐藏站 B）读取 NAV 值，知道在这段时间内信道会被占用，从而不再尝试占用信道。NAV 设置了一个倒计时器，当倒计时结束时，设备才会再次检测信道是否空闲，以决定是否可以发起新的通信。\n\n所以本道题中我们需要计算的 NAV 值，也就是主机 B 收到 CTS 帧后，AP 与主机 A 之间通信的持续时间的值，也就是主机 A 收到 AP 发送 CTS 帧后（由于题目中忽略信号传播时延，故 CTS 帧从 AP 到 B 的时间与到 A 的时间相同）开始发送数据，到 AP 接收到数据并发送 ACK 帧完成通信的时间，具体过程如下图。<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2024/imgs/img_q36_1.jpg\" alt=\"下图\" style=\"max-width: 80%;\" /></div>\n\n依图可知, $NAV = SIFS +$ 数据帧传输时延 $+SIFS + ACK$ 传输时延。由于数据帧长度为 $1998 \\mathrm{~B}$ ,无限链路带宽为 $54 $\\mathrm{Mb}$ / \\mathrm{s}$ , 所以数据帧传输时延为 $296 \\mu \\mathrm{s}$ 。将对应数值带入公式, 求得 $NAV = 28 \\mu $\\mathrm{s}$ + 296 \\mu $\\mathrm{s}$ + 28 \\mu $\\mathrm{s}$ + 2 \\mu $\\mathrm{s}$ = 354 \\mu \\mathrm{s}$ 。选项 B 是正确答案。",
     "relatedImages": [
-      "/data/exams/exam-408-2024/imgs/aa76688ff96c1aec24ff14ff57ee9d7dbbd72313586dac2778fd828fd29b3d0f.jpg"
+      "/data/exams/exam-408-2024/imgs/img_q36_1.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2024年真题",
@@ -752,7 +752,7 @@
     "answer": "D",
     "explanation": "本题使用的是选择重传（SR）滑动窗口协议，且序号的位数为3比特，发送窗口和接收窗口大小相同且均为最大值，故发送窗口与接收窗口的大小均为4。\n\n根据图示，甲首先发送了 F0 至 F3 四个连续的数据帧，其中 F1 在传输过程中丢失。此时，甲的滑动窗口内的数据帧已全部发送。t1 时刻，甲收到乙对 F0 的确认帧，滑动窗口向后移动，发送数据帧 F4；t2 时刻，甲收到乙对 F2 的确认帧，但由于未收到 F1 的确认帧，滑动窗口未继续滑动，此时 F1 超时，甲重新发送 F1。综上，t1 和 t2 时刻甲分别发送了 F4 和 F1，选项 D 是正确答案。",
     "relatedImages": [
-      "/data/exams/exam-408-2024/imgs/48267a56713a01526d26c6d580d78be2759b054e4bf445273da1f4ff75912971.jpg"
+      "/data/exams/exam-408-2024/imgs/img_q37_1.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2024年真题",
@@ -859,8 +859,8 @@
     "answer": null,
     "explanation": "(1) 最多有 $2^{5} = 32$ 个通用寄存器。M 字长为 32 位, 故通用寄存器宽度为 32 位, 因此 shamt 字段占 $\\log_232 = 5$ 位。  \n（2）控制信号 ALUBsrc=0。F=1FDB 9753H；OF=1；CF=1；根据 CF 判断是否溢出。  \n（3）因为 slli 指令的移位位数只使用 IR[31:20]中的低 5 位，与高位 IR[31:25]及扩展出来的位无关，故 Ext 取值可以是 0 也可以是 1。  \n(4) Ext=1; ALUctr=000。  \n(5) 因为 A040 A103H=101000000100 00001 010 00010 0000011B，根据指令格式中 IR[6:0]=0000011B，IR[14:12]=010B，可以判定该指令是 1w 指令。1w 指令所读取数据的存储地址为 FFFF 9CD4H。",
     "relatedImages": [
-      "/data/exams/exam-408-2024/imgs/102d5594165b49d6aa3398dd86ffa87f03883482734af6088eeb328be55790d8.jpg",
-      "/data/exams/exam-408-2024/imgs/46e58a6795ce0fca3242aa6298cfc2465835323ce0d99e8a66e03b52d3d6b19d.jpg"
+      "/data/exams/exam-408-2024/imgs/img_q43_1.jpg",
+      "/data/exams/exam-408-2024/imgs/img_q43_2.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2024年真题",
@@ -917,12 +917,12 @@
   {
     "id": "exam-2024年计算机统考真题及解析-047",
     "type": "essay",
-    "question": "（9 分）网络空间是继陆海空天之后的“第五疆域”，网络技术是网络疆域建设与治理的基础。路由算法与协议是网络核心技术之一，对其准确认知、合理选择与应用，对于网络建设十分重要。假设现有互联网中的 4 个自治系统互连拓扑示意图如题 47 图所示。其中，AS1 运行内部网关协议 RIP；AS3 规模较小，自治系统内任意两个主机间通信，经过路由器数量不超过 15 个；AS4 规模较大，自治系统内任意两个主机间通信，经过路由器数量可能超过 20 个。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2024/imgs/9facf34ddb8adc8cf37c308fb62347944face681a004f7f446520a40a2c3b704.jpg\" alt=\"题47图\" style=\"max-width: 80%;\" /></div>\n\n请回答下列问题。\n\n(1) 若仅有 RIP 和 OSPF 内部网关协议供选择, 则 AS4 应该选择哪个协议? (1 分)  \n(2) 若 AS3 中的某主机向本自治系统内另一主机发送 1 个 IP 分组, 为确保该 IP 分组能够被正常接收, 则该 IP 分组的初始 TTL 值应该至少设置为多少? (1 分)  \n(3) 假设 AS1 中的路由器同一时刻启动, 启动后立即构建并交换初始距离向量, 之后每隔 30s 交换一次最新的距离向量, 则从交换初始距离向量时刻算起, R11\\~R16 路由器均获得到达网络 210.2.3.0/24 的正确路由, 至少需要多长时间? 均获得到达网络 210.2.4.0/24 的正确路由, 至少需要多长时间? (2 分)\n\n(4) R44 向 R13 通告到达网络 136.5.16.0/20 路由时, 由 BGP 协议哪类会话完成? 通过哪个 BGP 报文通告? R13 通过 BGP 协议的哪类会话将该网络可达性信息通告给 R14 和 R15? (3 分)\n\n(5) 若 R14 和 R15 均收到分别由 R11、R12、R13 通告的到达网络 136.5.16.0/20 的可达性信息如下。\n\n目的网络:136.5.16.0/20, AS 路径:AS2 AS8 AS19,\n\n下一跳:R11\n\n目的网络:136.5.16.0/20, AS 路径:AS3 AS7 AS11 AS19,\n\n下一跳:R12\n\n目的网络:136.5.16.0/20, AS 路径:AS4 AS10 AS19,\n\n下一跳:R13\n\n则在无策略约束情况下，R14 和 R15 更新路由表后，各自路由表中到达网络 136.5.16.0/20 路由的下一跳分别是什么（用路由器名称表示）？（2 分）",
+    "question": "（9 分）网络空间是继陆海空天之后的“第五疆域”，网络技术是网络疆域建设与治理的基础。路由算法与协议是网络核心技术之一，对其准确认知、合理选择与应用，对于网络建设十分重要。假设现有互联网中的 4 个自治系统互连拓扑示意图如题 47 图所示。其中，AS1 运行内部网关协议 RIP；AS3 规模较小，自治系统内任意两个主机间通信，经过路由器数量不超过 15 个；AS4 规模较大，自治系统内任意两个主机间通信，经过路由器数量可能超过 20 个。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2024/imgs/img_q47_1.jpg\" alt=\"题47图\" style=\"max-width: 80%;\" /></div>\n\n请回答下列问题。\n\n(1) 若仅有 RIP 和 OSPF 内部网关协议供选择, 则 AS4 应该选择哪个协议? (1 分)  \n(2) 若 AS3 中的某主机向本自治系统内另一主机发送 1 个 IP 分组, 为确保该 IP 分组能够被正常接收, 则该 IP 分组的初始 TTL 值应该至少设置为多少? (1 分)  \n(3) 假设 AS1 中的路由器同一时刻启动, 启动后立即构建并交换初始距离向量, 之后每隔 30s 交换一次最新的距离向量, 则从交换初始距离向量时刻算起, R11\\~R16 路由器均获得到达网络 210.2.3.0/24 的正确路由, 至少需要多长时间? 均获得到达网络 210.2.4.0/24 的正确路由, 至少需要多长时间? (2 分)\n\n(4) R44 向 R13 通告到达网络 136.5.16.0/20 路由时, 由 BGP 协议哪类会话完成? 通过哪个 BGP 报文通告? R13 通过 BGP 协议的哪类会话将该网络可达性信息通告给 R14 和 R15? (3 分)\n\n(5) 若 R14 和 R15 均收到分别由 R11、R12、R13 通告的到达网络 136.5.16.0/20 的可达性信息如下。\n\n目的网络:136.5.16.0/20, AS 路径:AS2 AS8 AS19,\n\n下一跳:R11\n\n目的网络:136.5.16.0/20, AS 路径:AS3 AS7 AS11 AS19,\n\n下一跳:R12\n\n目的网络:136.5.16.0/20, AS 路径:AS4 AS10 AS19,\n\n下一跳:R13\n\n则在无策略约束情况下，R14 和 R15 更新路由表后，各自路由表中到达网络 136.5.16.0/20 路由的下一跳分别是什么（用路由器名称表示）？（2 分）",
     "options": null,
     "answer": null,
     "explanation": "（1）AS4 应该选择 OSPF 协议。  \n(2) 初始 TTL 值应该至少设置为 16。  \n(3) R11\\~R16 路由器均获得到达网络 210.2.3.0/24 的正确路由, 至少需要 $30 \\mathrm{~s}$ ; 均获得到达网络 210.2.4.0/24 的正确路由, 至少需要 $60 \\mathrm{~s}$ 。  \n（4）由 BGP 协议外部会话（eBGP）完成；通过 UPDATE 报文通告；R13 通过 BGP 协议内部会话（iBGP）通告 R14 和 R15。  \n（5）R14路由表中到达网络136.5.16.0/20路由的下一跳是R11；\n\nR15 路由表中到达网络 136.5.16.0/20 路由的下一跳是 R13。",
     "relatedImages": [
-      "/data/exams/exam-408-2024/imgs/9facf34ddb8adc8cf37c308fb62347944face681a004f7f446520a40a2c3b704.jpg"
+      "/data/exams/exam-408-2024/imgs/img_q47_1.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2024年真题",
