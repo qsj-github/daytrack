@@ -1,6 +1,125 @@
 # Changelog
 
-## [2026-06-22 13:05] 修改批次 8 — Q44 表格格式化 + 代码围栏渲染
+## [2026-06-22 12:50] 修改批次 9 — TRAE-debugger 全量格式校验 + 真题格式规范
+
+### 诊断工具链
+
+| 工具 | 路径 | 用途 |
+|------|------|------|
+| `validate-exams-full.cjs` | `scripts/` | 11项全量格式校验（HTTP上报 debug server） |
+| `analyze-issues.cjs` | `scripts/` | 本地轻量分析（JSON输出） |
+| `fix-2012-images.cjs` | `scripts/` | 2012 图片修复 |
+| `fix-latex-frag.cjs` | `scripts/` | 全局 `$` 断裂修复 |
+| `diagnose-explanation-images.cjs` | `scripts/` | 解析图片错位诊断 |
+| `check-latex-frag.cjs` | `scripts/` | `$` 断裂快速扫描 |
+
+### 校验覆盖 （798 题 × 17 文件）
+
+| # | 规则 | 结果 | 标准 |
+|---|------|------|------|
+| R1 | LaTeX `$` 断裂 | ✅ 0 | `\mathrm`/`\mathbf` 等命令不得被 `$` 分割 |
+| R2 | 代码围栏 ` ``` ` 配对 | ✅ 0 | 开闭数量相等 |
+| R3 | HTML 标签配对 | ✅ 0 | `<table>/<tr>/<td>/<div>/<pre>` 全部闭合 |
+| R4 | 图片路径有效性 | ✅ 0 | relatedImages + `<img src>` 指向文件全部存在 |
+| R5 | 选项前缀 A./B./C./D. | ✅ 0 | 每题4选项，顺序正确 |
+| R6 | 题型与答案匹配 | ✅ 0 | choice→单字母, essay→含子问题 |
+| R7 | 字段完整性 | ✅ 0 | id/type/question/answer/explanation 必填 |
+| R8 | 代码缩进/注释保留 | ✅ 0 | ` ```c ` 代码块排版保留 |
+| R9 | 子问题结构 | ✅ 0 | 综合题 `## ①` / `## 1）` 标记正确 |
+| R10 | 图片文件命名 | ✅ 0 | 全部 `img_q{n}_{m}.jpg` 格式 |
+| R11 | 解析图片隔离 | ✅ 0 | 解析图不在 relatedImages 中 |
+
+### 修复历史统计
+
+| 批次 | 内容 | 数量 |
+|------|------|------|
+| 批次 7 | 解析图片从 relatedImages 移除 | 6题14张 |
+| 批次 7b | `renderMathHtml` 保护 PRESERVED 占位符 | 1 文件 |
+| 批次 7c | `renderMathHtml` 新增代码围栏 ```` ``` ```` → `<pre>` | 1 文件 |
+| 批次 8 | 全真题 `$` 断裂修复 | 95 处 |
+| **批次 9** | **2012 Q41/Q42 缺图修复** | **2 题** |
+| **总计** | | **103 处** |
+
+### 真题格式标准规范
+
+#### 1. LaTeX 数学公式
+
+```json
+// ✅ 正确：全部内容在同一 $...$ 内
+"$\\mathrm{len1} + \\mathrm{len2}$"
+
+// ❌ 错误：\\mathrm 被 $ 分割
+"$\\mathrm{len1}$ + $\\mathrm{len2}$"
+
+// ✅ 正确：括号在 $ 内
+"$(\\mathrm{x} + \\mathrm{y})$"
+```
+
+#### 2. 代码块
+
+```json
+// ✅ 正确：用 ```lang 包裹，缩进保留
+"```c\nint unique(MGraph G) {\n    int count = 0;\n    return 1;\n}\n```"
+
+// ❌ 错误：txt 代码块用于纯文本包裹
+// 前端 renderMathHtml Step 0.3 自动转换 ``` → <pre>
+```
+
+#### 3. 表格
+
+```json
+// ✅ 正确：HTML <table> 直接嵌入
+"<table><tr><td>0</td><td>1</td></tr><tr><td>11</td><td></td></tr></table>"
+
+// renderMathHtml Step 0.5 保护 <table> 标签，自动添加 Tailwind 样式
+```
+
+#### 4. 图片
+
+```json
+// ✅ 正确：图片文件命名 img_q{n}_{m}.jpg
+"/data/exams/exam-408-2024/imgs/img_q47_1.jpg"
+
+// ❌ 错误：hash 命名（已全部归一化）
+"/data/exams/exam-408-2024/imgs/4cb810c965af...jpg"
+
+// relatedImages 仅包含题干图片，不包含解析图片
+```
+
+#### 5. 选项
+
+```json
+// ✅ 正确
+"options": ["A. 快速排序", "B. 归并排序", "C. 堆排序", "D. 冒泡排序"]
+
+// 要求：A./B./C./D. 前缀，固定4个，顺序一致
+```
+
+#### 6. 答案
+
+```json
+// 单选题
+"answer": "A"
+
+// 多选题
+"answer": "A, B"
+
+// 综合题（含子问题 ## 标记）
+"answer": "## (1) 算法的基本设计思想\n...\n## (2) C 语言代码\n```c\n...\n```"
+```
+
+#### 7. 特殊符号
+
+```json
+// 中文语境：全角标点
+"本题考查栈的基本操作，而非队列。"
+
+// 代码/公式：半角符号
+"$H(key) = (key \\times 3) \\% 11$"
+
+// 避免：中文后跟半角逗号
+// ❌ "操作, 而非"  →  ✅ "操作，而非"
+```
 
 ### 变更文件
 | 文件路径 | 操作类型 | 修改说明 |
