@@ -10,7 +10,7 @@
       "D. 将 q 所指结点移动到 L 的头结点之后"
     ],
     "answer": "D",
-    "explanation": "本题考查链表的基本操作。\n\n语句 $q = p->\\text{next}\\mathbf{q}\\mathbf{p}$ 的下一个结点；\n\n语句 p->next=q->next: p 的 next 域指向 q 的下一个结点，即将 q 所指结点从链表中取出；\n\n语句 q->next=L->next: q 的 next 域指向第一个结点（头结点的后一个结点）；\n\n语句 L->next=q：头指针指向 q 所指结点。\n\n因此，这段代码的功能是将 q 结点移动到表头。故本题选 D。",
+    "explanation": "本题考查链表的基本操作。\n\n语句 $q = p->$$\\text{next}$$\\mathbf{q}\\mathbf{p}$ 的下一个结点；\n\n语句 p->next=q->next: p 的 next 域指向 q 的下一个结点，即将 q 所指结点从链表中取出；\n\n语句 q->next=L->next: q 的 next 域指向第一个结点（头结点的后一个结点）；\n\n语句 L->next=q：头指针指向 q 所指结点。\n\n因此，这段代码的功能是将 q 结点移动到表头。故本题选 D。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2024年真题",
@@ -398,7 +398,7 @@
       "D. $53.76 \\mathrm{~GB} / \\mathrm{s}$"
     ],
     "answer": "B",
-    "explanation": "直接算总线传输结果： \\mathrm{M}\\mathrm{B}\\mathrm{MB / s}$ = 6.72\\mathrm{GB / s}$\n\n如果算一次突发传送总线事务的时间是 7 个时钟, 一次突发传送总线事物传输 \\mathrm{B}$ = 64\\mathrm{B}$ , 那么答案是 \\mathrm{M}\\mathrm{B}\\mathrm{MB}\\mathrm{s}\\mathrm{GB}\\mathrm{s}\\mathrm{GB}$ / \\mathrm{s}$",
+    "explanation": "直接算总线传输结果： $\\mathrm{M}\\mathrm{B}$\\mathrm{MB / s}$ = 6.72\\mathrm{GB / s}$\n\n如果算一次突发传送总线事务的时间是 7 个时钟, 一次突发传送总线事物传输 \\mathrm{B}$ = 64\\mathrm{B}$ , 那么答案是 $\\mathrm{M}\\mathrm{B}\\mathrm{MB}\\mathrm{s}\\mathrm{GB}\\mathrm{s}$$\\mathrm{GB/s}$",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2024年真题",
@@ -658,7 +658,7 @@
       "D. $1000 \\mathrm{Mb} / \\mathrm{s}$"
     ],
     "answer": "B",
-    "explanation": "带宽指的是网络或通信链路在单位时间内能够承载或传输的最大数据量，吞吐量指的是实际在某一段时间内成功传输的数据量。如果链路的传输速率限制了数据的发送或接收速度，那么即使其他链路可以更快地传输数据，也无法提升整体的吞吐量。\n\n在本题中，H1 和 H2 之间的数据传输有三种可能的路径：1、经过两条带宽为 \\mathrm{Mb}$ / \\mathrm{s}$ 的路径；2、经过一条带宽为 \\mathrm{Mb}$ / \\mathrm{s}$ 的路径；3、经过两条 \\mathrm{Mb}$ / \\mathrm{s}$ 的路径。无论选择哪种路径，数据传输都必须经过带宽为 \\mathrm{Mb}$ / \\mathrm{s}$ 的链路（H1 到路由）和 \\mathrm{Mb}$ / \\mathrm{s}$ 的链路（路由到 H2）。在理想环境下（即未提及拥塞或数据包丢失的情况），整体吞吐量由瓶颈链路的带宽决定。因此，这三种不同路径的整体数据吞吐量分别为： \\mathrm{Mb}\\mathrm{s}\\mathrm{Mb}\\mathrm{s}\\mathrm{Mb}$ / \\mathrm{s}$ ，因此，最大吞吐量为 \\mathrm{Mb}$ / \\mathrm{s}$ 。\n\n选项B是正确答案。",
+    "explanation": "带宽指的是网络或通信链路在单位时间内能够承载或传输的最大数据量，吞吐量指的是实际在某一段时间内成功传输的数据量。如果链路的传输速率限制了数据的发送或接收速度，那么即使其他链路可以更快地传输数据，也无法提升整体的吞吐量。\n\n在本题中，H1 和 H2 之间的数据传输有三种可能的路径：1、经过两条带宽为 $\\mathrm{Mb/s}$ 的路径；2、经过一条带宽为 $\\mathrm{Mb/s}$ 的路径；3、经过两条 $\\mathrm{Mb/s}$ 的路径。无论选择哪种路径，数据传输都必须经过带宽为 $\\mathrm{Mb/s}$ 的链路（H1 到路由）和 $\\mathrm{Mb/s}$ 的链路（路由到 H2）。在理想环境下（即未提及拥塞或数据包丢失的情况），整体吞吐量由瓶颈链路的带宽决定。因此，这三种不同路径的整体数据吞吐量分别为： $\\mathrm{Mb}\\mathrm{s}\\mathrm{Mb}\\mathrm{s}$$\\mathrm{Mb/s}$ ，因此，最大吞吐量为 $\\mathrm{Mb/s}$ 。\n\n选项B是正确答案。",
     "relatedImages": [
       "/data/exams/exam-408-2024/imgs/img_q33_1.jpg"
     ],
@@ -722,7 +722,7 @@
       "D. ${513\\mu }\\mathrm{s}$"
     ],
     "answer": "B",
-    "explanation": "在 CSMA/CA 协议中，当主机 A 打算发送数据时，它会通过发送 RTS 帧来通知接收设备 AP。接收设备在发送 CTS 帧时，会在帧中包含一个 NAV 字段，指示接下来通信的时间长度。收到 CTS 帧的其他设备（如隐藏站 B）读取 NAV 值，知道在这段时间内信道会被占用，从而不再尝试占用信道。NAV 设置了一个倒计时器，当倒计时结束时，设备才会再次检测信道是否空闲，以决定是否可以发起新的通信。\n\n所以本道题中我们需要计算的 NAV 值，也就是主机 B 收到 CTS 帧后，AP 与主机 A 之间通信的持续时间的值，也就是主机 A 收到 AP 发送 CTS 帧后（由于题目中忽略信号传播时延，故 CTS 帧从 AP 到 B 的时间与到 A 的时间相同）开始发送数据，到 AP 接收到数据并发送 ACK 帧完成通信的时间，具体过程如下图。<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2024/imgs/img_q36_1.jpg\" alt=\"下图\" style=\"max-width: 80%;\" /></div>\n\n依图可知, $NAV = SIFS +$ 数据帧传输时延 $+SIFS + ACK$ 传输时延。由于数据帧长度为 $1998 \\mathrm{~B}$ ,无限链路带宽为 \\mathrm{Mb}$ / \\mathrm{s}$ , 所以数据帧传输时延为 $296 \\mu \\mathrm{s}$ 。将对应数值带入公式, 求得 \\mathrm{s}\\mathrm{s}\\mathrm{s}\\mathrm{s}$ = 354 \\mu \\mathrm{s}$ 。选项 B 是正确答案。",
+    "explanation": "在 CSMA/CA 协议中，当主机 A 打算发送数据时，它会通过发送 RTS 帧来通知接收设备 AP。接收设备在发送 CTS 帧时，会在帧中包含一个 NAV 字段，指示接下来通信的时间长度。收到 CTS 帧的其他设备（如隐藏站 B）读取 NAV 值，知道在这段时间内信道会被占用，从而不再尝试占用信道。NAV 设置了一个倒计时器，当倒计时结束时，设备才会再次检测信道是否空闲，以决定是否可以发起新的通信。\n\n所以本道题中我们需要计算的 NAV 值，也就是主机 B 收到 CTS 帧后，AP 与主机 A 之间通信的持续时间的值，也就是主机 A 收到 AP 发送 CTS 帧后（由于题目中忽略信号传播时延，故 CTS 帧从 AP 到 B 的时间与到 A 的时间相同）开始发送数据，到 AP 接收到数据并发送 ACK 帧完成通信的时间，具体过程如下图。<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2024/imgs/img_q36_1.jpg\" alt=\"下图\" style=\"max-width: 80%;\" /></div>\n\n依图可知, $NAV = SIFS +$ 数据帧传输时延 $+SIFS + ACK$ 传输时延。由于数据帧长度为 $1998 \\mathrm{~B}$ ,无限链路带宽为 $\\mathrm{Mb/s}$ , 所以数据帧传输时延为 $296 \\mu \\mathrm{s}$ 。将对应数值带入公式, 求得 $\\mathrm{s}\\mathrm{s}\\mathrm{s}$\\mathrm{s}$ = 354 \\mu \\mathrm{s}$ 。选项 B 是正确答案。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2024年真题",
@@ -764,7 +764,7 @@
       "D. $60.04 \\mathrm{~s}$"
     ],
     "answer": "D",
-    "explanation": "从 H 请求建立 TCP 连接时刻起，到 H 进入 CLOSED 状态为止，共要经历三个阶段，分别是 TCP 连接建立阶段，数据传输阶段和 TCP 连接结束阶段。具体过程如下：\n\n首先，H 向服务器发送第一次握手信息，服务器回复第二次握手信息。由于 TCP 协议采用慢开始的拥塞控制策略，H 在发送第三次握手信息时，可以携带 1000B 的数据，这标志着第一次数据传输的开始，此时拥塞窗口为 1，H 需要等待服务器的 ACK。接下来，H 在第二次数据传输时，拥塞窗口为 2，可以一次性发送 2000B 的数据，数据传输阶段在服务器返回 ACK 后结束。随后，H 请求断开连接，向服务器发送第一次挥手数据包。由于服务器没有数据需要回传，它会依次发送第二次和第三次挥手数据包。H 在收到第三次挥手数据包后，发送第四次挥手包，同时在等待 2 倍 MSL 的时间后，进入 CLOSED 状态。\n\n总结上述过程，连接建立阶段，耗费1个RTT的时间。数据传输阶段，耗费2个RTT的时间。\n\n连接结束阶段, 耗费 1 个 RTT 的时间。所以从 H 请求建立 TCP 连接起到 H 进入 CLOSED 状态为止, 所需的时间至少是 \\mathrm{RTT}\\mathrm{MSL}$ = 60.04 \\mathrm{~s}$ 。选项 D 是正确答案。",
+    "explanation": "从 H 请求建立 TCP 连接时刻起，到 H 进入 CLOSED 状态为止，共要经历三个阶段，分别是 TCP 连接建立阶段，数据传输阶段和 TCP 连接结束阶段。具体过程如下：\n\n首先，H 向服务器发送第一次握手信息，服务器回复第二次握手信息。由于 TCP 协议采用慢开始的拥塞控制策略，H 在发送第三次握手信息时，可以携带 1000B 的数据，这标志着第一次数据传输的开始，此时拥塞窗口为 1，H 需要等待服务器的 ACK。接下来，H 在第二次数据传输时，拥塞窗口为 2，可以一次性发送 2000B 的数据，数据传输阶段在服务器返回 ACK 后结束。随后，H 请求断开连接，向服务器发送第一次挥手数据包。由于服务器没有数据需要回传，它会依次发送第二次和第三次挥手数据包。H 在收到第三次挥手数据包后，发送第四次挥手包，同时在等待 2 倍 MSL 的时间后，进入 CLOSED 状态。\n\n总结上述过程，连接建立阶段，耗费1个RTT的时间。数据传输阶段，耗费2个RTT的时间。\n\n连接结束阶段, 耗费 1 个 RTT 的时间。所以从 H 请求建立 TCP 连接起到 H 进入 CLOSED 状态为止, 所需的时间至少是 $\\mathrm{RTTMSL}$$ = 60.04 \\mathrm{~s}$ 。选项 D 是正确答案。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2024年真题",
@@ -846,7 +846,7 @@
   {
     "id": "exam-2024年计算机统考真题及解析-043",
     "type": "essay",
-    "question": "（13 分）假定计算机 M 字长为 32 位，按字节编址，采用 32 位定长指令字，指令 add、slli 和 1w 的格式、编码和功能说明如图 43（a）图所示。\n\n<table><tr><td>指令</td><td colspan=\"9\">31 25 24 20 19 15 14 12 11 7 6 0</td><td>指令功能说明</td></tr><tr><td>add</td><td>0000000</td><td>rs2</td><td>rs1</td><td>000</td><td colspan=\"2\">rd</td><td colspan=\"3\">0110011</td><td>R[rd]←R[rs1]+ R[rs2]</td></tr><tr><td>slli</td><td>0000000</td><td>shamt</td><td>rs1</td><td>010</td><td colspan=\"2\">rd</td><td colspan=\"3\">0010011</td><td>R[rd]← R[rs1]&lt;&lt;</td></tr><tr><td>lw</td><td colspan=\"2\">imm</td><td>rs1</td><td>010</td><td colspan=\"2\">rd</td><td colspan=\"3\">0000011</td><td>R[rd]← M[R[rs1]+imm]</td></tr></table>\n\n题43图（a）\n\n其中, R[x]表示通用寄存器 x 的内容, M[x]表示地址为 x 的存储单元内容, shamt 为移位位数, imm 为补码表示的偏移量。题 43 图(b)给出了计算机 M 的部分数据通路及其控制信号(用带箭头虚线表示), 其中, A 和 B 分别表示从通用寄存器 rsl 和 rs2 中读出的内容; IR[31:20] 表示指令寄存器中的高 12 位; 控制信号 Ext 为 0、1 时扩展器分别实现零扩展、符号扩展, ALUctr 为 000、001、010 时 ALU 分别实现加、减、逻辑左移运算。\n\n题43图（b）\n\n请回答下列问题。\n\n(1) 计算机 M 最多有多少个通用寄存器？为什么 shamt 字段占 5 位？（2 分）  \n(2) 执行 add 指令时, 控制信号 ALUBsrc 的取值应是什么? 若 rs1 和 rs2 寄存器内容分别是 87654321H 和 98765432H, 则 add 指令执行后, ALU 输出端 F、OF 和 CF 的结果分别是什么? 若该 add 指令处理的是无符号整数, 则应根据哪个标志判断是否溢出? (5 分)  \n（3）执行 slli 指令时，控制信号 Ext 的取值可以是 0 也可以是 1，为什么？（2 分）  \n(4) 执行 1w 指令时, 控制信号 Ext、ALUctr 的取值分别是什么? (2 分)\n\n(5) 若一条指令的机器码是 A040 A103H, 则该指令一定是 \\mathrm{~H}\\mathrm{FFFF}$ \\quad \\mathrm{A2D0H}$ , 则所读取数据的存储地址是什么? (2 分)",
+    "question": "（13 分）假定计算机 M 字长为 32 位，按字节编址，采用 32 位定长指令字，指令 add、slli 和 1w 的格式、编码和功能说明如图 43（a）图所示。\n\n<table><tr><td>指令</td><td colspan=\"9\">31 25 24 20 19 15 14 12 11 7 6 0</td><td>指令功能说明</td></tr><tr><td>add</td><td>0000000</td><td>rs2</td><td>rs1</td><td>000</td><td colspan=\"2\">rd</td><td colspan=\"3\">0110011</td><td>R[rd]←R[rs1]+ R[rs2]</td></tr><tr><td>slli</td><td>0000000</td><td>shamt</td><td>rs1</td><td>010</td><td colspan=\"2\">rd</td><td colspan=\"3\">0010011</td><td>R[rd]← R[rs1]&lt;&lt;</td></tr><tr><td>lw</td><td colspan=\"2\">imm</td><td>rs1</td><td>010</td><td colspan=\"2\">rd</td><td colspan=\"3\">0000011</td><td>R[rd]← M[R[rs1]+imm]</td></tr></table>\n\n题43图（a）\n\n其中, R[x]表示通用寄存器 x 的内容, M[x]表示地址为 x 的存储单元内容, shamt 为移位位数, imm 为补码表示的偏移量。题 43 图(b)给出了计算机 M 的部分数据通路及其控制信号(用带箭头虚线表示), 其中, A 和 B 分别表示从通用寄存器 rsl 和 rs2 中读出的内容; IR[31:20] 表示指令寄存器中的高 12 位; 控制信号 Ext 为 0、1 时扩展器分别实现零扩展、符号扩展, ALUctr 为 000、001、010 时 ALU 分别实现加、减、逻辑左移运算。\n\n题43图（b）\n\n请回答下列问题。\n\n(1) 计算机 M 最多有多少个通用寄存器？为什么 shamt 字段占 5 位？（2 分）  \n(2) 执行 add 指令时, 控制信号 ALUBsrc 的取值应是什么? 若 rs1 和 rs2 寄存器内容分别是 87654321H 和 98765432H, 则 add 指令执行后, ALU 输出端 F、OF 和 CF 的结果分别是什么? 若该 add 指令处理的是无符号整数, 则应根据哪个标志判断是否溢出? (5 分)  \n（3）执行 slli 指令时，控制信号 Ext 的取值可以是 0 也可以是 1，为什么？（2 分）  \n(4) 执行 1w 指令时, 控制信号 Ext、ALUctr 的取值分别是什么? (2 分)\n\n(5) 若一条指令的机器码是 A040 A103H, 则该指令一定是 $\\mathrm{~HFFFF}$$ \\quad \\mathrm{A2D0H}$ , 则所读取数据的存储地址是什么? (2 分)",
     "options": null,
     "answer": null,
     "explanation": "(1) 最多有 $2^{5} = 32$ 个通用寄存器。M 字长为 32 位, 故通用寄存器宽度为 32 位, 因此 shamt 字段占 $\\log_232 = 5$ 位。  \n（2）控制信号 ALUBsrc=0。F=1FDB 9753H；OF=1；CF=1；根据 CF 判断是否溢出。  \n（3）因为 slli 指令的移位位数只使用 IR[31:20]中的低 5 位，与高位 IR[31:25]及扩展出来的位无关，故 Ext 取值可以是 0 也可以是 1。  \n(4) Ext=1; ALUctr=000。  \n(5) 因为 A040 A103H=101000000100 00001 010 00010 0000011B，根据指令格式中 IR[6:0]=0000011B，IR[14:12]=010B，可以判定该指令是 1w 指令。1w 指令所读取数据的存储地址为 FFFF 9CD4H。",
