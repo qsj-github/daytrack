@@ -128,6 +128,29 @@
 | `src/utils/mathHtml.ts` | 修改 | Step 0.5 `<pre>` 处理：提取 `data-language` 渲染语言标签栏 |
 | `src/data/questions/2024年计算机统考真题及解析_exam.json` | 修改 | Q44 题干地址表用 ` ```txt ` 包裹 |
 
+## [2026-06-22 17:20] 修改批次 10 — 清理已过期的一次性修复/导入脚本
+
+### 变更文件
+| 文件路径 | 操作类型 | 修改说明 |
+|---------|---------|---------|
+| `scripts/fix-2025-from-mineru.cjs` | 删除 | 一次性修复脚本，引用目录已不存在 |
+| `scripts/fix-2024-images.cjs` | 删除 | 一次性图片修复，已纳入历史commit |
+| `scripts/fix-latex-frag.cjs` | 删除 | 一次性LaTeX全局修复，已纳入commit |
+| `scripts/fix-image-naming.cjs` | 删除 | 一次性图片命名迁移，已完成 |
+| `scripts/fix-images-global.cjs` | 删除 | 一次性图片路径归一化，已完成 |
+| `scripts/fix-global-patterns.cjs` | 删除 | 一次性批量修复P57/P58/P59，已完成 |
+| `scripts/fix-all-exams.cjs` | 删除 | 一次性imageStatus修复，已完成 |
+| `scripts/check-latex-frag.cjs` | 删除 | 一次性LaTeX检测工具，已使用 |
+| `scripts/validate-exams.cjs` | 删除 | 一次性全局校验，已出报告 |
+| `scripts/validate-all-exams.cjs` | 删除 | 一次性全量校验，已使用 |
+| `scripts/tag_exam_knowledge.cjs` | 删除 | 一次性知识点标签批量匹配，已完成 |
+| `scripts/audit_exam_deep.cjs` | 删除 | 一次性深度审计，硬编码绝对路径 |
+| `scripts/diagnose-explanation-images.cjs` | 删除 | 一次性解析图片诊断，已使用 |
+| `scripts/extract_os_questions.mjs` | 删除 | 一次性王道OS题目提取，JSON已生成 |
+| `scripts/cleanMineruNoise.js` | 删除 | MinerU JSON噪音清洗，源目录已删除 |
+| `src/data/questions/ExamMineruImporter.ts` | 删除 | 一次性MinerU导入器，引用目录已不存在 |
+| `src/data/questions/extractAnswersFromMd.ts` | 删除 | 一次性MD答案提取脚本，源文件已不存在 |
+
 ### 问题 1：Q44 地址表无格式化
 **现状**：指令序列 S 用 ` ```txt ` 渲染为代码块，但下面的地址表（地址 0 1 2 3 4 5 6 7）是纯文本，阅读时不易区分。
 **修复**：将地址表用 ` ```txt ` 包裹，与指令序列一致的代码块渲染：
