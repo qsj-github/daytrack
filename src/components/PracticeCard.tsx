@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle, XCircle, Sparkles, BookOpen, ExternalLink } from 'lucide-react';
 import 'katex/dist/katex.min.css';
@@ -104,6 +104,8 @@ function BlockRenderer({ block, imageDir, onImageClick }: { block: ContentBlock;
 
 export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hidePassage, aiExplanation, isExplanationLoading, onRequestExplanation, flowPhase, lastSubmitCorrect, onAdvanceToReviewing, isExamMode }: PracticeCardProps) {
   const [selected, setSelected] = useState<string>(userAnswer || '');
+  const [pendingOption, setPendingOption] = useState<string | null>(null);
+  const pendingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [multiSelected, setMultiSelected] = useState<Set<string>>(
     new Set(userAnswer ? userAnswer.split(',').map(s => s.trim()) : [])
   );
@@ -125,9 +127,31 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
   const handleSingleSelect = (option: string) => {
     if (isAnswered) return;
     const letter = option.charAt(0);
-    setSelected(letter);
-    onAnswer(question.id, letter);
+
+    // 考试模式：立即锁定，无 pending 窗口
+    if (isExamMode) {
+      setSelected(letter);
+      onAnswer(question.id, letter);
+      return;
+    }
+
+    // 练习模式：300ms 可撤销窗口
+    if (pendingTimer.current) clearTimeout(pendingTimer.current);
+    setPendingOption(letter);
+    pendingTimer.current = setTimeout(() => {
+      setSelected(letter);
+      onAnswer(question.id, letter);
+      setPendingOption(null);
+      pendingTimer.current = null;
+    }, 300);
   };
+
+  // 卸载时清理 timer
+  useEffect(() => {
+    return () => {
+      if (pendingTimer.current) clearTimeout(pendingTimer.current);
+    };
+  }, []);
 
   const handleMultiSelect = (option: string) => {
     if (isAnswered) return;
@@ -395,7 +419,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
               <button
                 key={letter}
                 onClick={() => multi ? handleMultiSelect(opt) : handleSingleSelect(opt)}
-                className="w-full flex items-center gap-3 p-3 rounded-md border transition-all text-left"
+                className={`w-full flex items-center gap-3 p-3 rounded-md border transition-all text-left ${!multi && pendingOption === letter ? 'option-pending' : ''}`}
                 style={{
                   borderColor,
                   backgroundColor: bgColor,
