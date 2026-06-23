@@ -28,6 +28,7 @@ export interface ExamCategory {
 export const EXAM_CATEGORIES: ExamCategory[] = [
   { id: '408', label: '408计算机统考', icon: '💻' },
   { id: 'math', label: '考研数学', icon: '📐' },
+  { id: 'english', label: '考研英语', icon: '📖' },
 ];
 
 export const EXAM_SUBJECTS: ExamEntry[] = [
@@ -54,6 +55,17 @@ export const EXAM_SUBJECTS: ExamEntry[] = [
   { id: 'exam-math2-2018', name: '2018年考研数学（二）真题', year: 2018, category: 'math', file: () => import('./2018年考研数学（二）真题_exam.json') },
   { id: 'exam-math2-2019', name: '2019年考研数学（二）真题', year: 2019, category: 'math', file: () => import('./2019年考研数学（二）真题_exam.json') },
   { id: 'exam-math2-2020', name: '2020年考研数学（二）真题', year: 2020, category: 'math', file: () => import('./2020年考研数学（二）真题_exam.json') },
+  { id: 'exam-英语二-2014', name: '2014年英语二真题', year: 2014, category: 'english', file: () => import('./2014年英语二真题_exam.json') },
+  { id: 'exam-英语二-2015', name: '2015年英语二真题', year: 2015, category: 'english', file: () => import('./2015年英语二真题_exam.json') },
+  { id: 'exam-英语二-2016', name: '2016年英语二真题', year: 2016, category: 'english', file: () => import('./2016年英语二真题_exam.json') },
+  { id: 'exam-英语二-2017', name: '2017年英语二真题', year: 2017, category: 'english', file: () => import('./2017年英语二真题_exam.json') },
+  { id: 'exam-英语二-2018', name: '2018年英语二真题', year: 2018, category: 'english', file: () => import('./2018年英语二真题_exam.json') },
+  { id: 'exam-英语二-2019', name: '2019年英语二真题', year: 2019, category: 'english', file: () => import('./2019年英语二真题_exam.json') },
+  { id: 'exam-英语二-2020', name: '2020年英语二真题', year: 2020, category: 'english', file: () => import('./2020年英语二真题_exam.json') },
+  { id: 'exam-英语二-2021', name: '2021年英语二真题', year: 2021, category: 'english', file: () => import('./2021年英语二真题_exam.json') },
+  { id: 'exam-英语二-2022', name: '2022年英语二真题', year: 2022, category: 'english', file: () => import('./2022年英语二真题_exam.json') },
+  { id: 'exam-英语二-2023', name: '2023年英语二真题', year: 2023, category: 'english', file: () => import('./2023年英语二真题_exam.json') },
+  { id: 'exam-英语二-2024', name: '2024年英语二真题', year: 2024, category: 'english', file: () => import('./2024年英语二真题_exam.json') },
 ];
 
 export const EXAM_YEARS: number[] = [2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
