@@ -1490,7 +1490,81 @@ const IMAGE_NAMING_CONVENTION: AnomalyPattern = {
   fixStrategy: 'manual',
 };
 
-// ──────────────────── 导出 ────────────────────
+/**
+ * 修复 $...$ 内 \mathrm{...} 链中的前缀重复。
+ *
+ * OCR 常将 \mathrm{MB/s} 拆为 \mathrm{M}\mathrm{B}\mathrm{MB/s}（合起来显示 "MBMB/s"）。
+ * 检测：前 N 个 content 拼接后是第 N+1 个的 prefix → 移除前 N 个。
+ *
+ * 示例: $\mathrm{M}\mathrm{B}\mathrm{MB / s}$ → $\mathrm{MB / s}$
+ *        $\mathrm{M}\mathrm{B}\mathrm{MB}\mathrm{s}\mathrm{GB}\mathrm{s}\mathrm{GB/s}$
+ *        → $\mathrm{MB}\mathrm{s}\mathrm{GB}\mathrm{s}\mathrm{GB/s}$
+ */
+function fixMathrmDedup(text: string): string {
+  // 迭代直到无变化（一次删除可能暴露新的重复）
+  let prev = '';
+  let result = text;
+  while (result !== prev) {
+    prev = result;
+    result = result.replace(/\$[^$]+\$/g, (block: string) =>
+      block.replace(/(?:\\mathrm\{[^}]*\}\s*){2,}/g, (chain: string) => {
+        const contents: string[] = [];
+        const re = /\\mathrm\{([^}]*)\}/g;
+        let m: RegExpExecArray | null;
+        while ((m = re.exec(chain)) !== null) {
+          contents.push(m[1]);
+        }
+        if (contents.length < 2) return chain;
+
+        for (let k = 1; k < contents.length; k++) {
+          const prefix = contents.slice(0, k).join('');
+          if (contents[k].startsWith(prefix)) {
+            const suffix = contents.slice(k);
+            return suffix.map(c => `\\mathrm{${c}}`).join('');
+          }
+        }
+        return chain;
+      })
+    );
+  }
+  return result;
+}
+
+/** P62: \mathrm 链前缀重复 */
+const MATHRM_CHAIN_DEDUP: AnomalyPattern = {
+  id: 'P62-MATHRM-CHAIN-DEDUP',
+  name: '数学模式mathrm链前缀重复',
+  description: 'OCR 将 \mathrm{MB/s} 拆为 \mathrm{M}\mathrm{B}\mathrm{MB/s}，导致渲染重复。修复：移除重复前缀。',
+  severity: 'warning',
+  detect: (q) => {
+    const text = [q.question, q.explanation, q.answer].filter(Boolean).join(' ');
+    const blocks = text.match(/\$[^$]+\$/g) || [];
+    for (const block of blocks) {
+      const contents: string[] = [];
+      const re = /\\mathrm\{([^}]*)\}/g;
+      let m: RegExpExecArray | null;
+      while ((m = re.exec(block)) !== null) {
+        contents.push(m[1]);
+      }
+      if (contents.length < 3) continue;
+      for (let k = 1; k < contents.length; k++) {
+        const prefix = contents.slice(0, k).join('');
+        if (contents[k].startsWith(prefix)) return true;
+      }
+    }
+    return false;
+  },
+  fix: (q) => {
+    const result = { ...q };
+    for (const field of ['question', 'explanation', 'answer'] as const) {
+      if (typeof result[field] === 'string') {
+        result[field] = fixMathrmDedup(result[field] as string);
+      }
+    }
+    return result;
+  },
+  fixStrategy: 'auto',
+};
 
 export const ALL_PATTERNS: AnomalyPattern[] = [
   MISSING_OPTIONS,
@@ -1539,6 +1613,7 @@ export const ALL_PATTERNS: AnomalyPattern[] = [
   BARE_LATEX_AUTO_FIX,
   MULTI_CHOICE_DOWNGRADE,
   CODE_BLOCK_INDENTATION,
+  MATHRM_CHAIN_DEDUP,
   IMAGE_NAMING_CONVENTION,
 ];
 
