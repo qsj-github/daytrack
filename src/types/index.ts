@@ -137,6 +137,7 @@ export interface PracticeQuestion {
   pdfPage?: number;        // PDF 中的页码
   passage?: string;        // 英语阅读理解文章原文（纯文本，段落用 \n\n 分隔）
   passageHtml?: string;    // 文章原文（HTML格式，保留斜体/加粗等）
+  section?: string;        // 阅读理解文章标识（如 "Text 1", "Text 2"）
   status?: 'needs_review'; // OCR 数据质量问题标记，需人工复核
 }
 

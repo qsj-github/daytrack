@@ -398,7 +398,7 @@
       "D. $53.76 \\mathrm{~GB} / \\mathrm{s}$"
     ],
     "answer": "B",
-    "explanation": "直接算总线传输结果： $\\mathrm{M}\\mathrm{B}\\mathrm{MB / s}$ = 6.72$\\mathrm{GB / s}$\n\n如果算一次突发传送总线事务的时间是 7 个时钟, 一次突发传送总线事物传输 $\\mathrm{B}$ = 64$\\mathrm{B}$ , 那么答案是 $\\mathrm{M}\\mathrm{B}\\mathrm{MB}\\mathrm{s}\\mathrm{GB}\\mathrm{s}\\mathrm{GB/s}$",
+    "explanation": "总线带宽（最大数据传输率）指总线每秒最多能传输的数据量，应按峰值计算。\n\n方法一（直接计算峰值）：\n总线带宽 = 时钟频率 × 每时钟传输次数 × 总线宽度\n$= 420\\ \\mathrm{MHz} \\times 2 \\times 64\\ \\mathrm{bit}$\n$= 420 \\times 10^6 \\times 2 \\times 8\\ \\mathrm{B}$\n$= 6.72 \\times 10^9\\ \\mathrm{B/s} = 6.72\\ \\mathrm{GB/s}$\n\n方法二（按突发传输计算单次事务的实际吞吐率——这是干扰项 A 的思路）：\n一次突发传送传输 8 次数据，每次 64 位 = 8 B，共 $8 \\times 8 = 64\\ \\mathrm{B}$\n花费 7 个时钟周期，时间 $= 7 \\times (1 / 420\\ \\mathrm{MHz}) = 7 / (420 \\times 10^6)\\ \\mathrm{s}$\n实际吞吐率 $= 64\\ \\mathrm{B} / (7 / (420 \\times 10^6)\\ \\mathrm{s}) = 3.84\\ \\mathrm{GB/s}$\n但题目问的是总线带宽（最大数据传输率），应按方法一直接计算峰值，答案为 $6.72\\ \\mathrm{GB/s}$。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2024年真题",

@@ -412,6 +412,9 @@ function enrichQuestion(raw: Record<string, unknown>, source: QuestionSource, so
     source,
     sourceLabel,
     year,
+    passage: (raw.passage as string) || undefined,
+    passageHtml: (raw.passageHtml as string) || undefined,
+    section: (raw.section as string) || undefined,
     ...(typeof raw.nodeId === 'string' ? { nodeId: raw.nodeId } : {}),
     ...(markReview ? { status: 'needs_review' as const } : {}),
   };

@@ -202,6 +202,25 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
         <span className="text-caption ml-auto" style={{ color: 'var(--color-steel)' }}>{typeLabel}</span>
       </div>
 
+      {question.passage && (
+        <div className="mb-6 p-4 rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50">
+          <div className="text-caption-bold mb-2 flex items-center gap-2" style={{ color: 'var(--color-steel)' }}>
+            <BookOpen size={14} />
+            <span>{question.section || 'Reading Passage'}</span>
+          </div>
+          <div 
+            className="text-body-md leading-relaxed"
+            style={{ 
+              color: 'var(--color-ink)', 
+              maxHeight: '60vh', 
+              overflowY: 'auto',
+              whiteSpace: 'pre-line'
+            }}
+            dangerouslySetInnerHTML={{ __html: question.passageHtml || renderMathHtml(question.passage) }}
+          />
+        </div>
+      )}
+
       <div className="mb-5 space-y-2" style={{ wordBreak: 'normal', overflowWrap: 'break-word' }}>
         {(() => {
           const blocks = question.contentBlocks;
