@@ -6,6 +6,7 @@
 
 import { KNOWLEDGE_KEYWORDS, KnowledgeKeywordEntry } from '../data/knowledge/keywordMap';
 import type { PracticeQuestion } from '../types';
+import { EXAM_408_SUBJECT, SUBJECT_NAME_TO_ID } from './subjectConstants';
 
 /** 映射结果 */
 export interface QuestionKnowledgeMapping {
@@ -28,12 +29,9 @@ function extractMatchText(q: PracticeQuestion): string {
 
 /** 将 subject 映射到知识树 ID */
 function getSubjectTreeId(subject: string): string | null {
-  if (subject === '408计算机统考') return null; // 真题需要同时匹配4科
-  if (subject === 'wangdao-structures') return 'wangdao-structures';
-  if (subject === 'wangdao-organization') return 'wangdao-organization';
-  if (subject === 'wangdao-network') return 'wangdao-network';
-  if (subject === 'wangdao-os') return 'wangdao-os';
-  return null;
+  if (subject === EXAM_408_SUBJECT) return null; // 真题需要同时匹配4科
+  // SUBJECT_NAME_TO_ID 已兼容中文名和ID两种传入
+  return SUBJECT_NAME_TO_ID[subject] ?? null;
 }
 
 /**
@@ -111,15 +109,15 @@ export function countQuestionsByKnowledgePoint(
 
 /**
  * 统计各知识点的真题出现次数
- * 只统计 subject === '408计算机统考' 的题目
+ * 只统计408计算机统考真题
  */
 export function countExamFrequency(
   mappings: QuestionKnowledgeMapping[]
 ): Map<string, number> {
   const counts = new Map<string, number>();
   for (const m of mappings) {
-    // 只统计真题
-    if (m.subject === '408计算机统考') {
+    // 只统计408真题
+    if (m.subject === EXAM_408_SUBJECT) {
       for (const nodeId of m.knowledgeNodeIds) {
         counts.set(nodeId, (counts.get(nodeId) || 0) + 1);
       }

@@ -5,6 +5,11 @@
 import { db } from '@/lib/db';
 import { getQuestionById, getTextbookQuestions } from '@/data/questions';
 import type { PracticeRecord, PracticeQuestion } from '@/types';
+import {
+  WANGDAO_SUBJECT_IDS,
+  isExam408Id,
+  toSubjectName,
+} from './subjectConstants';
 
 // ==================== 类型 ====================
 
@@ -239,9 +244,11 @@ export async function getAllChapterMastery(userId: string): Promise<ChapterMaste
   for (const cfg of TEXTBOOK_SUBJECTS) {
     const questions = getTextbookQuestions(cfg.id);
     const chapters = [...new Set(questions.map((q: PracticeQuestion) => q.chapter || '未分类'))];
+    // 记录里存的是中文名，calcChapterMastery 内部用 r.subject === subject 过滤
+    const subjectName = toSubjectName(cfg.id);
 
     for (const chapter of chapters) {
-      results.push(calcChapterMastery(cfg.id, chapter, records));
+      results.push(calcChapterMastery(subjectName, chapter, records));
     }
   }
 
@@ -296,15 +303,17 @@ async function getAllMappings(): Promise<QuestionKnowledgeMapping[]> {
   const allQuestions: PracticeQuestion[] = [];
 
   // 教材题
-  const subjects = ['wangdao-structures', 'wangdao-org', 'wangdao-network', 'wangdao-os'];
+  const subjects = WANGDAO_SUBJECT_IDS;
   for (const s of subjects) {
     allQuestions.push(...getTextbookQuestions(s));
   }
 
-  // 真题
+  // 真题（只加载408真题，排除数学/英语，避免考频污染）
   try {
     const exams = getExamSources();
     for (const exam of exams) {
+      // 只加载408计算机统考真题
+      if (!isExam408Id(exam.id)) continue;
       try {
         const eq = await loadExamQuestionsById(exam.id);
         allQuestions.push(...eq);

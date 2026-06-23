@@ -81,7 +81,8 @@ export function StatsPage() {
   });
 
   const subjectStats: SubjectStat[] = SUBJECTS.map(s => {
-    const subjectRecords = practiceRecords.filter(r => r.subject === s.id);
+    // 记录里存的是中文名，直接用科目名匹配
+    const subjectRecords = practiceRecords.filter(r => r.subject === s.name);
     return {
       subjectId: s.id,
       total: subjectRecords.length,

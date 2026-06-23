@@ -5,10 +5,11 @@
 
 import { KNOWLEDGE_TREES } from '../data/knowledge';
 import { mapQuestionToKnowledgePoints } from './knowledgeMappingService';
-import { getTextbookQuestions, getExamQuestions, getQuestionById, getAvailableYears } from '../data/questions';
+import { getTextbookQuestions, getQuestionById } from '../data/questions';
 import { db } from '../lib/db';
 import { useAuthStore } from '../store/useAuthStore';
 import type { KnowledgeNode, PracticeRecord } from '../types';
+import { toSubjectName } from './subjectConstants';
 
 /** 单个知识点的推荐评分 */
 export interface KnowledgeRecommendation {
@@ -39,30 +40,22 @@ function getLeafNodes(subject: string): KnowledgeNode[] {
   return tree.filter(n => n.level === 2);
 }
 
-/** 统计真题考频 (每个知识点在真题中出现的次数) */
-function computeExamFreqMap(): Map<string, number> {
-  const freqMap = new Map<string, number>();
-  const years = getAvailableYears();
-
-  for (const year of years) {
-    const examQs = getExamQuestions(year);
-    for (const q of examQs) {
-      const mapping = mapQuestionToKnowledgePoints(q);
-      for (const nodeId of mapping.knowledgeNodeIds) {
-        freqMap.set(nodeId, (freqMap.get(nodeId) || 0) + 1);
-      }
-    }
-  }
-
-  return freqMap;
+/** 统计真题考频 (每个知识点在真题中出现的次数)
+ *  复用 knowledgeGraphService 的考频统计，避免逻辑重复
+ */
+async function computeExamFreqMap(): Promise<Map<string, number>> {
+  const { getExamFrequencyMap } = await import('./knowledgeGraphService');
+  return getExamFrequencyMap();
 }
 
 /** 获取用户练习记录 */
 async function getUserRecords(subject: string): Promise<PracticeRecord[]> {
   const userId = useAuthStore.getState().currentUser?.id || 'main';
+  // subject传入的是ID，但记录里存的是中文名，需要转换
+  const subjectName = toSubjectName(subject);
   return db.practiceRecords
     .where('userId').equals(userId)
-    .and(r => r.subject === subject)
+    .and(r => r.subject === subjectName)
     .toArray();
 }
 
@@ -94,7 +87,7 @@ export async function computeRound2Recommendations(
   if (leafNodes.length === 0) return [];
 
   // 预计算：考频
-  const examFreqMap = computeExamFreqMap();
+  const examFreqMap = await computeExamFreqMap();
   const maxExamFreq = Math.max(1, ...examFreqMap.values());
 
   // 预计算：用户练习记录
