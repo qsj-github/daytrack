@@ -105,6 +105,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
   );
   const [showNote, setShowNote] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
+  const [textAnswer, setTextAnswer] = useState(userAnswer || '');
   const [zoomedImage, setZoomedImage] = useState<string | null>(null);
   const navigate = useNavigate();
   const { notes, loadNote } = useQuestionNoteStore();
@@ -431,12 +432,49 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
         </button>
       )}
 
+      {(question.type === 'essay' || question.type === 'short-answer') && !isAnswered && (
+        <div className="mt-4">
+          <textarea
+            value={textAnswer}
+            onChange={(e) => setTextAnswer(e.target.value)}
+            placeholder="请输入你的答案…"
+            className="w-full min-h-[120px] rounded-md border p-3 text-body-sm resize-y focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+            style={{
+              borderColor: 'var(--color-hairline)',
+              backgroundColor: 'var(--color-bg)',
+              color: 'var(--color-ink)',
+              fontFamily: 'inherit',
+            }}
+          />
+          <button
+            onClick={() => {
+              if (textAnswer.trim()) {
+                onAnswer(question.id, textAnswer.trim());
+              }
+            }}
+            disabled={!textAnswer.trim()}
+            className="btn-primary w-full mt-3"
+          >
+            提交答案
+          </button>
+        </div>
+      )}
+
       {isAnswered && flowPhase !== 'submitted' && (
         <>
           {isExamMode && question.answer && (
             <div className="mt-4 p-3 rounded-md" style={{ backgroundColor: 'var(--card-tint-mint)', border: '1px solid var(--card-tint-mint)' }}>
               <p className="text-caption-bold mb-1" style={{ color: 'var(--color-success)' }}>正确答案</p>
               <div className="text-body-sm leading-relaxed" style={{ color: 'var(--color-ink)' }} dangerouslySetInnerHTML={{ __html: renderMathHtml(question.answer) }} />
+            </div>
+          )}
+
+          {(question.type === 'essay' || question.type === 'short-answer') && userAnswer && (
+            <div className="mt-4 p-4 rounded-md" style={{ backgroundColor: 'var(--color-hairline-soft)', border: '1px solid var(--color-hairline)' }}>
+              <p className="text-caption-bold mb-1" style={{ color: 'var(--color-steel)' }}>我的答案</p>
+              <div className="text-body-sm leading-relaxed whitespace-pre-wrap" style={{ color: 'var(--color-ink)' }}>
+                {userAnswer}
+              </div>
             </div>
           )}
 
