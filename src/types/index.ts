@@ -135,6 +135,8 @@ export interface PracticeQuestion {
   year?: number;
   pdfMaterialId?: string;  // 关联的 PDF 资料 ID
   pdfPage?: number;        // PDF 中的页码
+  passage?: string;        // 英语阅读理解文章原文（纯文本，段落用 \n\n 分隔）
+  passageHtml?: string;    // 文章原文（HTML格式，保留斜体/加粗等）
   status?: 'needs_review'; // OCR 数据质量问题标记，需人工复核
 }
 
