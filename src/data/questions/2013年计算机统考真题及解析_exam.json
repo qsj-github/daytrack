@@ -378,7 +378,7 @@
       "D. 12.4ms"
     ],
     "answer": "B",
-    "explanation": "磁盘转速是 10000rpm，转一圈的时间为 6ms，因此平均查询扇区的时间为 3ms，平均寻道时间为 6ms，读取 4KB 扇区信息的时间为$\\mathrm{KB}\\mathrm{MB/s}$)$ = 0.2\\mathrm{ms}$，磁盘控制器延迟为 0.2ms，总时间为$3 + 6 + 0.2 + 0.2 = 9.4ms。",
+    "explanation": "磁盘转速是 10000rpm，转一圈的时间为 6ms，因此平均查询扇区的时间为 3ms，平均寻道时间为 6ms，读取 4KB 扇区信息的时间为$\\frac{4\\mathrm{KB}}{20\\mathrm{MB/s}} = 0.2\\mathrm{ms}$，磁盘控制器延迟为 0.2ms，总时间为 $3 + 6 + 0.2 + 0.2 = 9.4\\mathrm{ms}$。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2013年真题",

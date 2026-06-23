@@ -207,8 +207,12 @@ export function HomePage() {
         onConfirm={async () => {
           if (examStartModal) {
             const ok = await store.startExamPaperPractice(examStartModal.exam.id, examStartModal.exam.timeLimit);
-            setExamStartModal(null);
-            if (ok) navigate('/practice');
+            if (ok) {
+              setExamStartModal(null);
+              navigate('/practice');
+            } else {
+              alert('加载真题数据失败，请稍后重试');
+            }
           }
         }}
         onCancel={() => setExamStartModal(null)}

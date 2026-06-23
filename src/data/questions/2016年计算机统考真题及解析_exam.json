@@ -263,7 +263,7 @@
   {
     "id": "exam-2016年计算机统考真题及解析-015",
     "type": "choice",
-    "question": "有如下 C 语言程序段:$$\\begin{array}{r l} \\text { for } (k = 0; k <  1 0 0 0; k + +) \\\\ a [ k ] = a [ k ] + 3 2; \\end{array}$$若数组 a 及变量 k 均为 int 型，int 型数据占 4B，数据 Cache 采用直接映射方式，数据区大小为 1KB、块大小为 16B，该程序段执行前 Cache 为空，则该程序段执行过程中访问数组 a 的 Cache 缺失率约为 （）。",
+    "question": "有如下 C 语言程序段:$$\\begin{array}{r l} \\text{ for } (k = 0; k <  1 0 0 0; k++) \\\\ a [ k ] = a [ k ] + 3 2; \\end{array}$$若数组 a 及变量 k 均为 int 型，int 型数据占 4B，数据 Cache 采用直接映射方式，数据区大小为 1KB、块大小为 16B，该程序段执行前 Cache 为空，则该程序段执行过程中访问数组 a 的 Cache 缺失率约为 （）。",
     "options": [
       "A. 1.25%",
       "B. 2.5%",
@@ -307,7 +307,7 @@
       "D. $((\\mathrm{I})) + \\mathrm{D}$"
     ],
     "answer": "C",
-    "explanation": "变址寻址中, 有效地址$\\mathrm{{EA}}$$\\mathrm{DI}$$\\mathrm{{EA}$ = ( $\\mathrm{I}$)$  + \\mathrm{D}$。间接寻址是相对于直接寻址而言的, 指令的地址字段给出的形式地址不是操作数的真正地址, 而是操作数地址的地址, 即$\\mathrm{D})$$。从而该操作数的有效地址是((I)+D)。",
+    "explanation": "变址寻址中, 有效地址 $EA = (I) + D$。间接寻址是相对于直接寻址而言的, 指令的地址字段给出的形式地址不是操作数的真正地址, 而是操作数地址的地址, 即 $(D)$。从而该操作数的有效地址是((I)+D)。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2016年真题",

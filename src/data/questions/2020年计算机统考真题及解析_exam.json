@@ -2,7 +2,7 @@
   {
     "id": "exam-2020年计算机统考真题及解析-001",
     "type": "choice",
-    "question": "将一个$10 $\\times$\\mathrm{i,j}\\mathrm{i}\\mathrm{j}$ \\leqslant 10)$\\mathrm{m}$_{7,2}$在 N 中的下标是（）。",
+    "question": "将一个 $10 \\times 10$ 的对称矩阵 $A=(a_{ij})$（$1 \\leqslant i, j \\leqslant 10$）的上三角部分的元素按列优先存入一维数组 $N$ 中，则 $a_{7,2}$ 在 $N$ 中的下标是（）。",
     "options": [
       "A. 15",
       "B. 16",
