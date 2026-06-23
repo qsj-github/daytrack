@@ -3718,7 +3718,7 @@
   {
     "id": "textbook-os-200",
     "type": "choice",
-    "question": "假设系统采用多级反馈队列调度算法, 系统中设置了三个不同优先级的队列 A、B 和 C, 优先级 $\\mathrm{A} > \\mathrm{B} > \\mathrm{C}$ , A 的时间片为 ${10}\\mathrm{{ms}}$ , B 的时间片为 ${20}\\mathrm{{ms}}$ , C 的时间片为 ${30}\\mathrm{{ms}}$ 。当 $t = 0$ 时, 进程 ${\\mathrm{P}}_{1}$ 到达, ${\\mathrm{P}}_{1}$ 所需的运行时间为 ${90}\\mathrm{{ms}}$ ; 当 $t = {30}\\mathrm{{ms}}$ 时, 进程 ${\\mathrm{P}}_{2}$ 到达, ${\\mathrm{P}}_{2}$ 所需的运行时间为 ${30}\\mathrm{{ms}}$ , 不考虑任何其他系统开销, 进程 ${\\mathrm{P}}_{1}$ 的周转时间为 ( )。",
+    "question": "假设系统采用多级反馈队列调度算法, 系统中设置了三个不同优先级的队列 A、B 和 C, 优先级 $\\mathrm{A} > \\mathrm{B} > \\mathrm{C}$ , A 的时间片为 ${10}\\mathrm{ms}$ , B 的时间片为 ${20}\\mathrm{ms}$ , C 的时间片为 ${30}\\mathrm{ms}$ 。当 $t = 0$ 时, 进程 ${\\mathrm{P}}_{1}$ 到达, ${\\mathrm{P}}_{1}$ 所需的运行时间为 ${90}\\mathrm{ms}$ ; 当 $t = {30}\\mathrm{ms}$ 时, 进程 ${\\mathrm{P}}_{2}$ 到达, ${\\mathrm{P}}_{2}$ 所需的运行时间为 ${30}\\mathrm{ms}$ , 不考虑任何其他系统开销, 进程 ${\\mathrm{P}}_{1}$ 的周转时间为 ( )。",
     "options": [
       "A.90ms",
       "B.100ms",
@@ -6545,7 +6545,7 @@
       "D. $\\mathrm{P_3,P_4,P_2,P_1,P_0}$"
     ],
     "answer": "D",
-    "explanation": "首先求得各进程的需求矩阵 Need 与可利用资源向量 Available:\n<table><tr><td rowspan=\"2\">进程名</td><td colspan=\"3\">Need</td></tr><tr><td> $R_1$ </td><td> $R_2$ </td><td> $R_3$ </td></tr><tr><td> $P_0$ </td><td>2</td><td>3</td><td>7</td></tr><tr><td> $P_1$ </td><td>1</td><td>3</td><td>3</td></tr><tr><td> $P_2$ </td><td>0</td><td>0</td><td>6</td></tr><tr><td> $P_3$ </td><td>2</td><td>2</td><td>1</td></tr><tr><td> $P_4$ </td><td>1</td><td>1</td><td>0</td></tr></table>\n<table><tr><td rowspan=\"2\"> $\\mathbf{{Available}}$ </td><td> ${\\mathrm{R}}_{1}$ </td><td> ${\\mathrm{R}}_{2}$ </td><td> ${\\mathrm{R}}_{3}$ </td></tr><tr><td>2</td><td>3</td><td>3</td></tr></table>\n比较 Need 和 Available 发现，初始时进程 $P_{1}$ 与 $P_{3}$ 可满足需求，排除选项 A、C。尝试给 $P_{1}$ 分配资源时， $P_{1}$ 完成后 Available 将变为 $(6, 3, 6)$ ，无法满足 $P_{0}$ 的需求，排除选项 B。尝试给 $P_{3}$ 分配资源时， $P_{3}$ 完成后 Available 将变为 $(4, 3, 7)$ ，该向量能满足其他所有进程的需求。因此，以 $P_{3}$\n开头的所有序列都是安全序列。",
+    "explanation": "首先求得各进程的需求矩阵 Need 与可利用资源向量 Available:\n<table><tr><td rowspan=\"2\">进程名</td><td colspan=\"3\">Need</td></tr><tr><td> $R_1$ </td><td> $R_2$ </td><td> $R_3$ </td></tr><tr><td> $P_0$ </td><td>2</td><td>3</td><td>7</td></tr><tr><td> $P_1$ </td><td>1</td><td>3</td><td>3</td></tr><tr><td> $P_2$ </td><td>0</td><td>0</td><td>6</td></tr><tr><td> $P_3$ </td><td>2</td><td>2</td><td>1</td></tr><tr><td> $P_4$ </td><td>1</td><td>1</td><td>0</td></tr></table>\n<table><tr><td rowspan=\"2\"> $\\mathbf{Available}$ </td><td> ${\\mathrm{R}}_{1}$ </td><td> ${\\mathrm{R}}_{2}$ </td><td> ${\\mathrm{R}}_{3}$ </td></tr><tr><td>2</td><td>3</td><td>3</td></tr></table>\n比较 Need 和 Available 发现，初始时进程 $P_{1}$ 与 $P_{3}$ 可满足需求，排除选项 A、C。尝试给 $P_{1}$ 分配资源时， $P_{1}$ 完成后 Available 将变为 $(6, 3, 6)$ ，无法满足 $P_{0}$ 的需求，排除选项 B。尝试给 $P_{3}$ 分配资源时， $P_{3}$ 完成后 Available 将变为 $(4, 3, 7)$ ，该向量能满足其他所有进程的需求。因此，以 $P_{3}$\n开头的所有序列都是安全序列。",
     "relatedImages": [],
     "subject": "操作系统",
     "chapter": "2.4 死锁",
@@ -6716,7 +6716,7 @@
       "D.4"
     ],
     "answer": "B",
-    "explanation": "初始时系统中的可用资源数为 $< 1,3,2>$ ，只能满足 $\\mathrm{P_0}$ 的需求 $< 0,2,1>$ ，所以安全序列第一个只能是 $\\mathrm{P_0}$ ，将资源分配给 $\\mathrm{P_0}$ 后， $\\mathrm{P_0}$ 执行完释放所占资源，可用资源数变为 $< 1,3,2> + < 2,0,1> = < 3,3,3>$ ，此时可用资源数既能满足 $\\mathrm{P_1}$ ，又能满足 $\\mathrm{P_2}$ ，可以先分配给 $\\mathrm{P_1}$ ， $\\mathrm{P_1}$ 执行完释放资源再分配给 $\\mathrm{P_2}$ ；也可以先分配给 $\\mathrm{P_2}$ ， $\\mathrm{P_2}$ 执行完释放资源再分配给 $\\mathrm{P_1}$ 。所以安全序列可以是① $\\mathrm{P_0}$ 、 $\\mathrm{P_1}$ 、 $\\mathrm{P_2}$ 或② $\\mathrm{P_0}$ 、 $\\mathrm{P_2}$ 、 $\\mathrm{P_1}$ 。",
+    "explanation": "初始时系统中的可用资源数为 $< 1,3,2>$ ，只能满足 $\\mathrm{P_0}$ 的需求 $< 0,2,1>$ ，所以安全序列第一个只能是 $\\mathrm{P_0}$ ，将资源分配给 $\\mathrm{P_0}$ 后， $\\mathrm{P_0}$ 执行完释放所占资源，可用资源数变为 $< 1,3,2> + < 2,0,1> <= 3,3,3>$ ，此时可用资源数既能满足 $\\mathrm{P_1}$ ，又能满足 $\\mathrm{P_2}$ ，可以先分配给 $\\mathrm{P_1}$ ， $\\mathrm{P_1}$ 执行完释放资源再分配给 $\\mathrm{P_2}$ ；也可以先分配给 $\\mathrm{P_2}$ ， $\\mathrm{P_2}$ 执行完释放资源再分配给 $\\mathrm{P_1}$ 。所以安全序列可以是① $\\mathrm{P_0}$ 、 $\\mathrm{P_1}$ 、 $\\mathrm{P_2}$ 或② $\\mathrm{P_0}$ 、 $\\mathrm{P_2}$ 、 $\\mathrm{P_1}$ 。",
     "relatedImages": [],
     "subject": "操作系统",
     "chapter": "2.4 死锁",

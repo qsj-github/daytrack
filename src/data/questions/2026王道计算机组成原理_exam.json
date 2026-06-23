@@ -4584,7 +4584,7 @@
       "D.FE000H \\~ FEFFFH"
     ],
     "answer": "D",
-    "explanation": "这是一个部分译码的片选信号，高8位地址中有2位 $\\left(\\mathrm{A}_{14}\\right.$ 和 $\\left.\\mathrm{A}_{16}\\right)$ 未参与译码，根据译码器电路，译码输出的逻辑表达式应为\n$$\n\\overline {{\\mathrm{CS}}} = \\overline {{\\mathrm{A} _ {1 9} (\\mathrm{A} _ {1 8} + \\mathrm{A} _ {1 7}) \\mathrm{A} _ {1 5} \\mathrm{A} _ {1 3} \\mathrm{A} _ {1 2}}}\n$$\n因此不属于此译码空间的是这几位不合该逻辑表达式的，选项 A 为 AB，即 1010 1011，去掉 14 位和 16 位为 101 111；选项 B 为 101 111；选项 C 为 111 111；选项 D 为 111 110。由逻辑表达式可知 A17 与 A18 至少有一个为 1， $A_{19}A_{15}A_{13}A_{12}$ 应全为 1，仅选项 D 无法满足。",
+    "explanation": "这是一个部分译码的片选信号，高8位地址中有2位 $\\left(\\mathrm{A}_{14}\\right.$ 和 $\\left.\\mathrm{A}_{16}\\right)$ 未参与译码，根据译码器电路，译码输出的逻辑表达式应为\n$$\n\\overline {\\mathrm{CS}} = \\overline {{\\mathrm{A} _ {1 9} (\\mathrm{A} _ {1 8} + \\mathrm{A} _ {1 7}) \\mathrm{A} _ {1 5} \\mathrm{A} _ {1 3} \\mathrm{A} _ {1 2}}}\n$$\n因此不属于此译码空间的是这几位不合该逻辑表达式的，选项 A 为 AB，即 1010 1011，去掉 14 位和 16 位为 101 111；选项 B 为 101 111；选项 C 为 111 111；选项 D 为 111 110。由逻辑表达式可知 A17 与 A18 至少有一个为 1， $A_{19}A_{15}A_{13}A_{12}$ 应全为 1，仅选项 D 无法满足。",
     "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "3.3 高速缓冲存储器",
@@ -4890,7 +4890,7 @@
     "options": [
       "A.9ms",
       "B.9.4ms",
-      "C.${12}\\mathrm{{ms}}$",
+      "C.${12}\\mathrm{ms}$",
       "D.12.4ms"
     ],
     "answer": "B",
@@ -6719,7 +6719,7 @@
       "D.基址寻址"
     ],
     "answer": "B",
-    "explanation": "变址寻址便于处理数组问题。基址寻址与变址寻址的区别见下表。\n<table><tr><td></td><td>基址寻址</td><td>变址寻址</td></tr><tr><td>有效地址</td><td> $\\mathrm{{EA}} = \\left( \\mathrm{{BR}}\\right) + \\mathrm{A}$ </td><td> $\\mathrm{{EA}} = \\left( \\mathrm{{IX}}\\right) + \\mathrm{A}$ </td></tr><tr><td>访存次数</td><td>1</td><td>1</td></tr><tr><td>寄存器内容</td><td>由操作系统或管理程序确定</td><td>由用户设定</td></tr><tr><td>程序执行过程中值可变否</td><td>不可变</td><td>可变</td></tr><tr><td>特点</td><td>有利于多道程序设计和编制浮动程序</td><td>有利于处理数组问题和编制循环程序</td></tr></table>",
+    "explanation": "变址寻址便于处理数组问题。基址寻址与变址寻址的区别见下表。\n<table><tr><td></td><td>基址寻址</td><td>变址寻址</td></tr><tr><td>有效地址</td><td> $\\mathrm{EA} = \\left( \\mathrm{BR}\\right) + \\mathrm{A}$ </td><td> $\\mathrm{EA} = \\left( \\mathrm{IX}\\right) + \\mathrm{A}$ </td></tr><tr><td>访存次数</td><td>1</td><td>1</td></tr><tr><td>寄存器内容</td><td>由操作系统或管理程序确定</td><td>由用户设定</td></tr><tr><td>程序执行过程中值可变否</td><td>不可变</td><td>可变</td></tr><tr><td>特点</td><td>有利于多道程序设计和编制浮动程序</td><td>有利于处理数组问题和编制循环程序</td></tr></table>",
     "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "4.2 指令格式",
@@ -7227,7 +7227,7 @@
     "question": "某机字长为 16 位，存储器按字编址，访问内存指令格式如下：\n<table><tr><td>15</td><td>11</td><td>10</td><td>8</td><td>7</td><td>0</td></tr><tr><td colspan=\"2\">OP</td><td></td><td>M</td><td></td><td>A</td></tr></table>\n其中，OP 为操作码，M 为寻址特征，A 为形式地址。设 PC 和 Rx 分别为程序计数器和变址寄存器，字长为 16 位，问：\n1）该指令能定义多少种指令？\n2）下表中各种寻址方式的寻址范围为多少？\n3) 写出下表中各种寻址方式的有效地址 EA 的计算公式。\n<table><tr><td>寻址方式</td><td>有效地址 EA 的计算公式</td><td>寻址范围</td></tr><tr><td>直接寻址</td><td></td><td></td></tr><tr><td>间接寻址</td><td></td><td></td></tr><tr><td>变址寻址</td><td></td><td></td></tr><tr><td>相对寻址</td><td></td><td></td></tr></table>",
     "options": [],
     "answer": "",
-    "explanation": "1）因为 OP 字段长为 5 位，所以指令能定义 $2^{5}=32$ 种指令。\n2)、3) 各种寻址方式的有效地址 EA 的计算公式、寻址范围见下表。\n<table><tr><td>寻址方式</td><td>有效地址 EA 的计算公式</td><td>寻址范围</td></tr><tr><td>直接寻址</td><td> $\\mathrm{{EA}} = \\mathrm{A}$ </td><td> ${2}^{8} = {256}$ </td></tr><tr><td>间接寻址</td><td> $\\mathrm{{EA}} = \\left( \\mathrm{A}\\right)$ </td><td> ${2}^{16}$ </td></tr><tr><td>变址寻址</td><td> $\\mathrm{{EA}} = \\left( \\mathrm{{Rx}}\\right) + \\mathrm{A}$ </td><td> ${2}^{16}$ </td></tr><tr><td>相对寻址</td><td> $\\mathrm{{EA}} = \\left( \\mathrm{{PC}}\\right) + \\mathrm{A}$ </td><td> ${2}^{8} = {256}$ (PC 附近 256)</td></tr></table>",
+    "explanation": "1）因为 OP 字段长为 5 位，所以指令能定义 $2^{5}=32$ 种指令。\n2)、3) 各种寻址方式的有效地址 EA 的计算公式、寻址范围见下表。\n<table><tr><td>寻址方式</td><td>有效地址 EA 的计算公式</td><td>寻址范围</td></tr><tr><td>直接寻址</td><td> $\\mathrm{EA} = \\mathrm{A}$ </td><td> ${2}^{8} = {256}$ </td></tr><tr><td>间接寻址</td><td> $\\mathrm{EA} = \\left( \\mathrm{A}\\right)$ </td><td> ${2}^{16}$ </td></tr><tr><td>变址寻址</td><td> $\\mathrm{EA} = \\left( \\mathrm{Rx}\\right) + \\mathrm{A}$ </td><td> ${2}^{16}$ </td></tr><tr><td>相对寻址</td><td> $\\mathrm{EA} = \\left( \\mathrm{PC}\\right) + \\mathrm{A}$ </td><td> ${2}^{8} = {256}$ (PC 附近 256)</td></tr></table>",
     "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "4.2 指令格式",
@@ -8798,7 +8798,7 @@
     "question": "已知单总线计算机结构如下图所示，其中 M 为主存，XR 为变址寄存器，EAR 为有效地址寄存器，LATCH 为暂存器。假设指令地址已存在于 PC 中，请给出 ADD X, D 指令周期信息流程和相应的控制信号。说明：\n1) ADD X, D 指令字中，X 为变址寄存器 XR，D 为形式地址，指令的功能是将变址寻址得到的操作数和 ACC 中的操作数相加，结果送回 ACC。\n2）寄存器的输入/输出均采用控制信号控制，如 $PC_{i}$ 表示 PC 的输入控制信号， $MDR_{o}$ 表示 MDR 的输出控制信号。\n3）凡需要经过总线的传送，都需要注明，如(PC)→MAR，相应的控制信号为 $PC_{0}$ 和 $MAR_{i}$ 。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-wangdao-co-2026/imgs/c434a18c6a91cd60901f7abf873f4ab544e3e25536026fa945018ff322f97383.jpg\" alt=\"题目配图\" width=\"50%\" /></div>",
     "options": [],
     "answer": "",
-    "explanation": "ADD X, D 指令周期信息流程和相应的控制信号见下表。\n<table><tr><td>周期</td><td>微操作</td><td>有效控制信号</td></tr><tr><td rowspan=\"3\">取指周期</td><td>(PC)→MAR</td><td> ${\\mathrm{{PC}}}_{\\mathrm{o}},{\\mathrm{{MAR}}}_{\\mathrm{i}}$ </td></tr><tr><td>M(MAR)→MDR(PC)+1→PC</td><td> ${\\mathrm{{MAR}}}_{\\mathrm{o}},\\mathrm{R}/\\mathrm{W},{\\mathrm{{MDR}}}_{\\mathrm{i}}$ +1</td></tr><tr><td>(MDR)→IR</td><td> ${\\mathrm{{MDR}}}_{\\mathrm{o}},{\\mathrm{{IR}}}_{\\mathrm{i}}$ </td></tr><tr><td rowspan=\"6\">执行周期</td><td>(XR)+Ad(IR)→EAR</td><td> ${\\mathrm{{XR}}}_{\\mathrm{o}},{\\mathrm{{IR}}}_{\\mathrm{o}}, + ,{\\mathrm{{EAR}}}_{\\mathrm{i}}$ </td></tr><tr><td>(EAR)→MAR</td><td> ${\\mathrm{{EAR}}}_{\\mathrm{o}},{\\mathrm{{MAR}}}_{\\mathrm{i}}$ </td></tr><tr><td>M(MAR)→MDR</td><td> ${\\mathrm{{MAR}}}_{\\mathrm{o}},\\mathrm{R}/\\mathrm{W},{\\mathrm{{MDR}}}_{\\mathrm{i}}$ </td></tr><tr><td>(MDR)→X</td><td> ${\\mathrm{{MDR}}}_{\\mathrm{o}},{\\mathrm{X}}_{\\mathrm{i}}$ </td></tr><tr><td>(ACC)+(X)→LATCH</td><td> ${\\mathrm{{ACC}}}_{\\mathrm{o}},{\\mathrm{X}}_{\\mathrm{o}},{\\mathrm{K}}_{\\mathrm{i}} = + ,{\\mathrm{{LATCH}}}_{\\mathrm{i}}$ </td></tr><tr><td>(LATCH)→ACC</td><td> ${\\mathrm{{LATCH}}}_{\\mathrm{o}},{\\mathrm{{ACC}}}_{\\mathrm{i}}$ </td></tr></table>\n注：题目中的 D 即为 Ad(IR)。",
+    "explanation": "ADD X, D 指令周期信息流程和相应的控制信号见下表。\n<table><tr><td>周期</td><td>微操作</td><td>有效控制信号</td></tr><tr><td rowspan=\"3\">取指周期</td><td>(PC)→MAR</td><td> ${\\mathrm{PC}}_{\\mathrm{o}},{\\mathrm{MAR}}_{\\mathrm{i}}$ </td></tr><tr><td>M(MAR)→MDR(PC)+1→PC</td><td> ${\\mathrm{MAR}}_{\\mathrm{o}},\\mathrm{R}/\\mathrm{W},{\\mathrm{MDR}}_{\\mathrm{i}}$ +1</td></tr><tr><td>(MDR)→IR</td><td> ${\\mathrm{MDR}}_{\\mathrm{o}},{\\mathrm{IR}}_{\\mathrm{i}}$ </td></tr><tr><td rowspan=\"6\">执行周期</td><td>(XR)+Ad(IR)→EAR</td><td> ${\\mathrm{XR}}_{\\mathrm{o}},{\\mathrm{IR}}_{\\mathrm{o}}, + ,{\\mathrm{EAR}}_{\\mathrm{i}}$ </td></tr><tr><td>(EAR)→MAR</td><td> ${\\mathrm{EAR}}_{\\mathrm{o}},{\\mathrm{MAR}}_{\\mathrm{i}}$ </td></tr><tr><td>M(MAR)→MDR</td><td> ${\\mathrm{MAR}}_{\\mathrm{o}},\\mathrm{R}/\\mathrm{W},{\\mathrm{MDR}}_{\\mathrm{i}}$ </td></tr><tr><td>(MDR)→X</td><td> ${\\mathrm{MDR}}_{\\mathrm{o}},{\\mathrm{X}}_{\\mathrm{i}}$ </td></tr><tr><td>(ACC)+(X)→LATCH</td><td> ${\\mathrm{ACC}}_{\\mathrm{o}},{\\mathrm{X}}_{\\mathrm{o}},{\\mathrm{K}}_{\\mathrm{i}} = + ,{\\mathrm{LATCH}}_{\\mathrm{i}}$ </td></tr><tr><td>(LATCH)→ACC</td><td> ${\\mathrm{LATCH}}_{\\mathrm{o}},{\\mathrm{ACC}}_{\\mathrm{i}}$ </td></tr></table>\n注：题目中的 D 即为 Ad(IR)。",
     "relatedImages": [],
     "subject": "计算机组成原理",
     "chapter": "5.3 控制器的功能和工作原理",
@@ -11475,7 +11475,7 @@
       "A.16KB",
       "B.240KB",
       "C.320KB",
-      "D.$1\\mathrm{{MB}}$"
+      "D.$1\\mathrm{MB}$"
     ],
     "answer": "B",
     "explanation": "每个汉字占用 $16 \\times 16/8 = 32B$ ，则汉字库容量 $= 7500 \\times 32B = 240000B \\approx 240KB$ 。",

@@ -447,7 +447,7 @@
     "question": "分析下列各程序段，求出算法的时间复杂度。\n```txt\n① i=1;k=0;\nwhile (i<n-1){\nk=k+10*i;\ni++;\n}\n② y=0;\nwhile ((y+1)*(y+1)<=n)\ny=y+1;\n③ for (i=0;i<n;i++)\nfor (j=0;j<m;j++)\na[i][j]=0;\n```",
     "options": [],
     "answer": "",
-    "explanation": "循环主体中的变量参与循环条件的判断\n在用于递推实现的算法中，首先找出基本运算的执行次数 x 与问题规模 n 之间的关系式，解得 $x = f(n)$ ， $f(n)$ 的最高次幂为 k，则算法的时间复杂度为 $O(n^{k})$ 。例如，\n$$\n\\begin{array}{l l} 1. \\text {int i = 1;} & 2. \\text {int y = 5;} \\\\ \\text {while (i< =n)} & \\text {while ((y + 1)*(y + 1) < n)} \\\\ \\text {i = i*2;}. & \\text {y = y + 1;}. \\end{array}\n$$\n在例 1 中，设基本运算 $i=i*2$ 的执行次数为 t，则 $2^{t}\\leqslant n$ ，解得 $t\\leqslant\\log_{2}n$ ，故 $T(n)=O(\\log_{2}n)$ 。在例 2 中，设基本运算 $y=y+1$ 的执行次数为 t，则 t=y-5，且 $(t+5+1)(t+5+1)<n$ ，解得 $t<\\sqrt{n}-6$ ，即 $T(n)=O(\\sqrt{n})$ 。",
+    "explanation": "循环主体中的变量参与循环条件的判断\n在用于递推实现的算法中，首先找出基本运算的执行次数 x 与问题规模 n 之间的关系式，解得 $x = f(n)$ ， $f(n)$ 的最高次幂为 k，则算法的时间复杂度为 $O(n^{k})$ 。例如，\n$$\n\\begin{array}{l l} 1. \\text {int i = 1;} & 2. \\text {int y = 5;} \\\\ \\text {while (i<=n)} & \\text {while ((y + 1)*(y + 1) < n)} \\\\ \\text {i = i*2;}. & \\text {y = y + 1;}. \\end{array}\n$$\n在例 1 中，设基本运算 $i=i*2$ 的执行次数为 t，则 $2^{t}\\leqslant n$ ，解得 $t\\leqslant\\log_{2}n$ ，故 $T(n)=O(\\log_{2}n)$ 。在例 2 中，设基本运算 $y=y+1$ 的执行次数为 t，则 t=y-5，且 $(t+5+1)(t+5+1)<n$ ，解得 $t<\\sqrt{n}-6$ ，即 $T(n)=O(\\sqrt{n})$ 。",
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "1.2 算法",
