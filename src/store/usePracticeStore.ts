@@ -466,7 +466,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     const isExamMode = get().mode === 'exam';
     set((state) => ({
       results: { ...state.results, [questionId]: result },
-      flowPhase: isExamMode ? 'idle' : 'submitted',
+      flowPhase: 'submitted',
       lastSubmitCorrect: isExamMode ? null : isCorrect,
     }));
   },
