@@ -338,7 +338,7 @@
       "D. 20"
     ],
     "answer": "C",
-    "explanation": "表项用 4 路组相联，说明有 $32 / 4 = 8$ 组组号，占 3 个二进制位。页大小是 \\mathrm{~KB}$ = 2^{10} \\mathrm{~B}$ ，说明页内偏移占 10 个二进制位，所以标记字段位为： $32 - 10 - 3 = 19$ 位。",
+    "explanation": "表项用 4 路组相联，说明有 $32 / 4 = 8$ 组组号，占 3 个二进制位。页大小是 $\\mathrm{~KB}$ = 2^{10} $\\mathrm{~B}$ ，说明页内偏移占 10 个二进制位，所以标记字段位为： $32 - 10 - 3 = 19$ 位。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2024年真题",
@@ -398,7 +398,7 @@
       "D. $53.76 \\mathrm{~GB} / \\mathrm{s}$"
     ],
     "answer": "B",
-    "explanation": "直接算总线传输结果： $\\mathrm{M}\\mathrm{B}$\\mathrm{MB / s}$ = 6.72\\mathrm{GB / s}$\n\n如果算一次突发传送总线事务的时间是 7 个时钟, 一次突发传送总线事物传输 \\mathrm{B}$ = 64\\mathrm{B}$ , 那么答案是 $\\mathrm{M}\\mathrm{B}\\mathrm{MB}\\mathrm{s}\\mathrm{GB}\\mathrm{s}$$\\mathrm{GB/s}$",
+    "explanation": "直接算总线传输结果： $\\mathrm{M}\\mathrm{B}\\mathrm{MB / s}$ = 6.72$\\mathrm{GB / s}$\n\n如果算一次突发传送总线事务的时间是 7 个时钟, 一次突发传送总线事物传输 $\\mathrm{B}$ = 64$\\mathrm{B}$ , 那么答案是 $\\mathrm{M}\\mathrm{B}\\mathrm{MB}\\mathrm{s}\\mathrm{GB}\\mathrm{s}\\mathrm{GB/s}$",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2024年真题",
@@ -722,7 +722,7 @@
       "D. ${513\\mu }\\mathrm{s}$"
     ],
     "answer": "B",
-    "explanation": "在 CSMA/CA 协议中，当主机 A 打算发送数据时，它会通过发送 RTS 帧来通知接收设备 AP。接收设备在发送 CTS 帧时，会在帧中包含一个 NAV 字段，指示接下来通信的时间长度。收到 CTS 帧的其他设备（如隐藏站 B）读取 NAV 值，知道在这段时间内信道会被占用，从而不再尝试占用信道。NAV 设置了一个倒计时器，当倒计时结束时，设备才会再次检测信道是否空闲，以决定是否可以发起新的通信。\n\n所以本道题中我们需要计算的 NAV 值，也就是主机 B 收到 CTS 帧后，AP 与主机 A 之间通信的持续时间的值，也就是主机 A 收到 AP 发送 CTS 帧后（由于题目中忽略信号传播时延，故 CTS 帧从 AP 到 B 的时间与到 A 的时间相同）开始发送数据，到 AP 接收到数据并发送 ACK 帧完成通信的时间，具体过程如下图。<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2024/imgs/img_q36_1.jpg\" alt=\"下图\" style=\"max-width: 80%;\" /></div>\n\n依图可知, $NAV = SIFS +$ 数据帧传输时延 $+SIFS + ACK$ 传输时延。由于数据帧长度为 $1998 \\mathrm{~B}$ ,无限链路带宽为 $\\mathrm{Mb/s}$ , 所以数据帧传输时延为 $296 \\mu \\mathrm{s}$ 。将对应数值带入公式, 求得 $\\mathrm{s}\\mathrm{s}\\mathrm{s}$\\mathrm{s}$ = 354 \\mu \\mathrm{s}$ 。选项 B 是正确答案。",
+    "explanation": "在 CSMA/CA 协议中，当主机 A 打算发送数据时，它会通过发送 RTS 帧来通知接收设备 AP。接收设备在发送 CTS 帧时，会在帧中包含一个 NAV 字段，指示接下来通信的时间长度。收到 CTS 帧的其他设备（如隐藏站 B）读取 NAV 值，知道在这段时间内信道会被占用，从而不再尝试占用信道。NAV 设置了一个倒计时器，当倒计时结束时，设备才会再次检测信道是否空闲，以决定是否可以发起新的通信。\n\n所以本道题中我们需要计算的 NAV 值，也就是主机 B 收到 CTS 帧后，AP 与主机 A 之间通信的持续时间的值，也就是主机 A 收到 AP 发送 CTS 帧后（由于题目中忽略信号传播时延，故 CTS 帧从 AP 到 B 的时间与到 A 的时间相同）开始发送数据，到 AP 接收到数据并发送 ACK 帧完成通信的时间，具体过程如下图。<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2024/imgs/img_q36_1.jpg\" alt=\"下图\" style=\"max-width: 80%;\" /></div>\n\n依图可知, $NAV = SIFS +$ 数据帧传输时延 $+SIFS + ACK$ 传输时延。由于数据帧长度为 $1998 \\mathrm{~B}$ ,无限链路带宽为 $\\mathrm{Mb/s}$ , 所以数据帧传输时延为 $296 \\mu \\mathrm{s}$ 。将对应数值带入公式, 求得 $\\mathrm{s}\\mathrm{s}\\mathrm{s}\\mathrm{s}$ = 354 \\mu $\\mathrm{s}$ 。选项 B 是正确答案。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2024年真题",
