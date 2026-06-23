@@ -115,6 +115,8 @@ export function PracticePage() {
   const [chatOpen, setChatOpen] = useState(false);
   const [showExplanationPanel, setShowExplanationPanel] = useState(false);
   const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
+  const [navCollapsed, setNavCollapsed] = useState(true);
+  const [showShortcutHelp, setShowShortcutHelp] = useState(false);
   const autoAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isExamMode = store.mode === 'exam';
@@ -486,71 +488,115 @@ export function PracticePage() {
         </div>
 
         {/* 三栏主体 */}
-        <div className="flex-1 grid overflow-hidden" style={{ gridTemplateColumns: '220px 1fr 220px' }}>
-          {/* 左侧栏 — 题号导航 */}
-          <div className="border-r overflow-y-auto p-4" style={{ borderColor: 'var(--color-hairline)' }}>
-            <h3 className="text-caption-bold mb-3" style={{ color: 'var(--color-ink)' }}>题号导航</h3>
-
-            {typeGroups.map((group) => {
-              const firstQ = store.questions[group.items[0].globalIndex];
-              const lastQ = store.questions[group.items[group.items.length - 1].globalIndex];
-              const rangeStart = store.mode === 'exam' ? extractQuestionNum(firstQ.id, group.items[0].globalIndex + 1) : group.items[0].globalIndex + 1;
-              const rangeEnd = store.mode === 'exam' ? extractQuestionNum(lastQ.id, group.items[group.items.length - 1].globalIndex + 1) : group.items[group.items.length - 1].globalIndex + 1;
-              return (
-                <div key={group.key} className="mb-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-caption-bold" style={{ color: 'var(--color-ink)' }}>{group.label}</span>
-                    <span className="text-micro" style={{ color: 'var(--color-steel)' }}>{rangeStart.toString().padStart(2, '0')}-{rangeEnd.toString().padStart(2, '0')}</span>
-                  </div>
-                  <div className="grid grid-cols-4 gap-2">
-                    {group.items.map(({ globalIndex }) => {
-                      const qForNum = store.questions[globalIndex];
-                      const num = store.mode === 'exam' ? extractQuestionNum(qForNum.id, globalIndex + 1) : globalIndex + 1;
-                      const qId = store.questions[globalIndex].id;
-                      const isCurrent = globalIndex === store.currentIndex;
-                      const isAnsweredItem = !!store.results[qId];
-                      const isMarkedItem = store.markedQuestions.has(qId);
-
-                      let bg = 'var(--color-surface)';
-                      let fg = 'var(--color-ink)';
-                      const borderC = 'transparent';
-
-                      if (isCurrent) {
-                        bg = 'var(--color-primary)';
-                        fg = 'var(--color-on-dark)';
-                      } else if (isAnsweredItem) {
-                        bg = 'var(--card-tint-mint)';
-                        fg = 'var(--color-success)';
-                      } else if (isMarkedItem) {
-                        bg = 'var(--card-tint-yellow)';
-                        fg = 'var(--color-charcoal)';
-                      }
-
-                      return (
-                        <button
-                          key={globalIndex}
-                          onClick={() => store.goToQuestion(globalIndex)}
-                          className="w-full h-9 rounded flex items-center justify-center text-caption-bold transition-all hover:opacity-80"
-                          style={{ backgroundColor: bg, color: fg, border: isCurrent ? 'none' : `1px solid ${borderC}` }}
-                        >
-                          {num.toString().padStart(2, '0')}
-                        </button>
-                      );
-                    })}
-                  </div>
+        <div className="flex-1 grid overflow-hidden relative" style={{ gridTemplateColumns: '48px 1fr 220px' }}>
+          {/* 左侧栏 — 题号导航（收起态 48px，展开覆盖） */}
+          <div className="relative border-r" style={{ borderColor: 'var(--color-hairline)' }}>
+            {/* 收起态：窄条 */}
+            {!navCollapsed ? null : (
+              <div className="flex flex-col items-center py-3 gap-2 h-full">
+                <span className="text-micro" style={{ color: 'var(--color-steel)', writingMode: 'vertical-rl' }}>题号</span>
+                {store.currentQuestion && (
+                  <button
+                    onClick={() => setNavCollapsed(false)}
+                    className="w-7 h-7 rounded flex items-center justify-center text-caption-bold"
+                    style={{ backgroundColor: 'var(--color-primary)', color: 'var(--color-on-dark)' }}
+                  >
+                    {(store.mode === 'exam'
+                      ? extractQuestionNum(store.currentQuestion.id, store.currentIndex + 1)
+                      : store.currentIndex + 1
+                    ).toString().padStart(2, '0')}
+                  </button>
+                )}
+                {/* 已答进度点 */}
+                <div className="flex flex-col gap-1 mt-1">
+                  {Object.keys(store.results).slice(0, 5).map((_, i) => (
+                    <span key={i} className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--color-success)' }} />
+                  ))}
                 </div>
-              );
-            })}
-
-            {/* 图例 */}
-            <div className="mt-4 pt-3 border-t" style={{ borderColor: 'var(--color-hairline)' }}>
-              <div className="grid grid-cols-2 gap-y-1.5 text-micro" style={{ color: 'var(--color-steel)' }}>
-                <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm" style={{ backgroundColor: 'var(--color-surface)' }} /> 未答</span>
-                <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm" style={{ backgroundColor: 'var(--card-tint-mint)' }} /> 已答</span>
-                <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm" style={{ backgroundColor: 'var(--card-tint-yellow)' }} /> 标记</span>
-                <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm" style={{ backgroundColor: 'var(--color-primary)' }} /> 当前</span>
+                <button
+                  onClick={() => setNavCollapsed(false)}
+                  className="mt-auto p-1 text-caption"
+                  style={{ color: 'var(--color-steel)' }}
+                  aria-label="展开题号导航"
+                >
+                  »
+                </button>
               </div>
-            </div>
+            )}
+
+            {/* 展开态：absolute 覆盖层 220px */}
+            {navCollapsed ? null : (
+              <div
+                className="absolute top-0 left-0 h-full w-[220px] z-20 border-r overflow-y-auto p-4 shadow-lg"
+                style={{ borderColor: 'var(--color-hairline)', backgroundColor: 'var(--color-background)' }}
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-caption-bold" style={{ color: 'var(--color-ink)' }}>题号导航</h3>
+                  <button
+                    onClick={() => setNavCollapsed(true)}
+                    className="p-1 text-caption"
+                    style={{ color: 'var(--color-steel)' }}
+                    aria-label="收起题号导航"
+                  >
+                    «
+                  </button>
+                </div>
+                {typeGroups.map((group) => {
+                  const firstQ = store.questions[group.items[0].globalIndex];
+                  const lastQ = store.questions[group.items[group.items.length - 1].globalIndex];
+                  const rangeStart = store.mode === 'exam' ? extractQuestionNum(firstQ.id, group.items[0].globalIndex + 1) : group.items[0].globalIndex + 1;
+                  const rangeEnd = store.mode === 'exam' ? extractQuestionNum(lastQ.id, group.items[group.items.length - 1].globalIndex + 1) : group.items[group.items.length - 1].globalIndex + 1;
+                  return (
+                    <div key={group.key} className="mb-4">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-caption-bold" style={{ color: 'var(--color-ink)' }}>{group.label}</span>
+                        <span className="text-micro" style={{ color: 'var(--color-steel)' }}>{rangeStart.toString().padStart(2, '0')}-{rangeEnd.toString().padStart(2, '0')}</span>
+                      </div>
+                      <div className="grid grid-cols-4 gap-2">
+                        {group.items.map(({ globalIndex }) => {
+                          const qForNum = store.questions[globalIndex];
+                          const num = store.mode === 'exam' ? extractQuestionNum(qForNum.id, globalIndex + 1) : globalIndex + 1;
+                          const qId = store.questions[globalIndex].id;
+                          const isCurrent = globalIndex === store.currentIndex;
+                          const isAnsweredItem = !!store.results[qId];
+                          const isMarkedItem = store.markedQuestions.has(qId);
+
+                          let bg = 'var(--color-surface)';
+                          let fg = 'var(--color-ink)';
+
+                          if (isCurrent) {
+                            bg = 'var(--color-primary)';
+                            fg = 'var(--color-on-dark)';
+                          } else if (isAnsweredItem) {
+                            bg = 'var(--card-tint-mint)';
+                            fg = 'var(--color-success)';
+                          } else if (isMarkedItem) {
+                            bg = 'var(--card-tint-yellow)';
+                            fg = 'var(--color-charcoal)';
+                          }
+
+                          return (
+                            <button
+                              key={globalIndex}
+                              onClick={() => { store.goToQuestion(globalIndex); setNavCollapsed(true); }}
+                              className="w-full h-9 rounded flex items-center justify-center text-caption-bold transition-all hover:opacity-80"
+                              style={{ backgroundColor: bg, color: fg }}
+                            >
+                              {num.toString().padStart(2, '0')}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+                <div className="flex flex-wrap gap-3 mt-4 text-micro" style={{ color: 'var(--color-steel)' }}>
+                  <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm" style={{ backgroundColor: 'var(--color-primary)' }} /> 当前</span>
+                  <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm" style={{ backgroundColor: 'var(--card-tint-mint)' }} /> 已答</span>
+                  <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm" style={{ backgroundColor: 'var(--card-tint-yellow)' }} /> 标记</span>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* 中间栏 — 题目区 */}
