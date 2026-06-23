@@ -117,7 +117,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "1.1 数据结构的基本概念",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-1.1-concept"
   },
@@ -305,7 +305,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "1.2 算法",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -546,7 +546,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-2.2-seq"
   },
@@ -565,7 +565,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-2.2-seq"
   },
@@ -584,7 +584,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-2.2-seq"
   },
@@ -603,7 +603,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-2.2-seq"
   },
@@ -622,7 +622,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-2.2-seq"
   },
@@ -641,7 +641,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-2.2-seq"
   },
@@ -660,7 +660,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-2.2-seq"
   },
@@ -679,7 +679,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -697,7 +697,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-2.2-seq"
   },
@@ -716,7 +716,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-2.2-seq"
   },
@@ -735,7 +735,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-2.2-seq"
   },
@@ -754,7 +754,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-2.2-seq"
   },
@@ -773,7 +773,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -791,7 +791,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-2.2-seq"
   },
@@ -810,7 +810,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -823,7 +823,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-2.2-seq"
   },
@@ -837,7 +837,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-2.2-seq"
   },
@@ -851,7 +851,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "ds-2.2-seq"
   },
@@ -865,7 +865,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-2.2-seq"
   },
@@ -893,7 +893,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-2.2-seq"
   },
@@ -907,7 +907,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-2.2-seq"
   },
@@ -921,7 +921,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-2.2-seq"
   },
@@ -935,7 +935,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -948,7 +948,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -961,7 +961,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -974,7 +974,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -987,7 +987,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -1000,7 +1000,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.2 线性表的实现",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -1018,7 +1018,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.3 线性表的应用",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -1216,7 +1216,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "2.3 线性表的应用",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -3452,7 +3452,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "3.4 数组和特殊矩阵",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-3.4-array"
   },
@@ -3471,7 +3471,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "3.4 数组和特殊矩阵",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-3.4-array"
   },
@@ -3490,7 +3490,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "3.4 数组和特殊矩阵",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-3.4-array"
   },
@@ -3509,7 +3509,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "3.4 数组和特殊矩阵",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-3.4-array"
   },
@@ -3528,7 +3528,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "3.4 数组和特殊矩阵",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-3.4-array"
   },
@@ -3547,7 +3547,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "3.4 数组和特殊矩阵",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-3.4-array"
   },
@@ -3566,7 +3566,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "3.4 数组和特殊矩阵",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-3.4-array"
   },
@@ -3585,7 +3585,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "3.4 数组和特殊矩阵",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-3.4-array"
   },
@@ -3604,7 +3604,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "3.4 数组和特殊矩阵",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-3.4-array"
   },
@@ -3623,7 +3623,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "3.4 数组和特殊矩阵",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-3.4-array"
   },
@@ -3642,7 +3642,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "3.4 数组和特殊矩阵",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-3.4-array"
   },
@@ -3661,7 +3661,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "3.4 数组和特殊矩阵",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-3.4-array"
   },
@@ -3680,7 +3680,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "3.4 数组和特殊矩阵",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-3.4-array"
   },
@@ -3699,7 +3699,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "3.4 数组和特殊矩阵",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-3.4-array"
   },
@@ -3718,7 +3718,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "3.4 数组和特殊矩阵",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-3.4-array"
   },
@@ -3810,7 +3810,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "4.2 二叉树",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -3828,7 +3828,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "4.2 二叉树",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -3864,7 +3864,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "4.2 二叉树",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -3882,7 +3882,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "4.2 二叉树",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -3900,7 +3900,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "4.2 二叉树",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -3918,7 +3918,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "4.2 二叉树",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -3936,7 +3936,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "4.2 二叉树",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -3954,7 +3954,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "4.2 二叉树",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -3972,7 +3972,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "4.2 二叉树",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -3985,7 +3985,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "4.2 二叉树",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -4809,7 +4809,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.2 图的存储",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -4840,7 +4840,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -4948,7 +4948,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -5020,7 +5020,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -5092,7 +5092,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -5128,7 +5128,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -5164,7 +5164,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -5200,7 +5200,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -5344,7 +5344,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -5469,7 +5469,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -5487,7 +5487,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -5523,7 +5523,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -5597,7 +5597,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -5615,7 +5615,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -5634,7 +5634,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -5725,7 +5725,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -5856,7 +5856,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.3 图的遍历",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -6182,7 +6182,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.4 图的应用",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6200,7 +6200,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.4 图的应用",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6218,7 +6218,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.4 图的应用",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6231,7 +6231,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.4 图的应用",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6516,7 +6516,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "5.5 图的连通性",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "ds-5.5-connect"
   },
@@ -6772,7 +6772,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.1 查找的基本概念",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6790,7 +6790,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.1 查找的基本概念",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6826,7 +6826,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.1 查找的基本概念",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6898,7 +6898,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.1 查找的基本概念",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6916,7 +6916,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.1 查找的基本概念",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6934,7 +6934,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.1 查找的基本概念",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6952,7 +6952,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.1 查找的基本概念",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -7025,7 +7025,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.1 查找的基本概念",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -7110,7 +7110,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -7128,7 +7128,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -7146,7 +7146,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -7164,7 +7164,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -7182,7 +7182,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -7218,7 +7218,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -7254,7 +7254,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -7272,7 +7272,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -7290,7 +7290,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -7308,7 +7308,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -7344,7 +7344,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -7398,7 +7398,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -7416,7 +7416,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -7430,7 +7430,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -7471,7 +7471,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -7484,7 +7484,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -7497,7 +7497,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -7511,7 +7511,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -7524,7 +7524,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.2 顺序查找和折半查找",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -7561,7 +7561,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -7579,7 +7579,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -7597,7 +7597,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -7633,7 +7633,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -7651,7 +7651,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -7701,7 +7701,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -7717,7 +7717,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -7736,7 +7736,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -7754,7 +7754,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -7772,7 +7772,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -7790,7 +7790,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -7826,7 +7826,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -7845,7 +7845,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -7863,7 +7863,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -7877,7 +7877,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -7891,7 +7891,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -7905,7 +7905,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -7918,7 +7918,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -7931,7 +7931,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.3 B树和B+树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -7963,7 +7963,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -7981,7 +7981,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -7999,7 +7999,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8017,7 +8017,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8035,7 +8035,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8053,7 +8053,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8071,7 +8071,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8089,7 +8089,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8107,7 +8107,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8125,7 +8125,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8143,7 +8143,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8215,7 +8215,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8270,7 +8270,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -8288,7 +8288,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -8324,7 +8324,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -8342,7 +8342,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8378,7 +8378,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8396,7 +8396,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8414,7 +8414,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8451,7 +8451,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8469,7 +8469,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -8488,7 +8488,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -8506,7 +8506,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -8544,7 +8544,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -8581,7 +8581,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -8637,7 +8637,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -8674,7 +8674,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -8711,7 +8711,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8748,7 +8748,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -8767,7 +8767,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -8786,7 +8786,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8812,7 +8812,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs",
     "nodeId": "ds-6.4-hash"
@@ -8827,7 +8827,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -8841,7 +8841,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -8855,7 +8855,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8868,7 +8868,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8894,7 +8894,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8907,7 +8907,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -8934,7 +8934,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -8948,7 +8948,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "6.4 散列表",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -8980,7 +8980,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -8998,7 +8998,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9034,7 +9034,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9052,7 +9052,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9070,7 +9070,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9106,7 +9106,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -9124,7 +9124,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9142,7 +9142,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9160,7 +9160,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9196,7 +9196,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9214,7 +9214,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9232,7 +9232,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9250,7 +9250,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9268,7 +9268,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9286,7 +9286,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9304,7 +9304,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9322,7 +9322,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9340,7 +9340,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -9358,7 +9358,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9391,7 +9391,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9409,7 +9409,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9422,7 +9422,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9435,7 +9435,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9448,7 +9448,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9474,7 +9474,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -9487,7 +9487,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.2 插入排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -9572,7 +9572,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -9590,7 +9590,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -9608,7 +9608,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -9626,7 +9626,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -9644,7 +9644,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -9752,7 +9752,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -9806,7 +9806,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -9890,7 +9890,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -9925,7 +9925,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -9944,7 +9944,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -9980,7 +9980,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -9998,7 +9998,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -10034,7 +10034,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -10053,7 +10053,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -10071,7 +10071,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -10090,7 +10090,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -10109,7 +10109,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -10175,7 +10175,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -10188,7 +10188,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -10214,7 +10214,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -10227,7 +10227,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -10240,7 +10240,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.3 交换排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -10258,7 +10258,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.4 选择排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -10313,7 +10313,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.4 选择排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -10367,7 +10367,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.4 选择排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -10457,7 +10457,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.4 选择排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -10493,7 +10493,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.4 选择排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -10566,7 +10566,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.4 选择排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -10688,7 +10688,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.4 选择排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -10701,7 +10701,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.4 选择排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-ds-2026/imgs"
   },
@@ -10733,7 +10733,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.5 归并排序和基数排序",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -10751,7 +10751,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.5 归并排序和基数排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -10895,7 +10895,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "7.5 归并排序和基数排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -11257,7 +11257,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.1 外部排序",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -11841,7 +11841,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.3 多路平衡归并",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -11949,7 +11949,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.3 多路平衡归并",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -11967,7 +11967,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.3 多路平衡归并",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -11985,7 +11985,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.3 多路平衡归并",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -12021,7 +12021,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.3 多路平衡归并",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -12039,7 +12039,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.3 多路平衡归并",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -12052,7 +12052,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.3 多路平衡归并",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -12065,7 +12065,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.3 多路平衡归并",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -12078,7 +12078,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.3 多路平衡归并",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -12091,7 +12091,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.3 多路平衡归并",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -12592,7 +12592,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.5 最佳归并树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -12610,7 +12610,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.5 最佳归并树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -12628,7 +12628,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.5 最佳归并树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -12664,7 +12664,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.5 最佳归并树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -12682,7 +12682,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.5 最佳归并树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -12718,7 +12718,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.5 最佳归并树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -12736,7 +12736,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.5 最佳归并树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -12754,7 +12754,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.5 最佳归并树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -12790,7 +12790,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.5 最佳归并树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -12844,7 +12844,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.5 最佳归并树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -12862,7 +12862,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.5 最佳归并树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -12880,7 +12880,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.5 最佳归并树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -12898,7 +12898,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.5 最佳归并树",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -12916,7 +12916,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.5 最佳归并树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -12934,7 +12934,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.5 最佳归并树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -12947,7 +12947,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.5 最佳归并树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -12973,7 +12973,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.5 最佳归并树",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -12991,7 +12991,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.6 败者树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -13027,7 +13027,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.6 败者树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -13040,7 +13040,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.6 败者树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -13165,7 +13165,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.6 败者树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -13201,7 +13201,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.6 败者树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -13219,7 +13219,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.6 败者树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -13255,7 +13255,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.6 败者树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -13366,7 +13366,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.6 败者树",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -13379,7 +13379,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.6 败者树",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -13453,7 +13453,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.7 外部排序总结",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -13471,7 +13471,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.7 外部排序总结",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "ds-8.7-summary"
   },
@@ -13490,7 +13490,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.7 外部排序总结",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -13508,7 +13508,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.7 外部排序总结",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -13654,7 +13654,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.7 外部排序总结",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "ds-8.7-summary"
   },
@@ -13704,7 +13704,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.7 外部排序总结",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -13730,7 +13730,7 @@
     "relatedImages": [],
     "subject": "数据结构",
     "chapter": "8.7 外部排序总结",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {

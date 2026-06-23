@@ -14,7 +14,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "ds-3-1",
     "knowledgeNodeIds": [
@@ -37,7 +37,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "ds-1-1-3",
     "knowledgeNodeIds": [
@@ -59,7 +59,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "ds-3-2",
     "knowledgeNodeIds": [
@@ -82,7 +82,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "ds-3-1",
     "knowledgeNodeIds": [
@@ -104,7 +104,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "ds-3-5",
     "knowledgeNodeIds": [
@@ -128,7 +128,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image"
   },
   {
@@ -148,7 +148,7 @@
     ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2022/imgs",
     "nodeId": "ds-4-6",
@@ -173,7 +173,7 @@
     ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2022/imgs"
   },
@@ -192,7 +192,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "ds-5-3",
     "knowledgeNodeIds": [
@@ -215,7 +215,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "ds-6-4",
     "knowledgeNodeIds": [
@@ -238,7 +238,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "ds-6-1",
     "knowledgeNodeIds": [
@@ -262,7 +262,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-1-1-3",
     "knowledgeNodeIds": [
@@ -286,7 +286,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-2-1",
     "knowledgeNodeIds": [
@@ -309,7 +309,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-2-3",
     "knowledgeNodeIds": [
@@ -334,7 +334,7 @@
     ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2022/imgs",
     "nodeId": "co-3-4",
@@ -359,7 +359,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-3-3",
     "knowledgeNodeIds": [
@@ -382,7 +382,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-3-1",
     "knowledgeNodeIds": [
@@ -406,7 +406,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-5-1",
     "knowledgeNodeIds": [
@@ -430,7 +430,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-4-1",
     "knowledgeNodeIds": [
@@ -454,7 +454,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-1-1-2",
     "knowledgeNodeIds": [
@@ -478,7 +478,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "os-1-1-3",
     "knowledgeNodeIds": [
@@ -502,7 +502,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "os-2-1",
     "knowledgeNodeIds": [
@@ -524,7 +524,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-3-4",
     "knowledgeNodeIds": [
@@ -548,7 +548,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-7-2",
     "knowledgeNodeIds": [
@@ -571,7 +571,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "os-2-1",
     "knowledgeNodeIds": [
@@ -595,7 +595,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "os-2-1",
     "knowledgeNodeIds": [
@@ -618,7 +618,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-5-1",
     "knowledgeNodeIds": [
@@ -642,7 +642,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "os-2-1",
     "knowledgeNodeIds": [
@@ -666,7 +666,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-3-4",
     "knowledgeNodeIds": [
@@ -690,7 +690,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "os-3-4",
     "knowledgeNodeIds": [
@@ -714,7 +714,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-5-1",
     "knowledgeNodeIds": [
@@ -738,7 +738,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "os-2-1",
     "knowledgeNodeIds": [
@@ -761,7 +761,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-1-1-1",
     "knowledgeNodeIds": [
@@ -784,7 +784,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-2-1",
     "knowledgeNodeIds": [
@@ -806,7 +806,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-4-2",
     "knowledgeNodeIds": [
@@ -830,7 +830,7 @@
     ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2022/imgs",
     "nodeId": "cn-4-2",
@@ -853,7 +853,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-5-1",
     "knowledgeNodeIds": [
@@ -876,7 +876,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-3-4",
     "knowledgeNodeIds": [
@@ -898,7 +898,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-5-2",
     "knowledgeNodeIds": [
@@ -920,7 +920,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-6-2",
     "knowledgeNodeIds": [
@@ -941,7 +941,7 @@
     ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "scoringPoints": [
       {
@@ -967,7 +967,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "ds-6-3",
     "knowledgeNodeIds": [
@@ -988,7 +988,7 @@
     ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2022/imgs",
     "nodeId": "co-5-1",
@@ -1007,7 +1007,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "co-5-1",
     "knowledgeNodeIds": [
@@ -1028,7 +1028,7 @@
     ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2022/imgs",
     "nodeId": "os-4-1",
@@ -1047,7 +1047,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "imageDir": "/data/exams/exam-408-2022/imgs",
     "nodeId": "os-2-1",
@@ -1069,7 +1069,7 @@
     ],
     "subject": "408计算机统考",
     "chapter": "2022年真题",
-    "difficulty": 3,
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2022/imgs",
     "nodeId": "cn-3-6",

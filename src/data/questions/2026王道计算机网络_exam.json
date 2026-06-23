@@ -33,7 +33,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "1.1 计算机网络概述",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-1.1-function"
   },
@@ -71,7 +71,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "1.1 计算机网络概述",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-1.1-concept"
   },
@@ -126,7 +126,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "1.1 计算机网络概述",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-1.1-performance"
   },
@@ -221,7 +221,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "1.1 计算机网络概述",
-    "difficulty": "hard",
+    "difficulty": "easy",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-1.1-performance"
@@ -300,7 +300,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "1.1 计算机网络概述",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-1.1-performance"
@@ -320,7 +320,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "1.1 计算机网络概述",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-1.1-performance"
   },
@@ -380,7 +380,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "1.2 计算机网络体系结构与参考模型",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-1.2-layer"
   },
@@ -474,7 +474,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "1.2 计算机网络体系结构与参考模型",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-1.2-iso"
   },
@@ -512,7 +512,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "1.2 计算机网络体系结构与参考模型",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-1.2-layer"
   },
@@ -531,7 +531,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "1.2 计算机网络体系结构与参考模型",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-1.2-layer"
   },
@@ -550,7 +550,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "1.2 计算机网络体系结构与参考模型",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-1.2-layer"
@@ -646,7 +646,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "1.2 计算机网络体系结构与参考模型",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-1.2-iso"
   },
@@ -912,7 +912,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "1.2 计算机网络体系结构与参考模型",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-1.2-iso"
   },
@@ -931,7 +931,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "1.2 计算机网络体系结构与参考模型",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-1.2-layer"
   },
@@ -950,7 +950,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "1.2 计算机网络体系结构与参考模型",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-1.2-iso"
   },
@@ -969,7 +969,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "1.2 计算机网络体系结构与参考模型",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-1.2-iso"
   },
@@ -988,7 +988,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "1.2 计算机网络体系结构与参考模型",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-1.2-iso"
   },
@@ -1007,7 +1007,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "1.2 计算机网络体系结构与参考模型",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-1.2-iso"
   },
@@ -1026,7 +1026,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "1.2 计算机网络体系结构与参考模型",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-1.2-iso"
   },
@@ -1065,7 +1065,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "1.2 计算机网络体系结构与参考模型",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-1.2-iso"
   },
@@ -1084,7 +1084,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "1.2 计算机网络体系结构与参考模型",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-1.2-iso"
   },
@@ -1103,7 +1103,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.1 通信基础",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-2.1-basic"
   },
@@ -1196,7 +1196,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.1 通信基础",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-2.1-encode"
   },
@@ -1425,7 +1425,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.1 通信基础",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-2.1-basic"
   },
@@ -1444,7 +1444,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.1 通信基础",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-2.1-basic"
   },
@@ -1463,7 +1463,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.1 通信基础",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-2.1-basic"
@@ -1483,7 +1483,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.1 通信基础",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-2.1-basic"
   },
@@ -1502,7 +1502,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.1 通信基础",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-2.1-encode"
@@ -1522,7 +1522,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.1 通信基础",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-2.1-basic"
@@ -1542,7 +1542,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.1 通信基础",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-2.1-basic"
   },
@@ -1561,7 +1561,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.1 通信基础",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-2.1-encode"
@@ -1581,7 +1581,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.1 通信基础",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-2.1-basic"
   },
@@ -1600,7 +1600,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.1 通信基础",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-2.1-basic"
   },
@@ -1619,7 +1619,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.1 通信基础",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-2.1-basic"
   },
@@ -1633,7 +1633,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.1 通信基础",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-2.1-switch"
@@ -1667,7 +1667,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.2 传输介质",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-2.2-guided"
   },
@@ -1686,7 +1686,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.2 传输介质",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -1704,7 +1704,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.2 传输介质",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-2.2-guided"
   },
@@ -1723,7 +1723,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.2 传输介质",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-2.2-guided"
   },
@@ -1742,7 +1742,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.2 传输介质",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-2.2-guided"
   },
@@ -1761,7 +1761,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.2 传输介质",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-2.2-guided"
   },
@@ -1780,7 +1780,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.2 传输介质",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-2.2-guided"
   },
@@ -1799,7 +1799,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.2 传输介质",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-2.2-unguided"
   },
@@ -1854,7 +1854,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.2 传输介质",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image"
   },
   {
@@ -1872,7 +1872,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.2 传输介质",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image"
   },
   {
@@ -1928,7 +1928,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.3 物理层设备",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-2.3-repeater"
   },
@@ -1947,7 +1947,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.3 物理层设备",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-2.3-hub"
   },
@@ -2004,7 +2004,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.3 物理层设备",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-2.3-hub"
   },
@@ -2023,7 +2023,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.3 物理层设备",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-2.3-hub"
   },
@@ -2042,7 +2042,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "2.3 物理层设备",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-2.3-repeater"
   },
@@ -2116,7 +2116,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.1 数据链路层的功能",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-3.1-function"
   },
@@ -2172,7 +2172,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.2 组帧",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image"
   },
   {
@@ -2204,7 +2204,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.3 差错控制",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-3.3-error"
   },
@@ -2315,7 +2315,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.3 差错控制",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-3.3-error"
   },
@@ -2348,7 +2348,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.4 流量控制与可靠传输机制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -2384,7 +2384,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.4 流量控制与可靠传输机制",
-    "difficulty": "easy",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -2402,7 +2402,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.4 流量控制与可靠传输机制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -2438,7 +2438,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.4 流量控制与可靠传输机制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -2456,7 +2456,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.4 流量控制与可靠传输机制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -2512,7 +2512,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.4 流量控制与可靠传输机制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -2549,7 +2549,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.4 流量控制与可靠传输机制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.4-flow"
   },
@@ -2682,7 +2682,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.4 流量控制与可靠传输机制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -2719,7 +2719,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.4 流量控制与可靠传输机制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.4-flow"
   },
@@ -2757,7 +2757,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.4 流量控制与可靠传输机制",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-3.4-sr"
   },
@@ -2776,7 +2776,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.4 流量控制与可靠传输机制",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-3.4-gbn"
   },
@@ -2795,7 +2795,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.4 流量控制与可靠传输机制",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-3.4-gbn"
   },
@@ -2851,7 +2851,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.4 流量控制与可靠传输机制",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-3.4-flow"
   },
@@ -2888,7 +2888,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.4 流量控制与可靠传输机制",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-3.4-gbn"
   },
@@ -2922,7 +2922,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.4 流量控制与可靠传输机制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.4-sr"
   },
@@ -2936,7 +2936,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.4 流量控制与可靠传输机制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -2949,7 +2949,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.4 流量控制与可靠传输机制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -2962,7 +2962,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.4 流量控制与可靠传输机制",
-    "difficulty": "easy",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.4-sr"
   },
@@ -2976,7 +2976,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.4 流量控制与可靠传输机制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -3022,7 +3022,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3079,7 +3079,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -3097,7 +3097,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-channel"
   },
@@ -3116,7 +3116,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3135,7 +3135,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3154,7 +3154,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3173,7 +3173,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3192,7 +3192,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3211,7 +3211,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3230,7 +3230,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3249,7 +3249,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3268,7 +3268,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3287,7 +3287,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3324,7 +3324,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3361,7 +3361,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3380,7 +3380,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3399,7 +3399,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3418,7 +3418,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "easy",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3437,7 +3437,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3456,7 +3456,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3475,7 +3475,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3494,7 +3494,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-polling"
   },
@@ -3513,7 +3513,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-polling"
   },
@@ -3532,7 +3532,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-polling"
   },
@@ -3551,7 +3551,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-polling"
   },
@@ -3570,7 +3570,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-polling"
   },
@@ -3589,7 +3589,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-channel"
   },
@@ -3608,7 +3608,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-channel"
   },
@@ -3722,7 +3722,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "hard",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -3831,7 +3831,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3845,7 +3845,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3859,7 +3859,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3873,7 +3873,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.5 介质访问控制",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.5-random"
   },
@@ -3906,7 +3906,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.6 局域网",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-3.6-lan"
   },
@@ -3925,7 +3925,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.6 局域网",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-3.6-ethernet"
   },
@@ -3963,7 +3963,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.6 局域网",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-3.6-lan"
   },
@@ -4058,7 +4058,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.6 局域网",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-3.6-switch"
   },
@@ -4096,7 +4096,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.6 局域网",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -4133,7 +4133,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.6 局域网",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-3.6-ethernet"
   },
@@ -4152,7 +4152,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.6 局域网",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-3.6-ethernet"
   },
@@ -4171,7 +4171,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.6 局域网",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-3.6-ethernet"
   },
@@ -4266,7 +4266,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.6 局域网",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-3.6-lan"
   },
@@ -4285,7 +4285,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.6 局域网",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-3.6-lan"
   },
@@ -4323,7 +4323,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.6 局域网",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-3.6-lan"
   },
@@ -4379,7 +4379,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.6 局域网",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-3.6-lan"
   },
@@ -4398,7 +4398,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.6 局域网",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-3.6-lan"
@@ -4418,7 +4418,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.6 局域网",
-    "difficulty": "hard",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-3.6-ethernet"
   },
@@ -4474,7 +4474,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.7 广域网",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -4661,7 +4661,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.8 数据链路层设备",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-3.8-bridge"
   },
@@ -4794,7 +4794,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.8 数据链路层设备",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image"
   },
   {
@@ -4966,7 +4966,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.8 数据链路层设备",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-3.8-bridge"
   },
@@ -4985,7 +4985,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.8 数据链路层设备",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-3.8-l2switch"
   },
@@ -5004,7 +5004,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.8 数据链路层设备",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-3.8-l2switch"
@@ -5024,7 +5024,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.8 数据链路层设备",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-3.8-bridge"
   },
@@ -5043,7 +5043,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "3.8 数据链路层设备",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-3.8-l2switch"
@@ -5157,7 +5157,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.1 网络层的功能",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.1-function"
   },
@@ -5287,7 +5287,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.1 网络层的功能",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-4.1-function"
   },
@@ -5380,7 +5380,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.1 网络层的功能",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-4.1-sdn"
   },
@@ -5399,7 +5399,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.1 网络层的功能",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image"
   },
   {
@@ -5417,7 +5417,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.1 网络层的功能",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-4.1-function"
   },
@@ -5436,7 +5436,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.1 网络层的功能",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-4.1-sdn"
   },
@@ -5474,7 +5474,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-packet"
   },
@@ -5493,7 +5493,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-packet"
   },
@@ -5531,7 +5531,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -5549,7 +5549,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-packet"
   },
@@ -5568,7 +5568,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-packet"
   },
@@ -5587,7 +5587,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -5605,7 +5605,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -5623,7 +5623,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "easy",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-icmp"
   },
@@ -5642,7 +5642,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-packet"
   },
@@ -5661,7 +5661,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -5679,7 +5679,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -5735,7 +5735,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -5753,7 +5753,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-subnet"
   },
@@ -5772,7 +5772,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-dhcp"
   },
@@ -5791,7 +5791,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-subnet"
   },
@@ -5810,7 +5810,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-packet"
   },
@@ -5829,7 +5829,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-address"
   },
@@ -5848,7 +5848,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-subnet"
   },
@@ -5867,7 +5867,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -5885,7 +5885,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-subnet"
   },
@@ -5904,7 +5904,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-packet"
   },
@@ -5941,7 +5941,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-subnet"
   },
@@ -5960,7 +5960,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-packet"
   },
@@ -5979,7 +5979,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6016,7 +6016,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6034,7 +6034,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-subnet"
   },
@@ -6053,7 +6053,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-subnet"
   },
@@ -6072,7 +6072,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-subnet"
   },
@@ -6091,7 +6091,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-subnet"
   },
@@ -6110,7 +6110,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6128,7 +6128,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-subnet"
   },
@@ -6147,7 +6147,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-subnet"
   },
@@ -6166,7 +6166,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-subnet"
   },
@@ -6185,7 +6185,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-address"
   },
@@ -6223,7 +6223,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6241,7 +6241,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-subnet"
   },
@@ -6318,7 +6318,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-dhcp"
   },
@@ -6337,7 +6337,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-icmp"
   },
@@ -6356,7 +6356,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-icmp"
   },
@@ -6394,7 +6394,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-subnet"
   },
@@ -6448,7 +6448,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-4.2-subnet"
@@ -6463,7 +6463,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6478,7 +6478,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6491,7 +6491,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6506,7 +6506,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6519,7 +6519,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6534,7 +6534,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6547,7 +6547,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6560,7 +6560,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6597,7 +6597,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-arp"
   },
@@ -6616,7 +6616,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-icmp"
   },
@@ -6673,7 +6673,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image"
   },
   {
@@ -6728,7 +6728,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-subnet"
   },
@@ -6747,7 +6747,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs"
   },
@@ -6785,7 +6785,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-subnet"
   },
@@ -6823,7 +6823,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-subnet"
   },
@@ -6896,7 +6896,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-4.2-packet"
@@ -6911,7 +6911,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6924,7 +6924,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6950,7 +6950,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6963,7 +6963,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6976,7 +6976,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -6994,7 +6994,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -7007,7 +7007,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-packet"
   },
@@ -7021,7 +7021,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-packet"
   },
@@ -7035,7 +7035,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-packet"
   },
@@ -7049,7 +7049,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-subnet"
   },
@@ -7063,7 +7063,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-subnet"
   },
@@ -7077,7 +7077,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-subnet"
   },
@@ -7105,7 +7105,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-4.2-address"
@@ -7120,7 +7120,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-subnet"
   },
@@ -7148,7 +7148,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.2-address"
   },
@@ -7162,7 +7162,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-4.2-packet"
@@ -7222,7 +7222,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-4.2-address"
@@ -7237,7 +7237,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.2 IPv4",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-4.2-dhcp"
@@ -7352,7 +7352,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.3 IPv6",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.3-ipv6"
   },
@@ -7409,7 +7409,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.4-static"
   },
@@ -7428,7 +7428,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.4-ospf"
   },
@@ -7447,7 +7447,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.4-ospf"
   },
@@ -7466,7 +7466,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -7503,7 +7503,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -7521,7 +7521,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.4-bgp"
   },
@@ -7540,7 +7540,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.4-rip"
   },
@@ -7559,7 +7559,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.4-rip"
   },
@@ -7578,7 +7578,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.4-rip"
   },
@@ -7597,7 +7597,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.4-rip"
   },
@@ -7616,7 +7616,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -7634,7 +7634,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.4-rip"
   },
@@ -7653,7 +7653,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.4-ospf"
   },
@@ -7672,7 +7672,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.4-ospf"
   },
@@ -7691,7 +7691,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.4-ospf"
   },
@@ -7710,7 +7710,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.4-ospf"
   },
@@ -7729,7 +7729,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.4-bgp"
   },
@@ -7748,7 +7748,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.4-rip"
   },
@@ -7767,7 +7767,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.4-rip"
   },
@@ -7786,7 +7786,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-4.4-rip"
@@ -7806,7 +7806,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.4-ospf"
   },
@@ -7910,7 +7910,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-4.4-rip"
   },
@@ -7924,7 +7924,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.4 路由算法与路由协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-4.4-ospf"
@@ -8056,7 +8056,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.5 SDN基本概念",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image"
   },
   {
@@ -8110,7 +8110,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.6 IP组播",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8218,7 +8218,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.7 移动IP",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8254,7 +8254,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.7 移动IP",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8272,7 +8272,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.7 移动IP",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8290,7 +8290,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.7 移动IP",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8344,7 +8344,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.7 移动IP",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8380,7 +8380,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.7 移动IP",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8434,7 +8434,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.7 移动IP",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs"
   },
@@ -8453,7 +8453,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.7 移动IP",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image"
   },
   {
@@ -8484,7 +8484,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.7 移动IP",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs"
   },
@@ -8498,7 +8498,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.7 移动IP",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs"
   },
@@ -8512,7 +8512,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.7 移动IP",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8525,7 +8525,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "4.7 移动IP",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs"
   },
@@ -8601,7 +8601,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.1 传输层提供的服务",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-5.1-function"
   },
@@ -8620,7 +8620,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.1 传输层提供的服务",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image"
   },
   {
@@ -8676,7 +8676,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.1 传输层提供的服务",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-5.1-port"
   },
@@ -8733,7 +8733,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.2 UDP协议",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-5.2-udp"
   },
@@ -8904,7 +8904,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.2 UDP协议",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-5.2-udp"
   },
@@ -8980,7 +8980,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.2 UDP协议",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-5.2-udp"
   },
@@ -8999,7 +8999,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.2 UDP协议",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-5.2-udp"
   },
@@ -9018,7 +9018,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.2 UDP协议",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-5.2-udp"
   },
@@ -9046,7 +9046,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.2 UDP协议",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-5.2-udp"
   },
@@ -9060,7 +9060,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.2 UDP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.2-udp"
   },
@@ -9183,7 +9183,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9240,7 +9240,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9259,7 +9259,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9297,7 +9297,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9335,7 +9335,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9354,7 +9354,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9411,7 +9411,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9449,7 +9449,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9468,7 +9468,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9506,7 +9506,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9525,7 +9525,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9544,7 +9544,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9563,7 +9563,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9601,7 +9601,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9620,7 +9620,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9639,7 +9639,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9677,7 +9677,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-reliable"
   },
@@ -9696,7 +9696,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9715,7 +9715,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9734,7 +9734,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9753,7 +9753,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9772,7 +9772,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9791,7 +9791,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9810,7 +9810,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9829,7 +9829,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-congestion"
   },
@@ -9848,7 +9848,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9867,7 +9867,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -9924,7 +9924,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -10038,7 +10038,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -10152,7 +10152,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -10243,7 +10243,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-reliable"
   },
@@ -10257,7 +10257,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -10271,7 +10271,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -10313,7 +10313,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -10327,7 +10327,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-congestion"
   },
@@ -10341,7 +10341,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -10383,7 +10383,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "5.3 TCP协议",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-5.3-segment"
   },
@@ -10466,7 +10466,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.1 网络应用模型",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-6.1-cs"
   },
@@ -10523,7 +10523,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.1 网络应用模型",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.1-p2p"
   },
@@ -10542,7 +10542,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.1 网络应用模型",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-6.1-cs"
   },
@@ -10618,7 +10618,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.2 DNS系统",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-6.2-dns"
   },
@@ -10751,7 +10751,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.2 DNS系统",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-6.2-dns"
   },
@@ -10770,7 +10770,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.2 DNS系统",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-6.2-dns"
   },
@@ -10789,7 +10789,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.2 DNS系统",
-    "difficulty": "hard",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.2-dns"
   },
@@ -10808,7 +10808,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.2 DNS系统",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-6.2-dns"
@@ -10823,7 +10823,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.2 DNS系统",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-6.2-dns"
   },
@@ -10856,7 +10856,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.3 FTP",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.3-ftp"
   },
@@ -10875,7 +10875,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.3 FTP",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.3-ftp"
   },
@@ -10894,7 +10894,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.3 FTP",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.3-ftp"
   },
@@ -10913,7 +10913,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.3 FTP",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.3-ftp"
   },
@@ -10932,7 +10932,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.3 FTP",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.3-ftp"
   },
@@ -10970,7 +10970,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.3 FTP",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.3-ftp"
   },
@@ -10989,7 +10989,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.3 FTP",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.3-ftp"
   },
@@ -11008,7 +11008,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.3 FTP",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.3-ftp"
   },
@@ -11084,7 +11084,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.3 FTP",
-    "difficulty": "hard",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.3-ftp"
   },
@@ -11103,7 +11103,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.3 FTP",
-    "difficulty": "hard",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.3-ftp"
   },
@@ -11117,7 +11117,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.3 FTP",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.3-ftp"
   },
@@ -11198,7 +11198,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.4 电子邮件",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.4-email"
   },
@@ -11217,7 +11217,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.4 电子邮件",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.4-email"
   },
@@ -11236,7 +11236,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.4 电子邮件",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.4-email"
   },
@@ -11255,7 +11255,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.4 电子邮件",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.4-email"
   },
@@ -11274,7 +11274,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.4 电子邮件",
-    "difficulty": "hard",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.4-email"
   },
@@ -11293,7 +11293,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.4 电子邮件",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.4-email"
   },
@@ -11312,7 +11312,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.4 电子邮件",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.4-email"
   },
@@ -11331,7 +11331,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.4 电子邮件",
-    "difficulty": "hard",
+    "difficulty": "easy",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-6.4-email"
@@ -11351,7 +11351,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.4 电子邮件",
-    "difficulty": "hard",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.4-email"
   },
@@ -11370,7 +11370,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.4 电子邮件",
-    "difficulty": "hard",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.4-email"
   },
@@ -11389,7 +11389,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.4 电子邮件",
-    "difficulty": "hard",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.4-email"
   },
@@ -11403,7 +11403,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.4 电子邮件",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.4-email"
   },
@@ -11417,7 +11417,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.4 电子邮件",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "imageStatus": "no_image",
     "nodeId": "cn-6.4-email"
   },
@@ -11431,7 +11431,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.4 电子邮件",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-6.4-email"
   },
@@ -11468,7 +11468,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.5 WWW",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-6.5-www"
   },
@@ -11544,7 +11544,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.5 WWW",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-6.5-www"
   },
@@ -11619,7 +11619,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.5 WWW",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-6.5-www"
   },
@@ -11695,7 +11695,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.5 WWW",
-    "difficulty": "medium",
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "cn-6.5-www"
   },
@@ -11733,7 +11733,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.5 WWW",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image"
   },
   {
@@ -11751,7 +11751,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.5 WWW",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-6.5-www"
   },
@@ -11770,7 +11770,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.5 WWW",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-6.5-www"
   },
@@ -11789,7 +11789,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.5 WWW",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-6.5-www"
   },
@@ -11817,7 +11817,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.5 WWW",
-    "difficulty": "easy",
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-6.5-www"
   },
@@ -11831,7 +11831,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.5 WWW",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-6.5-www"
@@ -11861,7 +11861,7 @@
     "relatedImages": [],
     "subject": "计算机网络",
     "chapter": "6.5 WWW",
-    "difficulty": "hard",
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-wangdao-network-2026/imgs",
     "nodeId": "cn-6.5-www"

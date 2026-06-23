@@ -14,7 +14,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "ds-5-1",
     "knowledgeNodeIds": [
@@ -38,7 +38,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "ds-1-1-2",
     "knowledgeNodeIds": [
@@ -61,7 +61,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "ds-1-1-4",
     "knowledgeNodeIds": [
@@ -84,7 +84,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "ds-3-5",
     "knowledgeNodeIds": [
@@ -110,7 +110,7 @@
     ],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2023/imgs",
     "nodeId": "ds-3-2",
@@ -135,7 +135,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "ds-4-3",
     "knowledgeNodeIds": [
@@ -159,7 +159,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "ds-3-1",
     "knowledgeNodeIds": [
@@ -181,7 +181,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "ds-5-1",
     "knowledgeNodeIds": [
@@ -204,7 +204,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "ds-5-3",
     "knowledgeNodeIds": [
@@ -228,7 +228,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "ds-6-4",
     "knowledgeNodeIds": [
@@ -252,7 +252,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "ds-6-2",
     "knowledgeNodeIds": [
@@ -274,7 +274,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-1-1-3",
     "knowledgeNodeIds": [
@@ -298,7 +298,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-2-1",
     "knowledgeNodeIds": [
@@ -320,7 +320,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-2-3",
     "knowledgeNodeIds": [
@@ -344,7 +344,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-5-1",
     "knowledgeNodeIds": [
@@ -368,7 +368,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-2-2",
     "knowledgeNodeIds": [
@@ -392,7 +392,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-5-1",
     "knowledgeNodeIds": [
@@ -416,7 +416,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-2-4",
     "knowledgeNodeIds": [
@@ -439,7 +439,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-5-2",
     "knowledgeNodeIds": [
@@ -462,7 +462,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-5-1",
     "knowledgeNodeIds": [
@@ -486,7 +486,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-5-1",
     "knowledgeNodeIds": [
@@ -509,7 +509,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-5-1",
     "knowledgeNodeIds": [
@@ -532,7 +532,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "os-2-1",
     "knowledgeNodeIds": [
@@ -556,7 +556,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-7-2",
     "knowledgeNodeIds": [
@@ -579,7 +579,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-3-4",
     "knowledgeNodeIds": [
@@ -602,7 +602,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "os-1-1-1",
     "knowledgeNodeIds": [
@@ -626,7 +626,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "os-2-1",
     "knowledgeNodeIds": [
@@ -650,7 +650,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "os-2-1",
     "knowledgeNodeIds": [
@@ -674,7 +674,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "os-2-1",
     "knowledgeNodeIds": [
@@ -698,7 +698,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "os-2-1",
     "knowledgeNodeIds": [
@@ -722,7 +722,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "os-4-1",
     "knowledgeNodeIds": [
@@ -746,7 +746,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "os-2-1",
     "knowledgeNodeIds": [
@@ -772,7 +772,7 @@
     ],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2023/imgs",
     "nodeId": "ds-3-1",
@@ -797,7 +797,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-2-1",
     "knowledgeNodeIds": [
@@ -819,7 +819,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-3-3",
     "knowledgeNodeIds": [
@@ -843,7 +843,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-3-6",
     "knowledgeNodeIds": [
@@ -867,7 +867,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "co-2-1",
     "knowledgeNodeIds": [
@@ -892,7 +892,7 @@
     ],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2023/imgs",
     "nodeId": "cn-4-6",
@@ -915,7 +915,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-4-7",
     "knowledgeNodeIds": [
@@ -938,7 +938,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "medium",
     "imageStatus": "no_image",
     "nodeId": "cn-4-2",
     "knowledgeNodeIds": [
@@ -959,7 +959,7 @@
     ],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "hard",
     "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2023/imgs",
     "nodeId": "ds-4-1",
@@ -979,7 +979,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "ds-3-1",
     "knowledgeNodeIds": [
@@ -998,7 +998,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "co-3-3",
     "knowledgeNodeIds": [
@@ -1017,7 +1017,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "co-4-2",
     "knowledgeNodeIds": [
@@ -1036,7 +1036,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "os-2-3",
     "knowledgeNodeIds": [
@@ -1055,7 +1055,7 @@
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2023年真题",
-    "difficulty": 3,
+    "difficulty": "hard",
     "imageStatus": "no_image",
     "nodeId": "co-5-1",
     "knowledgeNodeIds": [
@@ -1075,7 +1075,7 @@
     ],
     "subject": "计算机网络",
     "chapter": "应用层",
-    "difficulty": 3,
+    "difficulty": "hard",
     "imageStatus": "loaded",
     "nodeId": "cn-5-6",
     "knowledgeNodeIds": [
