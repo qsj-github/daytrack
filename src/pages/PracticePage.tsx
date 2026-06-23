@@ -140,6 +140,17 @@ export function PracticePage() {
   const activeSection = store.currentQuestion?.section ?? '';
   const currentPassage = sectionPassageMap?.get(activeSection) ?? null;
 
+  // 从题干提取引用的段落号（如 "paragraph 2" / "第3段"），用于 PassagePane 高亮
+  const activeParagraph = useMemo(() => {
+    if (!isEnglish || !store.currentQuestion) return undefined;
+    const q = store.currentQuestion;
+    const text = q.contentBlocks
+      ?.map(b => (b.type === 'text' ? b.text : ''))
+      .join(' ') ?? q.question;
+    const m = text.match(/(?:paragraph|第)\s*(\d+)/i);
+    return m ? parseInt(m[1], 10) : undefined;
+  }, [isEnglish, store.currentQuestion]);
+
   // 没有进行中的练习时，跳转回首页
   useEffect(() => {
     if (!store.mode) {
@@ -545,13 +556,14 @@ export function PracticePage() {
           {/* 中间栏 — 题目区 */}
           <div className="flex flex-col flex-1 min-h-0">
             {isEnglish ? (
-              <div className="flex-1 grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-4 p-6 overflow-hidden">
+              <div className="flex-1 grid grid-cols-1 lg:grid-cols-[7fr_5fr] gap-0 overflow-hidden">
                 <PassagePane
                   passage={currentPassage?.passage ?? null}
                   passageHtml={currentPassage?.passageHtml}
                   section={activeSection}
+                  activeParagraph={activeParagraph}
                 />
-                <div className="overflow-y-auto space-y-4">
+                <div className="overflow-y-auto space-y-4 p-6">
                   {/* 题目头信息 */}
                   <div className="flex items-center gap-2 mb-4">
                     <span className="inline-flex items-center px-2 py-0.5 rounded-sm text-caption-bold" style={{ backgroundColor: 'var(--card-tint-lavender)', color: 'var(--color-primary)' }}>
