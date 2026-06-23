@@ -222,6 +222,9 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       'fill-blank': 4,
       'short-answer': 5,
       'essay': 6,
+      'translation': 7,
+      'writing': 8,
+      'match': 9,
     };
     const sorted = [...questions].sort((a, b) => {
       const ta = TYPE_ORDER[a.type] ?? 99;

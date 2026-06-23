@@ -106,7 +106,7 @@ export interface LearningPath {
 
 // ==================== 练习题系统 ====================
 
-export type QuestionType = 'choice' | 'multi-choice' | 'fill-blank' | 'short-answer' | 'judgment' | 'essay' | 'reading-comp' | 'math-problem';
+export type QuestionType = 'choice' | 'multi-choice' | 'fill-blank' | 'short-answer' | 'judgment' | 'essay' | 'reading-comp' | 'math-problem' | 'translation' | 'writing' | 'match';
 export type QuestionSource = 'textbook' | 'exam' | 'ai';
 
 export type ContentBlock =
@@ -138,6 +138,7 @@ export interface PracticeQuestion {
   passage?: string;        // 英语阅读理解文章原文（纯文本，段落用 \n\n 分隔）
   passageHtml?: string;    // 文章原文（HTML格式，保留斜体/加粗等）
   section?: string;        // 阅读理解文章标识（如 "Text 1", "Text 2"）
+  referenceAnswer?: string; // 翻译题参考译文 / 写作题参考范文
   status?: 'needs_review'; // OCR 数据质量问题标记，需人工复核
 }
 
@@ -419,7 +420,7 @@ export interface FeatureLink {
 // ==================== 考研专属题型扩展 ====================
 
 /** 扩展题型：支持考研特有题型 */
-export type ExamQuestionType = 'single-choice' | 'multi-choice' | 'judgment' | 'fill-blank' | 'short-answer' | 'essay' | 'reading-comp' | 'math-problem';
+export type ExamQuestionType = 'single-choice' | 'multi-choice' | 'judgment' | 'fill-blank' | 'short-answer' | 'essay' | 'reading-comp' | 'math-problem' | 'translation' | 'writing' | 'match';
 
 /** 扩展题目类型：考研上下文 */
 export interface ExamQuestion extends PracticeQuestion {

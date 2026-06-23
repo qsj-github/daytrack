@@ -301,7 +301,7 @@ function deduplicateRepeatedText(text: string): string {
  * 例：answer="## 1）算法的基本设计思想\n## 2）算法实现" → 追加 "1）算法的基本设计思想\n2）算法实现"
  */
 function promoteSubQuestionsFromAnswer(questionText: string, answer: string | undefined, type: string): string {
-  if (type !== 'essay' || !answer || !questionText) return questionText;
+  if ((type !== 'essay' && type !== 'translation' && type !== 'writing') || !answer || !questionText) return questionText;
   // 如果题干已有 (1) / 1） / 1. 等小问标记，不追加
   if (/[（(]\s*\d+\s*[)）]|\d+\s*[）)]\s*[一-鿿]/.test(questionText)) return questionText;
   // 匹配 answer 中的 ## 1）xxx / ## 1.xxx / ## 1、xxx 等标记
@@ -415,6 +415,7 @@ function enrichQuestion(raw: Record<string, unknown>, source: QuestionSource, so
     passage: (raw.passage as string) || undefined,
     passageHtml: (raw.passageHtml as string) || undefined,
     section: (raw.section as string) || undefined,
+    referenceAnswer: (raw.referenceAnswer as string) || undefined,
     ...(typeof raw.nodeId === 'string' ? { nodeId: raw.nodeId } : {}),
     ...(markReview ? { status: 'needs_review' as const } : {}),
   };

@@ -15,6 +15,7 @@ interface PracticeCardProps {
   onAnswer: (questionId: string, answer: string) => void;
   isAnswered?: boolean;
   userAnswer?: string;
+  hidePassage?: boolean;
   aiExplanation?: AiExplanation | null;
   isExplanationLoading?: boolean;
   onRequestExplanation?: () => void;
@@ -38,6 +39,9 @@ const TYPE_LABEL: Record<string, string> = {
   'essay': '论述题',
   'reading-comp': '阅读理解',
   'math-problem': '计算题',
+  'translation': '翻译题',
+  'writing': '写作题',
+  'match': '匹配题',
 };
 
 // 渲染单个内容块
@@ -98,7 +102,7 @@ function BlockRenderer({ block, imageDir, onImageClick }: { block: ContentBlock;
   }
 }
 
-export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExplanation, isExplanationLoading, onRequestExplanation, flowPhase, lastSubmitCorrect, onAdvanceToReviewing, isExamMode }: PracticeCardProps) {
+export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hidePassage, aiExplanation, isExplanationLoading, onRequestExplanation, flowPhase, lastSubmitCorrect, onAdvanceToReviewing, isExamMode }: PracticeCardProps) {
   const [selected, setSelected] = useState<string>(userAnswer || '');
   const [multiSelected, setMultiSelected] = useState<Set<string>>(
     new Set(userAnswer ? userAnswer.split(',').map(s => s.trim()) : [])
@@ -154,7 +158,16 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
       ? { backgroundColor: 'var(--card-tint-yellow)', color: 'var(--color-charcoal)' }
       : { backgroundColor: 'var(--card-tint-rose)', color: 'var(--color-error)' };
   const difficultyLabel = question.difficulty === 'easy' ? '简单' : question.difficulty === 'medium' ? '中等' : '困难';
-  const typeLabel = TYPE_LABEL[question.type] || '选择题';
+  const typeLabel = (() => {
+    // 英语真题：按 section 字段显示具体题型名称
+    const section = question.section || '';
+    if (section.includes('Use of English')) return '完形填空';
+    if (section.includes('Reading Comprehension Part A')) return '阅读理解';
+    if (section.includes('Reading Comprehension Part B')) return '新题型';
+    if (section.includes('Translation')) return '翻译题';
+    if (section.includes('Writing')) return '写作题';
+    return TYPE_LABEL[question.type] || '选择题';
+  })();
 
   const animClass = flowPhase === 'submitted' && !isExamMode
     ? (lastSubmitCorrect ? 'anim-flash-correct' : 'anim-flash-wrong')
@@ -203,7 +216,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
         <span className="text-caption ml-auto" style={{ color: 'var(--color-steel)' }}>{typeLabel}</span>
       </div>
 
-      {question.passage && (
+      {!hidePassage && question.passage && (
         <div className="mb-6 p-4 rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50">
           <div className="text-caption-bold mb-2 flex items-center gap-2" style={{ color: 'var(--color-steel)' }}>
             <BookOpen size={14} />
@@ -225,7 +238,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
       <div className="mb-5 space-y-2" style={{ wordBreak: 'normal', overflowWrap: 'break-word' }}>
         {(() => {
           const blocks = question.contentBlocks;
-          const isEssay = question.type === 'essay';
+          const isEssay = question.type === 'essay' || question.type === 'translation' || question.type === 'writing';
           const hasRelatedImages = question.relatedImages && question.relatedImages.length > 0;
           const renderRelatedImages = () => hasRelatedImages && question.relatedImages!.map((src, idx) => (
             <div key={`rel-img-${idx}`} className="my-3 flex justify-center">
@@ -432,7 +445,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
         </button>
       )}
 
-      {(question.type === 'essay' || question.type === 'short-answer') && !isAnswered && (
+      {(question.type === 'essay' || question.type === 'short-answer' || question.type === 'translation' || question.type === 'writing') && !isAnswered && (
         <div className="mt-4">
           <textarea
             value={textAnswer}
@@ -469,7 +482,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
             </div>
           )}
 
-          {(question.type === 'essay' || question.type === 'short-answer') && userAnswer && (
+          {(question.type === 'essay' || question.type === 'short-answer' || question.type === 'translation' || question.type === 'writing') && userAnswer && (
             <div className="mt-4 p-4 rounded-md" style={{ backgroundColor: 'var(--color-hairline-soft)', border: '1px solid var(--color-hairline)' }}>
               <p className="text-caption-bold mb-1" style={{ color: 'var(--color-steel)' }}>我的答案</p>
               <div className="text-body-sm leading-relaxed whitespace-pre-wrap" style={{ color: 'var(--color-ink)' }}>
@@ -478,7 +491,33 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, aiExp
             </div>
           )}
 
-          {question.explanation && (
+          {question.referenceAnswer && (question.type === 'translation' || question.type === 'writing') && userAnswer && (
+            <div className="mt-4 p-4 rounded-md" style={{ backgroundColor: 'var(--card-tint-mint)', border: '1px solid var(--card-tint-mint)' }}>
+              <p className="text-caption-bold mb-1" style={{ color: 'var(--color-success)' }}>
+                {question.type === 'translation' ? '参考译文' : '参考范文'}
+              </p>
+              <div className="text-body-sm leading-relaxed whitespace-pre-wrap" style={{ color: 'var(--color-ink)' }}>
+                {question.referenceAnswer}
+              </div>
+            </div>
+          )}
+
+          {question.explanation && (question.type === 'translation' || question.type === 'writing') && (
+            <details className="mt-4 rounded-md" style={{ border: `1px solid var(--card-tint-sky)` }}>
+              <summary className="p-3 cursor-pointer text-caption-bold select-none" style={{ color: 'var(--color-link-blue)', backgroundColor: 'var(--card-tint-sky)' }}>
+                查看解析
+              </summary>
+              <div className="p-4" style={{ backgroundColor: 'var(--card-tint-sky)' }}>
+                <div
+                  className="text-body-sm leading-relaxed"
+                  style={{ color: 'var(--color-ink)' }}
+                  dangerouslySetInnerHTML={{ __html: renderMathHtml(question.explanation) }}
+                />
+              </div>
+            </details>
+          )}
+
+          {question.explanation && question.type !== 'translation' && question.type !== 'writing' && (
             <div
               className="mt-4 p-4 rounded-md"
               style={{

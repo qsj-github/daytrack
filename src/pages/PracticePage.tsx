@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -14,6 +14,8 @@ import { useWrongNoteStore } from '@/store/useWrongNoteStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { useCheckinStore } from '@/store/useCheckinStore';
 import { PracticeCard } from '@/components/PracticeCard';
+import { PassagePane } from '@/components/PassagePane';
+import { EXAM_SUBJECTS } from '@/data/questions/subjectsConfig';
 import { getCachedExplanation, getOrGenerateExplanation } from '@/services/aiExplanationService';
 import { getNextHint } from '@/services/aiHintService';
 import { renderMathHtml } from '@/utils/mathHtml';
@@ -35,6 +37,9 @@ const TYPE_GROUP_MAP: Record<string, QuestionTypeGroup> = {
   'short-answer': { key: 'essay', label: '简答题' },
   'essay': { key: 'essay', label: '简答题' },
   'math-problem': { key: 'essay', label: '简答题' },
+  'translation': { key: 'essay', label: '翻译题' },
+  'writing': { key: 'essay', label: '写作题' },
+  'match': { key: 'multi', label: '匹配题' },
 };
 
 const TYPE_LABEL: Record<string, string> = {
@@ -47,6 +52,9 @@ const TYPE_LABEL: Record<string, string> = {
   'essay': '论述题',
   'reading-comp': '阅读理解',
   'math-problem': '计算题',
+  'translation': '翻译题',
+  'writing': '写作题',
+  'match': '匹配题',
 };
 
 function groupQuestionsByType(questions: PracticeQuestion[]) {
@@ -54,7 +62,24 @@ function groupQuestionsByType(questions: PracticeQuestion[]) {
   const groupMap = new Map<string, { key: string; label: string; items: { question: PracticeQuestion; globalIndex: number }[] }>();
 
   questions.forEach((q, idx) => {
-    const g = TYPE_GROUP_MAP[q.type] || { key: 'other', label: '其他' };
+    // 英语真题：按 section 字段细分题型名称
+    const section = q.section || '';
+    let g: { key: string; label: string };
+
+    if (section.includes('Use of English')) {
+      g = { key: 'cloze', label: '完形填空' };
+    } else if (section.includes('Reading Comprehension Part A')) {
+      g = { key: 'reading-a', label: '阅读理解' };
+    } else if (section.includes('Reading Comprehension Part B')) {
+      g = { key: 'reading-b', label: '新题型' };
+    } else if (section.includes('Translation')) {
+      g = { key: 'translation', label: '翻译题' };
+    } else if (section.includes('Writing')) {
+      g = { key: 'writing', label: '写作题' };
+    } else {
+      g = TYPE_GROUP_MAP[q.type] || { key: 'other', label: '其他' };
+    }
+
     let group = groupMap.get(g.key);
     if (!group) {
       group = { key: g.key, label: g.label, items: [] };
@@ -94,6 +119,26 @@ export function PracticePage() {
 
   const isExamMode = store.mode === 'exam';
   const isAdmin = useAuthStore(s => s.currentUser?.role === 'admin');
+
+  // 英语阅读模式：从 examId 解析 category
+  const examEntry = EXAM_SUBJECTS.find(e => e.id === store.subject);
+  const category = examEntry?.category;
+  const isEnglish = category === 'english' && isExamMode;
+
+  const sectionPassageMap = useMemo(() => {
+    if (!isEnglish) return null;
+    const map = new Map<string, { passage: string; passageHtml?: string }>();
+    for (const q of store.questions) {
+      if (q.section && q.passage && !map.has(q.section)) {
+        map.set(q.section, { passage: q.passage, passageHtml: q.passageHtml });
+      }
+    }
+    return map;
+  }, [isEnglish, store.questions]);
+
+  const scrollPositions = useRef<Map<string, number>>(new Map());
+  const activeSection = store.currentQuestion?.section ?? '';
+  const currentPassage = sectionPassageMap?.get(activeSection) ?? null;
 
   // 没有进行中的练习时，跳转回首页
   useEffect(() => {
@@ -361,7 +406,16 @@ export function PracticePage() {
     const timeLeft = store.examTimeLimit * 60 - store.examElapsed;
     const timeUrgent = isExamMode && timeLeft < 300;
 
-    const typeLabel = TYPE_LABEL[q.type] || '选择题';
+    const typeLabel = (() => {
+      // 英语真题：按 section 字段显示具体题型名称
+      const section = q.section || '';
+      if (section.includes('Use of English')) return '完形填空';
+      if (section.includes('Reading Comprehension Part A')) return '阅读理解';
+      if (section.includes('Reading Comprehension Part B')) return '新题型';
+      if (section.includes('Translation')) return '翻译题';
+      if (section.includes('Writing')) return '写作题';
+      return TYPE_LABEL[q.type] || '选择题';
+    })();
     const answeredCount = Object.keys(store.results).length;
     const unansweredCount = total - answeredCount;
     const markedCount = store.markedQuestions.size;
@@ -490,104 +544,213 @@ export function PracticePage() {
 
           {/* 中间栏 — 题目区 */}
           <div className="flex flex-col flex-1 min-h-0">
-            <div className="flex-1 p-6">
-              {/* 题目头信息 */}
-              <div className="flex items-center gap-2 mb-4">
-                <span className="inline-flex items-center px-2 py-0.5 rounded-sm text-caption-bold" style={{ backgroundColor: 'var(--card-tint-lavender)', color: 'var(--color-primary)' }}>
-                  {typeLabel}
-                </span>
-                <span className="text-caption" style={{ color: 'var(--color-steel)' }}>
-                  第 {current.toString().padStart(2, '0')} 题 / 共 {total} 题
-                </span>
-                {q.difficulty && (
-                  <span className="ml-auto inline-flex items-center px-2 py-0.5 rounded-sm text-caption-bold"
-                    style={q.difficulty === 'easy' ? { backgroundColor: 'var(--card-tint-mint)', color: 'var(--color-success)' } : q.difficulty === 'medium' ? { backgroundColor: 'var(--card-tint-yellow)', color: 'var(--color-charcoal)' } : { backgroundColor: 'var(--card-tint-rose)', color: 'var(--color-error)' }}
-                  >
-                    {q.difficulty === 'easy' ? '简单' : q.difficulty === 'medium' ? '中等' : '困难'}
-                  </span>
-                )}
-              </div>
-
-              <PracticeCard
-                question={q}
-                onAnswer={handleSubmitAnswer}
-                isAnswered={isAnswered}
-                userAnswer={store.results[q.id]?.userAnswer}
-                aiExplanation={aiExplanation}
-                isExplanationLoading={isExplanationLoading}
-                onRequestExplanation={handleRequestExplanation}
-                flowPhase={store.flowPhase}
-                lastSubmitCorrect={store.lastSubmitCorrect}
-                onAdvanceToReviewing={handleAdvance}
-                isExamMode={isExamMode}
-              />
-
-              {/* 解析面板 - 独立展示 */}
-              {showExplanationPanel && isAnswered && (!isExamMode || isAdmin) && (
-                <div className="mt-4 p-4 rounded-lg border animate-slide-down" style={{ backgroundColor: 'var(--card-tint-sky)', borderColor: 'var(--card-tint-sky)' }}>
-                  <div className="flex items-center gap-2 mb-3">
-                    <Lightbulb size={16} style={{ color: 'var(--color-link-blue)' }} />
-                    <h4 className="text-body-sm-bold" style={{ color: 'var(--color-link-blue)' }}>解析</h4>
-                    {isExplanationLoading && (
-                      <span className="text-caption" style={{ color: 'var(--color-steel)' }}>加载中...</span>
+            {isEnglish ? (
+              <div className="flex-1 grid grid-cols-1 lg:grid-cols-[1fr_1fr] gap-4 p-6 overflow-hidden">
+                <PassagePane
+                  passage={currentPassage?.passage ?? null}
+                  passageHtml={currentPassage?.passageHtml}
+                  section={activeSection}
+                />
+                <div className="overflow-y-auto space-y-4">
+                  {/* 题目头信息 */}
+                  <div className="flex items-center gap-2 mb-4">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-sm text-caption-bold" style={{ backgroundColor: 'var(--card-tint-lavender)', color: 'var(--color-primary)' }}>
+                      {typeLabel}
+                    </span>
+                    <span className="text-caption" style={{ color: 'var(--color-steel)' }}>
+                      第 {current.toString().padStart(2, '0')} 题 / 共 {total} 题
+                    </span>
+                    {q.difficulty && (
+                      <span className="ml-auto inline-flex items-center px-2 py-0.5 rounded-sm text-caption-bold"
+                        style={q.difficulty === 'easy' ? { backgroundColor: 'var(--card-tint-mint)', color: 'var(--color-success)' } : q.difficulty === 'medium' ? { backgroundColor: 'var(--card-tint-yellow)', color: 'var(--color-charcoal)' } : { backgroundColor: 'var(--card-tint-rose)', color: 'var(--color-error)' }}
+                      >
+                        {q.difficulty === 'easy' ? '简单' : q.difficulty === 'medium' ? '中等' : '困难'}
+                      </span>
                     )}
                   </div>
 
-                  {aiExplanation ? (
-                    <div
-                      className="text-body-sm leading-relaxed whitespace-pre-wrap"
-                      style={{ color: 'var(--color-ink)' }}
-                      dangerouslySetInnerHTML={{ __html: renderMathHtml(aiExplanation.explanation) }}
-                    />
-                  ) : q.explanation ? (
-                    <div
-                      className="text-body-sm leading-relaxed"
-                      style={{ color: 'var(--color-ink)' }}
-                      dangerouslySetInnerHTML={{ __html: renderMathHtml(q.explanation) }}
-                    />
-                  ) : isExplanationLoading ? (
-                    <div className="space-y-2 animate-pulse">
-                      <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '80%' }} />
-                      <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '60%' }} />
-                      <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '70%' }} />
-                    </div>
-                  ) : (
-                    <div>
-                      <p className="text-caption mb-2" style={{ color: 'var(--color-steel)' }}>暂无解析内容</p>
-                      <button
-                        onClick={handleRequestExplanation}
-                        className="flex items-center gap-2 px-3 py-2 rounded-md text-caption-bold transition-all hover:scale-[1.01]"
-                        style={{ backgroundColor: 'var(--color-hairline-soft)', color: 'var(--color-link-blue)' }}
-                      >
-                        <Sparkles size={14} />
-                        生成 AI 解析
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
+                  <PracticeCard
+                    question={q}
+                    onAnswer={handleSubmitAnswer}
+                    isAnswered={isAnswered}
+                    userAnswer={store.results[q.id]?.userAnswer}
+                    hidePassage
+                    aiExplanation={aiExplanation}
+                    isExplanationLoading={isExplanationLoading}
+                    onRequestExplanation={handleRequestExplanation}
+                    flowPhase={store.flowPhase}
+                    lastSubmitCorrect={store.lastSubmitCorrect}
+                    onAdvanceToReviewing={handleAdvance}
+                    isExamMode={isExamMode}
+                  />
 
-              {/* 渐进式提示面板 */}
-              {hints.length > 0 && (
-                <div className="mt-4 rounded-xl border border-yellow-200 dark:border-yellow-800/40 bg-yellow-50/50 dark:bg-yellow-900/10 p-4 space-y-2">
-                  <div className="flex items-center gap-2 text-sm font-bold text-yellow-700 dark:text-yellow-400">
-                    <HelpCircle size={14} />
-                    渐进式提示 ({hintLevel}/3)
-                  </div>
-                  {hints.map((h, i) => (
-                    <div key={i} className="flex gap-2 text-sm">
-                      <span className="shrink-0 w-5 h-5 rounded-full bg-yellow-200 dark:bg-yellow-800 text-yellow-700 dark:text-yellow-300 text-[10px] font-bold flex items-center justify-center">
-                        {i + 1}
-                      </span>
-                      <p className="text-gray-700 dark:text-gray-300 leading-relaxed">{h}</p>
+                  {/* 解析面板 - 独立展示 */}
+                  {showExplanationPanel && isAnswered && (!isExamMode || isAdmin) && (
+                    <div className="p-4 rounded-lg border animate-slide-down" style={{ backgroundColor: 'var(--card-tint-sky)', borderColor: 'var(--card-tint-sky)' }}>
+                      <div className="flex items-center gap-2 mb-3">
+                        <Lightbulb size={16} style={{ color: 'var(--color-link-blue)' }} />
+                        <h4 className="text-body-sm-bold" style={{ color: 'var(--color-link-blue)' }}>解析</h4>
+                        {isExplanationLoading && (
+                          <span className="text-caption" style={{ color: 'var(--color-steel)' }}>加载中...</span>
+                        )}
+                      </div>
+
+                      {aiExplanation ? (
+                        <div
+                          className="text-body-sm leading-relaxed whitespace-pre-wrap"
+                          style={{ color: 'var(--color-ink)' }}
+                          dangerouslySetInnerHTML={{ __html: renderMathHtml(aiExplanation.explanation) }}
+                        />
+                      ) : q.explanation ? (
+                        <div
+                          className="text-body-sm leading-relaxed"
+                          style={{ color: 'var(--color-ink)' }}
+                          dangerouslySetInnerHTML={{ __html: renderMathHtml(q.explanation) }}
+                        />
+                      ) : isExplanationLoading ? (
+                        <div className="space-y-2 animate-pulse">
+                          <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '80%' }} />
+                          <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '60%' }} />
+                          <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '70%' }} />
+                        </div>
+                      ) : (
+                        <div>
+                          <p className="text-caption mb-2" style={{ color: 'var(--color-steel)' }}>暂无解析内容</p>
+                          <button
+                            onClick={handleRequestExplanation}
+                            className="flex items-center gap-2 px-3 py-2 rounded-md text-caption-bold transition-all hover:scale-[1.01]"
+                            style={{ backgroundColor: 'var(--color-hairline-soft)', color: 'var(--color-link-blue)' }}
+                          >
+                            <Sparkles size={14} />
+                            生成 AI 解析
+                          </button>
+                        </div>
+                      )}
                     </div>
-                  ))}
-                  {hintLevel >= 3 && (
-                    <p className="text-xs text-gray-400 italic">已达最大提示次数，提交答案后可查看完整解析</p>
+                  )}
+
+                  {/* 渐进式提示面板 */}
+                  {hints.length > 0 && (
+                    <div className="rounded-xl border border-yellow-200 dark:border-yellow-800/40 bg-yellow-50/50 dark:bg-yellow-900/10 p-4 space-y-2">
+                      <div className="flex items-center gap-2 text-sm font-bold text-yellow-700 dark:text-yellow-400">
+                        <HelpCircle size={14} />
+                        渐进式提示 ({hintLevel}/3)
+                      </div>
+                      {hints.map((h, i) => (
+                        <div key={i} className="flex gap-2 text-sm">
+                          <span className="shrink-0 w-5 h-5 rounded-full bg-yellow-200 dark:bg-yellow-800 text-yellow-700 dark:text-yellow-300 text-[10px] font-bold flex items-center justify-center">
+                            {i + 1}
+                          </span>
+                          <p className="text-gray-700 dark:text-gray-300 leading-relaxed">{h}</p>
+                        </div>
+                      ))}
+                      {hintLevel >= 3 && (
+                        <p className="text-xs text-gray-400 italic">已达最大提示次数，提交答案后可查看完整解析</p>
+                      )}
+                    </div>
                   )}
                 </div>
-              )}
-            </div>
+              </div>
+            ) : (
+              <div className="flex-1 p-6">
+                {/* 题目头信息 */}
+                <div className="flex items-center gap-2 mb-4">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-sm text-caption-bold" style={{ backgroundColor: 'var(--card-tint-lavender)', color: 'var(--color-primary)' }}>
+                    {typeLabel}
+                  </span>
+                  <span className="text-caption" style={{ color: 'var(--color-steel)' }}>
+                    第 {current.toString().padStart(2, '0')} 题 / 共 {total} 题
+                  </span>
+                  {q.difficulty && (
+                    <span className="ml-auto inline-flex items-center px-2 py-0.5 rounded-sm text-caption-bold"
+                      style={q.difficulty === 'easy' ? { backgroundColor: 'var(--card-tint-mint)', color: 'var(--color-success)' } : q.difficulty === 'medium' ? { backgroundColor: 'var(--card-tint-yellow)', color: 'var(--color-charcoal)' } : { backgroundColor: 'var(--card-tint-rose)', color: 'var(--color-error)' }}
+                    >
+                      {q.difficulty === 'easy' ? '简单' : q.difficulty === 'medium' ? '中等' : '困难'}
+                    </span>
+                  )}
+                </div>
+
+                <PracticeCard
+                  question={q}
+                  onAnswer={handleSubmitAnswer}
+                  isAnswered={isAnswered}
+                  userAnswer={store.results[q.id]?.userAnswer}
+                  aiExplanation={aiExplanation}
+                  isExplanationLoading={isExplanationLoading}
+                  onRequestExplanation={handleRequestExplanation}
+                  flowPhase={store.flowPhase}
+                  lastSubmitCorrect={store.lastSubmitCorrect}
+                  onAdvanceToReviewing={handleAdvance}
+                  isExamMode={isExamMode}
+                />
+
+                {/* 解析面板 - 独立展示 */}
+                {showExplanationPanel && isAnswered && (!isExamMode || isAdmin) && (
+                  <div className="mt-4 p-4 rounded-lg border animate-slide-down" style={{ backgroundColor: 'var(--card-tint-sky)', borderColor: 'var(--card-tint-sky)' }}>
+                    <div className="flex items-center gap-2 mb-3">
+                      <Lightbulb size={16} style={{ color: 'var(--color-link-blue)' }} />
+                      <h4 className="text-body-sm-bold" style={{ color: 'var(--color-link-blue)' }}>解析</h4>
+                      {isExplanationLoading && (
+                        <span className="text-caption" style={{ color: 'var(--color-steel)' }}>加载中...</span>
+                      )}
+                    </div>
+
+                    {aiExplanation ? (
+                      <div
+                        className="text-body-sm leading-relaxed whitespace-pre-wrap"
+                        style={{ color: 'var(--color-ink)' }}
+                        dangerouslySetInnerHTML={{ __html: renderMathHtml(aiExplanation.explanation) }}
+                      />
+                    ) : q.explanation ? (
+                      <div
+                        className="text-body-sm leading-relaxed"
+                        style={{ color: 'var(--color-ink)' }}
+                        dangerouslySetInnerHTML={{ __html: renderMathHtml(q.explanation) }}
+                      />
+                    ) : isExplanationLoading ? (
+                      <div className="space-y-2 animate-pulse">
+                        <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '80%' }} />
+                        <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '60%' }} />
+                        <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '70%' }} />
+                      </div>
+                    ) : (
+                      <div>
+                        <p className="text-caption mb-2" style={{ color: 'var(--color-steel)' }}>暂无解析内容</p>
+                        <button
+                          onClick={handleRequestExplanation}
+                          className="flex items-center gap-2 px-3 py-2 rounded-md text-caption-bold transition-all hover:scale-[1.01]"
+                          style={{ backgroundColor: 'var(--color-hairline-soft)', color: 'var(--color-link-blue)' }}
+                        >
+                          <Sparkles size={14} />
+                          生成 AI 解析
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* 渐进式提示面板 */}
+                {hints.length > 0 && (
+                  <div className="mt-4 rounded-xl border border-yellow-200 dark:border-yellow-800/40 bg-yellow-50/50 dark:bg-yellow-900/10 p-4 space-y-2">
+                    <div className="flex items-center gap-2 text-sm font-bold text-yellow-700 dark:text-yellow-400">
+                      <HelpCircle size={14} />
+                      渐进式提示 ({hintLevel}/3)
+                    </div>
+                    {hints.map((h, i) => (
+                      <div key={i} className="flex gap-2 text-sm">
+                        <span className="shrink-0 w-5 h-5 rounded-full bg-yellow-200 dark:bg-yellow-800 text-yellow-700 dark:text-yellow-300 text-[10px] font-bold flex items-center justify-center">
+                          {i + 1}
+                        </span>
+                        <p className="text-gray-700 dark:text-gray-300 leading-relaxed">{h}</p>
+                      </div>
+                    ))}
+                    {hintLevel >= 3 && (
+                      <p className="text-xs text-gray-400 italic">已达最大提示次数，提交答案后可查看完整解析</p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* 底部操作栏 - sticky */}
             <div className="sticky bottom-0 border-t px-6 py-3 flex items-center justify-between" style={{ borderColor: 'var(--color-hairline)', backgroundColor: 'var(--color-background)' }}>

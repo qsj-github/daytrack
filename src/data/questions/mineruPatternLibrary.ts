@@ -136,7 +136,7 @@ const ESSAY_NO_ANSWER: AnomalyPattern = {
   description: '综合应用题（short-answer/essay）的答案为 null，这在真题数据中是正常的（源PDF不含解析）。',
   severity: 'info',
   detect: (q) => {
-    return (q.type === 'short-answer' || q.type === 'essay') && !getAnswer(q);
+    return (q.type === 'short-answer' || q.type === 'essay' || q.type === 'translation' || q.type === 'writing') && !getAnswer(q);
   },
   fix: (q) => {
     // 综合题无答案是正常的，不需修复
@@ -446,7 +446,7 @@ const ESSAY_ANSWER_SAME_AS_EXPLANATION: AnomalyPattern = {
   description: '简答题的 answer 和 explanation 字段内容完全相同，应清空explanation只保留answer。',
   severity: 'warning',
   detect: (q) => {
-    if (q.type !== 'short-answer' && q.type !== 'essay') return false;
+    if (q.type !== 'short-answer' && q.type !== 'essay' && q.type !== 'translation' && q.type !== 'writing') return false;
     const answer = String(q.answer || '');
     const explanation = String(q.explanation || '');
     return answer.length > 0 && answer === explanation;
