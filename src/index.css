@@ -88,12 +88,6 @@
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
 }
 
-/* 段落号槽 active 态：绿底白字反白 */
-.passage-gutter-active {
-  background-color: var(--color-success) !important;
-  color: var(--color-on-dark) !important;
-}
-
 /* 完形填空空格序号徽章 */
 .cloze-blank {
   display: inline-flex;

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useEffect } from 'react';
+import { useMemo } from 'react';
 import { BookOpen } from 'lucide-react';
 import { renderMathHtml } from '@/utils/mathHtml';
 
@@ -6,8 +6,6 @@ interface PassagePaneProps {
   passage: string | null;
   passageHtml?: string;
   section: string;
-  /** 当前题干引用的段落号（1-based），高亮对应行号与段落底色 */
-  activeParagraph?: number;
 }
 
 /** 将 passage 按 \n\n 切分为段落；passageHtml 按 <p> 或 <br/><br/> 切分 */
@@ -26,30 +24,38 @@ function isClozePassage(passage: string): boolean {
   return /_\d+_/.test(passage);
 }
 
-/** 将完形填空的 _N_ 标记转换为醒目的序号徽章 HTML（在 renderMathHtml 之后调用） */
-function renderClozeBlanks(html: string): string {
-  // renderMathHtml 已处理完 HTML 转义和公式，此时 _N_ 仍是纯文本
-  // _N_ → <span class="cloze-blank">N</span>
-  return html.replace(/_(\d+)_/g, '<span class="cloze-blank" data-blank="$1">$1</span>');
+/**
+ * 渲染完形填空 passage：
+ * 1. 先用占位符保护 _N_ 标记，避免被 renderMathHtml 误识别为 LaTeX 下标
+ * 2. 调 renderMathHtml 处理公式/HTML
+ * 3. 还原占位符为序号徽章
+ *
+ * 占位符使用 CLZBLANKNCLZ 格式（纯字母，不含 %/$ 等会被 KaTeX 识别的特殊字符）
+ */
+function renderClozePassage(text: string): string {
+  const blanks: string[] = [];
+  // _N_ → CLZBLANK{idx}CLZ（纯字母占位符，不会被 renderMathHtml 当作 LaTeX）
+  const protected_ = text.replace(/_(\d+)_/g, (_, n) => {
+    blanks.push(n);
+    return `CLZBLANK${blanks.length - 1}CLZ`;
+  });
+  let html = renderMathHtml(protected_);
+  // 还原占位符为徽章
+  html = html.replace(/CLZBLANK(\d+)CLZ/g, (_, idx) => {
+    const n = blanks[parseInt(idx)];
+    return `<span class="cloze-blank" data-blank="${n}">${n}</span>`;
+  });
+  return html;
 }
 
-export function PassagePane({ passage, passageHtml, section, activeParagraph }: PassagePaneProps) {
+export function PassagePane({ passage, passageHtml, section }: PassagePaneProps) {
   const paragraphs = useMemo(
     () => (passage ? splitParagraphs(passage, passageHtml) : []),
     [passage, passageHtml],
   );
   const isCloze = useMemo(() => (passage ? isClozePassage(passage) : false), [passage]);
-  const activeRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (activeParagraph && activeRef.current && typeof activeRef.current.scrollIntoView === 'function') {
-      activeRef.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }
-  }, [activeParagraph]);
 
   if (!passage) return null;
-
-  const total = paragraphs.length;
 
   return (
     <div
@@ -72,86 +78,24 @@ export function PassagePane({ passage, passageHtml, section, activeParagraph }: 
           <BookOpen size={14} />
           <span>{section || 'Reading Passage'}</span>
         </div>
-        {/* 完形填空不显示段落计数（无段落概念）；阅读理解显示段落计数 */}
-        {!isCloze && (
-          <span className="text-micro" style={{ color: 'var(--color-steel)' }}>
-            ¶ {activeParagraph || total}/{total}
-          </span>
-        )}
       </div>
 
-      {/* 完形填空：无段落号槽，正文占满，_N_ 渲染为徽章 */}
-      {isCloze ? (
-        <div className="py-4 px-5 text-body-md leading-loose" style={{ color: 'var(--color-ink)' }}>
-          {paragraphs.map((p, i) => (
-            <div
-              key={i}
-              className="passage-paragraph"
-              style={{
-                marginBottom: '12px',
-                whiteSpace: 'pre-line',
-              }}
-              dangerouslySetInnerHTML={{ __html: renderClozeBlanks(renderMathHtml(p)) }}
-            />
-          ))}
-        </div>
-      ) : (
-        /* 阅读理解：段落号槽 + 正文，activeParagraph 高亮 */
-        <div className="grid" style={{ gridTemplateColumns: '28px 1fr' }}>
-          {/* 行号槽 */}
+      {/* 正文区（完形填空与阅读理解统一布局，无段落号槽） */}
+      <div className="py-4 px-5 text-body-md leading-loose" style={{ color: 'var(--color-ink)' }}>
+        {paragraphs.map((p, i) => (
           <div
-            className="border-r text-right text-caption-bold py-4 px-1"
+            key={i}
+            className="passage-paragraph"
             style={{
-              borderColor: 'var(--color-hairline)',
-              backgroundColor: 'var(--color-surface)',
-              color: 'var(--color-steel)',
-              lineHeight: '1.7',
+              marginBottom: '12px',
+              whiteSpace: 'pre-line',
             }}
-          >
-            {paragraphs.map((_, i) => {
-              const n = i + 1;
-              const isActive = activeParagraph === n;
-              return (
-                <div
-                  key={i}
-                  className={`passage-gutter-item ${isActive ? 'passage-gutter-active' : ''}`}
-                  style={{
-                    padding: '2px 4px',
-                    borderRadius: '3px',
-                    marginBottom: '8px',
-                  }}
-                >
-                  {n}
-                </div>
-              );
-            })}
-          </div>
-
-          {/* 正文 */}
-          <div className="py-4 px-4 text-body-md leading-relaxed" style={{ color: 'var(--color-ink)' }}>
-            {paragraphs.map((p, i) => {
-              const n = i + 1;
-              const isActive = activeParagraph === n;
-              return (
-                <div
-                  key={i}
-                  ref={isActive ? activeRef : undefined}
-                  className="passage-paragraph"
-                  style={{
-                    marginBottom: '8px',
-                    padding: '4px 6px',
-                    borderRadius: '3px',
-                    backgroundColor: isActive ? 'var(--card-tint-mint)' : 'transparent',
-                    transition: 'background-color 0.2s ease',
-                    whiteSpace: 'pre-line',
-                  }}
-                  dangerouslySetInnerHTML={{ __html: renderMathHtml(p) }}
-                />
-              );
-            })}
-          </div>
-        </div>
-      )}
+            dangerouslySetInnerHTML={{
+              __html: isCloze ? renderClozePassage(p) : renderMathHtml(p),
+            }}
+          />
+        ))}
+      </div>
     </div>
   );
 }
