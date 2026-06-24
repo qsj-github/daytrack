@@ -37,7 +37,6 @@ export function PassagePane({ passage, passageHtml, section, activeParagraph }: 
   if (!passage) return null;
 
   const total = paragraphs.length;
-  const useHtml = !!passageHtml;
 
   return (
     <div
