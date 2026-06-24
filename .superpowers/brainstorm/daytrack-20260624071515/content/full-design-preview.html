@@ -1,0 +1,168 @@
+<h2>完整优化方案预览</h2>
+<p class="subtitle">整合：英语阅读布局 B + 题号导航优化 + 场景化操作栏 + 键盘快捷键 + 答题流程顺滑</p>
+
+<div class="split">
+  <!-- 练习模式 -->
+  <div class="mockup">
+    <div class="mockup-header">练习模式（完整功能）</div>
+    <div class="mockup-body" style="padding:0;">
+      <!-- 顶部栏 -->
+      <div style="display:flex;justify-content:space-between;padding:6px 10px;background:#f5f5f5;font-size:10px;border-bottom:1px solid #ddd;">
+        <span>← 返回 | 刷题中心 | <b>练习</b></span>
+        <span>⏱ 12:34 | ⌨ Shift+?</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:48px 7fr 5fr;min-height:240px;">
+        <!-- 可折叠题号导航（收起态 48px） -->
+        <div style="background:#fafafa;border-right:1px solid #ddd;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;">
+          <div style="font-size:8px;color:#999;writing-mode:vertical-lr;">题号</div>
+          <div style="background:#3b82f6;color:#fff;width:28px;height:28px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;">21</div>
+          <div style="background:#10b981;color:#fff;width:20px;height:20px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;">1</div>
+          <div style="background:#10b981;color:#fff;width:20px;height:20px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;">2</div>
+          <div style="color:#999;font-size:14px;cursor:pointer;">⋮</div>
+          <button style="background:none;border:none;font-size:10px;color:#666;margin-top:auto;">»</button>
+        </div>
+
+        <!-- 文章区 7fr + 段落号槽 -->
+        <div style="display:grid;grid-template-columns:28px 1fr;background:#fff;border-right:2px solid #10b981;">
+          <div style="background:#f0fdf4;padding:10px 4px;font-size:10px;color:#10b981;text-align:right;line-height:1.7;font-weight:600;">
+            <div style="background:#10b981;color:#fff;border-radius:3px;padding:0 2px;">¶1</div>
+            <div style="padding:0 2px;">¶2</div>
+            <div style="padding:0 2px;">¶3</div>
+            <div style="padding:0 2px;">¶4</div>
+          </div>
+          <div style="padding:10px 12px;font-size:11px;line-height:1.7;color:#333;">
+            <div style="margin-bottom:8px;background:#f0fdf4;border-radius:3px;padding:4px 6px;">In recent years, the study of urban ecology has gained significant attention from scholars worldwide…</div>
+            <div style="margin-bottom:8px;">Researchers have found that green spaces in cities contribute to mental well-being and…</div>
+            <div style="margin-bottom:8px;">The implications of these findings extend to urban planning and public policy…</div>
+            <div style="color:#999;">…</div>
+          </div>
+        </div>
+
+        <!-- 题目区 5fr -->
+        <div style="padding:10px;background:#fafafa;overflow-y:auto;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-size:9px;background:#ede9fe;color:#3b82f6;padding:2px 6px;border-radius:8px;">阅读 · 第 21 题</span>
+            <span style="font-size:9px;color:#666;">中等</span>
+          </div>
+          <div style="background:#fff;border:1px solid #e0e0e0;border-radius:4px;padding:8px;font-size:10px;margin-bottom:6px;">
+            <div style="margin-bottom:6px;">According to <span style="background:#f0fdf4;color:#10b981;padding:0 3px;border-radius:2px;font-weight:600;">¶2</span>, researchers found that…</div>
+            <div style="background:#f9fafb;padding:4px;border-radius:3px;margin-bottom:3px;">A. 选项 <span style="color:#999;font-size:8px;">(1)</span></div>
+            <div style="background:#dbeafe;padding:4px;border-radius:3px;margin-bottom:3px;border:1px solid #3b82f6;">B. 选项 ✓ <span style="color:#999;font-size:8px;">(2)</span></div>
+            <div style="background:#f9fafb;padding:4px;border-radius:3px;margin-bottom:3px;">C. 选项 <span style="color:#999;font-size:8px;">(3)</span></div>
+            <div style="background:#f9fafb;padding:4px;border-radius:3px;">D. 选项 <span style="color:#999;font-size:8px;">(4)</span></div>
+          </div>
+          <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:4px;padding:6px;font-size:9px;">
+            <b>📖 解析</b>（答题后可用）
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部操作栏（练习模式：完整） -->
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#f5f5f5;border-top:1px solid #ddd;font-size:10px;">
+        <button class="mock-button" style="font-size:9px;">← 上一题 <span style="color:#999;">[←]</span></button>
+        <span>
+          <button style="background:none;border:1px solid #ddd;border-radius:3px;padding:2px 6px;font-size:9px;">★ 收藏 <span style="color:#999;">[Space]</span></button>
+          <button style="background:none;border:1px solid #ddd;border-radius:3px;padding:2px 6px;font-size:9px;margin-left:2px;">🚩 标记 <span style="color:#999;">[M]</span></button>
+          <button style="background:none;border:1px solid #ddd;border-radius:3px;padding:2px 6px;font-size:9px;margin-left:2px;">📖 解析 <span style="color:#999;">[E]</span></button>
+          <button style="background:none;border:1px solid #ddd;border-radius:3px;padding:2px 6px;font-size:9px;margin-left:2px;">💡 提示 <span style="color:#999;">[H]</span></button>
+        </span>
+        <button class="mock-button" style="font-size:9px;">下一题 → <span style="color:#999;">[→]</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 考试模式 -->
+  <div class="mockup">
+    <div class="mockup-header">考试模式（精简）</div>
+    <div class="mockup-body" style="padding:0;">
+      <!-- 顶部栏 -->
+      <div style="display:flex;justify-content:space-between;padding:6px 10px;background:#fef2f2;font-size:10px;border-bottom:1px solid #fecaca;">
+        <span>← 返回 | <b style="color:#dc2626;">考试中</b> | 英语一</span>
+        <span><b style="color:#dc2626;">⏱ 02:45:30</b> | ⌨ Shift+?</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:48px 7fr 5fr;min-height:240px;">
+        <!-- 题号导航（收起态，仅当前题） -->
+        <div style="background:#fafafa;border-right:1px solid #ddd;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;">
+          <div style="font-size:8px;color:#999;writing-mode:vertical-lr;">题号</div>
+          <div style="background:#dc2626;color:#fff;width:28px;height:28px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;">21</div>
+          <div style="background:#10b981;color:#fff;width:20px;height:20px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;">1</div>
+          <div style="background:#10b981;color:#fff;width:20px;height:20px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;">2</div>
+          <div style="color:#999;font-size:14px;cursor:pointer;">⋮</div>
+          <button style="background:none;border:none;font-size:10px;color:#666;margin-top:auto;">»</button>
+        </div>
+
+        <!-- 文章区 -->
+        <div style="display:grid;grid-template-columns:28px 1fr;background:#fff;border-right:2px solid #10b981;">
+          <div style="background:#f0fdf4;padding:10px 4px;font-size:10px;color:#10b981;text-align:right;line-height:1.7;font-weight:600;">
+            <div style="padding:0 2px;">¶1</div>
+            <div style="background:#10b981;color:#fff;border-radius:3px;padding:0 2px;">¶2</div>
+            <div style="padding:0 2px;">¶3</div>
+            <div style="padding:0 2px;">¶4</div>
+          </div>
+          <div style="padding:10px 12px;font-size:11px;line-height:1.7;color:#333;">
+            <div style="margin-bottom:8px;">In recent years, the study of urban ecology has gained significant attention…</div>
+            <div style="margin-bottom:8px;background:#f0fdf4;border-radius:3px;padding:4px 6px;">Researchers have found that green spaces in cities contribute to…</div>
+            <div style="margin-bottom:8px;">The implications of these findings extend to urban planning…</div>
+            <div style="color:#999;">…</div>
+          </div>
+        </div>
+
+        <!-- 题目区（无解析/提示） -->
+        <div style="padding:10px;background:#fafafa;overflow-y:auto;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-size:9px;background:#fef2f2;color:#dc2626;padding:2px 6px;border-radius:8px;">阅读 · 第 21 题</span>
+            <span style="font-size:9px;color:#666;">21/48</span>
+          </div>
+          <div style="background:#fff;border:1px solid #e0e0e0;border-radius:4px;padding:8px;font-size:10px;margin-bottom:6px;">
+            <div style="margin-bottom:6px;">According to <span style="background:#f0fdf4;color:#10b981;padding:0 3px;border-radius:2px;font-weight:600;">¶2</span>, researchers found that…</div>
+            <div style="background:#f9fafb;padding:4px;border-radius:3px;margin-bottom:3px;">A. 选项 <span style="color:#999;font-size:8px;">(1)</span></div>
+            <div style="background:#f9fafb;padding:4px;border-radius:3px;margin-bottom:3px;border:1px solid #d1d5db;">B. 选项 <span style="color:#999;font-size:8px;">(2)</span></div>
+            <div style="background:#f9fafb;padding:4px;border-radius:3px;margin-bottom:3px;">C. 选项 <span style="color:#999;font-size:8px;">(3)</span></div>
+            <div style="background:#f9fafb;padding:4px;border-radius:3px;">D. 选项 <span style="color:#999;font-size:8px;">(4)</span></div>
+            <div style="text-align:center;margin-top:6px;">
+              <button style="background:#3b82f6;color:#fff;border:none;border-radius:3px;padding:3px 10px;font-size:9px;">提交 <span style="opacity:0.7;">[Enter]</span></button>
+            </div>
+          </div>
+          <div style="font-size:8px;color:#999;text-align:center;">解析/提示在考试中已禁用</div>
+        </div>
+      </div>
+
+      <!-- 底部操作栏（考试模式：精简） -->
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#fef2f2;border-top:1px solid #fecaca;font-size:10px;">
+        <button class="mock-button" style="font-size:9px;">← 上一题 <span style="color:#999;">[←]</span></button>
+        <span>
+          <button style="background:none;border:1px solid #ddd;border-radius:3px;padding:2px 6px;font-size:9px;">🚩 标记 <span style="color:#999;">[M]</span></button>
+        </span>
+        <span>
+          <button class="mock-button" style="font-size:9px;">下一题 → <span style="color:#999;">[→]</span></button>
+          <button style="background:#dc2626;color:#fff;border:none;border-radius:3px;padding:2px 8px;font-size:9px;margin-left:4px;">交卷</button>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3 style="margin-top:20px;">键盘快捷键</h3>
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;font-size:12px;">
+  <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:4px;padding:8px;">
+    <b>答题</b><br/>
+    <code>1/2/3/4</code> 选 A/B/C/D · <code>Enter</code> 提交（多选）<br/>
+    <code>←/→</code> 上一题/下一题
+  </div>
+  <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:4px;padding:8px;">
+    <b>辅助</b><br/>
+    <code>Space</code> 收藏 · <code>M</code> 标记 · <code>E</code> 解析<br/>
+    <code>H</code> 提示 · <code>Shift+?</code> 快捷键面板
+  </div>
+</div>
+
+<h3 style="margin-top:16px;">答题流程顺滑</h3>
+<div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:4px;padding:10px;font-size:12px;">
+  <b>单选</b>：点击选项 → 300ms 可撤销窗口（选项高亮闪烁）→ 自动提交 → 立即显示解析（练习模式）<br/>
+  <b>多选</b>：点击勾选 → <code>Enter</code> 或点"提交" → 显示解析<br/>
+  <b>考试模式</b>：单选点击即锁定（可改但无对错反馈），多选需手动提交，无解析
+</div>
+
+<p class="subtitle" style="margin-top:16px;">👆 这个整体方案 OK 吗？有要调整的地方吗？</p>

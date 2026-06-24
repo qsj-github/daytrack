@@ -15,6 +15,7 @@ import { useSettingsStore } from '@/store/useSettingsStore';
 import { useCheckinStore } from '@/store/useCheckinStore';
 import { PracticeCard } from '@/components/PracticeCard';
 import { PassagePane } from '@/components/PassagePane';
+import { splitParagraphs } from '@/utils/passage';
 import { EXAM_SUBJECTS } from '@/data/questions/subjectsConfig';
 import { getCachedExplanation, getOrGenerateExplanation } from '@/services/aiExplanationService';
 import { getNextHint } from '@/services/aiHintService';
@@ -100,6 +101,43 @@ function extractQuestionNum(id: string, fallback: number): number {
   return m ? parseInt(m[1], 10) : fallback;
 }
 
+const STOP_WORDS = new Set([
+  'the','a','an','and','or','but','in','on','at','to','for','of','with','by','from','as',
+  'is','are','was','were','be','been','being','have','has','had','do','does','did','will',
+  'would','could','should','may','might','can','this','that','these','those','it','its',
+  'they','them','their','we','us','our','you','your','he','him','his','she','her','i','me','my',
+  'what','which','who','when','where','why','how','all','any','both','each','few','more','most',
+  'other','some','such','no','nor','not','only','own','same','so','than','too','very','just',
+  'also','then','now','here','there','up','out','if','about','into','through','during','before',
+  'after','above','below','between','among','under','again','further','once','upon','because',
+  'until','while','although','though','since','unless','whether','either','neither',
+]);
+
+function extractKeywords(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter(w => w.length > 1 && !STOP_WORDS.has(w));
+}
+
+function findBestParagraphIndex(question: string, paragraphs: string[]): number {
+  const keywords = extractKeywords(question);
+  if (keywords.length === 0) return -1;
+
+  let bestIndex = -1;
+  let bestScore = 0;
+  paragraphs.forEach((p, idx) => {
+    const pLower = p.toLowerCase();
+    const score = keywords.reduce((acc, kw) => acc + (pLower.includes(kw) ? 1 : 0), 0);
+    if (score > bestScore) {
+      bestScore = score;
+      bestIndex = idx;
+    }
+  });
+  return bestScore > 0 ? bestIndex : -1;
+}
+
 export function PracticePage() {
   const navigate = useNavigate();
   const store = usePracticeStore();
@@ -139,9 +177,25 @@ export function PracticePage() {
     return map;
   }, [isEnglish, store.questions]);
 
-  const scrollPositions = useRef<Map<string, number>>(new Map());
   const activeSection = store.currentQuestion?.section ?? '';
   const currentPassage = sectionPassageMap?.get(activeSection) ?? null;
+
+  const scrollToParagraphIndex = useMemo(() => {
+    if (!isEnglish || !isExamMode || !currentPassage || !store.currentQuestion) return -1;
+    const section = store.currentQuestion.section || '';
+    if (!section.includes('Reading Comprehension Part A')) return -1;
+    const paragraphs = splitParagraphs(currentPassage.passage, currentPassage.passageHtml);
+    return findBestParagraphIndex(store.currentQuestion.question || '', paragraphs);
+  }, [isEnglish, isExamMode, currentPassage, store.currentQuestion]);
+
+  const handleBlankClick = useCallback((blankNum: number) => {
+    const targetIndex = store.questions.findIndex(q =>
+      q.id.endsWith(`-${String(blankNum).padStart(3, '0')}`)
+    );
+    if (targetIndex >= 0) {
+      store.goToQuestion(targetIndex);
+    }
+  }, [store.questions, store.goToQuestion]);
 
   // 没有进行中的练习时，跳转回首页
   useEffect(() => {
@@ -595,6 +649,8 @@ export function PracticePage() {
                   passage={currentPassage?.passage ?? null}
                   passageHtml={currentPassage?.passageHtml}
                   section={activeSection}
+                  onBlankClick={handleBlankClick}
+                  scrollToParagraphIndex={scrollToParagraphIndex >= 0 ? scrollToParagraphIndex : undefined}
                 />
                 <div className="overflow-y-auto space-y-4 p-6">
                   {/* 题目头信息 */}

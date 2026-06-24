@@ -90,6 +90,7 @@
 
 /* 完形填空空格序号徽章 */
 .cloze-blank {
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;

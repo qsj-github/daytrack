@@ -1,22 +1,14 @@
-import { useMemo } from 'react';
+import { useMemo, useEffect, useRef } from 'react';
 import { BookOpen } from 'lucide-react';
 import { renderMathHtml } from '@/utils/mathHtml';
+import { splitParagraphs } from '@/utils/passage';
 
 interface PassagePaneProps {
   passage: string | null;
   passageHtml?: string;
   section: string;
-}
-
-/** 将 passage 按 \n\n 切分为段落；passageHtml 按 <p> 或 <br/><br/> 切分 */
-function splitParagraphs(passage: string, passageHtml?: string): string[] {
-  if (passageHtml) {
-    const pTags = passageHtml.match(/<p[^>]*>[\s\S]*?<\/p>/gi);
-    if (pTags && pTags.length > 0) return pTags;
-    const byBr = passageHtml.split(/<br\s*\/?\s*>\s*<br\s*\/?\s*>/i);
-    if (byBr.length > 1) return byBr;
-  }
-  return passage.split(/\n\n+/).map(s => s.trim()).filter(Boolean);
+  onBlankClick?: (blankNum: number) => void;
+  scrollToParagraphIndex?: number;
 }
 
 /** 判断是否为完形填空（Use of English）— 原文含 _N_ 题号标记 */
@@ -48,17 +40,60 @@ function renderClozePassage(text: string): string {
   return html;
 }
 
-export function PassagePane({ passage, passageHtml, section }: PassagePaneProps) {
+export function PassagePane({
+  passage,
+  passageHtml,
+  section,
+  onBlankClick,
+  scrollToParagraphIndex,
+}: PassagePaneProps) {
   const paragraphs = useMemo(
     () => (passage ? splitParagraphs(passage, passageHtml) : []),
     [passage, passageHtml],
   );
   const isCloze = useMemo(() => (passage ? isClozePassage(passage) : false), [passage]);
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  const lastScrolledRef = useRef<number | null>(null);
+
+  // 点击委托：完形填空徽章
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || !onBlankClick) return;
+    const handleClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (target.classList.contains('cloze-blank')) {
+        const n = target.getAttribute('data-blank');
+        if (n) onBlankClick(parseInt(n, 10));
+      }
+    };
+    el.addEventListener('click', handleClick);
+    return () => el.removeEventListener('click', handleClick);
+  }, [onBlankClick]);
+
+  // 自动滚动到目标段落
+  useEffect(() => {
+    if (
+      containerRef.current &&
+      scrollToParagraphIndex !== undefined &&
+      scrollToParagraphIndex >= 0 &&
+      scrollToParagraphIndex !== lastScrolledRef.current
+    ) {
+      const target = containerRef.current.querySelector(
+        `[data-paragraph-index="${scrollToParagraphIndex}"]`
+      ) as HTMLElement | null;
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        lastScrolledRef.current = scrollToParagraphIndex;
+      }
+    }
+  }, [scrollToParagraphIndex]);
+
   if (!passage) return null;
 
   return (
     <div
+      ref={containerRef}
       className="overflow-y-auto rounded-lg border"
       style={{
         borderColor: 'var(--color-hairline)',
@@ -85,6 +120,7 @@ export function PassagePane({ passage, passageHtml, section }: PassagePaneProps)
         {paragraphs.map((p, i) => (
           <div
             key={i}
+            data-paragraph-index={i}
             className="passage-paragraph"
             style={{
               marginBottom: '12px',

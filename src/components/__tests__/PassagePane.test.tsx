@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { PassagePane } from '../PassagePane';
 
 describe('PassagePane', () => {
@@ -53,5 +53,55 @@ describe('PassagePane', () => {
     const passage = 'Normal reading passage without blanks.';
     const { container } = render(<PassagePane passage={passage} section="Text 1" />);
     expect(container.querySelector('.cloze-blank')).not.toBeInTheDocument();
+  });
+
+  it('点击完形填空徽章触发 onBlankClick 并返回题号', () => {
+    const handleBlankClick = vi.fn();
+    const passage = 'The quick _1_ fox jumps _2_ dog.';
+    render(
+      <PassagePane
+        passage={passage}
+        section="Use of English"
+        onBlankClick={handleBlankClick}
+      />
+    );
+    const badges = screen.getAllByText(/^(1|2)$/);
+    expect(badges).toHaveLength(2);
+    fireEvent.click(badges[0]);
+    expect(handleBlankClick).toHaveBeenCalledWith(1);
+  });
+
+  it('scrollToParagraphIndex 改变时滚动到对应段落', () => {
+    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+
+    const { rerender } = render(
+      <PassagePane
+        passage={`First paragraph.
+
+Second paragraph.
+
+Third paragraph.`}
+        section="Reading Comprehension Part A"
+      />
+    );
+    expect(scrollIntoView).not.toHaveBeenCalled();
+
+    rerender(
+      <PassagePane
+        passage={`First paragraph.
+
+Second paragraph.
+
+Third paragraph.`}
+        section="Reading Comprehension Part A"
+        scrollToParagraphIndex={2}
+      />
+    );
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' });
+
+    Element.prototype.scrollIntoView = originalScrollIntoView;
   });
 });
