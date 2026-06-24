@@ -418,6 +418,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
             return (
               <button
                 key={letter}
+                data-option-letter={letter}
                 onClick={() => multi ? handleMultiSelect(opt) : handleSingleSelect(opt)}
                 className={`w-full flex items-center gap-3 p-3 rounded-md border transition-all text-left ${!multi && pendingOption === letter ? 'option-pending' : ''}`}
                 style={{
@@ -462,6 +463,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
 
       {multi && !isAnswered && multiSelected.size > 0 && (
         <button
+          data-multi-submit
           onClick={handleMultiSubmit}
           className="btn-primary w-full !justify-center mt-3"
         >

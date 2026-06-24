@@ -20,6 +20,8 @@ import { getCachedExplanation, getOrGenerateExplanation } from '@/services/aiExp
 import { getNextHint } from '@/services/aiHintService';
 import { renderMathHtml } from '@/utils/mathHtml';
 import type { AiExplanation, PracticeQuestion } from '@/types';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { ShortcutHelpModal } from '@/components/ShortcutHelpModal';
 
 function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -293,6 +295,44 @@ export function PracticePage() {
     }
   }, [store]);
 
+  // 键盘快捷键
+  useKeyboardShortcuts({
+    selectOption: (n) => {
+      const q = store.currentQuestion;
+      if (!q || !q.options || q.options.length < n) return;
+      const opt = q.options[n - 1];
+      if (!opt) return;
+      const letter = opt.charAt(0);
+      // 通过 data 属性触发 PracticeCard 的选项点击
+      const btn = document.querySelector(`[data-option-letter="${letter}"]`) as HTMLButtonElement | null;
+      btn?.click();
+    },
+    submitMulti: () => {
+      const btn = document.querySelector('[data-multi-submit]') as HTMLButtonElement | null;
+      btn?.click();
+    },
+    prev: handlePrev,
+    next: () => {
+      if (isExamMode || isAnswered) handleNext();
+    },
+    toggleBookmark: () => {
+      if (!isExamMode && store.currentQuestion) store.toggleBookmark(store.currentQuestion.id);
+    },
+    toggleMark: () => {
+      if (store.currentQuestion) store.toggleMark(store.currentQuestion.id);
+    },
+    toggleExplanation: () => {
+      if (isAnswered && (!isExamMode || isAdmin)) {
+        if (!aiExplanation && !isExplanationLoading) handleRequestExplanation();
+        setShowExplanationPanel((v) => !v);
+      }
+    },
+    requestHint: () => {
+      if (!isAnswered && !isExamMode && hintLevel < 3) handleRequestHint();
+    },
+    showHelp: () => setShowShortcutHelp(true),
+  }, !store.isFinished);
+
   // submitted 状态短暂展示结果后自动下一题
   useEffect(() => {
     if (store.flowPhase !== 'submitted') return;
@@ -481,6 +521,14 @@ export function PracticePage() {
               </button>
             )}
             {/* 设置按钮占位 */}
+            <button
+              onClick={() => setShowShortcutHelp(true)}
+              className="p-1.5 rounded-md transition-colors hover:opacity-80 text-caption"
+              style={{ color: 'var(--color-steel)' }}
+              title="键盘快捷键 (Shift+?)"
+            >
+              ⌨
+            </button>
             <button className="p-1.5 rounded-md transition-colors hover:opacity-80" style={{ color: 'var(--color-steel)' }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </button>
@@ -810,7 +858,7 @@ export function PracticePage() {
               </div>
             )}
 
-            {/* 底部操作栏 - sticky */}
+            {/* 底部操作栏 - sticky，按场景精简 */}
             <div className="sticky bottom-0 border-t px-6 py-3 flex items-center justify-between" style={{ borderColor: 'var(--color-hairline)', backgroundColor: 'var(--color-background)' }}>
               <button
                 onClick={handlePrev}
@@ -819,39 +867,41 @@ export function PracticePage() {
                 style={{ color: 'var(--color-ink)' }}
               >
                 <ArrowLeft size={14} /> 上一题
+                <span className="text-micro opacity-50 ml-1">←</span>
               </button>
 
               <div className="flex items-center gap-2">
+                {/* 收藏：仅练习模式 */}
                 {!isExamMode && (
-                  <>
-                    <button
-                      onClick={() => store.toggleBookmark(q.id)}
-                      className="flex items-center gap-1 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
-                      style={{
-                        backgroundColor: isBookmarked ? 'var(--card-tint-yellow)' : 'transparent',
-                        color: isBookmarked ? 'var(--color-charcoal)' : 'var(--color-steel)',
-                      }}
-                    >
-                      <Star size={14} fill={isBookmarked ? 'currentColor' : 'none'} /> 收藏
-                    </button>
-                    <button
-                      onClick={() => store.toggleMark(q.id)}
-                      className="flex items-center gap-1 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
-                      style={{
-                        backgroundColor: isMarked ? 'var(--card-tint-rose)' : 'transparent',
-                        color: isMarked ? 'var(--color-error)' : 'var(--color-steel)',
-                      }}
-                    >
-                      <Flag size={14} fill={isMarked ? 'currentColor' : 'none'} /> 标记
-                    </button>
-                  </>
+                  <button
+                    onClick={() => store.toggleBookmark(q.id)}
+                    className="flex items-center gap-1 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
+                    style={{
+                      backgroundColor: isBookmarked ? 'var(--card-tint-yellow)' : 'transparent',
+                      color: isBookmarked ? 'var(--color-charcoal)' : 'var(--color-steel)',
+                    }}
+                  >
+                    <Star size={14} fill={isBookmarked ? 'currentColor' : 'none'} /> 收藏
+                    <span className="text-micro opacity-50 ml-1">Space</span>
+                  </button>
                 )}
-                {isAnswered && (!isExamMode || isAdmin) && (
+                {/* 标记：练习+考试均可用 */}
+                <button
+                  onClick={() => store.toggleMark(q.id)}
+                  className="flex items-center gap-1 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
+                  style={{
+                    backgroundColor: isMarked ? 'var(--card-tint-rose)' : 'transparent',
+                    color: isMarked ? 'var(--color-error)' : 'var(--color-steel)',
+                  }}
+                >
+                  <Flag size={14} fill={isMarked ? 'currentColor' : 'none'} /> 标记
+                  <span className="text-micro opacity-50 ml-1">M</span>
+                </button>
+                {/* 解析：仅练习模式且已答 */}
+                {!isExamMode && isAnswered && (
                   <button
                     onClick={() => {
-                      if (!aiExplanation && !isExplanationLoading) {
-                        handleRequestExplanation();
-                      }
+                      if (!aiExplanation && !isExplanationLoading) handleRequestExplanation();
                       setShowExplanationPanel(!showExplanationPanel);
                     }}
                     disabled={isExplanationLoading}
@@ -862,9 +912,11 @@ export function PracticePage() {
                     }}
                   >
                     <Lightbulb size={14} /> 解析
+                    <span className="text-micro opacity-50 ml-1">E</span>
                   </button>
                 )}
-                {!isAnswered && !isExamMode && hintLevel < 3 && (
+                {/* 提示：仅练习模式且未答且未达上限 */}
+                {!isExamMode && !isAnswered && hintLevel < 3 && (
                   <button
                     onClick={handleRequestHint}
                     disabled={isHintLoading}
@@ -875,22 +927,34 @@ export function PracticePage() {
                     }}
                   >
                     <HelpCircle size={14} /> {isHintLoading ? '加载中…' : `提示${hintLevel > 0 ? ` (${hintLevel}/3)` : ''}`}
+                    <span className="text-micro opacity-50 ml-1">H</span>
                   </button>
                 )}
               </div>
 
               {isExamMode ? (
-                <button
-                  onClick={handleEarlySubmit}
-                  className="px-4 py-2 rounded-md text-caption-bold text-white transition-all hover:opacity-90"
-                  style={{ backgroundColor: 'var(--color-error)' }}
-                >
-                  提前交卷
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={handleNext}
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
+                    style={{ color: 'var(--color-primary)' }}
+                  >
+                    下一题 <ArrowRight size={14} />
+                    <span className="text-micro opacity-50 ml-1">→</span>
+                  </button>
+                  <button
+                    onClick={handleEarlySubmit}
+                    className="px-4 py-2 rounded-md text-caption-bold text-white transition-all hover:opacity-90"
+                    style={{ backgroundColor: 'var(--color-error)' }}
+                  >
+                    提前交卷
+                  </button>
+                </div>
               ) : isAnswered && store.flowPhase !== 'submitted' ? (
                 store.currentIndex < total - 1 ? (
                   <button onClick={handleNext} className="flex items-center gap-1.5 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80" style={{ color: 'var(--color-primary)' }}>
                     下一题 <ArrowRight size={14} />
+                    <span className="text-micro opacity-50 ml-1">→</span>
                   </button>
                 ) : (
                   <button
@@ -990,6 +1054,11 @@ export function PracticePage() {
         totalCount={total}
         onConfirm={handleConfirmSubmit}
         onCancel={() => setShowSubmitConfirm(false)}
+      />
+
+      <ShortcutHelpModal
+        isOpen={showShortcutHelp}
+        onClose={() => setShowShortcutHelp(false)}
       />
 
       <CheckinToast message={checkinToast} />
