@@ -13,6 +13,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { useWrongNoteStore } from '@/store/useWrongNoteStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { useCheckinStore } from '@/store/useCheckinStore';
+import { useUserPreferenceStore } from '@/store/useUserPreferenceStore';
 import { PracticeCard } from '@/components/PracticeCard';
 import { PassagePane } from '@/components/PassagePane';
 import { splitParagraphs } from '@/utils/passage';
@@ -153,7 +154,12 @@ export function PracticePage() {
   const [hintLevel, setHintLevel] = useState(0);
   const [isHintLoading, setIsHintLoading] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
-  const [showExplanationPanel, setShowExplanationPanel] = useState(false);
+  const { explanationDisplay } = useUserPreferenceStore();
+  const [showExplanationPanel, setShowExplanationPanel] = useState(() => {
+    if (explanationDisplay === 'always-expand') return true;
+    if (explanationDisplay === 'always-collapse') return false;
+    return false; // after-submit default
+  });
   const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
   const [showShortcutHelp, setShowShortcutHelp] = useState(false);
   const autoAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -203,6 +209,15 @@ export function PracticePage() {
       navigate('/home', { replace: true });
     }
   }, [store.mode, navigate]);
+
+  // 刷题偏好：解析显示方式变更时同步面板状态
+  useEffect(() => {
+    if (explanationDisplay === 'always-expand') {
+      setShowExplanationPanel(true);
+    } else if (explanationDisplay === 'always-collapse') {
+      setShowExplanationPanel(false);
+    }
+  }, [explanationDisplay]);
 
   // Auto-checkin when practice finishes
   useEffect(() => {

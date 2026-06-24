@@ -5,10 +5,10 @@ import { api } from '../services/api';
 import { useWrongNoteStore } from './useWrongNoteStore';
 import { useStudyProgressStore } from './useStudyProgressStore';
 import { useQuestionMarkStore } from './useQuestionMarkStore';
-import type { PracticeQuestion, PracticeRecord } from '../types';
-import { getTextbookQuestions, getQuestionById, getExamQuestionsById, loadExamQuestionsById } from '../data/questions';
+import type { PracticeQuestion, PracticeRecord, LastSessionSnapshot } from '../types';
+import { getTextbookQuestions, getQuestionById, loadExamQuestionsById } from '../data/questions';
 import { checkAnswer } from '@/utils/answerCheck';
-import { mapToQuality, calculateNextReview, getSM2Progress } from '@/services/sm2Service';
+import { mapToQuality, calculateNextReview } from '@/services/sm2Service';
 
 type PracticeMode = 'chapter' | 'exam' | 'wrong-questions' | 'weak-spot' | null;
 
@@ -25,16 +25,6 @@ interface PracticeResult {
   answeredAt: number;
 }
 
-/** 离开页面后可恢复的最近一次练习结果快照 */
-interface LastSessionSnapshot {
-  mode: PracticeMode;
-  subject: string | null;
-  chapter: string | null;
-  questions: PracticeQuestion[];
-  results: Record<string, PracticeResult>;
-  finishedAt: number;
-  examElapsed: number;
-}
 
 interface PracticeState {
   mode: PracticeMode;
@@ -70,6 +60,9 @@ interface PracticeState {
   startWrongQuestionPractice: (subject: string) => Promise<void>;
   startWeakSpotPractice: (subject: string) => Promise<void>;
   startKnowledgePointPractice: (subject: string, questionIds: string[]) => Promise<void>;
+  startBookmarkedPractice: (subject?: string) => Promise<void>;
+  restoreLastSession: () => Promise<void>;
+  clearLastSession: () => void;
   submitAnswer: (questionId: string, userAnswer: string) => Promise<void>;
   advanceToReviewing: () => void;
   nextQuestion: () => void;
@@ -400,6 +393,80 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     });
   },
 
+  startBookmarkedPractice: async (subject) => {
+    await useQuestionMarkStore.getState().fetchAll();
+    const bookmarkedIds = useQuestionMarkStore.getState().getMarkedIds('bookmark');
+    const markedIds = useQuestionMarkStore.getState().getMarkedIds('marked');
+    const allMarkedIds = new Set([...bookmarkedIds, ...markedIds]);
+
+    const questions: PracticeQuestion[] = [];
+    for (const id of allMarkedIds) {
+      const q = getQuestionById(id);
+      if (q && (!subject || q.subject === subject)) {
+        questions.push(q);
+      }
+    }
+
+    if (questions.length === 0) return;
+    await useWrongNoteStore.getState().startSession(subject || questions[0].subject);
+    set({
+      mode: 'wrong-questions',
+      subject: subject || questions[0].subject,
+      chapter: null,
+      questions,
+      currentIndex: 0,
+      results: {},
+      isFinished: false,
+      currentQuestion: questions[0],
+      bookmarks: bookmarkedIds,
+      markedQuestions: markedIds,
+    });
+  },
+
+  restoreLastSession: async () => {
+    const { lastSession } = get();
+    if (!lastSession) return;
+    // 考试模式快照不可恢复：计时器状态已丢失，且考试已提交入库
+    if (lastSession.mode === 'exam') {
+      try { localStorage.removeItem('daytrack-last-session'); } catch { /* ignore */ }
+      set({ lastSession: null });
+      return;
+    }
+    // 防御空题目快照导致白屏
+    if (!lastSession.questions || lastSession.questions.length === 0) {
+      try { localStorage.removeItem('daytrack-last-session'); } catch { /* ignore */ }
+      set({ lastSession: null });
+      return;
+    }
+
+    const answeredCount = Object.keys(lastSession.results).length;
+    const currentIndex = Math.min(answeredCount, lastSession.questions.length - 1);
+
+    // 恢复标记状态，避免缓存过期导致 toggleMark 误删收藏
+    await useQuestionMarkStore.getState().fetchAll();
+    const bookmarkedIds = useQuestionMarkStore.getState().getMarkedIds('bookmark');
+    const markedIds = useQuestionMarkStore.getState().getMarkedIds('marked');
+
+    set({
+      mode: lastSession.mode as PracticeMode,
+      subject: lastSession.subject,
+      chapter: lastSession.chapter,
+      questions: lastSession.questions,
+      currentIndex,
+      results: lastSession.results,
+      isFinished: false,
+      currentQuestion: lastSession.questions[currentIndex] || null,
+      examElapsed: lastSession.examElapsed,
+      bookmarks: bookmarkedIds,
+      markedQuestions: markedIds,
+    });
+  },
+
+  clearLastSession: () => {
+    localStorage.removeItem('daytrack-last-session');
+    set({ lastSession: null });
+  },
+
   submitAnswer: async (questionId, userAnswer) => {
     if (get().results[questionId]) return;
     const { questions, currentIndex } = get();
@@ -515,14 +582,22 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     }
 
     // 保存结果快照，离开页面后可恢复
-    const snapshot: LastSessionSnapshot = {
-      mode, subject, chapter, questions, results,
-      finishedAt: Date.now(),
-      examElapsed,
-    };
-    try { localStorage.setItem('daytrack-last-session', JSON.stringify(snapshot)); } catch {}
-
-    set({ isFinished: true, currentQuestion: null, lastSession: snapshot });
+    // 考试模式不保存快照：考试已提交入库，且计时器状态无法安全恢复
+    // 全部答完不保存快照：练习已完成，断点续练卡片不应出现
+    const answeredCount = Object.keys(results).length;
+    const isCompleted = answeredCount >= questions.length;
+    if (mode !== 'exam' && !isCompleted) {
+      const snapshot: LastSessionSnapshot = {
+        mode, subject, chapter, questions, results,
+        finishedAt: Date.now(),
+        examElapsed,
+      };
+      try { localStorage.setItem('daytrack-last-session', JSON.stringify(snapshot)); } catch { /* ignore storage errors */ }
+      set({ isFinished: true, currentQuestion: null, lastSession: snapshot });
+    } else {
+      try { localStorage.removeItem('daytrack-last-session'); } catch { /* ignore */ }
+      set({ isFinished: true, currentQuestion: null, lastSession: null });
+    }
   },
 
   forceSubmit: async () => {

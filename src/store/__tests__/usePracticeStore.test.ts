@@ -108,11 +108,14 @@ vi.mock('@/store/useStudyProgressStore', () => ({
   useStudyProgressStore: {
     getState: () => ({
       recordPractice: vi.fn(),
+      recordMockExamScore: vi.fn(),
+      markChapterCompleted: vi.fn(),
     }),
   },
 }));
 
 import { usePracticeStore } from '../usePracticeStore';
+import type { LastSessionSnapshot } from '@/types';
 
 describe('startKnowledgePointPractice', () => {
   beforeEach(() => {
@@ -198,11 +201,22 @@ describe('lastSession snapshot', () => {
     localStorage.clear();
   });
 
-  it('creates snapshot on forceSubmit with mode and subject', async () => {
+  it('does NOT save snapshot on forceSubmit (fills in all unanswered)', async () => {
+    // forceSubmit 会为未答题填充"(未作答)"，使所有题都有结果 → 练习已完成
     await usePracticeStore.getState().startKnowledgePointPractice('数据结构', ['q-1', 'q-2']);
 
     await usePracticeStore.getState().submitAnswer('q-1', 'A');
     await usePracticeStore.getState().forceSubmit();
+
+    expect(usePracticeStore.getState().lastSession).toBeNull();
+  });
+
+  it('saves snapshot when finishPractice called with unanswered questions', async () => {
+    // 用户点击"结束练习"提前退出，未答完所有题 → 应保存快照供断点续练
+    await usePracticeStore.getState().startKnowledgePointPractice('数据结构', ['q-1', 'q-2']);
+
+    await usePracticeStore.getState().submitAnswer('q-1', 'A');
+    usePracticeStore.getState().finishPractice();
 
     const snapshot = usePracticeStore.getState().lastSession;
     expect(snapshot).not.toBeNull();
@@ -210,14 +224,115 @@ describe('lastSession snapshot', () => {
     expect(snapshot?.subject).toBe('数据结构');
   });
 
-  it('persists snapshot to localStorage', async () => {
-    await usePracticeStore.getState().startKnowledgePointPractice('数据结构', ['q-1']);
+  it('persists snapshot to localStorage when practice interrupted early', async () => {
+    // 2 题只答 1 题 → 用户点击"结束练习"提前退出，应保存快照供断点续练
+    await usePracticeStore.getState().startKnowledgePointPractice('数据结构', ['q-1', 'q-2']);
 
     await usePracticeStore.getState().submitAnswer('q-1', 'A');
-    await usePracticeStore.getState().forceSubmit();
+    usePracticeStore.getState().finishPractice();
 
     const stored = JSON.parse(localStorage.getItem('daytrack-last-session') || '{}');
     expect(stored.mode).toBe('weak-spot');
     expect(stored.subject).toBe('数据结构');
+  });
+
+  it('does NOT save snapshot when all questions answered (practice completed)', async () => {
+    // 全部答完 → 练习已完成，不应保存快照（否则断点续练卡片显示错误进度）
+    await usePracticeStore.getState().startKnowledgePointPractice('数据结构', ['q-1', 'q-2']);
+
+    await usePracticeStore.getState().submitAnswer('q-1', 'A');
+    await usePracticeStore.getState().submitAnswer('q-2', 'B');
+    usePracticeStore.getState().finishPractice();
+
+    expect(usePracticeStore.getState().lastSession).toBeNull();
+    expect(localStorage.getItem('daytrack-last-session')).toBeNull();
+  });
+});
+
+describe('exam mode snapshot', () => {
+  beforeEach(() => {
+    usePracticeStore.getState().reset();
+    localStorage.clear();
+  });
+
+  it('does NOT save snapshot for exam mode on finishPractice', async () => {
+    // 模拟 exam 模式：手动设置 mode 为 exam 并调用 finishPractice
+    await usePracticeStore.getState().startKnowledgePointPractice('数据结构', ['q-1', 'q-2']);
+    await usePracticeStore.getState().submitAnswer('q-1', 'A');
+    // 手动切换为 exam 模式以测试 finishPractice 的分支
+    usePracticeStore.setState({ mode: 'exam' });
+    usePracticeStore.getState().finishPractice();
+
+    expect(usePracticeStore.getState().lastSession).toBeNull();
+    expect(localStorage.getItem('daytrack-last-session')).toBeNull();
+  });
+
+  it('clears existing snapshot when finishing exam mode', async () => {
+    // 先保存一个非 exam 快照（未完成练习，用 finishPractice 直接调用）
+    await usePracticeStore.getState().startKnowledgePointPractice('数据结构', ['q-1', 'q-2']);
+    await usePracticeStore.getState().submitAnswer('q-1', 'A');
+    usePracticeStore.getState().finishPractice();
+    expect(usePracticeStore.getState().lastSession).not.toBeNull();
+
+    // 再以 exam 模式结束，应清除快照
+    await usePracticeStore.getState().startKnowledgePointPractice('数据结构', ['q-2']);
+    usePracticeStore.setState({ mode: 'exam' });
+    usePracticeStore.getState().finishPractice();
+
+    expect(usePracticeStore.getState().lastSession).toBeNull();
+    expect(localStorage.getItem('daytrack-last-session')).toBeNull();
+  });
+});
+
+describe('restoreLastSession guards', () => {
+  beforeEach(() => {
+    usePracticeStore.getState().reset();
+    localStorage.clear();
+  });
+
+  it('skips exam mode snapshot and clears it', async () => {
+    // 注入一个 exam 模式的旧快照（兼容升级前数据）
+    const examSnapshot = {
+      mode: 'exam',
+      subject: 'ds',
+      chapter: null,
+      questions: [{ id: 'q-1' }],
+      results: {},
+      finishedAt: Date.now(),
+      examElapsed: 100,
+    };
+    localStorage.setItem('daytrack-last-session', JSON.stringify(examSnapshot));
+    usePracticeStore.setState({ lastSession: examSnapshot as unknown as LastSessionSnapshot });
+
+    await usePracticeStore.getState().restoreLastSession();
+
+    expect(usePracticeStore.getState().mode).toBeNull();
+    expect(usePracticeStore.getState().lastSession).toBeNull();
+    expect(localStorage.getItem('daytrack-last-session')).toBeNull();
+  });
+
+  it('skips empty questions snapshot and clears it', async () => {
+    const emptySnapshot = {
+      mode: 'chapter',
+      subject: 'ds',
+      chapter: 'tree',
+      questions: [],
+      results: {},
+      finishedAt: Date.now(),
+      examElapsed: 0,
+    };
+    localStorage.setItem('daytrack-last-session', JSON.stringify(emptySnapshot));
+    usePracticeStore.setState({ lastSession: emptySnapshot as unknown as LastSessionSnapshot });
+
+    await usePracticeStore.getState().restoreLastSession();
+
+    expect(usePracticeStore.getState().mode).toBeNull();
+    expect(usePracticeStore.getState().lastSession).toBeNull();
+  });
+
+  it('does nothing when lastSession is null', async () => {
+    usePracticeStore.setState({ lastSession: null });
+    await usePracticeStore.getState().restoreLastSession();
+    expect(usePracticeStore.getState().mode).toBeNull();
   });
 });

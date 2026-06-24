@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>专项突破页重设计 v2 - 极简专业</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --hairline: #e9ecef;
+      --ink: #212529;
+      --steel: #6c757d;
+      --muted: #adb5bd;
+      --primary: #4a6fa5;
+      --primary-light: #e8f0f8;
+      --red: #c0392b;
+      --red-light: #fdecea;
+      --amber: #d4a017;
+      --amber-light: #fff8e6;
+      --green: #2e8b57;
+      --green-light: #e8f5ee;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      margin: 0;
+      padding: 40px 32px;
+      line-height: 1.5;
+    }
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 260px;
+      gap: 28px;
+      align-items: start;
+    }
+    .main-col, .side-col { display: flex; flex-direction: column; gap: 20px; }
+
+    /* Header */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding-bottom: 8px;
+    }
+    .page-title h1 {
+      font-size: 24px;
+      font-weight: 800;
+      margin: 0 0 6px;
+      letter-spacing: -0.5px;
+    }
+    .page-title p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--steel);
+    }
+    .page-meta {
+      text-align: right;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .subject-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 4px;
+    }
+    .subject-tab {
+      padding: 7px 16px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--steel);
+      cursor: pointer;
+    }
+    .subject-tab.active {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .chapter-select {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      font-size: 13px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .hero-left { flex: 1; }
+    .hero-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .hero h2 {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 8px;
+    }
+    .hero p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--steel);
+    }
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Section base */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 0 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .section-title-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title-main::before {
+      content: '';
+      width: 3px;
+      height: 14px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+    .section-link {
+      font-size: 12px;
+      color: var(--steel);
+      font-weight: 600;
+    }
+
+    /* Stats */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--steel);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .stat-num {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .stat-hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Training */
+    .training-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .training-card {
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s;
+    }
+    .training-card:hover {
+      border-color: var(--primary);
+    }
+    .training-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .training-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .training-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .training-icon.red { background: var(--red-light); }
+    .training-icon.purple { background: #f3f0ff; }
+    .training-title {
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .training-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 12px;
+      background: var(--red-light);
+      color: var(--red);
+    }
+    .training-desc {
+      font-size: 12px;
+      color: var(--steel);
+      line-height: 1.6;
+    }
+    .training-btn {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .training-btn.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Chapter list */
+    .chapter-list { display: flex; flex-direction: column; gap: 12px; }
+    .chapter-item {
+      display: grid;
+      grid-template-columns: 70px 1fr 48px 56px;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .chapter-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .chapter-item:first-child { padding-top: 0; }
+    .chapter-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .chapter-bar-wrap {
+      height: 8px;
+      background: #edf2f7;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .chapter-bar { height: 100%; border-radius: 4px; }
+    .chapter-rate {
+      font-size: 13px;
+      font-weight: 800;
+      text-align: right;
+    }
+    .chapter-count {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    /* Accuracy */
+    .accuracy-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .accuracy-label {
+      font-size: 13px;
+      color: var(--steel);
+    }
+    .accuracy-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--red);
+    }
+    .mini-chart {
+      display: flex;
+      align-items: end;
+      gap: 5px;
+      height: 50px;
+    }
+    .mini-bar {
+      flex: 1;
+      border-radius: 3px 3px 0 0;
+      min-height: 4px;
+    }
+
+    /* Side panel */
+    .side-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .side-title {
+      font-size: 13px;
+      font-weight: 800;
+      margin: 0 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .side-title::before {
+      content: '';
+      width: 3px;
+      height: 14px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+    .rec-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .rec-item:last-child { border-bottom: none; }
+    .rec-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .rec-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rec-bar {
+      width: 56px;
+      height: 4px;
+      background: #edf2f7;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .rec-bar-fill { height: 100%; border-radius: 2px; }
+    .rec-rate {
+      font-size: 11px;
+      color: var(--steel);
+      font-weight: 600;
+    }
+    .rec-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--steel);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .rec-btn.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary-light);
+    }
+    .view-more {
+      text-align: center;
+      font-size: 12px;
+      color: var(--primary);
+      font-weight: 700;
+      margin-top: 12px;
+      cursor: pointer;
+    }
+    .sticky { position: sticky; top: 24px; }
+
+    /* Decorative dots */
+    .deco-dots {
+      position: absolute;
+      opacity: 0.06;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="main-col">
+      <!-- Header -->
+      <div class="page-header">
+        <div class="page-title">
+          <h1>专项突破</h1>
+          <p>针对薄弱环节精准训练，高效提升应试能力</p>
+        </div>
+        <div class="page-meta">
+          今日已练 0 题<br>目标 20 题
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls">
+        <div class="subject-tabs">
+          <div class="subject-tab active">数据结构</div>
+          <div class="subject-tab">计组</div>
+          <div class="subject-tab">操作系统</div>
+          <div class="subject-tab">计网</div>
+        </div>
+        <div class="chapter-select">
+          <span>王道 · 数据结构</span>
+          <span style="color:var(--muted);">▼</span>
+        </div>
+      </div>
+
+      <!-- Hero -->
+      <div class="hero">
+        <div class="hero-left">
+          <div class="hero-tag">今日推荐</div>
+          <h2>优先突破：树、图</h2>
+          <p>基于 12 道错题分析，这两个章节的正确率低于 50%，建议今日完成针对性练习。</p>
+        </div>
+        <button class="hero-btn">开始今日突破 →</button>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">待巩固错题</div>
+          <div class="stat-num" style="color:var(--red);">12</div>
+          <div class="stat-hint">需要重做的错题</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">薄弱知识点</div>
+          <div class="stat-num" style="color:var(--muted);">0</div>
+          <div class="stat-hint">完成练习后自动生成</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">模拟考试</div>
+          <div class="stat-num" style="color:var(--muted);">0</div>
+          <div class="stat-hint">完成一次模拟考试</div>
+        </div>
+      </div>
+
+      <!-- Training -->
+      <div class="section">
+        <div class="section-title">
+          <div class="section-title-main">核心训练</div>
+          <span class="section-link">全部训练 →</span>
+        </div>
+        <div class="training-grid">
+          <div class="training-card">
+            <div class="training-header">
+              <div class="training-title-wrap">
+                <div class="training-icon red">📖</div>
+                <div class="training-title">错题重做</div>
+              </div>
+              <span class="training-badge">12 题</span>
+            </div>
+            <div class="training-desc">优先练习最近出错的题目，巩固薄弱基础。</div>
+            <button class="training-btn primary">开始重做 →</button>
+          </div>
+          <div class="training-card">
+            <div class="training-header">
+              <div class="training-title-wrap">
+                <div class="training-icon purple">🎯</div>
+                <div class="training-title">二轮复习</div>
+              </div>
+            </div>
+            <div class="training-desc">暂无弱项数据。完成章节练习后，系统会自动生成弱项分析。</div>
+            <button class="training-btn">去练习 →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chapter weakness -->
+      <div class="section">
+        <div class="section-title">
+          <div class="section-title-main">章节薄弱分析</div>
+        </div>
+        <div class="chapter-list">
+          <div class="chapter-item">
+            <div class="chapter-name">树</div>
+            <div class="chapter-bar-wrap"><div class="chapter-bar" style="width:35%;background:var(--red);"></div></div>
+            <div class="chapter-rate" style="color:var(--red);">35%</div>
+            <div class="chapter-count">7 / 20</div>
+          </div>
+          <div class="chapter-item">
+            <div class="chapter-name">图</div>
+            <div class="chapter-bar-wrap"><div class="chapter-bar" style="width:48%;background:var(--amber);"></div></div>
+            <div class="chapter-rate" style="color:var(--amber);">48%</div>
+            <div class="chapter-count">12 / 25</div>
+          </div>
+          <div class="chapter-item">
+            <div class="chapter-name">排序</div>
+            <div class="chapter-bar-wrap"><div class="chapter-bar" style="width:62%;background:var(--amber);"></div></div>
+            <div class="chapter-rate" style="color:var(--amber);">62%</div>
+            <div class="chapter-count">8 / 13</div>
+          </div>
+          <div class="chapter-item">
+            <div class="chapter-name">查找</div>
+            <div class="chapter-bar-wrap"><div class="chapter-bar" style="width:78%;background:var(--green);"></div></div>
+            <div class="chapter-rate" style="color:var(--green);">78%</div>
+            <div class="chapter-count">14 / 18</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent accuracy -->
+      <div class="section">
+        <div class="section-title">
+          <div class="section-title-main">近期表现</div>
+        </div>
+        <div class="accuracy-header">
+          <span class="accuracy-label">最近 14 题正确率</span>
+          <span class="accuracy-value">29%</span>
+        </div>
+        <div class="mini-chart">
+          <div class="mini-bar" style="height:35%;background:#f5c6cb;"></div>
+          <div class="mini-bar" style="height:28%;background:#f5c6cb;"></div>
+          <div class="mini-bar" style="height:42%;background:#f5c6cb;"></div>
+          <div class="mini-bar" style="height:19%;background:#f5c6cb;"></div>
+          <div class="mini-bar" style="height:29%;background:var(--red);"></div>
+          <div class="mini-bar" style="height:52%;background:#ffeaa7;"></div>
+          <div class="mini-bar" style="height:48%;background:#ffeaa7;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="side-col">
+      <div class="sticky">
+        <div class="side-card">
+          <div class="side-title">智能推荐</div>
+          <div class="rec-item">
+            <div>
+              <div class="rec-name">绪论</div>
+              <div class="rec-meta">
+                <div class="rec-bar"><div class="rec-bar-fill" style="width:0%;background:var(--muted);"></div></div>
+                <span class="rec-rate">未开始</span>
+              </div>
+            </div>
+            <button class="rec-btn">去练习</button>
+          </div>
+          <div class="rec-item">
+            <div>
+              <div class="rec-name">线性表</div>
+              <div class="rec-meta">
+                <div class="rec-bar"><div class="rec-bar-fill" style="width:12%;background:var(--amber);"></div></div>
+                <span class="rec-rate">12%</span>
+              </div>
+            </div>
+            <button class="rec-btn active">练 5 题</button>
+          </div>
+          <div class="rec-item">
+            <div>
+              <div class="rec-name">栈和队列</div>
+              <div class="rec-meta">
+                <div class="rec-bar"><div class="rec-bar-fill" style="width:0%;background:var(--muted);"></div></div>
+                <span class="rec-rate">未开始</span>
+              </div>
+            </div>
+            <button class="rec-btn">去练习</button>
+          </div>
+          <div class="view-more">查看完整知识图谱 →</div>
+        </div>
+
+        <div class="side-card" style="margin-top:16px;">
+          <div class="side-title">学习记录</div>
+          <div style="font-size:12px;color:var(--steel);line-height:1.8;">
+            <div style="display:flex;justify-content:space-between;"><span>本周练习</span><span style="font-weight:700;">0 题</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>连续打卡</span><span style="font-weight:700;">1 天</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>总正确率</span><span style="font-weight:700;">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -481,3 +481,25 @@ export interface PDFAnnotation {
   position?: { x: number; y: number; width: number; height: number };
   createdAt: number;
 }
+
+// ==================== 刷题偏好 ====================
+
+export type PracticeModePreference = 'exam' | 'study';
+
+export type ExplanationDisplay = 'after-submit' | 'always-expand' | 'always-collapse';
+
+export interface PracticePreference {
+  mode: PracticeModePreference;
+  explanationDisplay: ExplanationDisplay;
+}
+
+/** 离开页面后可恢复的最近一次练习结果快照 */
+export interface LastSessionSnapshot {
+  mode: string | null;
+  subject: string | null;
+  chapter: string | null;
+  questions: PracticeQuestion[];
+  results: Record<string, { question: PracticeQuestion; userAnswer: string; isCorrect: boolean; answeredAt: number }>;
+  finishedAt: number;
+  examElapsed: number;
+}
