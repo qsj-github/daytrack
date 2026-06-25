@@ -1,126 +1,77 @@
+// AI 服务层 — 后端编排模式
+// BYOK 逻辑已移除，所有 AI 调用通过后端 /api/rag/* 端点处理
 import { type AppSettings, type AiError, type AiSummary, type PracticeQuestion } from '../types';
 
-export function isAnthropicFormat(settings: AppSettings) {
-  return settings.aiProvider === 'claude';
-}
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
-export function getBaseUrl(settings: AppSettings) {
-  return settings.aiCustomBaseUrl
-    || (isAnthropicFormat(settings) ? 'https://api.anthropic.com' : 'https://api.openai.com/v1');
-}
-
-export function buildApiUrl(settings: AppSettings) {
-  const baseUrl = getBaseUrl(settings);
-  return {
-    baseUrl,
-    useProxy: false,
-    messagesUrl: `${baseUrl}/messages`,
-    completionsUrl: `${baseUrl}/chat/completions`,
-    proxyPrefix: '',
-    finalMessagesUrl: `${baseUrl}/messages`,
-    finalCompletionsUrl: `${baseUrl}/chat/completions`,
-  };
-}
-
-export function buildHeaders(settings: AppSettings) {
-  const isAnthropic = isAnthropicFormat(settings);
-  return {
-    'Content-Type': 'application/json',
-    ...(isAnthropic
-      ? { 'x-api-key': settings.aiApiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }
-      : { Authorization: `Bearer ${settings.aiApiKey}` }),
-  };
-}
-
-export function buildRequestBody(
-  settings: AppSettings,
-  prompt: string,
-  maxTokens: number
-) {
-  const isAnthropic = isAnthropicFormat(settings);
-  if (isAnthropic) {
-    return { system: '你是一个精确的考试错题分析助手。', model: settings.aiModel, max_tokens: maxTokens, messages: [{ role: 'user', content: prompt }] };
+/** 从 localStorage 获取 JWT token */
+function getToken(): string | null {
+  try {
+    const stored = localStorage.getItem('daytrack-auth');
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      return parsed.state?.token || null;
+    }
+  } catch {
+    // localStorage 不可用或格式异常时返回 null
   }
-  return { model: settings.aiModel, max_tokens: maxTokens, messages: [{ role: 'system', content: '你是一个精确的考试错题分析助手。' }, { role: 'user', content: prompt }] };
+  return null;
+}
+
+/** 调用后端 /api/rag/chat（非流式），将 prompt 作为 query 传入 */
+async function callBackendChat(
+  query: string,
+  history?: Array<{ role: 'user' | 'assistant'; content: string }>,
+): Promise<string> {
+  const token = getToken();
+  const response = await fetch(`${API_BASE}/api/rag/chat`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({ query, history: history || [], stream: false }),
+  });
+
+  if (response.status === 429) {
+    const data = await response.json();
+    throw new Error(data.error || '额度已用尽');
+  }
+
+  if (!response.ok) {
+    throw new Error(`AI 请求失败: ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data.answer || '';
 }
 
 /**
  * 通用 AI 调用函数
- * 统一处理 Anthropic / OpenAI 格式，避免各处重复构造请求
+ * 改为调用后端 /api/rag/chat（非流式），忽略 settings 参数中的 BYOK 字段
  */
 export async function callAI(
-  settings: AppSettings,
+  _settings: AppSettings,
   prompt: string,
-  maxTokens: number = 4096
+  _maxTokens: number = 4096,
 ): Promise<string> {
-  const url = buildApiUrl(settings);
-  const headers = buildHeaders(settings);
-  const isAnthropic = isAnthropicFormat(settings);
-  const targetUrl = isAnthropic ? url.finalMessagesUrl : url.finalCompletionsUrl;
-  const body = buildRequestBody(settings, prompt, maxTokens);
-
-  const response = await fetch(targetUrl, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(body),
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`AI 请求失败: ${response.status} ${errorText}`);
-  }
-
-  const data = await response.json();
-  return isAnthropic
-    ? (data.content?.[0]?.text || '')
-    : (data.choices?.[0]?.message?.content || '');
+  return callBackendChat(prompt);
 }
 
 /**
  * 多轮对话 AI 调用
- * 支持传入完整消息历史（system + user/assistant 交替）
+ * 改为调用后端 /api/rag/chat（非流式）
+ * 将最后一条消息作为 query，其余作为 history
  */
 export async function callAIWithMessages(
-  settings: AppSettings,
+  _settings: AppSettings,
   messages: Array<{ role: 'user' | 'assistant'; content: string }>,
-  maxTokens: number = 2048
+  _maxTokens: number = 2048,
 ): Promise<string> {
-  const url = buildApiUrl(settings);
-  const headers = buildHeaders(settings);
-  const isAnthropic = isAnthropicFormat(settings);
-  const targetUrl = isAnthropic ? url.finalMessagesUrl : url.finalCompletionsUrl;
-
-  const body = isAnthropic
-    ? {
-        system: '你是一个专业的考试题目解析老师。',
-        model: settings.aiModel || 'claude-sonnet-4-20250514',
-        max_tokens: maxTokens,
-        messages: messages.map((m) => ({ role: m.role, content: m.content })),
-      }
-    : {
-        model: settings.aiModel || 'gpt-4o',
-        max_tokens: maxTokens,
-        messages: [
-          { role: 'system', content: '你是一个专业的考试题目解析老师。' },
-          ...messages.map((m) => ({ role: m.role, content: m.content })),
-        ],
-      };
-
-  const response = await fetch(targetUrl, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(body),
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`AI 请求失败: ${response.status} ${errorText}`);
-  }
-
-  const data = await response.json();
-  return isAnthropic
-    ? (data.content?.[0]?.text || '')
-    : (data.choices?.[0]?.message?.content || '');
+  if (messages.length === 0) return '';
+  const history = messages.slice(0, -1);
+  const lastMessage = messages[messages.length - 1];
+  return callBackendChat(lastMessage.content, history);
 }
 
 const buildErrorAnalysisPrompt = (error: AiError, config: { subjects: string[]; tags: string[]; showKnowledge: boolean; showRelated: boolean }) => {
@@ -178,27 +129,10 @@ const buildErrorAnalysisPrompt = (error: AiError, config: { subjects: string[]; 
   return prompt;
 };
 
+/** 错题分析 — 改为调用后端 /api/rag/chat */
 export async function analyzeError(error: AiError, settings: AppSettings, config: { subjects: string[]; tags: string[]; showKnowledge: boolean; showRelated: boolean }) {
-  const { finalMessagesUrl, finalCompletionsUrl } = buildApiUrl(settings);
-  const headers = buildHeaders(settings);
-  const body = buildRequestBody(settings, buildErrorAnalysisPrompt(error, config), 4096);
-  const isAnthropic = isAnthropicFormat(settings);
-
-  const targetUrl = isAnthropic ? finalMessagesUrl : finalCompletionsUrl;
-
-  const response = await fetch(targetUrl, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(body),
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`AI request failed: ${response.status} ${errorText}`);
-  }
-
-  const data = await response.json();
-  return isAnthropic ? (data.content?.[0]?.text ?? '') : (data.choices?.[0]?.message?.content ?? '');
+  const prompt = buildErrorAnalysisPrompt(error, config);
+  return callAI(settings, prompt, 4096);
 }
 
 /**
@@ -229,26 +163,7 @@ export function parseAiResponse(response: string) {
   return { analysis: response };
 }
 
-export async function testConnection(settings: AppSettings) {
-  const { finalMessagesUrl, finalCompletionsUrl } = buildApiUrl(settings);
-  const headers = buildHeaders(settings);
-  const isAnthropic = isAnthropicFormat(settings);
-  const targetUrl = isAnthropic ? finalMessagesUrl : finalCompletionsUrl;
-  const testBody = buildRequestBody(settings, 'Hello', 10);
-
-  try {
-    const response = await fetch(targetUrl, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(testBody),
-    });
-    return response.ok;
-  } catch (error) {
-    console.error('Connection test failed:', error);
-    return false;
-  }
-}
-
+/** AI 周报总结 — 改为调用后端 /api/rag/chat */
 export async function generateAiSummary(
   settings: AppSettings,
   data: {
@@ -261,7 +176,7 @@ export async function generateAiSummary(
     subjectStats: Array<{ subject: string; time: number; completed: number }>;
     aiInteractions: Array<{ question: string; answer: string; timestamp: number }>;
   },
-  previousSummary?: AiSummary
+  previousSummary?: AiSummary,
 ): Promise<string> {
   const startDateStr = new Date(data.startDate).toLocaleDateString('zh-CN');
   const endDateStr = new Date(data.endDate).toLocaleDateString('zh-CN');
@@ -321,10 +236,11 @@ export interface AiSummaryResult {
   mermaidCode: string;
 }
 
+/** AI 资料总结 — 改为调用后端 /api/rag/chat */
 export async function summarizeWithAI(
   content: string,
   settings: AppSettings,
-  title?: string
+  title?: string,
 ): Promise<AiSummaryResult> {
   const prompt = `请对以下学习资料进行总结：
 ${title ? `标题：${title}` : ''}
@@ -371,9 +287,10 @@ export interface WrongNoteInput {
   subject: string;
 }
 
+/** 错题总结成笔记 — 改为调用后端 /api/rag/chat */
 export async function summarizeWrongNotes(
   notes: WrongNoteInput[],
-  settings: AppSettings
+  settings: AppSettings,
 ): Promise<{ title: string; blocks: object[] }> {
   const notesText = notes.map((n, i) =>
     `${i + 1}. 题目：${n.question}\n   你的答案：${n.userAnswer}\n   正确答案：${n.correctAnswer}\n   ${n.explanation ? `解析：${n.explanation}` : ''}`
@@ -413,52 +330,43 @@ ${notesText}
 
 // ==================== AI 出题 ====================
 
+/** AI 出题 — 改为调用后端 /api/rag/questions */
 export async function generatePracticeQuestions(
   context: string,
-  settings: AppSettings,
+  _settings: AppSettings,
   topic?: string,
-  count: number = 5
+  count: number = 5,
 ): Promise<PracticeQuestion[]> {
-  const prompt = `基于以下教材内容，生成 ${count} 道考研练习题${topic ? `（主题：${topic}）` : ''}：
+  const token = getToken();
+  const response = await fetch(`${API_BASE}/api/rag/questions`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({ topic: topic || context, count, stream: false }),
+  });
 
-${context}
-
-要求：
-1. 题型为单选题
-2. 难度适中，贴近考研真题风格
-3. 每题 4 个选项
-4. 提供正确答案和解析
-
-请返回 JSON 数组格式：
-[
-  {
-    "question": "题目内容",
-    "options": ["A. 选项1", "B. 选项2", "C. 选项3", "D. 选项4"],
-    "answer": "A",
-    "explanation": "解析内容",
-    "difficulty": "medium"
+  if (response.status === 429) {
+    const data = await response.json();
+    throw new Error(data.error || '额度已用尽');
   }
-]`;
 
-  const response = await callAI(settings, prompt, 4096);
-  try {
-    const jsonMatch = response.match(/\[[\s\S]*\]/);
-    if (jsonMatch) {
-      const parsed = JSON.parse(jsonMatch[0]) as Array<{
-        question: string; options: string[]; answer: string; explanation: string; difficulty?: string;
-      }>;
-      return parsed.map((q, idx) => ({
-        id: `ai-${Date.now()}-${idx}`,
-        type: 'choice' as const,
-        question: q.question,
-        options: q.options,
-        answer: q.answer,
-        explanation: q.explanation,
-        source: 'ai' as const,
-        subject: 'general',
-        difficulty: (q.difficulty as PracticeQuestion['difficulty']) || 'medium',
-      }));
-    }
-  } catch { /* fallback below */ }
-  return [];
+  if (!response.ok) {
+    throw new Error(`AI 请求失败: ${response.status}`);
+  }
+
+  const data = await response.json();
+  const questions = data.questions || [];
+  return questions.map((q: { text: string; options: string[]; answer: string; explanation: string; difficulty?: string }, idx: number) => ({
+    id: `ai-${Date.now()}-${idx}`,
+    type: 'choice' as const,
+    question: q.text,
+    options: q.options,
+    answer: q.answer,
+    explanation: q.explanation,
+    source: 'ai' as const,
+    subject: 'general',
+    difficulty: (q.difficulty as PracticeQuestion['difficulty']) || 'medium',
+  }));
 }

@@ -1,9 +1,13 @@
 import { useState, useRef, useEffect, useCallback, memo } from 'react';
-import { MessageCircle, X, Send, Sparkles } from 'lucide-react';
+import { MessageCircle, X, Send, Sparkles, BookOpen } from 'lucide-react';
 import { cn } from '@/utils/cn';
-import { useSettingsStore } from '@/store/useSettingsStore';
-import { callAIWithMessages } from '@/services/ai';
-import type { ChatMessage } from '@/types/chat';
+import {
+  streamExplain,
+  ragExplain,
+  QuotaError,
+  type RAGSource,
+  type ExplainQuestion,
+} from '@/services/rag/streamService';
 
 // ────────────────────────── props ──────────────────────────
 
@@ -19,6 +23,17 @@ interface AIChatPanelProps {
   isOpen: boolean;
   onClose: () => void;
   onToggle: () => void;
+}
+
+// ────────────────────────── 类型 ──────────────────────────
+
+/** 对话消息（扩展 sources 字段用于展示 RAG 来源） */
+interface AIChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  sources?: RAGSource[];
+  timestamp: number;
 }
 
 // ────────────────────────── helpers ──────────────────────────
@@ -52,14 +67,65 @@ function generateId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-const SYSTEM_INSTRUCTION =
-  '你是考研408辅导老师，针对这道题目为学生提供对话式辅导。回答要简洁、有针对性，使用markdown格式。';
+/** 判断是否为额度超限错误（429） */
+function isQuotaError(err: unknown): boolean {
+  if (err instanceof QuotaError) return true;
+  const msg = err instanceof Error ? err.message : String(err);
+  return (
+    msg.includes('429') ||
+    msg.includes('额度') ||
+    msg.includes('limit') ||
+    msg.includes('quota') ||
+    msg.includes('超限')
+  );
+}
+
+/** 从额度错误生成用户友好提示 */
+function quotaErrorMessage(err: unknown): string {
+  if (err instanceof QuotaError) return err.toUserMessage();
+  return '今日 AI 额度已用完，请稍后再试。';
+}
 
 const SUGGESTED_PROMPTS = [
   '帮我分析这道题的考点',
   '为什么选 A 不选 B',
   '这道题的知识点是什么',
 ];
+
+/**
+ * 构建传入 streamExplain 的 ExplainQuestion
+ * - 首次提问：text = 原题 + 用户问题
+ * - 后续追问：text = 原题 + 最近 3 轮历史 + 当前追问
+ */
+function buildExplainQuestion(
+  questionContext: QuestionContext,
+  userInput: string,
+  history: AIChatMessage[],
+): ExplainQuestion {
+  const parts: string[] = [];
+
+  // 原题内容
+  parts.push(`[题目]\n${questionContext.question}`);
+  if (questionContext.chapter) {
+    parts.push(`[章节]\n${questionContext.chapter}`);
+  }
+
+  // 最近 3 轮对话历史（6 条消息）
+  const recentHistory = history.slice(-6);
+  if (recentHistory.length > 0) {
+    const historyText = recentHistory
+      .map((m) => `${m.role === 'user' ? '用户' : 'AI'}：${m.content}`)
+      .join('\n');
+    parts.push(`[历史对话]\n${historyText}`);
+  }
+
+  // 当前用户输入
+  parts.push(`[当前问题]\n${userInput}`);
+
+  return {
+    text: parts.join('\n\n'),
+  };
+}
 
 // ────────────────────────── sub-components ──────────────────────────
 
@@ -84,17 +150,48 @@ const TypingIndicator = memo(() => (
   </div>
 ));
 
+/** RAG 来源展示 */
+const SourceList: React.FC<{ sources: RAGSource[] }> = ({ sources }) => {
+  if (!sources || sources.length === 0) return null;
+  return (
+    <div
+      className="mt-2 pt-2"
+      style={{ borderTop: '1px solid var(--color-hairline)' }}
+    >
+      <div className="flex items-center gap-1 text-micro" style={{ color: 'var(--color-steel)' }}>
+        <BookOpen className="w-3 h-3" />
+        <span>参考来源：</span>
+      </div>
+      <ul className="mt-1 space-y-0.5">
+        {sources.map((source, idx) => (
+          <li key={idx} className="text-micro pl-4" style={{ color: 'var(--color-steel)' }}>
+            • {source.text.length > 100 ? `${source.text.slice(0, 100)}...` : source.text}
+            {source.metadata?.chapter ? `（${source.metadata.chapter}）` : ''}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
 // ────────────────────────── main component ──────────────────────────
 
 export const AIChatPanel = memo<AIChatPanelProps>(
   ({ questionContext, isOpen, onClose, onToggle }) => {
-    const [messages, setMessages] = useState<ChatMessage[]>([]);
+    const [messages, setMessages] = useState<AIChatMessage[]>([]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [hasOpened, setHasOpened] = useState(false);
 
     const listRef = useRef<HTMLDivElement>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+    // 流式累加 ref —— 避免 token 高频更新导致性能问题
+    const streamingRef = useRef<string>('');
+    const rafRef = useRef<number | null>(null);
+
+    // messages ref — 避免 sendMessage 闭包过期
+    const messagesRef = useRef(messages);
+    messagesRef.current = messages;
 
     // auto-scroll on new messages
     useEffect(() => {
@@ -111,10 +208,6 @@ export const AIChatPanel = memo<AIChatPanelProps>(
       }
     }, [isOpen]);
 
-    // messages ref — 避免 sendMessage 闭包过期
-    const messagesRef = useRef(messages);
-    messagesRef.current = messages;
-
     // mark first open for pulse hint
     useEffect(() => {
       if (isOpen && !hasOpened) setHasOpened(true);
@@ -124,81 +217,135 @@ export const AIChatPanel = memo<AIChatPanelProps>(
     useEffect(() => {
       setMessages([]);
       setInput('');
+      streamingRef.current = '';
     }, [questionContext?.id]);
+
+    // 清理 requestAnimationFrame
+    useEffect(() => {
+      return () => {
+        if (rafRef.current !== null) {
+          cancelAnimationFrame(rafRef.current);
+        }
+      };
+    }, []);
+
+    /** 通过 requestAnimationFrame 刷新流式内容到 state */
+    const flushStreaming = useCallback(
+      (assistantId: string) => {
+        if (rafRef.current !== null) {
+          cancelAnimationFrame(rafRef.current);
+        }
+        rafRef.current = requestAnimationFrame(() => {
+          const snapshot = streamingRef.current;
+          setMessages((prev) =>
+            prev.map((m) => (m.id === assistantId ? { ...m, content: snapshot } : m)),
+          );
+        });
+      },
+      [],
+    );
 
     const sendMessage = useCallback(
       async (text: string) => {
         const trimmed = text.trim();
-        if (!trimmed || isLoading) return;
+        if (!trimmed || isLoading || !questionContext) return;
 
-        const settings = useSettingsStore.getState().settings;
-        if (!settings?.aiApiKey) {
-          const errorMsg: ChatMessage = {
-            id: generateId(),
-            role: 'assistant',
-            content: '请先在设置中配置 AI API Key。',
-            timestamp: Date.now(),
-          };
-          setMessages((prev) => [...prev, errorMsg]);
-          return;
-        }
-
-        const userMsg: ChatMessage = {
+        const userMsg: AIChatMessage = {
           id: generateId(),
           role: 'user',
           content: trimmed,
           timestamp: Date.now(),
         };
-        setMessages((prev) => [...prev, userMsg]);
+
+        // 占位的 assistant 消息（流式填充）
+        const assistantId = generateId();
+        const assistantMsg: AIChatMessage = {
+          id: assistantId,
+          role: 'assistant',
+          content: '',
+          timestamp: Date.now(),
+        };
+
+        // 构建 ExplainQuestion（包含原题 + 最近 3 轮历史 + 当前问题）
+        const explainQuestion = buildExplainQuestion(
+          questionContext,
+          trimmed,
+          messagesRef.current,
+        );
+
+        setMessages((prev) => [...prev, userMsg, assistantMsg]);
         setInput('');
         setIsLoading(true);
+        streamingRef.current = '';
+
+        let streamSucceeded = false;
 
         try {
-          // build conversation history with system context
-          const contextParts = [questionContext?.question && `题目：${questionContext.question}`]
-            .filter(Boolean);
-
-          let systemPrefix = SYSTEM_INSTRUCTION;
-          if (contextParts.length > 0) {
-            systemPrefix += `\n\n${contextParts.join('\n')}`;
+          await streamExplain(explainQuestion, questionContext.subject, {
+            onToken: (token: string) => {
+              streamingRef.current += token;
+              flushStreaming(assistantId);
+            },
+            onDone: (sources: RAGSource[]) => {
+              streamSucceeded = true;
+              // 最终刷新一次，确保完整内容渲染
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantId
+                    ? { ...m, content: streamingRef.current, sources }
+                    : m,
+                ),
+              );
+            },
+            onError: (err: Error) => {
+              throw err;
+            },
+          });
+        } catch (streamErr) {
+          // 429 额度超限 —— 直接展示友好提示，不降级
+          if (isQuotaError(streamErr)) {
+            const quotaMsg = quotaErrorMessage(streamErr);
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId ? { ...m, content: quotaMsg } : m,
+              ),
+            );
+            return;
           }
-          if (questionContext?.subject) {
-            systemPrefix += `\n科目：${questionContext.subject}`;
+
+          // 流式失败 —— 降级为非流式 ragExplain
+          if (!streamSucceeded) {
+            try {
+              const result = await ragExplain(explainQuestion, questionContext.subject);
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantId
+                    ? { ...m, content: result.answer, sources: result.sources }
+                    : m,
+                ),
+              );
+            } catch (fallbackErr) {
+              if (isQuotaError(fallbackErr)) {
+                const quotaMsg = quotaErrorMessage(fallbackErr);
+                setMessages((prev) =>
+                  prev.map((m) => (m.id === assistantId ? { ...m, content: quotaMsg } : m)),
+                );
+              } else {
+                const errMsg = fallbackErr instanceof Error ? fallbackErr.message : '未知错误';
+                setMessages((prev) =>
+                  prev.map((m) =>
+                    m.id === assistantId ? { ...m, content: `请求失败：${errMsg}` } : m,
+                  ),
+                );
+              }
+            }
           }
-          if (questionContext?.chapter) {
-            systemPrefix += `\n章节：${questionContext.chapter}`;
-          }
-
-          // 截断历史防止超出 context window（保留最近 20 条）
-          const recentMessages = messagesRef.current.slice(-20);
-          const apiMessages: Array<{ role: 'user' | 'assistant'; content: string }> = [
-            { role: 'user', content: `[系统指令] ${systemPrefix}` },
-            ...recentMessages.map((m) => ({ role: m.role, content: m.content })),
-            { role: 'user', content: trimmed },
-          ];
-
-          const reply = await callAIWithMessages(settings, apiMessages, 2048);
-
-          const assistantMsg: ChatMessage = {
-            id: generateId(),
-            role: 'assistant',
-            content: reply || '（AI 未返回内容）',
-            timestamp: Date.now(),
-          };
-          setMessages((prev) => [...prev, assistantMsg]);
-        } catch (err) {
-          const errorMsg: ChatMessage = {
-            id: generateId(),
-            role: 'assistant',
-            content: `请求失败：${err instanceof Error ? err.message : '未知错误'}`,
-            timestamp: Date.now(),
-          };
-          setMessages((prev) => [...prev, errorMsg]);
         } finally {
           setIsLoading(false);
+          streamingRef.current = '';
         }
       },
-      [questionContext, isLoading],
+      [questionContext, isLoading, flushStreaming],
     );
 
     const handleKeyDown = useCallback(
@@ -384,10 +531,26 @@ export const AIChatPanel = memo<AIChatPanelProps>(
                               border: '1px solid var(--color-hairline)',
                             }
                       }
-                      dangerouslySetInnerHTML={{
-                        __html: renderMarkdown(msg.content),
-                      }}
-                    />
+                    >
+                      <div
+                        dangerouslySetInnerHTML={{
+                          __html: renderMarkdown(msg.content),
+                        }}
+                      />
+                      {/* 流式光标 */}
+                      {isLoading &&
+                        msg.role === 'assistant' &&
+                        msg.id === messages[messages.length - 1]?.id &&
+                        msg.content !== '' && (
+                          <span
+                            className="inline-block w-1.5 h-3.5 ml-0.5 animate-pulse align-middle"
+                            style={{ backgroundColor: 'var(--color-steel)' }}
+                          />
+                        )}
+                      {msg.role === 'assistant' && msg.sources && msg.sources.length > 0 && (
+                        <SourceList sources={msg.sources} />
+                      )}
+                    </div>
                   </div>
                 ))}
                 {isLoading && <TypingIndicator />}

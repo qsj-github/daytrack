@@ -12,3 +12,14 @@ src/data/questions/*_test_output.json
 .agents/
 .claude/
 .mimocode/
+.trae/
+
+# Environment files with secrets
+.env
+.env.*
+!.env.example
+
+# RAG pipeline dry-run outputs
+data_pipeline/rag_embed/all_textbook_chunks.json
+data_pipeline/rag_embed/dry_run_output.json
+data_pipeline/rag_embed/.upload_checkpoint.json

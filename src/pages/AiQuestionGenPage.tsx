@@ -3,7 +3,6 @@ import { RefreshCw, BarChart3, Sparkles, Zap } from 'lucide-react'
 import { PaywallGuard } from '@/components/PaywallGuard'
 import { useSettingsStore } from '@/store/useSettingsStore'
 import { generateQuestions, toPracticeQuestion, type GeneratedQuestion } from '@/services/aiQuestionGenService'
-import { getLimitInfo } from '@/services/usageLimitService'
 import type { PracticeQuestion, AiExplanation } from '@/types'
 import { PracticeCard } from '@/components/PracticeCard'
 import ModeSelector from '@/components/ai-gen/ModeSelector'
@@ -37,12 +36,10 @@ export function AiQuestionGenPage() {
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set())
   const [aiExplanations, setAiExplanations] = useState<Record<string, string>>({})
 
-  const limitInfo = getLimitInfo('question-gen')
-  const remaining = limitInfo.isPaid ? Infinity : Math.max(0, limitInfo.limit - limitInfo.used)
-  const canGenerate = !!settings?.aiApiKey && (mode !== 'knowledge' || knowledgePoint.trim()) && remaining > 0
+  // 用量限制由后端统一处理，前端只检查知识点是否填写
+  const canGenerate = mode !== 'knowledge' || knowledgePoint.trim()
 
   const handleGenerate = async () => {
-    if (!settings?.aiApiKey) return
     setIsGenerating(true)
     setGenError(null)
     setGenerated([])
@@ -53,6 +50,10 @@ export function AiQuestionGenPage() {
     setAiExplanations({})
 
     try {
+      if (!settings) {
+        setGenError('设置未加载，请稍后重试')
+        return
+      }
       const result = await generateQuestions(
         {
           subject: selectedSubject || '408统考',
@@ -96,9 +97,9 @@ export function AiQuestionGenPage() {
   const handleRequestExplanation = async (q: PracticeQuestion) => {
     if (aiExplanations[q.id]) return
     try {
-      const { generateExplanation } = await import('@/services/aiExplanationService')
+      const { getOrGenerateEnhancedExplanation } = await import('@/services/aiExplanationWithRAG')
       if (!settings) return
-      const exp = await generateExplanation(q, settings)
+      const exp = await getOrGenerateEnhancedExplanation(q, settings)
       setAiExplanations(prev => ({ ...prev, [q.id]: exp.explanation }))
     } catch { /* silent */ }
   }
@@ -141,12 +142,6 @@ export function AiQuestionGenPage() {
                 ? `${generated.length} 道题目 · ${DIFFICULTY_LABELS[difficulty]}`
                 : '智能生成 408 考研题目'}
             </p>
-            {!limitInfo.isPaid && (
-              <p className="text-xs text-ink-muted mt-0.5 flex items-center gap-1">
-                <Zap size={11} className="text-amber-500" />
-                今日剩余 {remaining}/{limitInfo.limit} 次
-              </p>
-            )}
           </div>
         </div>
       </div>

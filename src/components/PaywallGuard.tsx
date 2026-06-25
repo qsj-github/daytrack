@@ -55,8 +55,7 @@ export function PaywallGuard({ children, feature, required = true }: PaywallGuar
           'bg-sky-500 text-white hover:bg-sky-600'
         )}
         onClick={() => {
-          // TODO: 跳转支付页面或弹窗
-          window.open('https://example.com/upgrade', '_blank');
+          window.location.href = '/settings';
         }}
       >
         升级 Pro

@@ -140,3 +140,43 @@ class TestChunkKnowledgeTags:
         }
         chunks = chunker.chunk_knowledge_tags(tags)
         assert len(chunks) == 5
+
+
+class TestParseSections:
+    def test_basic_sections(self, chunker):
+        text = "## 1.1 数据结构的基本概念\n\n内容A\n\n## 1.2 算法\n\n内容B"
+        sections = chunker._parse_sections(text)
+        assert len(sections) == 2
+        assert sections[0]["section"] == "1.1"
+        assert sections[0]["title"] == "1.1 数据结构的基本概念"
+        assert "内容A" in sections[0]["content"]
+        assert sections[1]["section"] == "1.2"
+
+    def test_sub_sections(self, chunker):
+        text = "## 1.1 概念\n\n## 1.1.1 子概念\n\n子内容\n\n## 1.1.2 三要素\n\n要素内容"
+        sections = chunker._parse_sections(text)
+        assert len(sections) == 3
+        assert sections[0]["section"] == "1.1"
+        assert sections[1]["section"] == "1.1.1"
+        assert sections[2]["section"] == "1.1.2"
+
+    def test_chapter_heading(self, chunker):
+        text = "## 第1章\n\n## 绪论\n\n## 1.1 概念\n\n内容"
+        sections = chunker._parse_sections(text)
+        # "第1章" and "绪论" have no section number, should not produce section entries
+        assert len(sections) == 1
+        assert sections[0]["section"] == "1.1"
+
+    def test_no_sections(self, chunker):
+        text = "纯文本内容没有标题"
+        sections = chunker._parse_sections(text)
+        assert len(sections) == 0
+
+    def test_unnumbered_heading(self, chunker):
+        text = "## 1.1 概念\n\n## 1. 数据\n\n数据内容\n\n## 1.1.2 三要素\n\n要素内容"
+        sections = chunker._parse_sections(text)
+        # "1. 数据" has no standard section number, content goes into section 1.1
+        assert len(sections) == 2
+        assert sections[0]["section"] == "1.1"
+        assert "数据内容" in sections[0]["content"]
+        assert sections[1]["section"] == "1.1.2"

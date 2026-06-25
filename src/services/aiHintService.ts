@@ -1,8 +1,9 @@
 /**
- * AI 分步提示服务
+ * AI 分步提示服务 — RAG 后端编排模式
+ * 复用 /api/rag/explain 端点（系统 prompt 是"解析老师"），通过 question 字段区分提示级别
  * 不直接给答案，引导学生思考
  */
-import { callAI } from './ai';
+import { ragExplain } from './rag/streamService';
 import type { PracticeQuestion, AppSettings } from '@/types';
 
 // ==================== 类型 ====================
@@ -22,35 +23,48 @@ export interface HintSession {
 // ==================== 核心函数 ====================
 
 /**
- * 获取下一级提示
+ * 获取下一级提示 — 调用后端 /api/rag/explain
  */
 export async function getNextHint(
   question: PracticeQuestion,
   currentLevel: number,
-  settings: AppSettings,
+  _settings: AppSettings,
 ): Promise<HintLevel | null> {
   if (currentLevel >= 3) return null; // 最多 3 级
 
   const nextLevel = currentLevel + 1;
-  const prompt = buildHintPrompt(question, nextLevel);
 
-  let responseText: string | undefined;
   try {
-    responseText = await callAI(settings, prompt);
-    const parsed = JSON.parse(responseText);
-    return {
-      level: nextLevel,
-      hint: parsed.hint || '暂无提示',
-      reveals: parsed.reveals || '',
-    };
-  } catch {
-    if (responseText) {
+    // 复用 explain 端点，通过 question.text 传递提示级别要求
+    const hintPrompt = buildHintPrompt(question, nextLevel);
+    const result = await ragExplain(
+      {
+        text: hintPrompt,
+        // 传递原题信息供后端检索和解析使用
+        options: question.options,
+        answer: question.answer,
+        explanation: question.explanation,
+      },
+      question.subject,
+    );
+
+    // 尝试解析 JSON 格式（后端可能返回结构化提示）
+    const parsed = tryParseHintJson(result.answer);
+    if (parsed) {
       return {
         level: nextLevel,
-        hint: responseText,
-        reveals: '',
+        hint: parsed.hint || result.answer || '暂无提示',
+        reveals: parsed.reveals || '',
       };
     }
+
+    // 非 JSON 格式，直接作为提示文本
+    return {
+      level: nextLevel,
+      hint: result.answer || '暂无提示',
+      reveals: '',
+    };
+  } catch {
     return {
       level: nextLevel,
       hint: '暂时无法获取提示，请稍后重试',
@@ -66,23 +80,7 @@ export async function getFullHints(
   question: PracticeQuestion,
   settings: AppSettings,
 ): Promise<HintLevel[]> {
-  const prompt = buildFullHintPrompt(question);
-
-  try {
-    const response = await callAI(settings, prompt);
-    const parsed = JSON.parse(response);
-    if (Array.isArray(parsed.hints)) {
-      return parsed.hints.map((h: { hint: string; reveals: string }, i: number) => ({
-        level: i + 1,
-        hint: h.hint || '',
-        reveals: h.reveals || '',
-      }));
-    }
-  } catch {
-    // fallback
-  }
-
-  // Fallback: 逐级获取
+  // 逐级获取（每级独立调用，避免单次请求过长）
   const hints: HintLevel[] = [];
   for (let i = 1; i <= 3; i++) {
     const hint = await getNextHint(question, i - 1, settings);
@@ -91,8 +89,28 @@ export async function getFullHints(
   return hints;
 }
 
-// ==================== Prompt 构建 ====================
+// ==================== 辅助函数 ====================
 
+/** 尝试从 LLM 响应中解析 JSON 格式的提示 */
+function tryParseHintJson(text: string): { hint: string; reveals: string } | null {
+  try {
+    // 提取 JSON 块（兼容 ```json 包裹）
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) return null;
+    const parsed = JSON.parse(jsonMatch[0]);
+    if (typeof parsed.hint === 'string') {
+      return {
+        hint: parsed.hint,
+        reveals: typeof parsed.reveals === 'string' ? parsed.reveals : '',
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/** 构建提示请求文本（作为 question.text 传给 /explain 端点） */
 function buildHintPrompt(question: PracticeQuestion, level: number): string {
   const levelDesc: Record<number, string> = {
     1: '给出一个方向性提示，不涉及具体知识点，只帮学生定位思考方向',
@@ -100,49 +118,8 @@ function buildHintPrompt(question: PracticeQuestion, level: number): string {
     3: '给出解题思路的关键步骤，但不直接写出最终答案',
   };
 
-  return `你是一位善于引导的考研辅导老师。学生正在做一道题，需要提示。
-
-## 题目信息
-- 学科：${question.subject}
-- 章节：${question.chapter || '未知'}
-- 题目：${question.question}
-${question.options ? `- 选项：${question.options.join(' | ')}` : ''}
-
-## 提示要求
-请给出第 ${level} 级提示（共 3 级）。
+  return `请为以下题目给出第 ${level} 级提示（共 3 级），不要直接透露正确答案。
 第 ${level} 级的要求：${levelDesc[level]}
 
-**重要**：不要直接透露正确答案！
-
-请严格按以下 JSON 格式返回：
-{
-  "hint": "提示内容",
-  "reveals": "这一步揭示了什么（一句话）"
-}`;
-}
-
-function buildFullHintPrompt(question: PracticeQuestion): string {
-  return `你是一位善于引导的考研辅导老师。请为以下题目设计 3 级递进提示。
-
-## 题目信息
-- 学科：${question.subject}
-- 章节：${question.chapter || '未知'}
-- 题目：${question.question}
-${question.options ? `- 选项：${question.options.join(' | ')}` : ''}
-
-## 3 级提示设计
-1. 方向性提示（不涉及具体知识点）
-2. 核心知识点提示（指出关键概念）
-3. 解题思路提示（关键步骤，不给最终答案）
-
-**重要**：不要直接透露正确答案！
-
-请严格按以下 JSON 格式返回：
-{
-  "hints": [
-    { "hint": "第1级提示", "reveals": "揭示了什么" },
-    { "hint": "第2级提示", "reveals": "揭示了什么" },
-    { "hint": "第3级提示", "reveals": "揭示了什么" }
-  ]
-}`;
+请返回 JSON 格式：{"hint": "提示内容", "reveals": "这一步揭示了什么（一句话）"}`;
 }

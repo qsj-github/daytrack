@@ -33,11 +33,7 @@ export function AiSummaryPanel({ material }: { material: StudyMaterial }) {
    * 流程：提取内容 -> 调用 AI -> 解析结果 -> 更新资料 -> 发放 XP
    */
   const handleGenerate = async () => {
-    if (!settings?.aiApiKey) {
-      setError('请先在设置页面配置 AI API Key');
-      return;
-    }
-
+    // AI 调用改为后端编排，前端不再需要 API Key 检查
     setIsGenerating(true);
     setError(null);
 
@@ -45,7 +41,8 @@ export function AiSummaryPanel({ material }: { material: StudyMaterial }) {
       // 从资料中提取真实内容
       let content = '';
       if (material.type === 'article' && material.url) {
-        content = await extractArticleContent(material.url, settings.corsProxyUrl || undefined);
+        // CORS 代理已移除，文章内容提取改为不带代理
+        content = await extractArticleContent(material.url, undefined);
       } else if (material.type === 'pdf' && material.pdfData) {
         let pdfBytes: BlobPart;
         try {
@@ -65,6 +62,10 @@ export function AiSummaryPanel({ material }: { material: StudyMaterial }) {
       }
 
       // 调用 AI 服务生成总结
+      if (!settings) {
+        setError('设置未加载，请稍后重试');
+        return;
+      }
       const result = await summarizeWithAI(content, settings, material.title);
 
       // 解析结果
@@ -198,11 +199,10 @@ export function AiSummaryPanel({ material }: { material: StudyMaterial }) {
           </p>
           <button
             onClick={handleGenerate}
-            disabled={!settings?.aiApiKey}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-primary-600 hover:bg-primary-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl transition-all hover:scale-105 disabled:scale-100"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold rounded-xl transition-all hover:scale-105"
           >
             <Sparkles size={16} />
-            {settings?.aiApiKey ? '生成 AI 总结' : '请先配置 AI Key'}
+            生成 AI 总结
           </button>
         </div>
       )}

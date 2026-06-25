@@ -21,6 +21,10 @@ function calcMastery(plan: WeaknessPlan): number {
   return Math.min(Math.round(base), 99);
 }
 
+export function isStubbornRecord(record: PracticeRecord): boolean {
+  return record.reviewedCount >= 3;
+}
+
 function nextPhase(current: RepairPhase): RepairPhase {
   const phases: RepairPhase[] = ['detected', 'learning', 'practicing', 'reviewing', 'mastered'];
   const idx = phases.indexOf(current);
@@ -37,6 +41,12 @@ export function deriveMasteryLevel(record: PracticeRecord, plan?: WeaknessPlan):
   return 'failing';
 }
 
+interface DeletedSnapshot {
+  record: PracticeRecord;
+  genes: ErrorGeneTag[];
+  planPatches: { plan: WeaknessPlan; removedRecordId: string }[];
+}
+
 interface WrongNoteState {
   // 错题
   records: PracticeRecord[];
@@ -51,10 +61,15 @@ interface WrongNoteState {
   // 练习会话
   activeSession: PracticeSession | null;
 
+  // 撤销栈
+  deletedStack: DeletedSnapshot[];
+
   // 错题方法
   fetchRecords: (subject?: string) => Promise<void>;
   markAsReviewed: (recordId: string, quality?: SM2Quality) => Promise<void>;
   deleteRecord: (recordId: string) => Promise<void>;
+  undoDelete: () => Promise<boolean>;
+  recordExplanationViewed: (recordId: string) => Promise<void>;
   getStats: () => { total: number; due: number; thisWeek: number };
 
   // 补弱方法
@@ -91,6 +106,9 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
   // 会话状态
   activeSession: null,
 
+  // 撤销栈
+  deletedStack: [],
+
   // ==================== 错题方法 ====================
 
   fetchRecords: async (subject) => {
@@ -102,7 +120,14 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     }
     const records = await collection.toArray();
     const wrongOnly = records.filter(r => !r.isCorrect);
-    set({ records: wrongOnly.sort((a, b) => b.answeredAt - a.answeredAt), isLoading: false });
+    const deduped = new Map<string, PracticeRecord>();
+    for (const record of wrongOnly) {
+      const existing = deduped.get(record.questionId);
+      if (!existing || record.answeredAt > existing.answeredAt) {
+        deduped.set(record.questionId, record);
+      }
+    }
+    set({ records: [...deduped.values()].sort((a, b) => b.answeredAt - a.answeredAt), isLoading: false });
   },
 
   markAsReviewed: async (recordId, quality?: SM2Quality) => {
@@ -145,8 +170,94 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
   },
 
   deleteRecord: async (recordId) => {
-    await db.practiceRecords.delete(recordId);
-    set((state) => ({ records: state.records.filter(r => r.id !== recordId) }));
+    const record = get().records.find(r => r.id === recordId);
+    if (!record) return;
+
+    const genes = await db.errorGenes.where('recordId').equals(recordId).toArray();
+    const allPlans = await db.weakPlans.toArray();
+    const planPatches = allPlans
+      .filter(p => p.recordIds.includes(recordId))
+      .map(p => ({ plan: { ...p, recordIds: [...p.recordIds] }, removedRecordId: recordId }));
+
+    await db.transaction('rw', db.practiceRecords, db.errorGenes, db.weakPlans, async () => {
+      await db.practiceRecords.delete(recordId);
+      await db.errorGenes.where('recordId').equals(recordId).delete();
+
+      for (const plan of allPlans) {
+        if (plan.recordIds.includes(recordId)) {
+          const remaining = plan.recordIds.filter(id => id !== recordId);
+          if (remaining.length === 0) {
+            await db.weakPlans.delete(plan.id);
+          } else {
+            await db.weakPlans.update(plan.id, { recordIds: remaining });
+          }
+        }
+      }
+    });
+
+    set((state) => ({
+      records: state.records.filter(r => r.id !== recordId),
+      genes: state.genes.filter(g => g.recordId !== recordId),
+      plans: state.plans.filter(p => !p.recordIds.includes(recordId)),
+      deletedStack: [...state.deletedStack, { record, genes, planPatches }].slice(-5),
+    }));
+  },
+
+  undoDelete: async () => {
+    const { deletedStack } = get();
+    if (deletedStack.length === 0) return false;
+
+    const snapshot = deletedStack[deletedStack.length - 1];
+    await db.transaction('rw', db.practiceRecords, db.errorGenes, db.weakPlans, async () => {
+      await db.practiceRecords.put(snapshot.record);
+      if (snapshot.genes.length > 0) {
+        await db.errorGenes.bulkPut(snapshot.genes);
+      }
+      for (const patch of snapshot.planPatches) {
+        const existing = await db.weakPlans.get(patch.plan.id);
+        if (existing) {
+          await db.weakPlans.update(patch.plan.id, {
+            recordIds: [...new Set([...existing.recordIds, patch.removedRecordId])],
+          });
+        } else {
+          await db.weakPlans.put(patch.plan);
+        }
+      }
+    });
+
+    set((state) => ({
+      records: [...state.records, snapshot.record].sort((a, b) => b.answeredAt - a.answeredAt),
+      genes: [...state.genes, ...snapshot.genes],
+      plans: (() => {
+        const planMap = new Map(state.plans.map(p => [p.id, p]));
+        for (const patch of snapshot.planPatches) {
+          const existing = planMap.get(patch.plan.id);
+          if (existing) {
+            planMap.set(patch.plan.id, {
+              ...existing,
+              recordIds: [...new Set([...existing.recordIds, patch.removedRecordId])],
+            });
+          } else {
+            planMap.set(patch.plan.id, patch.plan);
+          }
+        }
+        return Array.from(planMap.values());
+      })(),
+      deletedStack: state.deletedStack.slice(0, -1),
+    }));
+
+    toast.success('已撤销删除');
+    return true;
+  },
+
+  recordExplanationViewed: async (recordId) => {
+    const record = get().records.find(r => r.id === recordId);
+    if (!record) return;
+
+    await db.practiceRecords.update(recordId, {
+      explanationViewedAt: Date.now(),
+      explanationViewedCount: (record.explanationViewedCount ?? 0) + 1,
+    });
   },
 
   getStats: () => {
@@ -198,11 +309,9 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
   },
 
   processWrongAnswer: async (record) => {
+    // AI 调用改为后端编排，前端不再需要 API Key 检查
     const { settings } = useSettingsStore.getState();
-    if (!settings?.aiApiKey) {
-      toast.error('未配置 AI 密钥，无法进行错题基因分析', { id: 'no-ai-key' });
-      return;
-    }
+    if (!settings) return;
 
     const question = getQuestionById(record.questionId);
     const result = await analyzeErrorGenes(record, question, settings);
@@ -219,16 +328,22 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     for (const plan of plans) {
       const existing = await db.weakPlans.get(plan.id);
       if (existing) {
-        await db.weakPlans.update(plan.id, {
+        const phase: RepairPhase = existing.phase === 'detected' ? 'learning' : existing.phase;
+        const updated: WeaknessPlan = {
+          ...existing,
           recordIds: [...new Set([...existing.recordIds, record.id])],
-          practiceCount: existing.practiceCount,
+          practiceCount: existing.practiceCount + 1,
           lastPracticedAt: Date.now(),
-          phase: existing.phase === 'detected' ? 'learning' : existing.phase,
+          phase,
           learningMaterial: plan.learningMaterial || existing.learningMaterial,
           practiceStrategy: plan.practiceStrategy || existing.practiceStrategy,
           consecutiveWrong: existing.consecutiveWrong + 1,
           consecutiveCorrect: 0,
-        });
+        };
+        updated.mastery = calcMastery(updated);
+        const phaseIdx = ['detected', 'learning', 'practicing', 'reviewing', 'mastered'].indexOf(updated.phase);
+        updated.nextReviewAt = Date.now() + REVIEW_INTERVALS[Math.min(phaseIdx, REVIEW_INTERVALS.length - 1)] * 24 * 60 * 60 * 1000;
+        await db.weakPlans.put(updated);
       } else {
         await db.weakPlans.add(plan);
       }
@@ -315,8 +430,7 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
       const plan = planByRecordId.get(record.id);
       const masteryLevel = deriveMasteryLevel(record, plan);
 
-      // isStubborn: reviewedCount >= 3 AND last re-practice was still wrong
-      const isStubborn = record.reviewedCount >= 3 && !record.isCorrect;
+      const isStubborn = isStubbornRecord(record);
 
       return { ...record, masteryLevel, isStubborn };
     });

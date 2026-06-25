@@ -166,6 +166,9 @@ export interface PracticeRecord {
   // 掌握度扩展
   masteryLevel?: MasteryLevel;
   isStubborn?: boolean;        // 纠错顽固: 3+ 次重练仍错
+  // 学习行为埋点
+  explanationViewedAt?: number;
+  explanationViewedCount?: number;
 }
 
 export type MasteryLevel = 'new' | 'failing' | 'struggling' | 'learning' | 'mastered';
@@ -226,13 +229,8 @@ export type CustomApiFormat = 'openai' | 'anthropic';
 
 export interface AppSettings {
   id: string;              // 固定为 'main'
-  aiProvider: AIProvider;
-  aiApiKey: string;
-  aiCustomBaseUrl?: string;
-  aiCustomFormat?: CustomApiFormat;  // 自定义网关的 API 格式
-  aiModel?: string;
-  corsProxyUrl?: string;   // CORS 代理地址
-  useCorsProxy?: boolean;  // 是否强制使用 CORS 代理
+  // BYOK 字段已移除，AI 调用改为后端编排
+  // 旧数据保留在 IndexedDB 中但不使用
 }
 
 // ==================== AI 错题分析 ====================
@@ -502,4 +500,16 @@ export interface LastSessionSnapshot {
   results: Record<string, { question: PracticeQuestion; userAnswer: string; isCorrect: boolean; answeredAt: number }>;
   finishedAt: number;
   examElapsed: number;
+}
+
+// ==================== QA 历史记录 ====================
+
+/** QA 历史记录——知识问答的持久化存储 */
+export interface QARecord {
+  id: string;
+  query: string;
+  answer: string;
+  sources: Array<{ text: string; score: number; collection: string; metadata: Record<string, unknown> }>;
+  subject?: string;
+  createdAt: number;
 }

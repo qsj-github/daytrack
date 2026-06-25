@@ -3,12 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { KnowledgeQAPage } from '../KnowledgeQAPage';
 
 vi.mock('@/store/useSettingsStore', () => ({
-  useSettingsStore: () => ({
-    aiApiKey: 'test',
-    aiProvider: 'claude',
-    aiModel: 'test',
-    aiCustomBaseUrl: '',
-  }),
+  useSettingsStore: () => ({}),
 }));
 
 describe('KnowledgeQAPage', () => {

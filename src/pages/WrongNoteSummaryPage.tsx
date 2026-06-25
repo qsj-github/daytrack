@@ -111,7 +111,7 @@ export function WrongNoteSummaryPage() {
   }, [viewState]);
 
   const handleGenerate = async () => {
-    if (!settings?.aiApiKey) {
+    if (!settings) {
       toast.error('请先在设置中配置 AI API Key');
       return;
     }

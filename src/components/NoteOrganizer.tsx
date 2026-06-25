@@ -38,10 +38,7 @@ export function NoteOrganizer({ initialContent = '', onInsert }: NoteOrganizerPr
 
   const handleOrganize = async () => {
     if (!rawNote.trim()) return;
-    if (!settings?.aiApiKey) {
-      setError('请先在设置中配置 AI API Key');
-      return;
-    }
+    // AI 调用改为后端编排，前端不再需要 API Key 检查
     setIsLoading(true);
     setError(null);
 
@@ -69,6 +66,10 @@ ${rawNote}
 }`;
 
     try {
+      if (!settings) {
+        setError('设置未加载，请稍后重试');
+        return;
+      }
       const response = await callAI(settings, prompt, 4096);
       const parsed = parseAiResponse(response) as Partial<OrganizedNote> & { analysis?: string };
       setResult({
