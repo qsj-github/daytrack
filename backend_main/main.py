@@ -14,10 +14,12 @@ async def lifespan(app: FastAPI):
     try:
         admin_user = db.query(User).filter(User.username == "admin").first()
         if not admin_user:
-            admin_password = os.getenv("ADMIN_PASSWORD", "admin123")
-            if admin_password == "admin123":
-                import warnings
-                warnings.warn("Using default admin password 'admin123'. Set ADMIN_PASSWORD env var in production!")
+            admin_password = os.getenv("ADMIN_PASSWORD", "")
+            if not admin_password or len(admin_password) < 8:
+                raise RuntimeError(
+                    "ADMIN_PASSWORD environment variable must be set to a strong password "
+                    "(at least 8 characters) before starting the server."
+                )
             db.add(User(
                 username="admin",
                 nickname="管理员",

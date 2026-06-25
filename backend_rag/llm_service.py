@@ -87,10 +87,11 @@ class LLMService:
         messages = [{"role": "system", "content": system_prompt}]
         if context_block:
             messages.append({"role": "system", "content": context_block})
-        # 加入历史对话
+        # 加入历史对话（防御性校验：仅允许 user/assistant 角色）
         for msg in history or []:
-            if msg.get("role") and msg.get("content"):
-                messages.append({"role": msg["role"], "content": msg["content"]})
+            role = msg.get("role")
+            if role in ("user", "assistant") and msg.get("content"):
+                messages.append({"role": role, "content": msg["content"]})
         messages.append({"role": "user", "content": query})
         return await self.chat(messages, stream=stream)
 

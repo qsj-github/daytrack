@@ -301,9 +301,12 @@ class ChatRequest(BaseModel):
     def validate_history(cls, v: list[dict]) -> list[dict]:
         if len(v) > 20:
             raise ValueError("Maximum 20 history messages")
+        allowed_roles = {"user", "assistant"}
         for msg in v:
             if not isinstance(msg, dict):
                 raise ValueError("Each history item must be a dict")
+            if msg.get("role") not in allowed_roles:
+                raise ValueError("Invalid role in history: only 'user' and 'assistant' are allowed")
             content = msg.get("content", "")
             if isinstance(content, str) and len(content) > 4000:
                 raise ValueError("Each history message must be 4000 characters or fewer")

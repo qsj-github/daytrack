@@ -42,9 +42,12 @@ def _parse_stream_flag(body: bytes) -> bool:
 
 
 @router.post("/search")
-async def rag_search(request: Request, _user=Depends(get_current_user)):
+async def rag_search(request: Request, user=Depends(get_current_user), db: Session = Depends(get_db)):
     """代理 RAG 搜索请求。"""
     body = await request.body()
+    allowed, err_resp = _check_quota("search", user, db)
+    if not allowed:
+        return err_resp
     try:
         async with httpx.AsyncClient(timeout=30.0) as client:
             resp = await client.post(
@@ -60,9 +63,12 @@ async def rag_search(request: Request, _user=Depends(get_current_user)):
 
 
 @router.post("/batch-search")
-async def rag_batch_search(request: Request, _user=Depends(get_current_user)):
+async def rag_batch_search(request: Request, user=Depends(get_current_user), db: Session = Depends(get_db)):
     """代理 RAG 批量搜索请求。"""
     body = await request.body()
+    allowed, err_resp = _check_quota("search", user, db)
+    if not allowed:
+        return err_resp
     try:
         async with httpx.AsyncClient(timeout=60.0) as client:
             resp = await client.post(
