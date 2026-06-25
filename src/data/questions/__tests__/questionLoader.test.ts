@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { initQuestionBank, getExamQuestions, getQuestionBankStats, getQuestionById } from '../index';
+import { initQuestionBank, getExamQuestions, getExamQuestionsById, getQuestionBankStats, getQuestionById } from '../index';
 
 // 真题 ID 格式: exam-{试卷名}-{序号}
 const ID_2022 = (n: number) => `exam-2022年计算机统考真题及解析-${String(n).padStart(3, '0')}`;
@@ -12,7 +12,8 @@ describe('真题加载（OCR 容错）', () => {
 
   describe('2022年计算机统考', () => {
     it('应加载全部 47 题（不丢弃任何题目）', () => {
-      const qs = getExamQuestions(2022);
+      // 使用精确 examId 查询，避免同年英语二试卷合并干扰
+      const qs = getExamQuestionsById('exam-408-2022');
       expect(qs.length).toBe(47);
     });
 
@@ -42,7 +43,7 @@ describe('真题加载（OCR 容错）', () => {
     });
 
     it('2022 年简答题解析已清空（explanation=answer时），选择题部分有解析', () => {
-      const qs = getExamQuestions(2022);
+      const qs = getExamQuestionsById('exam-408-2022');
       const withExplanation = qs.filter(q => q.explanation);
       // 至少部分选择题应有解析
       expect(withExplanation.length).toBeGreaterThanOrEqual(0);
@@ -51,7 +52,7 @@ describe('真题加载（OCR 容错）', () => {
 
   describe('2021年计算机统考', () => {
     it('应加载全部 47 题（不丢弃任何题目）', () => {
-      const qs = getExamQuestions(2021);
+      const qs = getExamQuestionsById('exam-408-2021');
       expect(qs.length).toBe(47);
     });
 

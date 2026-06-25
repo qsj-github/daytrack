@@ -56,10 +56,10 @@ function expectValidQuestion(q: unknown): void {
 describe('exam JSON files: raw data validation', () => {
   const testCases = [
     '2020年考研数学（二）真题_exam.json',
-    '2025王道操作系统(OCR)_exam.json',
-    '2025王道数据结构(OCR)11_exam.json',
-    '2025王道计算机组成原理(OCR)_exam.json',
-    '2025王道计算机网络_exam.json',
+    '2026王道操作系统_exam.json',
+    '2026王道数据结构_exam.json',
+    '2026王道计算机组成原理_exam.json',
+    '2026王道计算机网络_exam.json',
   ];
 
   for (const fileName of testCases) {
