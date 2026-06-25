@@ -219,7 +219,7 @@ export default function DashboardPage() {
                 {todayCount} / {todayGoal} 题
               </span>
             </div>
-            <div className="h-3 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--color-hairline)' }}>
+            <div className="h-3 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--color-hairline-soft)' }}>
               <div
                 className="h-full rounded-full transition-all duration-1000 ease-out"
                 style={{
@@ -246,7 +246,7 @@ export default function DashboardPage() {
               { label: '模考趋势', value: readiness.mockExamTrend },
             ];
             return (
-              <GlassCard delay={300} className="p-5">
+              <div className="pixel-card pixel-card-accent animate-fade-in-up p-5" style={{ animationDelay: '300ms', animationFillMode: 'both' }}>
                 <div className="flex items-center gap-2 mb-4">
                   <Brain size={15} className="text-[var(--color-primary)]" />
                   <span className="text-sm font-semibold" style={{ color: 'var(--color-ink)' }}>备考就绪度</span>
@@ -264,21 +264,17 @@ export default function DashboardPage() {
                           <span style={{ color: 'var(--color-ink)' }}>{d.label}</span>
                           <span className="tabular-nums" style={{ color: 'var(--color-steel)' }}>{d.value}%</span>
                         </div>
-                        <div className="h-2 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--color-hairline)' }}>
+                        <div className="pixel-progress" style={{ height: 8 }}>
                           <div
-                            className="h-full rounded-full transition-all duration-700"
-                            style={{
-                              width: `${d.value}%`,
-                              backgroundColor: 'var(--color-primary)',
-                              opacity: 0.7 + (d.value / 100) * 0.3,
-                            }}
+                            className="pixel-progress-fill"
+                            style={{ width: `${d.value}%` }}
                           />
                         </div>
                       </div>
                     ))}
                   </div>
                 </div>
-              </GlassCard>
+              </div>
             );
           })()}
 
@@ -433,7 +429,7 @@ function RingProgress({ value, size = 80, strokeWidth = 8 }: {
 
   return (
     <svg width={size} height={size} className="transform -rotate-90">
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-hairline)" strokeWidth={strokeWidth} />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-hairline-soft)" strokeWidth={strokeWidth} />
       <circle
         cx={size / 2} cy={size / 2} r={r} fill="none"
         stroke="var(--color-primary)" strokeWidth={strokeWidth}

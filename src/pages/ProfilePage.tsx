@@ -95,7 +95,7 @@ export default function ProfilePage() {
             {todayCount} / {dailyGoal} 题
           </span>
         </div>
-        <div className="h-3 rounded-full bg-[var(--color-hairline)] overflow-hidden">
+        <div className="h-3 rounded-full bg-[var(--color-hairline-soft)] overflow-hidden">
           <div
             className={cn(
               'h-full rounded-full transition-all duration-500',

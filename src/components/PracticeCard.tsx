@@ -381,7 +381,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
           {question.options.map((opt) => {
             const letter = opt.charAt(0);
             const isMultiSelected = multiSelected.has(letter);
-            let borderColor = 'var(--color-hairline)';
+            let borderColor = 'var(--color-hairline-soft)';
             let bgColor = 'transparent';
             let textColor = 'var(--color-ink)';
 
@@ -450,15 +450,15 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
                   style={{
                     backgroundColor: isExamMode
                       ? (multi
-                        ? (isMultiSelected ? 'var(--color-primary)' : 'var(--color-hairline)')
-                        : (letter === selected ? 'var(--color-primary)' : 'var(--color-hairline)'))
+                        ? (isMultiSelected ? 'var(--color-primary)' : 'var(--color-hairline-soft)')
+                        : (letter === selected ? 'var(--color-primary)' : 'var(--color-hairline-soft)'))
                       : isAnswered
                         ? (multi
-                          ? (question.answer.split(',').map(s => s.trim()).includes(letter) ? 'var(--color-success)' : (userAnswer || '').split(',').map(s => s.trim()).includes(letter) ? 'var(--color-error)' : 'var(--color-hairline)')
-                          : (letter === question.answer ? 'var(--color-success)' : letter === userAnswer && !isCorrect ? 'var(--color-error)' : 'var(--color-hairline)'))
+                          ? (question.answer.split(',').map(s => s.trim()).includes(letter) ? 'var(--color-success)' : (userAnswer || '').split(',').map(s => s.trim()).includes(letter) ? 'var(--color-error)' : 'var(--color-hairline-soft)')
+                          : (letter === question.answer ? 'var(--color-success)' : letter === userAnswer && !isCorrect ? 'var(--color-error)' : 'var(--color-hairline-soft)'))
                         : (multi
-                          ? (isMultiSelected ? 'var(--color-primary)' : 'var(--color-hairline)')
-                          : (letter === selected ? 'var(--color-primary)' : 'var(--color-hairline)')),
+                          ? (isMultiSelected ? 'var(--color-primary)' : 'var(--color-hairline-soft)')
+                          : (letter === selected ? 'var(--color-primary)' : 'var(--color-hairline-soft)')),
                     color: (isExamMode && ((multi && isMultiSelected) || letter === selected)) || (!isExamMode && isAnswered && ((multi && question.answer.split(',').map(s => s.trim()).includes(letter)) || letter === question.answer)) || (!isExamMode && !isAnswered && ((multi && isMultiSelected) || letter === selected)) ? 'var(--color-on-dark)' : 'var(--color-slate)',
                   }}
                 >
@@ -497,7 +497,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
             placeholder="请输入你的答案…"
             className="w-full min-h-[120px] rounded-md border p-3 text-body-sm resize-y focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
             style={{
-              borderColor: 'var(--color-hairline)',
+              borderColor: 'var(--color-hairline-soft)',
               backgroundColor: 'var(--color-bg)',
               color: 'var(--color-ink)',
               fontFamily: 'inherit',
@@ -636,9 +636,9 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
                     <p className="text-caption-bold" style={{ color: 'var(--color-link-blue)' }}>AI 正在生成解析</p>
                   </div>
                   <div className="space-y-2 animate-pulse">
-                    <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '80%' }} />
-                    <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '60%' }} />
-                    <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '70%' }} />
+                    <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline-soft)', width: '80%' }} />
+                    <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline-soft)', width: '60%' }} />
+                    <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline-soft)', width: '70%' }} />
                   </div>
                   <p className="text-caption mt-2" style={{ color: 'var(--color-steel)' }}>正在针对你的错误生成个性化解析...</p>
                 </div>
@@ -711,8 +711,8 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
                 <p className="text-caption-bold" style={{ color: 'var(--color-link-blue)' }}>AI 正在生成解析</p>
               </div>
               <div className="space-y-2 animate-pulse">
-                <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '80%' }} />
-                <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline)', width: '60%' }} />
+                <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline-soft)', width: '80%' }} />
+                <div className="h-3 rounded" style={{ backgroundColor: 'var(--color-hairline-soft)', width: '60%' }} />
               </div>
             </div>
           ) : aiExplanation ? (

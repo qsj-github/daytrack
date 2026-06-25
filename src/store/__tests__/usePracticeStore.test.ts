@@ -47,6 +47,7 @@ vi.mock('@/lib/db', () => ({
     practiceRecords: {
       add: vi.fn().mockResolvedValue('rec-id'),
       bulkAdd: vi.fn().mockResolvedValue(undefined),
+      bulkGet: vi.fn().mockResolvedValue([]),
       where: vi.fn(() => ({
         equals: vi.fn(() => ({
           and: vi.fn(() => ({
@@ -116,6 +117,7 @@ vi.mock('@/store/useStudyProgressStore', () => ({
 
 import { usePracticeStore } from '../usePracticeStore';
 import type { LastSessionSnapshot } from '@/types';
+import { db } from '@/lib/db';
 
 describe('startKnowledgePointPractice', () => {
   beforeEach(() => {
@@ -334,5 +336,75 @@ describe('restoreLastSession guards', () => {
     usePracticeStore.setState({ lastSession: null });
     await usePracticeStore.getState().restoreLastSession();
     expect(usePracticeStore.getState().mode).toBeNull();
+  });
+});
+
+// ═══════════════════════════════════════════════
+// startWrongQuestionPracticeByIds — 按 recordIds 启动错题练习
+// ═══════════════════════════════════════════════
+
+describe('startWrongQuestionPracticeByIds', () => {
+  beforeEach(() => {
+    usePracticeStore.getState().reset();
+    vi.mocked(db.practiceRecords.bulkGet).mockResolvedValue([]);
+  });
+
+  it('空 recordIds 返回 false 且不启动练习', async () => {
+    const result = await usePracticeStore.getState().startWrongQuestionPracticeByIds([]);
+    expect(result).toBe(false);
+    expect(usePracticeStore.getState().mode).toBeNull();
+  });
+
+  it('有效 records 启动错题练习并返回 true', async () => {
+    // q-1, q-2 在 getQuestionById mock 中存在
+    vi.mocked(db.practiceRecords.bulkGet).mockResolvedValue([
+      { id: 'rec-1', questionId: 'q-1', subject: '数据结构', isCorrect: false, userId: 'test-user' },
+      { id: 'rec-2', questionId: 'q-2', subject: '数据结构', isCorrect: false, userId: 'test-user' },
+    ] as any);
+
+    const result = await usePracticeStore.getState().startWrongQuestionPracticeByIds(['rec-1', 'rec-2'], '数据结构');
+
+    expect(result).toBe(true);
+    const state = usePracticeStore.getState();
+    expect(state.mode).toBe('wrong-questions');
+    expect(state.subject).toBe('数据结构');
+    expect(state.questions).toHaveLength(2);
+    // 按 questionId 排序：q-1 在 q-2 之前
+    expect(state.questions[0].id).toBe('q-1');
+    expect(state.currentQuestion?.id).toBe('q-1');
+    expect(state.currentIndex).toBe(0);
+  });
+
+  it('records 全部无效（undefined）返回 false', async () => {
+    vi.mocked(db.practiceRecords.bulkGet).mockResolvedValue([undefined, undefined]);
+
+    const result = await usePracticeStore.getState().startWrongQuestionPracticeByIds(['rec-x', 'rec-y']);
+    expect(result).toBe(false);
+    expect(usePracticeStore.getState().mode).toBeNull();
+  });
+
+  it('同一题目的多条记录去重，questions 不重复', async () => {
+    // 两条 record 指向同一题目 q-1
+    vi.mocked(db.practiceRecords.bulkGet).mockResolvedValue([
+      { id: 'rec-1', questionId: 'q-1', subject: '数据结构', isCorrect: false, userId: 'test-user' },
+      { id: 'rec-2', questionId: 'q-1', subject: '数据结构', isCorrect: false, userId: 'test-user' },
+    ] as any);
+
+    const result = await usePracticeStore.getState().startWrongQuestionPracticeByIds(['rec-1', 'rec-2'], '数据结构');
+
+    expect(result).toBe(true);
+    expect(usePracticeStore.getState().questions).toHaveLength(1);
+    expect(usePracticeStore.getState().questions[0].id).toBe('q-1');
+  });
+
+  it('subject 未传时用首条有效记录的 subject 兜底', async () => {
+    vi.mocked(db.practiceRecords.bulkGet).mockResolvedValue([
+      { id: 'rec-1', questionId: 'q-1', subject: '计算机网络', isCorrect: false, userId: 'test-user' },
+    ] as any);
+
+    const result = await usePracticeStore.getState().startWrongQuestionPracticeByIds(['rec-1']);
+
+    expect(result).toBe(true);
+    expect(usePracticeStore.getState().subject).toBe('计算机网络');
   });
 });

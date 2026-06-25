@@ -15,11 +15,11 @@ export interface TrainingAction {
   onClick: () => void;
 }
 
-const ICON_MAP: Record<TrainingActionIcon, { component: typeof RotateCcw; bg: string; color: string }> = {
-  wrong: { component: RotateCcw, bg: 'var(--color-error-soft)', color: 'var(--color-error)' },
-  weak: { component: Target, bg: 'var(--color-primary-light)', color: 'var(--color-primary)' },
-  bookmark: { component: Flag, bg: 'var(--accent-cream)', color: 'var(--color-warning)' },
-  mock: { component: Clock, bg: 'var(--color-success-soft)', color: 'var(--color-success)' },
+const ICON_MAP: Record<TrainingActionIcon, { component: typeof RotateCcw; color: string }> = {
+  wrong: { component: RotateCcw, color: 'var(--color-error)' },
+  weak: { component: Target, color: 'var(--color-primary)' },
+  bookmark: { component: Flag, color: 'var(--color-success)' },
+  mock: { component: Clock, color: 'var(--color-primary)' },
 };
 
 interface TrainingActionCardProps {
@@ -27,47 +27,42 @@ interface TrainingActionCardProps {
 }
 
 export const TrainingActionCard: React.FC<TrainingActionCardProps> = ({ action }) => {
-  const { component: Icon, bg, color } = ICON_MAP[action.icon] ?? ICON_MAP.wrong;
+  const { component: Icon, color } = ICON_MAP[action.icon] ?? ICON_MAP.wrong;
   const isPrimary = action.buttonVariant === 'primary';
+  const isWrong = action.icon === 'wrong';
 
   return (
     <div
-      className="flex flex-col gap-2.5 p-[18px] rounded-[14px] transition-all"
+      className="flex flex-col gap-3 p-4"
       style={{
-        background: 'var(--color-canvas)',
-        border: '1px solid var(--color-hairline)',
+        background: isWrong ? 'var(--color-error-soft)' : 'var(--color-canvas)',
+        border: `2px solid ${isWrong ? 'var(--color-error)' : 'var(--color-hairline)'}`,
+        borderRadius: 2,
+        boxShadow: '3px 3px 0 0 var(--pixel-shadow-color, rgba(42,42,58,0.85))',
       }}
     >
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div
-            className="w-9 h-9 rounded-[9px] flex items-center justify-center"
-            style={{ background: bg }}
-          >
-            <Icon size={16} style={{ color }} />
-          </div>
-          <span className="text-sm font-extrabold" style={{ color: 'var(--color-ink)' }}>{action.title}</span>
+        <div className="flex items-center gap-2">
+          <Icon size={16} style={{ color }} />
+          <span className="text-[15px] font-bold" style={{ color: isWrong ? 'var(--color-error)' : 'var(--color-ink)' }}>
+            {action.title}
+          </span>
         </div>
         {action.badge && (
           <span
-            className="text-[11px] font-extrabold px-2 py-[3px] rounded-[12px] font-mono"
-            style={{ background: bg, color }}
+            className="pixel-badge"
+            style={{ background: action.badgeColor || color, color: '#fff', borderColor: action.badgeColor || color }}
           >
             {action.badge}
           </span>
         )}
       </div>
 
-      <p className="text-xs leading-[1.6]" style={{ color: 'var(--color-steel)' }}>{action.description}</p>
+      <p className="text-xs leading-relaxed" style={{ color: 'var(--color-muted)', minHeight: 36 }}>{action.description}</p>
 
       <button
         onClick={action.onClick}
-        className="self-start inline-flex items-center gap-1.5 px-3.5 py-[7px] rounded-[8px] text-xs font-bold mt-1 transition-colors"
-        style={
-          isPrimary
-            ? { background: 'var(--color-primary)', color: '#fff', border: '1px solid var(--color-primary)' }
-            : { background: 'var(--color-canvas)', color: 'var(--color-ink)', border: '1px solid var(--color-hairline-strong)' }
-        }
+        className={isPrimary ? 'pixel-btn pixel-btn-primary w-full' : 'pixel-btn w-full'}
       >
         {action.buttonText}
         <ArrowRight size={12} />

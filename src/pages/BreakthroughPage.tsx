@@ -16,7 +16,6 @@ import {
   BreakthroughHeader,
   PracticePreferenceBar,
   ResumePracticeCard,
-  BreakthroughHero,
   TrainingActionCard,
   ChapterWeaknessList,
   SmartRecommendationPanel,
@@ -181,65 +180,84 @@ export const BreakthroughPage: React.FC = () => {
     : 'var(--color-data-critical)';
 
   return (
-    <div className="max-w-[1160px] mx-auto grid gap-7 lg:grid-cols-[1fr_260px] items-start">
-      {/* ====== 主列 ====== */}
-      <div className="flex flex-col gap-[18px] min-w-0">
-        <BreakthroughHeader
-          todayPracticed={todayPracticed}
-          dailyGoal={dailyGoal}
-          streak={streak}
+    <div className="max-w-[1200px] mx-auto">
+      {/* 页头：标题旁像素装饰 */}
+      <BreakthroughHeader
+        todayPracticed={todayPracticed}
+        dailyGoal={dailyGoal}
+        streak={streak}
+      />
+
+      <PracticePreferenceBar
+        subjects={subjects}
+        activeSubject={subject}
+        onSubjectChange={(id) => { setSubject(id); setChapterId(''); }}
+        activeChapter={chapterId}
+        chapters={chapters}
+        onChapterChange={setChapterId}
+      />
+
+      {store.lastSession && (
+        <ResumePracticeCard
+          session={store.lastSession as LastSessionSnapshot}
+          subjectName={subjectNameMap[store.lastSession.subject || ''] || store.lastSession.subject || '未知科目'}
+          onResume={handleResume}
+          onAbandon={handleAbandon}
         />
+      )}
 
-        <PracticePreferenceBar
-          subjects={subjects}
-          activeSubject={subject}
-          onSubjectChange={(id) => { setSubject(id); setChapterId(''); }}
-          activeChapter={chapterId}
-          chapters={chapters}
-          onChapterChange={setChapterId}
-        />
-
-        {store.lastSession && (
-          <ResumePracticeCard
-            session={store.lastSession as LastSessionSnapshot}
-            subjectName={subjectNameMap[store.lastSession.subject || ''] || store.lastSession.subject || '未知科目'}
-            onResume={handleResume}
-            onAbandon={handleAbandon}
-          />
-        )}
-
-        <BreakthroughHero
-          subjectName={subjectName}
-          recommendedChapters={recommendedChapters}
-          wrongCount={wrongCount}
-          onStart={handleStartChapter}
-        />
-
-        {/* 数据指标行：3 卡 */}
-        <div className="grid grid-cols-3 gap-3.5">
-          <div className="rounded-[14px] p-[18px]" style={{ background: 'var(--color-surface-soft)' }}>
-            <div className="text-xs font-semibold mb-1.5" style={{ color: 'var(--color-steel)' }}>待巩固错题</div>
-            <div className="text-[28px] font-extrabold leading-none mb-1.5 font-mono" style={{ color: 'var(--color-error)' }}>{wrongCount}</div>
-            <div className="text-[11px]" style={{ color: 'var(--color-muted)' }}>需要重做的错题</div>
-          </div>
-          <div className="rounded-[14px] p-[18px]" style={{ background: 'var(--color-surface-soft)' }}>
-            <div className="text-xs font-semibold mb-1.5" style={{ color: 'var(--color-steel)' }}>薄弱知识点</div>
-            <div className="text-[28px] font-extrabold leading-none mb-1.5 font-mono" style={{ color: weakSpotCount > 0 ? 'var(--color-warning)' : 'var(--color-muted)' }}>{weakSpotCount}</div>
-            <div className="text-[11px]" style={{ color: 'var(--color-muted)' }}>{weakSpotCount > 0 ? '建议针对性练习' : '完成练习后生成'}</div>
-          </div>
-          <div className="rounded-[14px] p-[18px]" style={{ background: 'var(--color-surface-soft)' }}>
-            <div className="text-xs font-semibold mb-1.5" style={{ color: 'var(--color-steel)' }}>模拟考试</div>
-            <div className="text-[28px] font-extrabold leading-none mb-1.5 font-mono" style={{ color: mockScores.length > 0 ? 'var(--color-primary)' : 'var(--color-muted)' }}>{mockScores.length}</div>
-            <div className="text-[11px]" style={{ color: 'var(--color-muted)' }}>{mockScores.length > 0 ? '已完成次数' : '完成一次模拟'}</div>
-          </div>
+      {/* Hero 横幅：像素卡片 + 主色左条 */}
+      <div
+        className="relative pixel-card pixel-card-accent px-6 py-6 flex items-center justify-between gap-6 mb-5"
+      >
+        <span className="pixel-deco pixel-deco-star" style={{ top: 8, right: 12 }} />
+        <div className="min-w-0">
+          <span className="pixel-badge pixel-badge-primary mb-2">
+            {recommendedChapters.length > 0 ? '薄弱预警' : '今日推荐'}
+          </span>
+          <h2 className="text-xl font-bold mb-1.5" style={{ color: 'var(--color-primary-deep)' }}>
+            {recommendedChapters.length > 0
+              ? `优先突破：${recommendedChapters.slice(0, 2).join('、')}`
+              : `开始 ${subjectName} 练习`}
+          </h2>
+          <p className="text-sm m-0" style={{ color: 'var(--color-steel)' }}>
+            {recommendedChapters.length > 0
+              ? `基于 ${wrongCount} 道错题分析，${recommendedChapters[0]} 正确率低于 50%，建议今日完成针对性练习。`
+              : '完成今日目标，持续提升薄弱知识点掌握度。'}
+          </p>
         </div>
+        <button onClick={handleStartChapter} className="pixel-btn pixel-btn-primary shrink-0">
+          开始今日突破 ➔
+        </button>
+      </div>
 
-        {/* 核心训练 section */}
-        <div className="rounded-[18px] p-6" style={{ background: 'var(--color-canvas)', border: '1px solid var(--color-hairline)' }}>
-          <div className="flex items-center justify-between mb-[18px]">
-            <span className="text-sm font-extrabold" style={{ color: 'var(--color-ink)' }}>核心训练</span>
+      {/* 中间数据条：像素卡片，竖虚线分隔 */}
+      <div className="pixel-card flex gap-8 px-5 py-5 mb-5">
+        <div className="flex-1" style={{ borderRight: '2px dashed var(--color-hairline-soft)' }}>
+          <span className="block text-xs mb-1" style={{ color: 'var(--color-muted)' }}>待巩固错题</span>
+          <strong className="text-xl" style={{ color: 'var(--color-error)' }}>{wrongCount}</strong>
+          <span className="block text-xs mt-1" style={{ color: 'var(--color-muted)' }}>需要重做的错题</span>
+        </div>
+        <div className="flex-1" style={{ borderRight: '2px dashed var(--color-hairline-soft)' }}>
+          <span className="block text-xs mb-1" style={{ color: 'var(--color-muted)' }}>薄弱知识点</span>
+          <strong className="text-xl" style={{ color: 'var(--color-ink)' }}>{weakSpotCount}</strong>
+          <span className="block text-xs mt-1" style={{ color: 'var(--color-muted)' }}>{weakSpotCount > 0 ? '建议针对性练习' : '完成练习后生成'}</span>
+        </div>
+        <div className="flex-1">
+          <span className="block text-xs mb-1" style={{ color: 'var(--color-muted)' }}>模拟考试</span>
+          <strong className="text-xl" style={{ color: 'var(--color-ink)' }}>{mockScores.length}</strong>
+          <span className="block text-xs mt-1" style={{ color: 'var(--color-muted)' }}>{mockScores.length > 0 ? '已完成次数' : '完成一次模拟'}</span>
+        </div>
+      </div>
+
+      {/* 下方布局：核心训练 + 右侧学习记录 */}
+      <div className="grid gap-5 lg:grid-cols-[2fr_1fr] items-start">
+        {/* 左侧：核心训练 */}
+        <div className="pixel-card p-5">
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-base font-bold" style={{ color: 'var(--color-ink)' }}>核心训练</span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <TrainingActionCard
               action={{
                 id: 'wrong',
@@ -260,7 +278,7 @@ export const BreakthroughPage: React.FC = () => {
                 title: '二轮复习',
                 badge: weakSpotCount > 0 ? `${weakSpotCount}` : undefined,
                 badgeColor: 'var(--color-primary)',
-                description: weakSpotCount > 0 ? '基于薄弱知识点生成针对性练习计划。' : '暂无弱项数据。完成章节练习后自动生成。',
+                description: weakSpotCount > 0 ? '基于薄弱知识点生成针对性练习计划。' : '暂无薄弱数据。完成章节练习后自动生成。',
                 buttonText: weakSpotCount > 0 ? '开始弱项突破' : '去练习',
                 buttonVariant: 'secondary' as const,
                 onClick: handleStartWeakSpot,
@@ -280,44 +298,32 @@ export const BreakthroughPage: React.FC = () => {
               }}
             />
           </div>
+
+          <ChapterWeaknessList items={chapterAccuracy} />
         </div>
 
-        <ChapterWeaknessList items={chapterAccuracy} />
-
-        {/* 近期表现 section */}
-        <div className="rounded-[18px] p-6" style={{ background: 'var(--color-canvas)', border: '1px solid var(--color-hairline)' }}>
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-sm font-extrabold" style={{ color: 'var(--color-ink)' }}>近期表现</span>
-          </div>
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-[13px]" style={{ color: 'var(--color-steel)' }}>最近 {accuracyStats.total} 题正确率</span>
-            <span className="text-xl font-extrabold font-mono" style={{ color: accuracyColor }}>{accuracyRate}%</span>
-          </div>
-          {accuracyStats.total > 0 ? (
-            <div className="flex items-end gap-1.5 h-[50px]">
-              {recentRecords.slice(0, 14).reverse().map((r, i) => {
-                return (
-                  <div
-                    key={i}
-                    className="flex-1 rounded-t-[3px] min-h-[4px]"
-                    style={{
-                      height: `${r.isCorrect ? 60 : 25}%`,
-                      background: r.isCorrect ? 'var(--color-success-soft)' : 'var(--color-error)',
-                      opacity: r.isCorrect ? 0.6 : 1,
-                    }}
-                  />
-                );
-              })}
+        {/* 右侧：学习记录 + 智能推荐 */}
+        <div className="flex flex-col gap-5">
+          <div className="pixel-card p-5">
+            <div className="text-base font-bold mb-3" style={{ color: 'var(--color-ink)' }}>学习记录</div>
+            <div className="flex justify-between items-center text-[13px] mb-3">
+              <span style={{ color: 'var(--color-muted)' }}>本周练习</span>
+              <strong style={{ color: 'var(--color-ink)' }}>{recentRecords.length} 题</strong>
             </div>
-          ) : (
-            <p className="text-xs" style={{ color: 'var(--color-muted)' }}>暂无近期练习数据</p>
-          )}
-        </div>
-      </div>
+            <hr className="pixel-divider-dotted" />
+            <div className="flex justify-between items-center text-[13px] mb-3">
+              <span style={{ color: 'var(--color-muted)' }}>连续打卡</span>
+              <strong style={{ color: 'var(--color-ink)' }}>{streak} 天</strong>
+            </div>
+            <hr className="pixel-divider-dotted" />
+            <div className="flex justify-between items-center text-[13px]">
+              <span style={{ color: 'var(--color-muted)' }}>总正确率</span>
+              <strong style={{ color: accuracyStats.total > 0 ? accuracyColor : 'var(--color-muted)' }}>
+                {accuracyStats.total > 0 ? `${accuracyRate}%` : '—'}
+              </strong>
+            </div>
+          </div>
 
-      {/* ====== 侧栏（sticky） ====== */}
-      <div className="hidden lg:block">
-        <div className="sticky top-6 flex flex-col gap-4">
           <SmartRecommendationPanel
             items={recommendations}
             onPractice={async (nodeName) => {
@@ -326,30 +332,6 @@ export const BreakthroughPage: React.FC = () => {
             }}
             onViewFullGraph={() => navigate('/knowledge')}
           />
-
-          {/* 学习记录卡 */}
-          <div
-            className="rounded-[18px] p-[22px] relative overflow-hidden"
-            style={{ background: 'var(--color-canvas)', border: '1px solid var(--color-hairline)' }}
-          >
-            <div className="text-sm font-extrabold mb-4" style={{ color: 'var(--color-ink)' }}>学习记录</div>
-            <div className="flex flex-col">
-              <div className="flex justify-between items-center text-xs py-2 border-b" style={{ color: 'var(--color-steel)', borderColor: 'var(--color-hairline)' }}>
-                <span>本周练习</span>
-                <span className="font-extrabold font-mono" style={{ color: 'var(--color-ink)' }}>{recentRecords.length} 题</span>
-              </div>
-              <div className="flex justify-between items-center text-xs py-2 border-b" style={{ color: 'var(--color-steel)', borderColor: 'var(--color-hairline)' }}>
-                <span>连续打卡</span>
-                <span className="font-extrabold font-mono" style={{ color: 'var(--color-ink)' }}>{streak} 天</span>
-              </div>
-              <div className="flex justify-between items-center text-xs py-2" style={{ color: 'var(--color-steel)' }}>
-                <span>总正确率</span>
-                <span className="font-extrabold font-mono" style={{ color: accuracyStats.total > 0 ? accuracyColor : 'var(--color-muted)' }}>
-                  {accuracyStats.total > 0 ? `${accuracyRate}%` : '—'}
-                </span>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>

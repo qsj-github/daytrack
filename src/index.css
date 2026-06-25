@@ -132,49 +132,49 @@
 .scrollbar-none::-webkit-scrollbar { display: none; }
 
 :root {
-  --color-primary: #5a7a96;
-  --color-primary-pressed: #4a6a86;
-  --color-primary-deep: #3a5a76;
-  --color-primary-light: #e9f0f5;
-  --color-primary-soft: #d6e3ec;
-  --color-brand-navy: #0a1530;
-  --color-brand-navy-deep: #070f24;
-  --color-brand-navy-mid: #1a2a52;
-  --color-link-blue: #5a7a96;
-  --color-brand-orange: #c9a35a;
-  --color-brand-pink: #ff64c8;
-  --color-brand-purple: #7b3ff2;
-  --color-brand-teal: #2a9d99;
-  --color-brand-green: #5a9e7f;
+  /* ===== 像素复古配色（马卡龙复古，高饱和低刺眼，带轻微灰度）===== */
+  --color-primary: #5B5BD6;            /* 复古蓝紫 */
+  --color-primary-pressed: #4A4AC0;
+  --color-primary-deep: #3A3AA8;
+  --color-primary-light: #E8E8F8;
+  --color-brand-navy: #2A2A3A;
+  --color-brand-navy-deep: #1E1E2A;
+  --color-brand-navy-mid: #3A3A4F;
+  --color-link-blue: #5B5BD6;
+  --color-brand-orange: #E8A04A;
+  --color-brand-pink: #E87AAE;
+  --color-brand-purple: #9B6FE0;
+  --color-brand-teal: #4ABEAE;
+  --color-brand-green: #5ABE7A;
 
-  --color-canvas: #ffffff;
-  --color-surface: #f5f7fa;
-  --color-surface-soft: #f8fafc;
-  --color-hairline: #e8edf2;
-  --color-hairline-soft: #ede9e4;
-  --color-hairline-strong: #d8dfe6;
+  --color-canvas: #FFFFFF;
+  --color-surface: #F5F1E8;            /* 奶油米白底 */
+  --color-surface-soft: #EFEADe;
+  --color-hairline: #2A2A3A;           /* 像素硬边深色 */
+  --color-hairline-soft: #D8D2C4;
+  --color-hairline-strong: #2A2A3A;
 
   --color-ink-deep: #000000;
-  --color-ink: #1a202c;
+  --color-ink: #2A2A3A;                /* 深蓝灰主文字 */
   --color-charcoal: #37352f;
-  --color-slate: #5d5b54;
-  --color-steel: #5a6578;
-  --color-stone: #9aa4b2;
-  --color-muted: #9aa4b2;
+  --color-slate: #4A4A5A;
+  --color-steel: #4A4A5A;
+  --color-stone: #7A7A8A;
+  --color-muted: #8A8A9A;
   --color-on-dark: #ffffff;
-  --color-on-dark-muted: #a4a097;
+  --color-on-dark-muted: #C8C8D8;
 
-  --color-success: #5a9e7f;
-  --color-warning: #c9a35a;
-  --color-error: #c97064;
-  --color-info: #5a7a96;
+  --color-success: #5ABE7A;            /* 复古绿 */
+  --color-warning: #E8A04A;            /* 复古橙 */
+  --color-error: #E85A5A;              /* 复古红 */
+  --color-info: #5B5BD6;               /* 复古蓝紫 */
 
   /* 功能色柔和背景（用于徽章/标签底色） */
-  --color-success-soft: #e9f4ef;
-  --color-warning-soft: #fef3c7;
-  --color-error-soft: #f9ebe9;
-  --color-info-soft: #e9f0f5;
-  --color-primary-soft: #d6e3ec;
+  --color-success-soft: #F6FFED;
+  --color-warning-soft: #FFF7E6;
+  --color-error-soft: #FFF1F0;
+  --color-info-soft: #E6F4FF;
+  --color-primary-soft: #E6F4FF;
 
   /* 装饰强调色（活力层，仅用于装饰圆斑/背景） */
   --accent-mint: #e0f2e9;
@@ -182,19 +182,19 @@
   --accent-cream: #fef3c7;
   --accent-rose: #ffe4e6;
 
-  /* 数据色彩梯度：掌握程度 5 档色阶（低→高，莫兰迪色调） */
-  --color-data-critical: #c97064;   /* <30% 严重薄弱 */
-  --color-data-warning: #c9a35a;    /* 30-50% 薄弱 */
-  --color-data-caution: #c9a35a;    /* 50-70% 一般 */
-  --color-data-normal: #5a7a96;     /* 70-85% 良好 */
-  --color-data-good: #5a9e7f;       /* >85% 优秀 */
+  /* 数据色彩梯度：掌握程度 5 档色阶（低→高） */
+  --color-data-critical: #FF4D4F;   /* <30% 严重薄弱 */
+  --color-data-warning: #FA8C16;    /* 30-50% 薄弱 */
+  --color-data-caution: #FADB14;    /* 50-70% 一般 */
+  --color-data-normal: #1890FF;     /* 70-85% 良好 */
+  --color-data-good: #52C41A;       /* >85% 优秀 */
 
-  /* 错因类型语义色（莫兰迪色调） */
-  --color-gene-concept: #c97064;    /* 概念类-红 */
-  --color-gene-careless: #c9a35a;   /* 粗心类-橙 */
-  --color-gene-method: #5a7a96;     /* 方法类-蓝 */
-  --color-gene-logic: #8b7ec8;      /* 逻辑类-紫 */
-  --color-gene-other: #9aa4b2;      /* 其他-灰 */
+  /* 错因类型语义色 */
+  --color-gene-concept: #FF4D4F;    /* 概念类-红 */
+  --color-gene-careless: #FA8C16;   /* 粗心类-橙 */
+  --color-gene-method: #1890FF;     /* 方法类-蓝 */
+  --color-gene-logic: #7B3FF2;      /* 逻辑类-紫 */
+  --color-gene-other: #787671;      /* 其他-灰 */
 
   --card-tint-peach: #FFF7E6;
   --card-tint-rose: #FFF1F0;
@@ -294,12 +294,265 @@ body {
   min-width: 320px;
   min-height: 100vh;
   background-color: var(--color-surface);
+  /* 奶油米白底 + 1px 极淡像素网格纹理 */
+  background-image:
+    linear-gradient(var(--pixel-grid-line, rgba(42,42,58,0.04)) 1px, transparent 1px),
+    linear-gradient(90deg, var(--pixel-grid-line, rgba(42,42,58,0.04)) 1px, transparent 1px);
+  background-size: 16px 16px;
   color: var(--color-ink);
+  font-family: 'Inter', 'Noto Sans SC', -apple-system, system-ui, 'Segoe UI', Helvetica, sans-serif;
 }
 
 #root {
   min-height: 100vh;
 }
+
+/* ========================================
+   像素复古通用样式系统（全站复用）
+   - 2px 硬边、硬边像素投影、虚线分割
+   - 阶梯帧动画（step-end，8bit 质感）
+   - 核心阅读区保持纯净白底黑字（见 .pixel-read 区）
+   ======================================== */
+
+/* 像素硬边 */
+.pixel-border {
+  border: 2px solid var(--color-hairline);
+  border-radius: 2px;
+}
+
+/* 像素硬边投影（固定偏移，无模糊） */
+.pixel-shadow {
+  box-shadow: 4px 4px 0 0 var(--pixel-shadow-color, rgba(42,42,58,0.85));
+}
+.pixel-shadow-sm {
+  box-shadow: 2px 2px 0 0 var(--pixel-shadow-color, rgba(42,42,58,0.85));
+}
+.pixel-shadow-primary {
+  box-shadow: 4px 4px 0 0 var(--color-primary);
+}
+
+/* 像素卡片：白底 + 2px 硬边 + 像素投影，hover 上浮投影增大 */
+.pixel-card {
+  background: var(--color-canvas);
+  border: 2px solid var(--color-hairline);
+  border-radius: 2px;
+  box-shadow: 4px 4px 0 0 var(--pixel-shadow-color, rgba(42,42,58,0.85));
+  transition: transform 0.15s steps(2, end), box-shadow 0.15s steps(2, end);
+}
+.pixel-card:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 0 var(--pixel-shadow-color, rgba(42,42,58,0.85));
+}
+
+/* 像素强调卡片：左侧色条 */
+.pixel-card-accent {
+  border-left: 6px solid var(--color-primary);
+}
+
+/* 像素按钮：2px 边框 + 硬边投影，hover 左上位移投影增大，active 右下位移投影缩小 */
+.pixel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border: 2px solid var(--color-hairline);
+  border-radius: 2px;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 0 var(--pixel-shadow-color, rgba(42,42,58,0.85));
+  transition: transform 0.12s steps(2, end), box-shadow 0.12s steps(2, end), background 0.12s steps(2, end);
+  font-family: inherit;
+}
+.pixel-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 0 var(--pixel-shadow-color, rgba(42,42,58,0.85));
+}
+.pixel-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 var(--pixel-shadow-color, rgba(42,42,58,0.85));
+}
+.pixel-btn-primary {
+  background: var(--color-primary);
+  color: #fff;
+  border-color: var(--color-primary-deep);
+}
+.pixel-btn-primary:hover { background: var(--color-primary-pressed); }
+.pixel-btn-danger {
+  background: var(--color-error);
+  color: #fff;
+  border-color: #B83A3A;
+}
+.pixel-btn-ghost {
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+}
+.pixel-btn-ghost:hover {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  transform: none;
+  box-shadow: none;
+}
+
+/* 像素标签/徽章：2px 边框 + 浅底色 */
+.pixel-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 2px solid var(--color-hairline);
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  background: var(--color-surface-soft);
+  color: var(--color-ink);
+}
+.pixel-badge-primary { background: var(--color-primary-light); color: var(--color-primary); border-color: var(--color-primary); }
+.pixel-badge-success { background: var(--color-success-soft); color: var(--color-success); border-color: var(--color-success); }
+.pixel-badge-warning { background: var(--color-warning-soft); color: var(--color-warning); border-color: var(--color-warning); }
+.pixel-badge-danger  { background: var(--color-error-soft); color: var(--color-error); border-color: var(--color-error); }
+
+/* 像素分割线（虚线/点线） */
+.pixel-divider {
+  border: none;
+  border-top: 2px dashed var(--color-hairline);
+  margin: 16px 0;
+}
+.pixel-divider-dotted {
+  border: none;
+  border-top: 2px dotted var(--color-hairline-soft);
+  margin: 12px 0;
+}
+
+/* 像素 Tab 容器：选中态主色填充 + 投影 */
+.pixel-tab-group {
+  display: inline-flex;
+  gap: 0;
+  padding: 3px;
+  border: 2px solid var(--color-hairline);
+  border-radius: 2px;
+  background: var(--color-surface-soft);
+}
+.pixel-tab {
+  padding: 5px 14px;
+  border: none;
+  background: transparent;
+  color: var(--color-steel);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background 0.12s steps(2, end), color 0.12s steps(2, end);
+}
+.pixel-tab:hover { background: var(--color-canvas); }
+.pixel-tab.active {
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: 2px 2px 0 0 var(--color-primary-deep);
+  font-weight: 700;
+}
+
+/* 像素表单控件 */
+.pixel-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 2px solid var(--color-hairline);
+  border-radius: 2px;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.12s steps(2, end), box-shadow 0.12s steps(2, end);
+}
+.pixel-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 2px 2px 0 0 var(--color-primary);
+}
+.pixel-input::placeholder { color: var(--color-muted); }
+
+/* 像素进度条：浅色细边框，不遮挡进度；分段刻度极淡 */
+.pixel-progress {
+  width: 100%;
+  height: 12px;
+  border: 2px solid var(--color-hairline-soft);
+  border-radius: 2px;
+  background: var(--color-surface-soft);
+  overflow: hidden;
+  background-image: repeating-linear-gradient(90deg, transparent 0, transparent 7px, rgba(42,42,58,0.05) 7px, rgba(42,42,58,0.05) 8px);
+}
+.pixel-progress-fill {
+  height: 100%;
+  background: var(--color-primary);
+  transition: width 0.2s steps(4, end);
+}
+
+/* 像素装饰：小星星 / 方块 / 圆点（低透明度点缀） */
+.pixel-deco {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.35;
+  image-rendering: pixelated;
+}
+.pixel-deco-star::before {
+  content: '';
+  display: block;
+  width: 12px;
+  height: 12px;
+  background: var(--color-warning);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.pixel-deco-square::before {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 8px;
+  background: var(--color-primary);
+}
+.pixel-deco-dot::before {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: var(--color-pink);
+}
+
+/* 像素列表：斑马纹（极淡像素间隔） */
+.pixel-list > *:nth-child(even) {
+  background: var(--color-surface-soft);
+}
+.pixel-list > *:hover {
+  background: var(--color-primary-light);
+}
+
+/* 窄款像素滚动条 */
+.pixel-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+.pixel-scroll::-webkit-scrollbar-track { background: var(--color-surface-soft); border-left: 2px solid var(--color-hairline); }
+.pixel-scroll::-webkit-scrollbar-thumb { background: var(--color-steel); border: 2px solid var(--color-hairline); }
+.pixel-scroll::-webkit-scrollbar-thumb:hover { background: var(--color-primary); }
+
+/* 核心阅读区：绝对纯净白底黑字，禁止任何装饰纹理 */
+.pixel-read {
+  background: #FFFFFF !important;
+  color: #1A1A1A !important;
+  border: 2px solid var(--color-hairline);
+  border-radius: 2px;
+  box-shadow: 4px 4px 0 0 var(--pixel-shadow-color, rgba(42,42,58,0.85));
+}
+.pixel-read * { background: transparent !important; }
+
+/* 像素帧动画通用 */
+@keyframes pixel-pop {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(-1px, -1px); }
+  100% { transform: translate(0, 0); }
+}
+.pixel-pop { animation: pixel-pop 0.18s steps(2, end); }
 
 @layer components {
   .btn-primary {

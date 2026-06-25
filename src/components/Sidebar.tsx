@@ -69,7 +69,7 @@ export function Sidebar() {
     <>
       <nav
         className="w-56 flex flex-col py-0 z-10 flex-shrink-0 overflow-hidden"
-        style={{ backgroundColor: 'var(--color-canvas)', borderRight: '1px solid var(--color-hairline)' }}
+        style={{ backgroundColor: 'var(--color-canvas)', borderRight: '2px solid var(--color-hairline)' }}
       >
         {/* Brand */}
         <div

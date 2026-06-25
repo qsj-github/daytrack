@@ -5,7 +5,6 @@ import {
   Sparkles, CheckCircle, FileText, Save, Loader2, PenTool,
   Download, Redo2, LayoutDashboard, List,
 } from 'lucide-react';
-import ProgressRing from '@/components/ProgressRing';
 import DashboardOverviewView from '@/components/wrong-note/DashboardOverviewView';
 import SearchManageView from '@/components/wrong-note/SearchManageView';
 import WrongNoteReviewEntry from '@/components/wrong-note/WrongNoteReviewEntry';
@@ -187,26 +186,24 @@ export function WrongNoteSummaryPage() {
 
   return (
     <div style={{ background: 'var(--color-surface)', minHeight: '100vh' }}>
-      <div className="max-w-[1400px] mx-auto px-6 py-6">
+      <div className="max-w-[1200px] mx-auto px-6 py-6">
 
-        {/* ── 页面标题 ── */}
-        <div className="flex items-end justify-between gap-6 pb-1 mb-4">
+        {/* ── 页面标题：标题旁像素装饰 ── */}
+        <div className="relative flex items-end justify-between gap-6 mb-5">
+          <span className="pixel-deco pixel-deco-star" style={{ top: -4, right: 60 }} />
           <div>
-            <h1 className="text-h3" style={{ color: 'var(--color-ink)', fontWeight: 700, letterSpacing: '-0.5px' }}>
+            <h1 className="text-[22px] font-bold mb-1.5" style={{ color: 'var(--color-ink)' }}>
               错题本
             </h1>
-            <p className="text-body-sm mt-1" style={{ color: 'var(--color-steel)' }}>
+            <p className="text-[13px] m-0" style={{ color: 'var(--color-muted)' }}>
               管理错题、分析错因、智能复习，针对性攻克薄弱点
             </p>
           </div>
         </div>
 
-        {/* ── 顶部：视图切换 + 状态摘要 ── */}
-        <div
-          className="card-base p-3 mb-5 flex items-center gap-4"
-        >
-          {/* 视图切换 pills */}
-          <div className="flex gap-1 p-0.5 rounded-lg" style={{ background: 'var(--color-surface)' }}>
+        {/* ── 顶部：像素 Tab + 笔记整理 ── */}
+        <div className="flex items-center justify-between gap-4 mb-5">
+          <div className="pixel-tab-group">
             {VIEW_TABS.map(tab => {
               const Icon = tab.icon;
               const isActive = viewState.current === tab.key;
@@ -214,48 +211,20 @@ export function WrongNoteSummaryPage() {
                 <button
                   key={tab.key}
                   onClick={() => viewState.setView(tab.key)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all"
-                  style={{
-                    background: isActive ? 'var(--color-canvas)' : 'transparent',
-                    color: isActive ? 'var(--color-ink)' : 'var(--color-steel)',
-                    boxShadow: isActive ? 'var(--shadow-card)' : 'none',
-                  }}
+                  className={`pixel-tab flex items-center gap-1.5 ${isActive ? 'active' : ''}`}
                 >
-                  <Icon size={14} />
+                  <Icon size={13} />
                   {tab.label}
                 </button>
               );
             })}
           </div>
 
-          {/* 分隔线 */}
-          <div className="w-px h-8" style={{ background: 'var(--color-hairline)' }} />
-
-          {/* 状态摘要 */}
-          {reviewQueue.length > 0 && (
-            <div className="flex items-center gap-3">
-              <ProgressRing completed={0} total={reviewQueue.length} size={36} strokeWidth={3} />
-              <div>
-                <p className="text-xs" style={{ color: 'var(--color-steel)' }}>今日待复习</p>
-                <p className="text-lg font-bold" style={{ color: 'var(--color-ink)' }}>
-                  {reviewQueue.length}
-                  <span className="text-xs font-normal ml-1" style={{ color: 'var(--color-steel)' }}>题</span>
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* 笔记整理 tab */}
-          <div className="flex-1" />
           <button
             onClick={() => setActiveTab(activeTab === 'organizer' ? 'summary' : 'organizer')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
-            style={{
-              background: activeTab === 'organizer' ? 'var(--color-primary)' : 'var(--color-surface)',
-              color: activeTab === 'organizer' ? '#FFF' : 'var(--color-steel)',
-            }}
+            className={activeTab === 'organizer' ? 'pixel-btn pixel-btn-primary' : 'pixel-btn'}
           >
-            <PenTool size={14} />
+            <PenTool size={13} />
             {activeTab === 'organizer' ? '返回' : '笔记整理'}
           </button>
         </div>

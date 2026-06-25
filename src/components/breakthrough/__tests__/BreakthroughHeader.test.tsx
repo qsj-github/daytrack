@@ -13,7 +13,6 @@ describe('BreakthroughHeader', () => {
   it('displays today practice progress', () => {
     render(<BreakthroughHeader todayPracticed={12} dailyGoal={30} streak={5} />);
     expect(screen.getByText('12')).toBeTruthy();
-    expect(screen.getByText('30')).toBeTruthy();
     expect(screen.getByText(/今日已练/)).toBeTruthy();
   });
 

@@ -211,7 +211,7 @@ function ErrorTypeBarChart({ genes }: { genes: ErrorGeneTag[] }) {
           >
             {item.label}
           </span>
-          <div className="flex-1 h-2 rounded-full" style={{ backgroundColor: 'var(--color-hairline)' }}>
+          <div className="flex-1 h-2 rounded-full" style={{ backgroundColor: 'var(--color-hairline-soft)' }}>
             <div
               className="h-full rounded-full transition-all duration-500"
               style={{
@@ -302,7 +302,7 @@ function WeakPointRecommendations({
               <span className="text-[10px] flex-shrink-0" style={{ color: 'var(--color-steel)' }}>
                 掌握度
               </span>
-              <div className="flex-1 h-2 rounded-full" style={{ backgroundColor: 'var(--color-hairline)' }}>
+              <div className="flex-1 h-2 rounded-full" style={{ backgroundColor: 'var(--color-hairline-soft)' }}>
                 <div
                   className="h-full rounded-full transition-all duration-500"
                   style={{

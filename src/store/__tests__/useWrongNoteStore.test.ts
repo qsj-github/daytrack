@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import type { PracticeRecord, WeaknessPlan, MasteryLevel } from '../../types';
+import type { PracticeRecord, WeaknessPlan, MasteryLevel, ErrorGeneTag } from '../../types';
 import { deriveMasteryLevel, useWrongNoteStore } from '../useWrongNoteStore';
+import { db } from '../../lib/db';
 
 // ── helpers ──
 
@@ -37,6 +38,20 @@ function makePlan(overrides: Partial<WeaknessPlan> = {}): WeaknessPlan {
     detectedAt: Date.now() - 86400000,
     lastPracticedAt: Date.now() - 3600000,
     nextReviewAt: Date.now() - 1000,
+    ...overrides,
+  };
+}
+
+function makeGene(overrides: Partial<ErrorGeneTag> = {}): ErrorGeneTag {
+  return {
+    id: 'gene-1',
+    recordId: 'rec-1',
+    category: 'concept-forgotten',
+    knowledgePoint: '二叉树',
+    reason: '概念遗忘',
+    confidence: 0.8,
+    suggestion: '复习二叉树定义',
+    createdAt: Date.now(),
     ...overrides,
   };
 }
@@ -350,5 +365,61 @@ describe('PracticeRecord backward compatibility', () => {
     useWrongNoteStore.setState({ records: [record], plans: [] });
     const queue = useWrongNoteStore.getState().getTodayReviewQueue();
     expect(queue).toHaveLength(1);
+  });
+});
+
+// ═══════════════════════════════════════════════
+// getGenesByQuestionId — 错因复发预警用的两步查询
+// ═══════════════════════════════════════════════
+
+describe('getGenesByQuestionId', () => {
+  beforeEach(async () => {
+    // 清空 fake-indexeddb 中相关表，保证测试隔离
+    await db.practiceRecords.clear();
+    await db.errorGenes.clear();
+  });
+
+  it('无错题记录时返回空数组', async () => {
+    const genes = await useWrongNoteStore.getState().getGenesByQuestionId('q-none');
+    expect(genes).toEqual([]);
+  });
+
+  it('返回该题目历史错因基因，按 createdAt 倒序（最近错因在前）', async () => {
+    const now = Date.now();
+    // 两条错题记录指向同一题目 q-1
+    await db.practiceRecords.bulkAdd([
+      makeRecord({ id: 'rec-old', questionId: 'q-1', isCorrect: false, userId: 'main' }),
+      makeRecord({ id: 'rec-new', questionId: 'q-1', isCorrect: false, userId: 'main' }),
+    ]);
+    // 两条错因基因，旧的 createdAt 较小
+    await db.errorGenes.bulkAdd([
+      makeGene({ id: 'gene-old', recordId: 'rec-old', createdAt: now - 86400000, knowledgePoint: '二叉树' }),
+      makeGene({ id: 'gene-new', recordId: 'rec-new', createdAt: now, knowledgePoint: '二叉树' }),
+    ]);
+
+    const genes = await useWrongNoteStore.getState().getGenesByQuestionId('q-1');
+    expect(genes).toHaveLength(2);
+    expect(genes[0].id).toBe('gene-new');
+    expect(genes[1].id).toBe('gene-old');
+  });
+
+  it('过滤掉正确记录（isCorrect=true 的不参与查询）', async () => {
+    await db.practiceRecords.bulkAdd([
+      makeRecord({ id: 'rec-right', questionId: 'q-1', isCorrect: true, userId: 'main' }),
+    ]);
+    await db.errorGenes.add(makeGene({ id: 'gene-1', recordId: 'rec-right' }));
+
+    const genes = await useWrongNoteStore.getState().getGenesByQuestionId('q-1');
+    expect(genes).toEqual([]);
+  });
+
+  it('过滤掉其他用户的错题记录', async () => {
+    await db.practiceRecords.bulkAdd([
+      makeRecord({ id: 'rec-other', questionId: 'q-1', isCorrect: false, userId: 'other-user' }),
+    ]);
+    await db.errorGenes.add(makeGene({ id: 'gene-other', recordId: 'rec-other' }));
+
+    const genes = await useWrongNoteStore.getState().getGenesByQuestionId('q-1');
+    expect(genes).toEqual([]);
   });
 });

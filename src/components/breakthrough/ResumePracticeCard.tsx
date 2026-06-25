@@ -1,5 +1,5 @@
 import React from 'react';
-import { Zap, ArrowRight } from 'lucide-react';
+import { Play, X } from 'lucide-react';
 import type { LastSessionSnapshot } from '../../types';
 
 interface ResumePracticeCardProps {
@@ -30,45 +30,30 @@ export const ResumePracticeCard: React.FC<ResumePracticeCardProps> = ({
   const answeredCount = Object.keys(session.results).length;
   const current = Math.min(answeredCount, total);
   const timeAgo = formatTimeAgo(session.finishedAt);
+  const progress = total > 0 ? Math.round((answeredCount / total) * 100) : 0;
 
   return (
-    <div
-      className="flex items-center justify-between gap-5 rounded-[16px] px-[22px] py-[18px]"
-      style={{
-        background: 'var(--color-canvas)',
-        border: '1px solid var(--color-primary-soft)',
-      }}
-    >
+    <div className="pixel-card pixel-card-accent px-5 py-4 flex items-center justify-between gap-5 mb-5">
       <div className="min-w-0 flex-1">
-        <div
-          className="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-1 rounded-[6px] mb-2"
-          style={{ color: 'var(--color-primary)', background: 'var(--color-primary-light)' }}
-        >
-          <Zap size={11} />
-          断点续练
+        <div className="flex items-center gap-2 mb-1.5">
+          <span className="pixel-badge pixel-badge-primary">断点续练</span>
+          <span className="text-xs" style={{ color: 'var(--color-muted)' }}>· {timeAgo}</span>
         </div>
-        <div className="text-base font-extrabold mb-1" style={{ color: 'var(--color-ink)' }}>
-          {`继续上次练习：${subjectName} · 第 ${Math.min(current + 1, total)} 题 / ${total} 题`}
-        </div>
-        <div className="text-xs" style={{ color: 'var(--color-steel)' }}>
-          {`上次练习于 ${timeAgo}中断，点击继续从断点位置开始。`}
+        <h3 className="text-sm font-bold mb-2" style={{ color: 'var(--color-ink)' }}>
+          继续上次练习 · {subjectName} · 第 {Math.min(current + 1, total)} / {total} 题
+        </h3>
+        <div className="pixel-progress" style={{ maxWidth: 240 }}>
+          <div className="pixel-progress-fill" style={{ width: `${progress}%` }} />
         </div>
       </div>
-      <div className="flex items-center gap-2.5 shrink-0">
-        <button
-          onClick={onAbandon}
-          className="px-4 py-2.5 rounded-[10px] text-[13px] font-bold transition-colors"
-          style={{ background: 'transparent', color: 'var(--color-muted)' }}
-        >
+      <div className="flex items-center gap-2 shrink-0">
+        <button onClick={onAbandon} className="pixel-btn pixel-btn-ghost">
+          <X size={13} />
           放弃
         </button>
-        <button
-          onClick={onResume}
-          className="inline-flex items-center gap-1.5 px-[18px] py-2.5 rounded-[10px] text-[13px] font-bold whitespace-nowrap transition-colors"
-          style={{ background: 'var(--color-primary)', color: '#fff' }}
-        >
-          继续练习
-          <ArrowRight size={14} />
+        <button onClick={onResume} className="pixel-btn pixel-btn-primary">
+          <Play size={13} />
+          继续
         </button>
       </div>
     </div>
