@@ -53,7 +53,7 @@ export default function DashboardOverviewView({
       else if (level === 'failing' || level === 'struggling') failing++;
       else learning++;
 
-      const examTitle = getQuestionById(r.questionId)?.examId || r.subject || '未分类';
+      const examTitle = getQuestionById(r.questionId)?.sourceLabel || r.subject || '未分类';
       const list = examMap.get(examTitle) || [];
       list.push(r);
       examMap.set(examTitle, list);
