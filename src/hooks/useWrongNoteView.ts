@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback } from 'react';
 
-export type WrongNoteView = 'focus' | 'dashboard' | 'manage';
+export type WrongNoteView = 'dashboard' | 'manage';
 
 interface ViewStateMachine {
   current: WrongNoteView;
@@ -10,16 +10,16 @@ interface ViewStateMachine {
 
 /**
  * 视图状态机：
- * - 有待复习题目 → 默认 focus（沉浸复习）
- * - 无待复习题目 → 默认 dashboard（Bento 总览）
- * - 用户可随时手动切换
+ * - 默认 dashboard（Bento 总览）
+ * - 用户可随时手动切换到 manage
+ * - 答题/复习统一跳转刷题中心（/practice），不再在错题本内置刷题界面
  */
 export function useWrongNoteView(dueCount: number): ViewStateMachine {
   const hasDueReviews = dueCount > 0;
 
   const [manualOverride, setManualOverride] = useState<WrongNoteView | null>(null);
 
-  const current: WrongNoteView = manualOverride ?? (hasDueReviews ? 'focus' : 'dashboard');
+  const current: WrongNoteView = manualOverride ?? 'dashboard';
 
   const setView = useCallback((v: WrongNoteView) => {
     setManualOverride(v);

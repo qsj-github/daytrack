@@ -60,6 +60,7 @@ interface WrongNoteState {
   // 补弱方法
   fetchPlans: () => Promise<void>;
   fetchGenes: (recordId?: string) => Promise<void>;
+  getGenesByQuestionId: (questionId: string) => Promise<ErrorGeneTag[]>;
   processWrongAnswer: (record: PracticeRecord) => Promise<void>;
   processCorrectAnswer: (subject: string, knowledgePoint: string, errorCategory: ErrorGeneCategory) => Promise<void>;
   advancePhase: (planId: string) => Promise<void>;
@@ -179,6 +180,21 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
       const genes = await db.errorGenes.toArray();
       set({ genes });
     }
+  },
+
+  // 按题目ID查询历史错因基因（错因复发预警用）
+  // 两步查询：先按 questionId 查历史错题记录，再用 recordIds 查 errorGenes
+  getGenesByQuestionId: async (questionId) => {
+    const userId = getUserId();
+    const records = await db.practiceRecords
+      .where('questionId').equals(questionId)
+      .and((r) => r.userId === userId && r.isCorrect === false)
+      .toArray();
+    if (records.length === 0) return [];
+    const recordIds = records.map((r) => r.id);
+    const genes = await db.errorGenes.where('recordId').anyOf(recordIds).toArray();
+    // 按创建时间倒序，最近错因在前
+    return genes.sort((a, b) => b.createdAt - a.createdAt);
   },
 
   processWrongAnswer: async (record) => {

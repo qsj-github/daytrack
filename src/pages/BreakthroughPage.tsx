@@ -1,5 +1,6 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 
 import { usePracticeStore } from '@/store/usePracticeStore';
 import { useWrongNoteStore } from '@/store/useWrongNoteStore';
@@ -16,7 +17,6 @@ import {
   PracticePreferenceBar,
   ResumePracticeCard,
   BreakthroughHero,
-  CompactStatRow,
   TrainingActionCard,
   ChapterWeaknessList,
   SmartRecommendationPanel,
@@ -147,8 +147,9 @@ export const BreakthroughPage: React.FC = () => {
   };
 
   const handleStartWrong = async () => {
-    await store.startWrongQuestionPractice(subjectName);
-    if (usePracticeStore.getState().mode) navigate('/practice');
+    const ok = await store.startWrongQuestionPractice(subjectName);
+    if (ok) navigate('/practice');
+    else toast.error('该科目暂无可重做的错题');
   };
 
   const handleStartWeakSpot = async () => {
@@ -170,114 +171,153 @@ export const BreakthroughPage: React.FC = () => {
     store.clearLastSession();
   };
 
-  const stats = useMemo(() => {
-    return [
-      { label: '错题总数', value: wrongCount },
-      { label: '薄弱知识点', value: weakSpotCount },
-      { label: '模拟考试次数', value: mockScores.length },
-      { label: '近期正确率', value: `${accuracyStats.rate}%`, change: accuracyStats.total > 0 ? `近 ${accuracyStats.total} 题` : undefined },
-    ];
-  }, [wrongCount, weakSpotCount, mockScores.length, accuracyStats]);
-
   if (!subject) return null;
 
+  const accuracyRate = accuracyStats.rate;
+  const accuracyColor = accuracyRate >= 85 ? 'var(--color-data-good)'
+    : accuracyRate >= 70 ? 'var(--color-data-normal)'
+    : accuracyRate >= 50 ? 'var(--color-data-caution)'
+    : accuracyRate >= 30 ? 'var(--color-data-warning)'
+    : 'var(--color-data-critical)';
+
   return (
-    <div className="max-w-6xl mx-auto space-y-5">
-      <BreakthroughHeader
-        todayPracticed={todayPracticed}
-        dailyGoal={dailyGoal}
-        streak={streak}
-      />
-
-      <PracticePreferenceBar
-        subjects={subjects}
-        activeSubject={subject}
-        onSubjectChange={(id) => { setSubject(id); setChapterId(''); }}
-        activeChapter={chapterId}
-        chapters={chapters}
-        onChapterChange={setChapterId}
-      />
-
-      {store.lastSession && (
-        <ResumePracticeCard
-          session={store.lastSession as LastSessionSnapshot}
-          subjectName={subjectNameMap[store.lastSession.subject || ''] || store.lastSession.subject || '未知科目'}
-          onResume={handleResume}
-          onAbandon={handleAbandon}
+    <div className="max-w-[1160px] mx-auto grid gap-7 lg:grid-cols-[1fr_260px] items-start">
+      {/* ====== 主列 ====== */}
+      <div className="flex flex-col gap-[18px] min-w-0">
+        <BreakthroughHeader
+          todayPracticed={todayPracticed}
+          dailyGoal={dailyGoal}
+          streak={streak}
         />
-      )}
 
-      <BreakthroughHero
-        subjectName={subjectName}
-        recommendedChapters={recommendedChapters}
-        wrongCount={wrongCount}
-        onStart={handleStartChapter}
-      />
+        <PracticePreferenceBar
+          subjects={subjects}
+          activeSubject={subject}
+          onSubjectChange={(id) => { setSubject(id); setChapterId(''); }}
+          activeChapter={chapterId}
+          chapters={chapters}
+          onChapterChange={setChapterId}
+        />
 
-      <CompactStatRow stats={stats} />
+        {store.lastSession && (
+          <ResumePracticeCard
+            session={store.lastSession as LastSessionSnapshot}
+            subjectName={subjectNameMap[store.lastSession.subject || ''] || store.lastSession.subject || '未知科目'}
+            onResume={handleResume}
+            onAbandon={handleAbandon}
+          />
+        )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-5 items-start">
-        <div className="space-y-5">
-          <div className="bg-[var(--color-canvas)] border border-[var(--color-hairline)] rounded-2xl p-6">
-            <h2 className="text-sm font-black text-[var(--color-ink)] mb-4">核心训练</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {[
-                {
-                  id: 'wrong',
-                  icon: '🔥',
-                  iconBg: 'var(--card-tint-rose)',
-                  title: '错题重做',
-                  badge: wrongCount > 0 ? `${wrongCount}` : undefined,
-                  badgeColor: 'var(--color-error)',
-                  description: '针对近期错题进行集中突破，快速补齐知识漏洞。',
-                  buttonText: '开始错题重做',
-                  buttonVariant: 'primary' as const,
-                  onClick: handleStartWrong,
-                },
-                {
-                  id: 'weak',
-                  icon: '🎯',
-                  iconBg: 'var(--card-tint-lavender)',
-                  title: '二轮复习',
-                  badge: weakSpotCount > 0 ? `${weakSpotCount}` : undefined,
-                  badgeColor: 'var(--color-primary)',
-                  description: '基于薄弱知识点生成针对性练习计划。',
-                  buttonText: '开始弱项突破',
-                  buttonVariant: 'secondary' as const,
-                  onClick: handleStartWeakSpot,
-                },
-                {
-                  id: 'bookmark',
-                  icon: '🚩',
-                  iconBg: 'var(--card-tint-yellow)',
-                  title: '标记题',
-                  badge: bookmarkedCount > 0 ? `${bookmarkedCount}` : undefined,
-                  badgeColor: 'var(--color-warning)',
-                  description: '快速复习收藏和标记的题目，巩固重点难点。',
-                  buttonText: '开始标记练习',
-                  buttonVariant: 'secondary' as const,
-                  onClick: handleStartBookmarked,
-                },
-                {
-                  id: 'mock',
-                  icon: '⏱️',
-                  iconBg: 'var(--card-tint-mint)',
-                  title: '模拟考试',
-                  description: '全真随机组卷，计时评分，检验综合应试能力。',
-                  buttonText: '进入模拟考试',
-                  buttonVariant: 'secondary' as const,
-                  onClick: () => navigate('/mock-exam'),
-                },
-              ].map((action) => (
-                <TrainingActionCard key={action.id} action={action} />
-              ))}
-            </div>
+        <BreakthroughHero
+          subjectName={subjectName}
+          recommendedChapters={recommendedChapters}
+          wrongCount={wrongCount}
+          onStart={handleStartChapter}
+        />
+
+        {/* 数据指标行：3 卡 */}
+        <div className="grid grid-cols-3 gap-3.5">
+          <div className="rounded-[14px] p-[18px]" style={{ background: 'var(--color-surface-soft)' }}>
+            <div className="text-xs font-semibold mb-1.5" style={{ color: 'var(--color-steel)' }}>待巩固错题</div>
+            <div className="text-[28px] font-extrabold leading-none mb-1.5 font-mono" style={{ color: 'var(--color-error)' }}>{wrongCount}</div>
+            <div className="text-[11px]" style={{ color: 'var(--color-muted)' }}>需要重做的错题</div>
           </div>
-
-          <ChapterWeaknessList items={chapterAccuracy} />
+          <div className="rounded-[14px] p-[18px]" style={{ background: 'var(--color-surface-soft)' }}>
+            <div className="text-xs font-semibold mb-1.5" style={{ color: 'var(--color-steel)' }}>薄弱知识点</div>
+            <div className="text-[28px] font-extrabold leading-none mb-1.5 font-mono" style={{ color: weakSpotCount > 0 ? 'var(--color-warning)' : 'var(--color-muted)' }}>{weakSpotCount}</div>
+            <div className="text-[11px]" style={{ color: 'var(--color-muted)' }}>{weakSpotCount > 0 ? '建议针对性练习' : '完成练习后生成'}</div>
+          </div>
+          <div className="rounded-[14px] p-[18px]" style={{ background: 'var(--color-surface-soft)' }}>
+            <div className="text-xs font-semibold mb-1.5" style={{ color: 'var(--color-steel)' }}>模拟考试</div>
+            <div className="text-[28px] font-extrabold leading-none mb-1.5 font-mono" style={{ color: mockScores.length > 0 ? 'var(--color-primary)' : 'var(--color-muted)' }}>{mockScores.length}</div>
+            <div className="text-[11px]" style={{ color: 'var(--color-muted)' }}>{mockScores.length > 0 ? '已完成次数' : '完成一次模拟'}</div>
+          </div>
         </div>
 
-        <div className="space-y-5">
+        {/* 核心训练 section */}
+        <div className="rounded-[18px] p-6" style={{ background: 'var(--color-canvas)', border: '1px solid var(--color-hairline)' }}>
+          <div className="flex items-center justify-between mb-[18px]">
+            <span className="text-sm font-extrabold" style={{ color: 'var(--color-ink)' }}>核心训练</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <TrainingActionCard
+              action={{
+                id: 'wrong',
+                icon: 'wrong' as const,
+                title: '错题重做',
+                badge: wrongCount > 0 ? `${wrongCount}` : undefined,
+                badgeColor: 'var(--color-error)',
+                description: '优先练习最近出错的题目，巩固薄弱基础。',
+                buttonText: '开始重做',
+                buttonVariant: 'primary' as const,
+                onClick: handleStartWrong,
+              }}
+            />
+            <TrainingActionCard
+              action={{
+                id: 'weak',
+                icon: 'weak' as const,
+                title: '二轮复习',
+                badge: weakSpotCount > 0 ? `${weakSpotCount}` : undefined,
+                badgeColor: 'var(--color-primary)',
+                description: weakSpotCount > 0 ? '基于薄弱知识点生成针对性练习计划。' : '暂无弱项数据。完成章节练习后自动生成。',
+                buttonText: weakSpotCount > 0 ? '开始弱项突破' : '去练习',
+                buttonVariant: 'secondary' as const,
+                onClick: handleStartWeakSpot,
+              }}
+            />
+            <TrainingActionCard
+              action={{
+                id: 'bookmark',
+                icon: 'bookmark' as const,
+                title: '标记复盘',
+                badge: bookmarkedCount > 0 ? `${bookmarkedCount}` : undefined,
+                badgeColor: 'var(--color-success)',
+                description: '复习收藏标记的重点题目，形成刷题-标记-复盘闭环。',
+                buttonText: '查看标记',
+                buttonVariant: 'secondary' as const,
+                onClick: handleStartBookmarked,
+              }}
+            />
+          </div>
+        </div>
+
+        <ChapterWeaknessList items={chapterAccuracy} />
+
+        {/* 近期表现 section */}
+        <div className="rounded-[18px] p-6" style={{ background: 'var(--color-canvas)', border: '1px solid var(--color-hairline)' }}>
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-sm font-extrabold" style={{ color: 'var(--color-ink)' }}>近期表现</span>
+          </div>
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-[13px]" style={{ color: 'var(--color-steel)' }}>最近 {accuracyStats.total} 题正确率</span>
+            <span className="text-xl font-extrabold font-mono" style={{ color: accuracyColor }}>{accuracyRate}%</span>
+          </div>
+          {accuracyStats.total > 0 ? (
+            <div className="flex items-end gap-1.5 h-[50px]">
+              {recentRecords.slice(0, 14).reverse().map((r, i) => {
+                return (
+                  <div
+                    key={i}
+                    className="flex-1 rounded-t-[3px] min-h-[4px]"
+                    style={{
+                      height: `${r.isCorrect ? 60 : 25}%`,
+                      background: r.isCorrect ? 'var(--color-success-soft)' : 'var(--color-error)',
+                      opacity: r.isCorrect ? 0.6 : 1,
+                    }}
+                  />
+                );
+              })}
+            </div>
+          ) : (
+            <p className="text-xs" style={{ color: 'var(--color-muted)' }}>暂无近期练习数据</p>
+          )}
+        </div>
+      </div>
+
+      {/* ====== 侧栏（sticky） ====== */}
+      <div className="hidden lg:block">
+        <div className="sticky top-6 flex flex-col gap-4">
           <SmartRecommendationPanel
             items={recommendations}
             onPractice={async (nodeName) => {
@@ -286,6 +326,30 @@ export const BreakthroughPage: React.FC = () => {
             }}
             onViewFullGraph={() => navigate('/knowledge')}
           />
+
+          {/* 学习记录卡 */}
+          <div
+            className="rounded-[18px] p-[22px] relative overflow-hidden"
+            style={{ background: 'var(--color-canvas)', border: '1px solid var(--color-hairline)' }}
+          >
+            <div className="text-sm font-extrabold mb-4" style={{ color: 'var(--color-ink)' }}>学习记录</div>
+            <div className="flex flex-col">
+              <div className="flex justify-between items-center text-xs py-2 border-b" style={{ color: 'var(--color-steel)', borderColor: 'var(--color-hairline)' }}>
+                <span>本周练习</span>
+                <span className="font-extrabold font-mono" style={{ color: 'var(--color-ink)' }}>{recentRecords.length} 题</span>
+              </div>
+              <div className="flex justify-between items-center text-xs py-2 border-b" style={{ color: 'var(--color-steel)', borderColor: 'var(--color-hairline)' }}>
+                <span>连续打卡</span>
+                <span className="font-extrabold font-mono" style={{ color: 'var(--color-ink)' }}>{streak} 天</span>
+              </div>
+              <div className="flex justify-between items-center text-xs py-2" style={{ color: 'var(--color-steel)' }}>
+                <span>总正确率</span>
+                <span className="font-extrabold font-mono" style={{ color: accuracyStats.total > 0 ? accuracyColor : 'var(--color-muted)' }}>
+                  {accuracyStats.total > 0 ? `${accuracyRate}%` : '—'}
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

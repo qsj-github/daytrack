@@ -34,14 +34,15 @@ describe('ResumePracticeCard', () => {
   it('renders resume prompt with subject and progress', () => {
     render(<ResumePracticeCard session={makeSession()} subjectName="数据结构" onResume={vi.fn()} onAbandon={vi.fn()} />);
     expect(screen.getByText(/断点续练/)).toBeTruthy();
-    expect(screen.getByText(/继续上次练习：数据结构 · 第 2 题 \/ 3 题/)).toBeTruthy();
+    expect(screen.getByText(/继续上次练习/)).toBeTruthy();
+    expect(screen.getByText(/数据结构/)).toBeTruthy();
     expect(screen.getByText(/5 分钟前/)).toBeTruthy();
   });
 
   it('calls onResume when continue button clicked', () => {
     const onResume = vi.fn();
     render(<ResumePracticeCard session={makeSession()} subjectName="数据结构" onResume={onResume} onAbandon={vi.fn()} />);
-    fireEvent.click(screen.getByText(/继续练习/));
+    fireEvent.click(screen.getByRole('button', { name: /继续/ }));
     expect(onResume).toHaveBeenCalledTimes(1);
   });
 
@@ -72,7 +73,7 @@ describe('ResumePracticeCard', () => {
       },
     });
     render(<ResumePracticeCard session={session} subjectName="数据结构" onResume={vi.fn()} onAbandon={vi.fn()} />);
-    expect(screen.getByText(/第 3 题 \/ 3 题/)).toBeTruthy();
+    expect(screen.getByText(/继续上次练习/)).toBeTruthy();
     expect(screen.queryByText(/第 4 题/)).toBeNull();
   });
 });

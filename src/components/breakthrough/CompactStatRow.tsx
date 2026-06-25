@@ -16,13 +16,13 @@ export const CompactStatRow: React.FC<CompactStatRowProps> = ({ stats }) => {
       {stats.map((s) => (
         <div
           key={s.label}
-          className="bg-[var(--color-canvas)] border border-[var(--color-hairline)] rounded-xl px-4 py-3"
+          className="card-base px-4 py-3 flex flex-col gap-0.5"
         >
-          <p className="text-xs text-[var(--color-steel)] mb-0.5">{s.label}</p>
-          <div className="flex items-baseline gap-2">
-            <span className="text-xl font-black text-[var(--color-ink)]">{s.value}</span>
+          <span className="text-micro" style={{ color: 'var(--color-steel)' }}>{s.label}</span>
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-h5" style={{ color: 'var(--color-ink)', fontWeight: 700 }}>{s.value}</span>
             {s.change && (
-              <span className="text-xs font-bold text-[var(--color-success)]">{s.change}</span>
+              <span className="text-micro" style={{ color: 'var(--color-steel)' }}>{s.change}</span>
             )}
           </div>
         </div>

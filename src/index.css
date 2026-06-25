@@ -132,39 +132,69 @@
 .scrollbar-none::-webkit-scrollbar { display: none; }
 
 :root {
-  --color-primary: #1890FF;
-  --color-primary-pressed: #096DD9;
-  --color-primary-deep: #0050B3;
+  --color-primary: #5a7a96;
+  --color-primary-pressed: #4a6a86;
+  --color-primary-deep: #3a5a76;
+  --color-primary-light: #e9f0f5;
+  --color-primary-soft: #d6e3ec;
   --color-brand-navy: #0a1530;
   --color-brand-navy-deep: #070f24;
   --color-brand-navy-mid: #1a2a52;
-  --color-link-blue: #1890FF;
-  --color-brand-orange: #dd5b00;
+  --color-link-blue: #5a7a96;
+  --color-brand-orange: #c9a35a;
   --color-brand-pink: #ff64c8;
   --color-brand-purple: #7b3ff2;
   --color-brand-teal: #2a9d99;
-  --color-brand-green: #1aae39;
+  --color-brand-green: #5a9e7f;
 
   --color-canvas: #ffffff;
-  --color-surface: #F5F7FA;
-  --color-surface-soft: #fafaf9;
-  --color-hairline: #E5E7EB;
+  --color-surface: #f5f7fa;
+  --color-surface-soft: #f8fafc;
+  --color-hairline: #e8edf2;
   --color-hairline-soft: #ede9e4;
-  --color-hairline-strong: #c8c4be;
+  --color-hairline-strong: #d8dfe6;
 
   --color-ink-deep: #000000;
-  --color-ink: #1a1a1a;
+  --color-ink: #1a202c;
   --color-charcoal: #37352f;
   --color-slate: #5d5b54;
-  --color-steel: #787671;
-  --color-stone: #a4a097;
-  --color-muted: #bbb8b1;
+  --color-steel: #5a6578;
+  --color-stone: #9aa4b2;
+  --color-muted: #9aa4b2;
   --color-on-dark: #ffffff;
   --color-on-dark-muted: #a4a097;
 
-  --color-success: #52C41A;
-  --color-warning: #F59E0B;
-  --color-error: #FF4D4F;
+  --color-success: #5a9e7f;
+  --color-warning: #c9a35a;
+  --color-error: #c97064;
+  --color-info: #5a7a96;
+
+  /* 功能色柔和背景（用于徽章/标签底色） */
+  --color-success-soft: #e9f4ef;
+  --color-warning-soft: #fef3c7;
+  --color-error-soft: #f9ebe9;
+  --color-info-soft: #e9f0f5;
+  --color-primary-soft: #d6e3ec;
+
+  /* 装饰强调色（活力层，仅用于装饰圆斑/背景） */
+  --accent-mint: #e0f2e9;
+  --accent-lavender: #ede9fe;
+  --accent-cream: #fef3c7;
+  --accent-rose: #ffe4e6;
+
+  /* 数据色彩梯度：掌握程度 5 档色阶（低→高，莫兰迪色调） */
+  --color-data-critical: #c97064;   /* <30% 严重薄弱 */
+  --color-data-warning: #c9a35a;    /* 30-50% 薄弱 */
+  --color-data-caution: #c9a35a;    /* 50-70% 一般 */
+  --color-data-normal: #5a7a96;     /* 70-85% 良好 */
+  --color-data-good: #5a9e7f;       /* >85% 优秀 */
+
+  /* 错因类型语义色（莫兰迪色调） */
+  --color-gene-concept: #c97064;    /* 概念类-红 */
+  --color-gene-careless: #c9a35a;   /* 粗心类-橙 */
+  --color-gene-method: #5a7a96;     /* 方法类-蓝 */
+  --color-gene-logic: #8b7ec8;      /* 逻辑类-紫 */
+  --color-gene-other: #9aa4b2;      /* 其他-灰 */
 
   --card-tint-peach: #FFF7E6;
   --card-tint-rose: #FFF1F0;
@@ -185,6 +215,16 @@
   --shadow-card: rgba(15, 15, 15, 0.04) 0px 1px 2px 0px;
   --shadow-card-hover: rgba(15, 15, 15, 0.08) 0px 4px 12px 0px;
   --shadow-modal: rgba(15, 15, 15, 0.16) 0px 16px 48px -8px;
+
+  /* 阴影层级体系（4 级 elevation） */
+  --shadow-xs: rgba(15, 15, 15, 0.03) 0px 1px 2px 0px;
+  --shadow-sm: rgba(15, 15, 15, 0.05) 0px 2px 4px 0px, rgba(15, 15, 15, 0.03) 0px 1px 2px 0px;
+  --shadow-md: rgba(15, 15, 15, 0.08) 0px 4px 12px -2px, rgba(15, 15, 15, 0.04) 0px 2px 4px 0px;
+  --shadow-lg: rgba(15, 15, 15, 0.10) 0px 12px 28px -4px, rgba(15, 15, 15, 0.06) 0px 4px 8px 0px;
+  --shadow-xl: rgba(15, 15, 15, 0.14) 0px 24px 48px -8px, rgba(15, 15, 15, 0.08) 0px 8px 16px 0px;
+
+  /* 主色辉光（用于核心 CTA 悬浮） */
+  --shadow-primary-glow: rgba(24, 144, 255, 0.25) 0px 8px 24px -4px;
 
   font-family: 'Inter', 'Noto Sans SC', -apple-system, system-ui, 'Segoe UI', Helvetica, sans-serif;
   line-height: 1.55;
@@ -231,6 +271,14 @@
   --shadow-card: rgba(0, 0, 0, 0.15) 0px 1px 2px 0px;
   --shadow-card-hover: rgba(0, 0, 0, 0.25) 0px 4px 12px 0px;
   --shadow-modal: rgba(0, 0, 0, 0.30) 0px 16px 48px -8px;
+
+  /* 阴影层级体系（暗色模式） */
+  --shadow-xs: rgba(0, 0, 0, 0.20) 0px 1px 2px 0px;
+  --shadow-sm: rgba(0, 0, 0, 0.25) 0px 2px 4px 0px, rgba(0, 0, 0, 0.15) 0px 1px 2px 0px;
+  --shadow-md: rgba(0, 0, 0, 0.30) 0px 4px 12px -2px, rgba(0, 0, 0, 0.20) 0px 2px 4px 0px;
+  --shadow-lg: rgba(0, 0, 0, 0.35) 0px 12px 28px -4px, rgba(0, 0, 0, 0.25) 0px 4px 8px 0px;
+  --shadow-xl: rgba(0, 0, 0, 0.40) 0px 24px 48px -8px, rgba(0, 0, 0, 0.30) 0px 8px 16px 0px;
+  --shadow-primary-glow: rgba(24, 144, 255, 0.35) 0px 8px 24px -4px;
 
   color-scheme: dark;
   color: var(--color-ink);
@@ -308,6 +356,49 @@ body {
     padding: 32px;
     border: 1px solid var(--color-hairline);
     box-shadow: var(--shadow-card);
+  }
+
+  /* 高悬浮卡片：用于主功能卡、数据可视化容器 */
+  .card-elevated {
+    background-color: var(--color-canvas);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    border: 1px solid var(--color-hairline);
+    box-shadow: var(--shadow-md);
+    transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+  }
+  .card-elevated:hover {
+    box-shadow: var(--shadow-lg);
+    border-color: var(--color-hairline-strong);
+  }
+
+  /* 强调卡片：带左侧色条，用于核心 CTA */
+  .card-highlight {
+    background-color: var(--color-canvas);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    border: 1px solid var(--color-hairline);
+    border-left: 3px solid var(--color-primary);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .card-highlight:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+
+  /* 紧凑数据卡：用于统计指标 */
+  .card-stat {
+    background-color: var(--color-canvas);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    border: 1px solid var(--color-hairline);
+    box-shadow: var(--shadow-xs);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .card-stat:hover {
+    box-shadow: var(--shadow-sm);
+    border-color: var(--color-hairline-strong);
   }
 
   .input-field {

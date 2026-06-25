@@ -21,7 +21,7 @@ import { EXAM_SUBJECTS } from '@/data/questions/subjectsConfig';
 import { getCachedExplanation, getOrGenerateExplanation } from '@/services/aiExplanationService';
 import { getNextHint } from '@/services/aiHintService';
 import { renderMathHtml } from '@/utils/mathHtml';
-import type { AiExplanation, PracticeQuestion } from '@/types';
+import type { AiExplanation, PracticeQuestion, ErrorGeneTag } from '@/types';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { ShortcutHelpModal } from '@/components/ShortcutHelpModal';
 
@@ -154,6 +154,7 @@ export function PracticePage() {
   const [hintLevel, setHintLevel] = useState(0);
   const [isHintLoading, setIsHintLoading] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [recurrenceGenes, setRecurrenceGenes] = useState<ErrorGeneTag[]>([]);
   const { explanationDisplay } = useUserPreferenceStore();
   const [showExplanationPanel, setShowExplanationPanel] = useState(() => {
     if (explanationDisplay === 'always-expand') return true;
@@ -414,12 +415,19 @@ export function PracticePage() {
     setHints([]);
     setHintLevel(0);
     setIsHintLoading(false);
+    setRecurrenceGenes([]);
 
     const result = store.results[q.id];
     if (result && !result.isCorrect) {
       getCachedExplanation(q.id).then((cached) => {
         if (cached) setAiExplanation(cached);
       });
+      // 错题重做模式下，拉取该题历史错因基因用于复发预警
+      if (store.mode === 'wrong-questions') {
+        useWrongNoteStore.getState().getGenesByQuestionId(q.id)
+          .then(setRecurrenceGenes)
+          .catch(() => { /* 查询失败静默降级，不阻塞答题 */ });
+      }
     }
   }, [store.currentIndex, store.results]);
 
@@ -698,6 +706,8 @@ export function PracticePage() {
                     lastSubmitCorrect={store.lastSubmitCorrect}
                     onAdvanceToReviewing={handleAdvance}
                     isExamMode={isExamMode}
+                    recurrenceGenes={recurrenceGenes}
+                    onOpenAITutor={() => setChatOpen(true)}
                   />
 
                   {/* 解析面板 - 独立展示 */}
@@ -798,6 +808,8 @@ export function PracticePage() {
                   lastSubmitCorrect={store.lastSubmitCorrect}
                   onAdvanceToReviewing={handleAdvance}
                   isExamMode={isExamMode}
+                  recurrenceGenes={recurrenceGenes}
+                  onOpenAITutor={() => setChatOpen(true)}
                 />
 
                 {/* 解析面板 - 独立展示 */}

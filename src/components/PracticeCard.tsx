@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle, XCircle, Sparkles, BookOpen, ExternalLink } from 'lucide-react';
+import { CheckCircle, XCircle, Sparkles, BookOpen, ExternalLink, AlertTriangle, MessageCircle } from 'lucide-react';
 import 'katex/dist/katex.min.css';
 import { BlockMath } from 'react-katex';
-import type { PracticeQuestion, AiExplanation, ContentBlock } from '../types';
+import type { PracticeQuestion, AiExplanation, ContentBlock, ErrorGeneTag } from '../types';
 import { useQuestionNoteStore } from '../store/useQuestionNoteStore';
 import { useAuthStore } from '../store/useAuthStore';
 import { QuestionNoteEditor } from './QuestionNoteEditor';
@@ -27,6 +27,10 @@ interface PracticeCardProps {
   onAdvanceToReviewing?: () => void;
   /** 考试模式：隐藏对错反馈、解析、难度等 */
   isExamMode?: boolean;
+  /** 错题重做模式下，该题的历史错因基因（复发预警用） */
+  recurrenceGenes?: ErrorGeneTag[];
+  /** 打开 AI 辅导面板 */
+  onOpenAITutor?: () => void;
 }
 
 const TYPE_LABEL: Record<string, string> = {
@@ -42,6 +46,20 @@ const TYPE_LABEL: Record<string, string> = {
   'translation': '翻译题',
   'writing': '写作题',
   'match': '匹配题',
+};
+
+// 错因基因分类中文标签（复发预警用）
+const ERROR_GENE_LABEL: Record<string, string> = {
+  'concept-forgotten': '概念遗忘',
+  'concept-misunderstood': '概念误解',
+  'application-failure': '应用困难',
+  'confusion': '概念混淆',
+  'misreading': '审题不清',
+  'careless': '粗心大意',
+  'calculation': '计算失误',
+  'method': '方法不当',
+  'time-pressure': '时间压力',
+  'logic-gap': '逻辑跳跃',
 };
 
 // 渲染单个内容块
@@ -102,7 +120,7 @@ function BlockRenderer({ block, imageDir, onImageClick }: { block: ContentBlock;
   }
 }
 
-export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hidePassage, aiExplanation, isExplanationLoading, onRequestExplanation, flowPhase, lastSubmitCorrect, onAdvanceToReviewing, isExamMode }: PracticeCardProps) {
+export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hidePassage, aiExplanation, isExplanationLoading, onRequestExplanation, flowPhase, lastSubmitCorrect, onAdvanceToReviewing, isExamMode, recurrenceGenes, onOpenAITutor }: PracticeCardProps) {
   const [selected, setSelected] = useState<string>(userAnswer || '');
   const [pendingOption, setPendingOption] = useState<string | null>(null);
   const pendingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -559,6 +577,53 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
                 style={{ color: 'var(--color-ink)' }}
                 dangerouslySetInnerHTML={{ __html: renderMathHtml(question.explanation) }}
               />
+            </div>
+          )}
+
+          {/* 错因复发预警：错题重做又答错时，展示历史错因基因 */}
+          {!isCorrect && !isExamMode && recurrenceGenes && recurrenceGenes.length > 0 && (
+            <div
+              className="mt-3 p-3 rounded-lg border animate-slide-down"
+              style={{
+                backgroundColor: 'var(--card-tint-rose)',
+                borderColor: 'var(--color-error)',
+              }}
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <AlertTriangle size={15} style={{ color: 'var(--color-error)' }} />
+                <span className="text-caption-bold" style={{ color: 'var(--color-error)' }}>
+                  这道题你已累计错 {recurrenceGenes.length} 次
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5 mb-2">
+                {Array.from(new Set(recurrenceGenes.map(g => g.category))).map((cat) => (
+                  <span
+                    key={cat}
+                    className="text-micro px-2 py-0.5 rounded-full"
+                    style={{ backgroundColor: 'var(--color-surface)', color: 'var(--color-error)' }}
+                  >
+                    {ERROR_GENE_LABEL[cat] || cat}
+                  </span>
+                ))}
+              </div>
+              {recurrenceGenes[0]?.reason && (
+                <p className="text-caption mb-2" style={{ color: 'var(--color-ink)' }}>
+                  上次错因：{recurrenceGenes[0].reason}
+                </p>
+              )}
+              {onOpenAITutor && (
+                <button
+                  onClick={onOpenAITutor}
+                  className="flex items-center gap-1.5 text-caption-bold px-3 py-1.5 rounded-md transition-colors"
+                  style={{
+                    backgroundColor: 'var(--color-error)',
+                    color: '#FFF',
+                  }}
+                >
+                  <MessageCircle size={13} />
+                  让 AI 帮我攻克
+                </button>
+              )}
             </div>
           )}
 

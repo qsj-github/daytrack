@@ -12,7 +12,7 @@ import type { PracticeRecord, MasteryLevel } from '@/types';
 interface Props {
   allRecords: PracticeRecord[];
   genesByRecordId: Map<string, { id: string; category: string }[]>;
-  onStartRedo: (subject: string) => void;
+  onStartRedoByIds: (records: PracticeRecord[]) => void;
   onExportJSON: () => void;
   initialFilter?: string;
 }
@@ -29,7 +29,7 @@ const MASTERY_FILTERS: { key: string; label: string; color: string }[] = [
 export default function SearchManageView({
   allRecords,
   genesByRecordId,
-  onStartRedo,
+  onStartRedoByIds,
   onExportJSON,
   initialFilter,
 }: Props) {
@@ -163,7 +163,7 @@ export default function SearchManageView({
           </button>
           {selectedIds.size > 0 && (
             <button
-              onClick={() => onStartRedo('')}
+              onClick={() => onStartRedoByIds(filteredRecords.filter(r => selectedIds.has(r.id)))}
               className="flex items-center gap-2 text-xs px-2 py-1.5 rounded-md font-medium transition-colors"
               style={{
                 background: 'var(--color-primary)',

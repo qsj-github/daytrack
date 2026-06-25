@@ -13,7 +13,7 @@ describe('BreakthroughHero', () => {
         onStart={vi.fn()}
       />
     );
-    expect(screen.getByText(/今日推荐/)).toBeTruthy();
+    expect(screen.getByText(/薄弱预警/)).toBeTruthy();
     expect(screen.getByText(/优先突破：树、图/)).toBeTruthy();
     expect(screen.getByText(/基于 12 道错题分析/)).toBeTruthy();
   });

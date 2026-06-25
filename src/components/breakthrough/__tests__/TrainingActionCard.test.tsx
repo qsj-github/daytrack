@@ -7,8 +7,7 @@ describe('TrainingActionCard', () => {
   it('renders action title and description', () => {
     const action = {
       id: 'wrong',
-      icon: '🔥',
-      iconBg: '#fff1f0',
+      icon: 'wrong' as const,
       title: '错题重做',
       badge: '5',
       badgeColor: '#ff4d4f',
@@ -26,8 +25,7 @@ describe('TrainingActionCard', () => {
     const onClick = vi.fn();
     const action = {
       id: 'mock',
-      icon: '⏱️',
-      iconBg: '#f6ffed',
+      icon: 'mock' as const,
       title: '模拟考试',
       description: '全真随机组卷。',
       buttonText: '进入模拟考试',
@@ -35,7 +33,7 @@ describe('TrainingActionCard', () => {
       onClick,
     };
     render(<TrainingActionCard action={action} />);
-    fireEvent.click(screen.getByText('进入模拟考试 →'));
+    fireEvent.click(screen.getByText('进入模拟考试'));
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 });

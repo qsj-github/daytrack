@@ -3,10 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sparkles, CheckCircle, FileText, Save, Loader2, PenTool,
-  Download, Redo2, LayoutDashboard, List, Focus,
+  Download, Redo2, LayoutDashboard, List,
 } from 'lucide-react';
 import ProgressRing from '@/components/ProgressRing';
-import ReviewFocusView from '@/components/wrong-note/ReviewFocusView';
 import DashboardOverviewView from '@/components/wrong-note/DashboardOverviewView';
 import SearchManageView from '@/components/wrong-note/SearchManageView';
 import WrongNoteReviewEntry from '@/components/wrong-note/WrongNoteReviewEntry';
@@ -23,8 +22,7 @@ import { useWrongNoteView, type WrongNoteView } from '@/hooks/useWrongNoteView';
 import type { ErrorGeneTag, ErrorGeneCategory, PracticeRecord } from '@/types';
 import toast from 'react-hot-toast';
 
-const VIEW_TABS: { key: WrongNoteView; label: string; icon: typeof Focus }[] = [
-  { key: 'focus', label: '专注复习', icon: Focus },
+const VIEW_TABS: { key: WrongNoteView; label: string; icon: typeof LayoutDashboard }[] = [
   { key: 'dashboard', label: '总览', icon: LayoutDashboard },
   { key: 'manage', label: '管理', icon: List },
 ];
@@ -44,7 +42,6 @@ export function WrongNoteSummaryPage() {
   const [generatedTitle, setGeneratedTitle] = useState('');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [manageFilter, setManageFilter] = useState<string | undefined>();
-  const [reviewTarget, setReviewTarget] = useState<PracticeRecord[] | null>(null);
 
   useEffect(() => {
     fetchRecords();
@@ -69,12 +66,21 @@ export function WrongNoteSummaryPage() {
     return map;
   }, [errorGenes]);
 
-  const handleStartRedo = useCallback(async (subject: string) => {
-    if (!subject) {
-      toast.error('请先选择科目');
+  // 按指定错题集合进入刷题中心重做（按试卷/按知识点/智能复习/重做选中/顽固题入口共用）
+  const handleStartReviewByIds = useCallback(async (records: PracticeRecord[]) => {
+    if (records.length === 0) {
+      toast.error('暂无错题可复习');
       return;
     }
-    await practiceStore.startWrongQuestionPractice(subject);
+    const subject = records[0].subject;
+    const ok = await practiceStore.startWrongQuestionPracticeByIds(
+      records.map(r => r.id),
+      subject,
+    );
+    if (!ok) {
+      toast.error('错题对应的题目已失效，无法复习');
+      return;
+    }
     navigate('/practice');
   }, [practiceStore, navigate]);
 
@@ -183,10 +189,21 @@ export function WrongNoteSummaryPage() {
     <div style={{ background: 'var(--color-surface)', minHeight: '100vh' }}>
       <div className="max-w-[1400px] mx-auto px-6 py-6">
 
+        {/* ── 页面标题 ── */}
+        <div className="flex items-end justify-between gap-6 pb-1 mb-4">
+          <div>
+            <h1 className="text-h3" style={{ color: 'var(--color-ink)', fontWeight: 700, letterSpacing: '-0.5px' }}>
+              错题本
+            </h1>
+            <p className="text-body-sm mt-1" style={{ color: 'var(--color-steel)' }}>
+              管理错题、分析错因、智能复习，针对性攻克薄弱点
+            </p>
+          </div>
+        </div>
+
         {/* ── 顶部：视图切换 + 状态摘要 ── */}
         <div
-          className="rounded-xl p-4 mb-5 flex items-center gap-4"
-          style={{ background: 'var(--color-canvas)', boxShadow: 'var(--shadow-card)' }}
+          className="card-base p-3 mb-5 flex items-center gap-4"
         >
           {/* 视图切换 pills */}
           <div className="flex gap-1 p-0.5 rounded-lg" style={{ background: 'var(--color-surface)' }}>
@@ -215,7 +232,7 @@ export function WrongNoteSummaryPage() {
           <div className="w-px h-8" style={{ background: 'var(--color-hairline)' }} />
 
           {/* 状态摘要 */}
-          {reviewQueue.length > 0 && viewState.current !== 'focus' && (
+          {reviewQueue.length > 0 && (
             <div className="flex items-center gap-3">
               <ProgressRing completed={0} total={reviewQueue.length} size={36} strokeWidth={3} />
               <div>
@@ -253,22 +270,6 @@ export function WrongNoteSummaryPage() {
           </div>
         ) : (
           <AnimatePresence mode="wait">
-            {viewState.current === 'focus' && (
-              <motion.div
-                key="focus"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -12 }}
-                transition={{ duration: 0.2 }}
-              >
-                <ReviewFocusView
-                  reviewQueue={reviewTarget || reviewQueue}
-                  onBackToOverview={() => viewState.setView('dashboard')}
-                  onBackToSearch={() => viewState.setView('manage')}
-                />
-              </motion.div>
-            )}
-
             {viewState.current === 'dashboard' && (
               <motion.div
                 key="dashboard"
@@ -281,13 +282,11 @@ export function WrongNoteSummaryPage() {
                   allRecords={records}
                   genesByRecordId={genesByRecordId}
                   onNavigate={handleNavigateManage}
-                  onStartRedo={handleStartRedo}
+                  onStartRedoByIds={handleStartReviewByIds}
+                  reviewQueue={reviewQueue}
                 />
                 <WrongNoteReviewEntry
-                  onStartReview={(records) => {
-                    setReviewTarget(records);
-                    viewState.setView('focus');
-                  }}
+                  onStartReview={handleStartReviewByIds}
                 />
               </motion.div>
             )}
@@ -303,7 +302,7 @@ export function WrongNoteSummaryPage() {
                 <SearchManageView
                   allRecords={records}
                   genesByRecordId={genesByRecordId}
-                  onStartRedo={handleStartRedo}
+                  onStartRedoByIds={handleStartReviewByIds}
                   onExportJSON={handleExportJSON}
                   initialFilter={manageFilter}
                 />

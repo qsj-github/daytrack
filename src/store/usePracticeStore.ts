@@ -57,7 +57,8 @@ interface PracticeState {
   startChapterPractice: (subject: string, chapter: string) => Promise<void>;
   startExamPractice: (subject: string, timeLimitMinutes?: number) => Promise<void>;
   startExamPaperPractice: (examId: string, timeLimitMinutes?: number) => Promise<boolean>;
-  startWrongQuestionPractice: (subject: string) => Promise<void>;
+  startWrongQuestionPractice: (subject: string) => Promise<boolean>;
+  startWrongQuestionPracticeByIds: (recordIds: string[], subject?: string) => Promise<boolean>;
   startWeakSpotPractice: (subject: string) => Promise<void>;
   startKnowledgePointPractice: (subject: string, questionIds: string[]) => Promise<void>;
   startBookmarkedPractice: (subject?: string) => Promise<void>;
@@ -288,7 +289,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       if (q) questions.push(q);
     }
 
-    if (questions.length === 0) return;
+    if (questions.length === 0) return false;
     await useQuestionMarkStore.getState().fetchAll();
     const bookmarkedIds = useQuestionMarkStore.getState().getMarkedIds('bookmark');
     const markedIds = useQuestionMarkStore.getState().getMarkedIds('marked');
@@ -305,6 +306,45 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       bookmarks: bookmarkedIds,
       markedQuestions: markedIds,
     });
+    return true;
+  },
+
+  startWrongQuestionPracticeByIds: async (recordIds, subject) => {
+    if (recordIds.length === 0) return false;
+    const records = await db.practiceRecords.bulkGet(recordIds);
+    const validRecords = records.filter((r): r is PracticeRecord => !!r);
+    if (validRecords.length === 0) return false;
+
+    const seen = new Set<string>();
+    const questions: PracticeQuestion[] = [];
+    // 按题目ID排序：同试卷/章节的题聚集，题号递增
+    validRecords.sort((a, b) => a.questionId.localeCompare(b.questionId));
+    for (const record of validRecords) {
+      if (seen.has(record.questionId)) continue;
+      seen.add(record.questionId);
+      const q = getQuestionById(record.questionId);
+      if (q) questions.push(q);
+    }
+
+    if (questions.length === 0) return false;
+    const resolvedSubject = subject || validRecords[0].subject || '';
+    await useQuestionMarkStore.getState().fetchAll();
+    const bookmarkedIds = useQuestionMarkStore.getState().getMarkedIds('bookmark');
+    const markedIds = useQuestionMarkStore.getState().getMarkedIds('marked');
+    await useWrongNoteStore.getState().startSession(resolvedSubject);
+    set({
+      mode: 'wrong-questions',
+      subject: resolvedSubject,
+      chapter: null,
+      questions,
+      currentIndex: 0,
+      results: {},
+      isFinished: false,
+      currentQuestion: questions[0],
+      bookmarks: bookmarkedIds,
+      markedQuestions: markedIds,
+    });
+    return true;
   },
 
   startWeakSpotPractice: async (subject) => {
