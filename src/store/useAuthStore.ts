@@ -66,6 +66,35 @@ export const useAuthStore = create<AuthState>()(
       login: async (username, password) => {
         set({ isLoading: true });
         try {
+          // 优先尝试后端在线登录 —— 成功则拿到 JWT token，AI 功能（RAG 问答）可用。
+          // 失败则 fallback 到本地 IndexedDB 登录，保证离线场景下基础功能可用。
+          try {
+            const data = await api.post<LoginResult>('/api/auth/login', { username, password });
+            // 同步后端用户到本地 IndexedDB（便于离线时仍可读取用户信息）
+            const localUser: User = {
+              id: String(data.user.id),
+              username: data.user.username,
+              passwordHash: '',
+              role: (data.user.role as UserRole) || 'user',
+              nickname: data.user.username,
+              avatar: '📚',
+              createdAt: Date.now(),
+            };
+            await db.users.put(localUser);
+            set({
+              currentUser: localUser,
+              isAuthenticated: true,
+              token: data.token,
+              isPaid: data.user.is_paid,
+            });
+            toast.success(`欢迎回来，${localUser.nickname}！`);
+            return true;
+          } catch (onlineErr) {
+            console.warn('[login] 后端登录失败, fallback 到本地:', onlineErr instanceof Error ? onlineErr.message : onlineErr);
+            // 后端不可用，继续走本地登录 fallback
+          }
+
+          // 本地 IndexedDB 登录 fallback
           const user = await db.users.where('username').equals(username).first();
           if (!user) {
             toast.error('用户不存在');
@@ -78,7 +107,7 @@ export const useAuthStore = create<AuthState>()(
             return false;
           }
 
-          set({ currentUser: user, isAuthenticated: true });
+          set({ currentUser: user, isAuthenticated: true, token: null });
           toast.success(`欢迎回来，${user.nickname}！`);
           return true;
         } catch (err) {

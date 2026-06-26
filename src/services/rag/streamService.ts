@@ -10,12 +10,10 @@ function getToken(): string | null {
     if (stored) {
       const parsed = JSON.parse(stored);
       const token = parsed.state?.token || null;
-      console.log('[getToken] localStorage token:', token ? '有(' + token.substring(0, 20) + '...)' : '无');
       return token;
     }
-    console.log('[getToken] localStorage 无 daytrack-auth 项');
-  } catch (e) {
-    console.log('[getToken] 读取异常:', e);
+  } catch {
+    // 忽略 token 读取异常
   }
   return null;
 }
@@ -160,9 +158,7 @@ export async function streamChat(
   callbacks: StreamCallbacks,
 ): Promise<void> {
   try {
-    console.log('[streamChat] 被调用, query:', query, 'subject:', subject);
     const token = requireToken();
-    console.log('[streamChat] token 获取成功, 发起 fetch...');
     const response = await fetch(`${API_BASE}/api/rag/chat`, {
       method: 'POST',
       headers: {
@@ -171,7 +167,6 @@ export async function streamChat(
       },
       body: JSON.stringify({ query, subject, history, stream: true }),
     });
-    console.log('[streamChat] fetch 完成, status:', response.status, 'hasBody:', !!response.body);
 
     if (response.status === 429) {
       callbacks.onError(await handle429(response));
