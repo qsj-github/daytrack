@@ -9,10 +9,9 @@ import { ArrowLeft, RotateCcw, Brain, CheckCircle2, XCircle, Clock, Layers, Spar
 import { cn } from '@/utils/cn';
 import { useAuthStore } from '@/store/useAuthStore';
 import { db } from '@/lib/db';
-import { getOrGenerateExplanation } from '@/services/aiExplanationService';
+import { getExplanation } from '@/services/aiExplanationService';
 import { calculateNextReview, mapToQuality, getDueReviews, SM2_QUALITY_LABELS, getSM2Progress } from '@/services/sm2Service';
 import type { PracticeQuestion, SM2Quality, SM2Progress } from '@/types';
-import { useSettingsStore } from '@/store/useSettingsStore';
 import { getQuestionById } from '@/data/questions';
 
 type FlashcardState = 'front' | 'back' | 'explanation';
@@ -21,7 +20,6 @@ export default function FlashcardPage() {
   const navigate = useNavigate();
   const { currentUser } = useAuthStore();
   const userId = currentUser?.id ?? '';
-  const { settings } = useSettingsStore();
 
   const [dueCards, setDueCards] = useState<SM2Progress[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -104,17 +102,26 @@ export default function FlashcardPage() {
   }, [userId, question, dueCards, currentIndex]);
 
   const handleShowExplanation = useCallback(async () => {
-    if (!question || !settings) return;
+    if (!question) return;
     setIsLoadingExplanation(true);
     try {
-      const exp = await getOrGenerateExplanation(question, settings);
-      setExplanation(exp.explanation);
-      setCardState('explanation');
+      const result = await getExplanation({
+        questionId: question.id,
+        text: question.question,
+        options: question.options,
+        answer: question.answer,
+        subject: question.subject,
+        chapter: question.chapter,
+      });
+      if (!result.failed) {
+        setExplanation(result.explanation);
+        setCardState('explanation');
+      }
     } catch {
       setExplanation('解析加载失败');
     }
     setIsLoadingExplanation(false);
-  }, [question, userId, settings]);
+  }, [question, userId]);
 
   // 加载中
   if (isLoading) {

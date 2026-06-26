@@ -17,7 +17,7 @@ import { useStudyProgressStore } from '@/store/useStudyProgressStore';
 import { PracticeCard } from '@/components/PracticeCard';
 import { TEXTBOOK_SUBJECTS } from '@/data/questions/subjectsConfig';
 import { generateExamPaper, analyzeExamResult, type ExamConfig, type ExamResult } from '@/services/mockExamService';
-import { getCachedExplanation, getOrGenerateExplanation } from '@/services/aiExplanationService';
+import { getExplanation, getCachedExplanationLegacy } from '@/services/aiExplanationService';
 import { db } from '@/lib/db';
 import { checkAnswer } from '@/utils/answerCheck';
 import { mapToQuality, calculateNextReview } from '@/services/sm2Service';
@@ -207,7 +207,7 @@ export const MockExamPage: React.FC = () => {
       const cached = new Map<string, AiExplanation>();
       await Promise.all(
         questions.map(async (q) => {
-          const exp = await getCachedExplanation(q.id);
+          const exp = await getCachedExplanationLegacy(q.id);
           if (exp && !cancelled) cached.set(q.id, exp);
         })
       );
@@ -230,19 +230,35 @@ export const MockExamPage: React.FC = () => {
   }, []);
 
   const handleGenerateExplanation = useCallback(async (question: PracticeQuestion) => {
-    if (!settings) return;
     const qid = question.id;
     setLoadingExplanations((prev) => new Set(prev).add(qid));
     setExplanationErrors((prev) => { const next = new Set(prev); next.delete(qid); return next; });
     try {
-      const exp = await getOrGenerateExplanation(question, settings);
-      setExplanations((prev) => new Map(prev).set(qid, exp));
+      const result = await getExplanation({
+        questionId: question.id,
+        text: question.question,
+        options: question.options,
+        answer: question.answer,
+        subject: question.subject,
+        chapter: question.chapter,
+      });
+      if (!result.failed) {
+        setExplanations((prev) => new Map(prev).set(qid, {
+          id: `exp-${question.id}`,
+          questionId: question.id,
+          explanation: result.explanation,
+          knowledgePoint: '',
+          sources: result.sources,
+          createdAt: Date.now(),
+          expiresAt: Date.now() + 7 * 24 * 3600 * 1000,
+        }));
+      }
     } catch {
       setExplanationErrors((prev) => new Set(prev).add(qid));
     } finally {
       setLoadingExplanations((prev) => { const next = new Set(prev); next.delete(qid); return next; });
     }
-  }, [settings]);
+  }, []);
 
   const handleRetry = useCallback(() => {
     setPhase('config');

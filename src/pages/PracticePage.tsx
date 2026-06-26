@@ -18,7 +18,7 @@ import { PracticeCard } from '@/components/PracticeCard';
 import { PassagePane } from '@/components/PassagePane';
 import { splitParagraphs } from '@/utils/passage';
 import { EXAM_SUBJECTS } from '@/data/questions/subjectsConfig';
-import { getCachedExplanation, getOrGenerateExplanation } from '@/services/aiExplanationService';
+import { getExplanation, getCachedExplanationLegacy } from '@/services/aiExplanationService';
 import { getNextHint } from '@/services/aiHintService';
 import { renderMathHtml } from '@/utils/mathHtml';
 import type { AiExplanation, PracticeQuestion, ErrorGeneTag } from '@/types';
@@ -286,23 +286,26 @@ export function PracticePage() {
   const triggerExplanation = useCallback(async (question: PracticeQuestion) => {
     setIsExplanationLoading(true);
     setAiExplanation(null);
-
     try {
-      const cached = await getCachedExplanation(question.id);
-      if (cached) {
-        setAiExplanation(cached);
-        setIsExplanationLoading(false);
-        return;
+      const result = await getExplanation({
+        questionId: question.id,
+        text: question.question,
+        options: question.options,
+        answer: question.answer,
+        subject: question.subject,
+        chapter: question.chapter,
+      });
+      if (!result.failed) {
+        setAiExplanation({
+          id: `exp-${question.id}`,
+          questionId: question.id,
+          explanation: result.explanation,
+          knowledgePoint: '',
+          sources: result.sources,
+          createdAt: Date.now(),
+          expiresAt: Date.now() + 7 * 24 * 3600 * 1000,
+        });
       }
-
-      const { settings } = useSettingsStore.getState();
-      if (!settings) {
-        setIsExplanationLoading(false);
-        return;
-      }
-
-      const exp = await getOrGenerateExplanation(question, settings);
-      setAiExplanation(exp);
     } catch {
       // 静默降级
     } finally {
@@ -419,7 +422,7 @@ export function PracticePage() {
 
     const result = store.results[q.id];
     if (result && !result.isCorrect) {
-      getCachedExplanation(q.id).then((cached) => {
+      getCachedExplanationLegacy(q.id).then((cached) => {
         if (cached) setAiExplanation(cached);
       });
       // 错题重做模式下，拉取该题历史错因基因用于复发预警
