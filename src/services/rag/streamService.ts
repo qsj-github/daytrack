@@ -9,10 +9,13 @@ function getToken(): string | null {
     const stored = localStorage.getItem('daytrack-auth');
     if (stored) {
       const parsed = JSON.parse(stored);
-      return parsed.state?.token || null;
+      const token = parsed.state?.token || null;
+      console.log('[getToken] localStorage token:', token ? '有(' + token.substring(0, 20) + '...)' : '无');
+      return token;
     }
-  } catch {
-    // localStorage 不可用或格式异常时返回 null
+    console.log('[getToken] localStorage 无 daytrack-auth 项');
+  } catch (e) {
+    console.log('[getToken] 读取异常:', e);
   }
   return null;
 }
@@ -84,6 +87,11 @@ export interface ExplainQuestion {
   options?: string[];
   answer?: string;
   explanation?: string;
+  // 新增字段（用于 RAG 增强解析与错因诊断）
+  questionId?: string;
+  userAnswer?: string;
+  subject?: string;
+  chapter?: string;
 }
 
 /** 解析 429 响应并返回带额度信息的 QuotaError */
@@ -152,7 +160,9 @@ export async function streamChat(
   callbacks: StreamCallbacks,
 ): Promise<void> {
   try {
+    console.log('[streamChat] 被调用, query:', query, 'subject:', subject);
     const token = requireToken();
+    console.log('[streamChat] token 获取成功, 发起 fetch...');
     const response = await fetch(`${API_BASE}/api/rag/chat`, {
       method: 'POST',
       headers: {
@@ -161,6 +171,7 @@ export async function streamChat(
       },
       body: JSON.stringify({ query, subject, history, stream: true }),
     });
+    console.log('[streamChat] fetch 完成, status:', response.status, 'hasBody:', !!response.body);
 
     if (response.status === 429) {
       callbacks.onError(await handle429(response));
@@ -192,7 +203,14 @@ export async function streamExplain(
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: JSON.stringify({ question, subject, stream: true }),
+      body: JSON.stringify({
+        question,
+        subject,
+        stream: true,
+        mode: 'explain',
+        user_answer: question.userAnswer,
+        chapter: question.chapter,
+      }),
     });
 
     if (response.status === 429) {
@@ -306,4 +324,74 @@ export async function ragGenerateQuestions(
 
   const data = await response.json();
   return data.questions || [];
+}
+
+// Promise 封装的流式解析：内部调用 streamExplain，收集 token 拼接
+export async function ragExplainStream(question: ExplainQuestion): Promise<{
+  explanation: string;
+  sources: RAGSource[];
+}> {
+  return new Promise((resolve, reject) => {
+    let explanation = '';
+    let sources: RAGSource[] = [];
+    let settled = false;
+
+    streamExplain(question, question.subject, {
+      onToken: (token) => { explanation += token; },
+      onDone: (s) => {
+        sources = s;
+        if (!settled) {
+          settled = true;
+          resolve({ explanation, sources });
+        }
+      },
+      onError: (err) => {
+        if (!settled) {
+          settled = true;
+          // 已收到部分内容时，仍然返回（避免内容丢失）
+          if (explanation) {
+            resolve({ explanation, sources });
+          } else {
+            reject(err);
+          }
+        }
+      },
+    });
+  });
+}
+
+// 非流式错因诊断：返回结构化 JSON
+export async function ragExplainDiagnose(question: ExplainQuestion): Promise<{
+  category: string;
+  knowledge_point: string;
+  reason: string;
+  confidence: number;
+  suggestion: string;
+}> {
+  const token = requireToken();
+  const response = await fetch(`${API_BASE}/api/rag/explain`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({
+      question,
+      subject: question.subject,
+      mode: 'diagnose',
+      stream: false,
+      user_answer: question.userAnswer,
+      chapter: question.chapter,
+    }),
+  });
+
+  if (response.status === 429) {
+    throw await handle429(response);
+  }
+
+  if (!response.ok) {
+    throw new Error(`请求失败: ${response.status}`);
+  }
+
+  return await response.json();
 }
