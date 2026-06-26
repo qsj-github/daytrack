@@ -23,6 +23,8 @@ interface PracticeResult {
   userAnswer: string;
   isCorrect: boolean;
   answeredAt: number;
+  /** 关联的 PracticeRecord.id，供 AI 评分更新记录用 */
+  recordId?: string;
 }
 
 
@@ -547,6 +549,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       sm2Repetitions: sm2.repetitions, sm2LastQuality: sm2.lastQuality,
       nextReviewAt: sm2.nextReviewAt,
     };
+    result.recordId = record.id;
     await db.practiceRecords.add(record);
 
     if (isCorrect) {

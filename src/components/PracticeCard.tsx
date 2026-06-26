@@ -9,6 +9,9 @@ import { useAuthStore } from '../store/useAuthStore';
 import { QuestionNoteEditor } from './QuestionNoteEditor';
 import { checkMultiChoice, checkSingleChoice, isMultiChoice } from '@/utils/answerCheck';
 import { renderMathHtml } from '@/utils/mathHtml';
+import { ScoreDisplay } from './ScoreDisplay';
+import { useScoringStore } from '@/store/useScoringStore';
+import { usePracticeStore } from '@/store/usePracticeStore';
 
 interface PracticeCardProps {
   question: PracticeQuestion;
@@ -135,6 +138,11 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
   const { notes, loadNote } = useQuestionNoteStore();
   const hasNote = notes.has(question.id);
   const isAdmin = useAuthStore(s => s.currentUser?.role === 'admin');
+  const scoring = useScoringStore(s => s.scoring[question.id] ?? false);
+  const scoreResult = useScoringStore(s => s.scoreResults[question.id]);
+  const scoreEssay = useScoringStore(s => s.scoreEssay);
+  const recordId = usePracticeStore(s => s.results[question.id]?.recordId);
+  const isShortAnswer = ['essay', 'short-answer', 'translation', 'writing'].includes(question.type);
 
   useEffect(() => {
     loadNote(question.id);
@@ -532,6 +540,29 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
               <div className="text-body-sm leading-relaxed whitespace-pre-wrap" style={{ color: 'var(--color-ink)' }}>
                 {userAnswer}
               </div>
+            </div>
+          )}
+
+          {/* AI 评分：简答题提交后展示评分按钮，评分完成展示分数 */}
+          {isShortAnswer && !isExamMode && (
+            <div className="mt-4 border-t pt-4" style={{ borderColor: 'var(--color-hairline-soft)' }}>
+              {!scoreResult ? (
+                <button
+                  onClick={() => {
+                    if (recordId) scoreEssay(question, userAnswer || '', recordId);
+                  }}
+                  disabled={scoring || !recordId}
+                  className="btn-primary w-full"
+                >
+                  {scoring ? '评分中...' : 'AI 评分'}
+                </button>
+              ) : (
+                <ScoreDisplay
+                  score={scoreResult.score}
+                  maxScore={scoreResult.maxScore}
+                  subScores={scoreResult.subScores}
+                />
+              )}
             </div>
           )}
 
