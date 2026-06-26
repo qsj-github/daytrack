@@ -26,9 +26,16 @@ export function isMultiChoice(q: PracticeQuestion): boolean {
   return q.type === 'multi-choice' || (!!q.answer && q.answer.includes(','));
 }
 
+/** 判断是否选择题类（走字符串比较判分） */
+export function isChoiceLike(q: PracticeQuestion): boolean {
+  return ['choice', 'multi-choice', 'judgment', 'fill-blank', 'match'].includes(q.type);
+}
+
 /** 统一判题入口 */
 export function checkAnswer(userAnswer: string, question: PracticeQuestion): boolean {
-  return isMultiChoice(question)
-    ? checkMultiChoice(userAnswer, question.answer)
-    : checkSingleChoice(userAnswer, question.answer);
+  if (isMultiChoice(question)) return checkMultiChoice(userAnswer, question.answer);
+  if (isChoiceLike(question)) return checkSingleChoice(userAnswer, question.answer);
+  // 简答题（essay/short-answer/translation/writing 等）：提交时暂为 false，
+  // 等 AI 评分后由 useScoringStore 根据 scoreRate 覆盖 isCorrect
+  return false;
 }
