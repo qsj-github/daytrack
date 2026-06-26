@@ -1,8 +1,16 @@
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
-
-if (import.meta.env.PROD && !import.meta.env.VITE_API_URL) {
-  console.error('[DayTrack] VITE_API_URL 未配置！生产环境需要设置此变量指向后端地址');
+// 生产环境必须显式配置 VITE_API_URL，缺失时抛错避免静默回退到 localhost
+function getApiBase(): string {
+  const url = import.meta.env.VITE_API_URL;
+  if (!url) {
+    if (import.meta.env.PROD) {
+      throw new Error('[DayTrack] VITE_API_URL 未配置，生产环境必须设置此变量指向后端地址');
+    }
+    return 'http://localhost:3001';
+  }
+  return url;
 }
+
+const API_BASE = getApiBase();
 
 function getToken(): string | null {
   try {

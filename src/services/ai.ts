@@ -2,7 +2,9 @@
 // BYOK 逻辑已移除，所有 AI 调用通过后端 /api/rag/* 端点处理
 import { type AppSettings, type AiError, type AiSummary, type PracticeQuestion } from '../types';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+const API_BASE = import.meta.env.VITE_API_URL || (import.meta.env.PROD
+  ? (() => { throw new Error('[DayTrack] VITE_API_URL 未配置，生产环境必须设置此变量'); })()
+  : 'http://localhost:3001');
 
 /** 从 localStorage 获取 JWT token */
 function getToken(): string | null {
