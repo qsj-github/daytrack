@@ -25,6 +25,10 @@ interface PracticeResult {
   answeredAt: number;
   /** 关联的 PracticeRecord.id，供 AI 评分更新记录用 */
   recordId?: string;
+  /** 简答题 AI 评分得分，用于 finishPractice 折算对题数 */
+  score?: number;
+  /** 简答题满分，用于 finishPractice 折算对题数 */
+  maxScore?: number;
 }
 
 
@@ -615,7 +619,14 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     }
 
     if (mode === 'exam' && subject) {
-      const correct = Object.values(results).filter((r) => r.isCorrect).length;
+      // 简答题按得分率折算"对题数"，避免简答题全部算错导致模考成绩失真
+      const correct = Object.values(results).reduce((sum, r) => {
+        if (r.isCorrect) return sum + 1;
+        if (r.score !== undefined && r.maxScore && r.maxScore > 0) {
+          return sum + (r.score / r.maxScore);
+        }
+        return sum;
+      }, 0);
       useStudyProgressStore.getState().recordMockExamScore(subject, correct, questions.length);
     }
 

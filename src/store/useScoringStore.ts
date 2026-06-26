@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { db } from '@/lib/db';
 import { api, type ScoringRequest, type ScoringResponse } from '@/services/api';
 import type { PracticeQuestion, ScoredSubQuestion, EssayScoreCache } from '@/types';
+import { usePracticeStore } from '@/store/usePracticeStore';
 
 /** 得分率阈值：≥ 此值视为 isCorrect=true */
 const SCORE_PASS_THRESHOLD = 0.6;
@@ -98,6 +99,23 @@ export const useScoringStore = create<ScoringState>((set, get) => ({
         subScores: result.subScores,
         isCorrect,
       });
+
+      // 5. 同步更新 usePracticeStore 的 results，让 finishPractice 能读到分数折算对题数
+      const practiceStore = usePracticeStore.getState();
+      const currentResult = practiceStore.results[questionId];
+      if (currentResult) {
+        usePracticeStore.setState({
+          results: {
+            ...practiceStore.results,
+            [questionId]: {
+              ...currentResult,
+              score: result.score,
+              maxScore: result.maxScore,
+              isCorrect,
+            },
+          },
+        });
+      }
 
       set(s => ({
         scoreResults: { ...s.scoreResults, [questionId]: result },
