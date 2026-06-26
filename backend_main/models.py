@@ -71,6 +71,7 @@ ENDPOINT_COST = {
     "chat": 1,
     "explain": 1,
     "questions": 2,
+    "scoring": 1,  # 简答题评分
 }
 
 
