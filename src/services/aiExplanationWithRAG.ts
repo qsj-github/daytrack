@@ -33,7 +33,9 @@ export async function generateEnhancedExplanation(
     questionId: question.id,
     explanation: result.answer,
     knowledgePoint: result.sources[0]?.text || '',
+    sources: result.sources.map(s => s.metadata?.chapter ? `[${s.metadata.source || '来源'}:${s.metadata.chapter}] ${s.text}` : s.text),
     createdAt: Date.now(),
+    expiresAt: Date.now() + 7 * 24 * 3600 * 1000,
   };
 }
 
