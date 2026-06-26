@@ -126,7 +126,7 @@ db.version(19).stores({
 });
 
 db.version(20).stores({
-  essayScores: 'id, questionId, createdAt',
+  essayScores: 'id, questionId, scoredAt',
 });
 
 export { db };
