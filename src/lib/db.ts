@@ -124,4 +124,24 @@ db.version(19).stores({
   qaHistory: 'id, subject, createdAt',
 });
 
+db.version(20).stores({
+  // 仅修改 aiExplanations 索引：新增 expiresAt
+  aiExplanations: 'id, questionId, createdAt, expiresAt',
+}).upgrade(async (tx) => {
+  // 为旧记录补默认值
+  const TTL_MS = 7 * 24 * 3600 * 1000;
+  await tx.table('aiExplanations').toCollection().modify((record) => {
+    if (!record.expiresAt) {
+      // 旧记录按 createdAt + 7 天计算，已过期的设为 0（触发重新生成）
+      record.expiresAt = record.createdAt ? record.createdAt + TTL_MS : 0;
+    }
+    if (!record.sources) {
+      record.sources = [];
+    }
+    if (record.userAnswer === undefined) {
+      record.userAnswer = '';
+    }
+  });
+});
+
 export { db };
