@@ -1,0 +1,30 @@
+[Unit]
+Description=DayTrack RAG Backend (FastAPI + ChromaDB)
+After=network.target daytrack-main.service
+
+[Service]
+Type=simple
+User=daytrack
+Group=daytrack
+WorkingDirectory=/opt/daytrack/backend_rag
+EnvironmentFile=/opt/daytrack/backend_rag/.env
+ExecStart=/opt/daytrack/backend_rag/.venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000 --workers 1
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=daytrack-rag
+
+# 安全限制
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+# RAG 后端需要写 ChromaDB 数据目录
+ReadWritePaths=/opt/daytrack/backend_rag
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+
+[Install]
+WantedBy=multi-user.target
