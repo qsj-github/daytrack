@@ -1,0 +1,109 @@
+import { create } from 'zustand';
+import { db } from '@/lib/db';
+import { api, type ScoringRequest, type ScoringResponse } from '@/services/api';
+import type { PracticeQuestion, ScoredSubQuestion, EssayScoreCache } from '@/types';
+
+/** 得分率阈值：≥ 此值视为 isCorrect=true */
+const SCORE_PASS_THRESHOLD = 0.6;
+
+/**
+ * 计算 cacheId = sha256(questionId + "\0" + userAnswer) 前 16 字符（8 字节 hex）
+ * 用 \0 分隔避免拼接歧义
+ */
+export async function computeCacheId(questionId: string, userAnswer: string): Promise<string> {
+  const text = `${questionId}\0${userAnswer}`;
+  const buf = new TextEncoder().encode(text);
+  const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+  const arr = Array.from(new Uint8Array(hashBuf));
+  return arr.slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+interface ScoreResult {
+  score: number;
+  maxScore: number;
+  subScores: ScoredSubQuestion[];
+}
+
+interface ScoringState {
+  /** questionId → 是否正在评分 */
+  scoring: Record<string, boolean>;
+  /** questionId → 评分结果（仅内存缓存，持久化在 db.essayScores） */
+  scoreResults: Record<string, ScoreResult | undefined>;
+  /** 评分 */
+  scoreEssay: (question: PracticeQuestion, userAnswer: string, recordId: string) => Promise<void>;
+}
+
+export const useScoringStore = create<ScoringState>((set, get) => ({
+  scoring: {},
+  scoreResults: {},
+  scoreEssay: async (question, userAnswer, recordId) => {
+    const questionId = question.id;
+    if (get().scoring[questionId]) return; // 防重复点击
+
+    set(s => ({ scoring: { ...s.scoring, [questionId]: true } }));
+
+    try {
+      const cacheId = await computeCacheId(questionId, userAnswer);
+
+      // 1. 查缓存
+      const cached = await db.essayScores.get(cacheId);
+      let result: ScoreResult;
+
+      if (cached) {
+        result = {
+          score: cached.score,
+          maxScore: cached.maxScore,
+          subScores: cached.subScores ?? [],
+        };
+      } else {
+        // 2. miss → 调 API
+        const maxScore = question.maxScore ?? 10;
+        const referenceAnswer = question.referenceAnswer || question.answer;
+        const req: ScoringRequest = {
+          questionId,
+          questionType: question.type as 'essay' | 'short-answer' | 'translation' | 'writing',
+          questionText: question.question,
+          referenceAnswer,
+          userAnswer,
+          maxScore,
+        };
+        const resp: ScoringResponse = await api.scoreEssay(req);
+        result = {
+          score: resp.score,
+          maxScore: resp.maxScore,
+          subScores: resp.subScores.map(s => ({ ...s })),
+        };
+
+        // 3. 写缓存
+        const cacheEntry: EssayScoreCache = {
+          id: cacheId,
+          questionId,
+          userAnswer,
+          score: result.score,
+          maxScore: result.maxScore,
+          subScores: result.subScores,
+          scoredAt: Date.now(),
+          modelVersion: 'v1',
+        };
+        await db.essayScores.put(cacheEntry);
+      }
+
+      // 4. 更新 PracticeRecord
+      const scoreRate = result.maxScore > 0 ? result.score / result.maxScore : 0;
+      const isCorrect = scoreRate >= SCORE_PASS_THRESHOLD;
+      await db.practiceRecords.update(recordId, {
+        score: result.score,
+        maxScore: result.maxScore,
+        scoreRate,
+        subScores: result.subScores,
+        isCorrect,
+      });
+
+      set(s => ({
+        scoreResults: { ...s.scoreResults, [questionId]: result },
+      }));
+    } finally {
+      set(s => ({ scoring: { ...s.scoring, [questionId]: false } }));
+    }
+  },
+}));
