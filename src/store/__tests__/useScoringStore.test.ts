@@ -62,6 +62,7 @@ describe('useScoringStore', () => {
       correctAnswer: '参考答案',
       isCorrect: false,
       subject: '408',
+      source: 'exam',
       answeredAt: Date.now(),
       reviewedCount: 0,
     });
@@ -84,6 +85,7 @@ describe('useScoringStore', () => {
       correctAnswer: '参考答案',
       isCorrect: false,
       subject: '408',
+      source: 'exam',
       answeredAt: Date.now(),
       reviewedCount: 0,
     });
@@ -123,6 +125,7 @@ describe('useScoringStore', () => {
       correctAnswer: '参考',
       isCorrect: false,
       subject: '408',
+      source: 'exam',
       answeredAt: Date.now(),
       reviewedCount: 0,
     });
