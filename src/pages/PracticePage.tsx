@@ -18,7 +18,7 @@ import { PracticeCard } from '@/components/PracticeCard';
 import { PassagePane } from '@/components/PassagePane';
 import { splitParagraphs } from '@/utils/passage';
 import { EXAM_SUBJECTS } from '@/data/questions/subjectsConfig';
-import { getExplanation, getCachedExplanationLegacy } from '@/services/aiExplanationService';
+import { getExplanation, getCachedExplanationLegacy, refreshExplanation } from '@/services/aiExplanationService';
 import { getNextHint } from '@/services/aiHintService';
 import { renderMathHtml } from '@/utils/mathHtml';
 import type { AiExplanation, PracticeQuestion, ErrorGeneTag } from '@/types';
@@ -318,6 +318,43 @@ export function PracticePage() {
     if (!q) return;
     triggerExplanation(q);
   }, [store.currentQuestion, triggerExplanation]);
+
+  const triggerRefresh = useCallback(async (question: PracticeQuestion) => {
+    setIsExplanationLoading(true);
+    setAiExplanation(null);
+    try {
+      const result = await refreshExplanation({
+        questionId: question.id,
+        text: question.question,
+        options: question.options,
+        answer: question.answer,
+        subject: question.subject,
+        chapter: question.chapter,
+        userAnswer: store.results[question.id]?.userAnswer,
+      });
+      if (!result.failed) {
+        setAiExplanation({
+          id: `exp-${question.id}`,
+          questionId: question.id,
+          explanation: result.explanation,
+          knowledgePoint: '',
+          sources: result.sources,
+          createdAt: Date.now(),
+          expiresAt: Date.now() + 7 * 24 * 3600 * 1000,
+        });
+      }
+    } catch {
+      // 静默降级
+    } finally {
+      setIsExplanationLoading(false);
+    }
+  }, [store.results]);
+
+  const handleRefreshExplanation = useCallback(() => {
+    const q = store.currentQuestion;
+    if (!q) return;
+    triggerRefresh(q);
+  }, [store.currentQuestion, triggerRefresh]);
 
   const handleRequestHint = useCallback(async () => {
     const q = store.currentQuestion;
@@ -709,7 +746,7 @@ export function PracticePage() {
                     onAdvanceToReviewing={handleAdvance}
                     isExamMode={isExamMode}
                     recurrenceGenes={recurrenceGenes}
-                    onOpenAITutor={() => setChatOpen(true)}
+                    onRefreshExplanation={handleRefreshExplanation}
                   />
 
                   {/* 解析面板 - 独立展示 */}
@@ -811,7 +848,7 @@ export function PracticePage() {
                   onAdvanceToReviewing={handleAdvance}
                   isExamMode={isExamMode}
                   recurrenceGenes={recurrenceGenes}
-                  onOpenAITutor={() => setChatOpen(true)}
+                  onRefreshExplanation={handleRefreshExplanation}
                 />
 
                 {/* 解析面板 - 独立展示 */}
