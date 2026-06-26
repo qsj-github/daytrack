@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from models import init_db, User, SessionLocal
 from auth import hash_password
-from routers import auth, admin, sync, rag_proxy
+from routers import auth, admin, sync, rag_proxy, scoring
 
 
 @asynccontextmanager
@@ -51,6 +51,7 @@ app.include_router(auth.router)
 app.include_router(admin.router)
 app.include_router(sync.router)
 app.include_router(rag_proxy.router)
+app.include_router(scoring.router)
 
 
 @app.get("/health")
