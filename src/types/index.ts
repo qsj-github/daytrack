@@ -104,6 +104,28 @@ export interface LearningPath {
   updatedAt: number;
 }
 
+// ==================== 简答题评分 ====================
+
+/** 按小问分步评分结果 */
+export interface ScoredSubQuestion {
+  subId: string;        // "1" | "2" | "3"，对应题干 1）2）3）
+  label: string;        // "（1）算法设计思想"
+  maxScore: number;     // 该小问满分
+  score: number;        // AI 给分
+}
+
+/** 评分结果缓存条目（按 hash(questionId+userAnswer) 命中） */
+export interface EssayScoreCache {
+  id: string;             // sha256(questionId + userAnswer).slice(0, 16)
+  questionId: string;
+  userAnswer: string;     // 冗余存储，便于调试
+  score: number;
+  maxScore: number;
+  subScores?: ScoredSubQuestion[];  // 无小问结构时 undefined
+  scoredAt: number;
+  modelVersion: string;   // LLM 模型版本，便于后续标准迭代
+}
+
 // ==================== 练习题系统 ====================
 
 export type QuestionType = 'choice' | 'multi-choice' | 'fill-blank' | 'short-answer' | 'judgment' | 'essay' | 'reading-comp' | 'math-problem' | 'translation' | 'writing' | 'match';
@@ -139,6 +161,7 @@ export interface PracticeQuestion {
   passageHtml?: string;    // 文章原文（HTML格式，保留斜体/加粗等）
   section?: string;        // 阅读理解文章标识（如 "Text 1", "Text 2"）
   referenceAnswer?: string; // 翻译题参考译文 / 写作题参考范文
+  maxScore?: number;        // 题目满分（简答题必填，选择题不需要）
   status?: 'needs_review'; // OCR 数据质量问题标记，需人工复核
 }
 
@@ -169,6 +192,11 @@ export interface PracticeRecord {
   // 学习行为埋点
   explanationViewedAt?: number;
   explanationViewedCount?: number;
+  // —— 简答题评分字段（仅 essay/short-answer/translation/writing 填写）——
+  score?: number;                  // 实际得分
+  maxScore?: number;               // 题目满分
+  scoreRate?: number;              // 得分率 0-1（score/maxScore）
+  subScores?: ScoredSubQuestion[]; // 按小问分步（无小问结构时 undefined）
 }
 
 export type MasteryLevel = 'new' | 'failing' | 'struggling' | 'learning' | 'mastered';
