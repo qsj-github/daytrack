@@ -34,10 +34,35 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 export const api = {
   get: <T>(path: string) => request<T>('GET', path),
   post: <T>(path: string, body?: unknown) => request<T>('POST', path, body),
+  scoreEssay: (req: ScoringRequest) => request<ScoringResponse>('POST', '/api/score/essay', req),
 };
 
 export interface LoginResult {
   token: string;
   user: { id: string; username: string; is_paid: boolean; role?: string };
+}
+
+// ==================== 简答题评分 ====================
+
+export interface SubScoreDTO {
+  subId: string;
+  label: string;
+  maxScore: number;
+  score: number;
+}
+
+export interface ScoringResponse {
+  score: number;
+  maxScore: number;
+  subScores: SubScoreDTO[];
+}
+
+export interface ScoringRequest {
+  questionId: string;
+  questionType: 'essay' | 'short-answer' | 'translation' | 'writing';
+  questionText: string;
+  referenceAnswer: string;
+  userAnswer: string;
+  maxScore: number;
 }
 
