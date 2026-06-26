@@ -2,7 +2,7 @@
 // 移除前端 callAI 调用，改为通过 RAG 后端 /api/rag/explain 生成解析
 // 带 TTL 缓存（7 天）+ 手动刷新
 import { db } from '../lib/db';
-import type { AiExplanation } from '../types';
+import type { AiExplanation, PracticeQuestion } from '../types';
 import { ragExplainStream, QuotaError, type RAGSource, type ExplainQuestion } from './rag/streamService';
 
 const TTL_MS = 7 * 24 * 3600 * 1000; // 7 天
@@ -34,6 +34,7 @@ async function cacheExplanation(
   explanation: string,
   sourceTexts: string[],
 ): Promise<void> {
+  if (!question.questionId) return;
   const now = Date.now();
   await db.aiExplanations
     .where('questionId').equals(question.questionId)
@@ -66,9 +67,10 @@ async function writeCacheSafely(
 
 /** 查询未过期的缓存（按 questionId + userAnswer 组合 key） */
 async function getCachedExplanation(
-  questionId: string,
+  questionId: string | undefined,
   userAnswer?: string,
 ): Promise<AiExplanation | undefined> {
+  if (!questionId) return undefined;
   const now = Date.now();
   return db.aiExplanations
     .where('questionId').equals(questionId)
@@ -81,6 +83,9 @@ async function getCachedExplanation(
 
 /** 获取解析：优先缓存，未命中走 RAG 流式生成 */
 export async function getExplanation(question: ExplainQuestion): Promise<ExplanationResult> {
+  if (!question.questionId) {
+    return { explanation: '', sources: [], fromCache: false, failed: true };
+  }
   // 1. 查缓存
   const cached = await getCachedExplanation(question.questionId, question.userAnswer);
   if (cached) {
@@ -119,6 +124,9 @@ export async function getExplanation(question: ExplainQuestion): Promise<Explana
 
 /** 强制刷新：删除缓存后重新生成 */
 export async function refreshExplanation(question: ExplainQuestion): Promise<ExplanationResult> {
+  if (!question.questionId) {
+    return { explanation: '', sources: [], fromCache: false, failed: true };
+  }
   await db.aiExplanations
     .where('questionId').equals(question.questionId)
     .and(r => (r.userAnswer || '') === (question.userAnswer || ''))
@@ -143,4 +151,32 @@ export async function getCachedExplanationLegacy(questionId: string): Promise<Ai
   return db.aiExplanations
     .where('questionId').equals(questionId)
     .first();
+}
+
+/**
+ * 兼容旧调用方：接受 PracticeQuestion + settings，返回 AiExplanation 格式。
+ * settings 参数已不再使用（RAG 后端自行读取配置），保留形参以兼容旧签名。
+ */
+export async function getOrGenerateExplanationCompat(
+  question: PracticeQuestion,
+  _settings?: unknown,
+): Promise<AiExplanation> {
+  const result = await getExplanation({
+    questionId: question.id,
+    text: question.question,
+    options: question.options,
+    answer: question.answer,
+    subject: question.subject,
+    chapter: question.chapter,
+  });
+  const now = Date.now();
+  return {
+    id: `exp-${question.id}-${now}`,
+    questionId: question.id,
+    explanation: result.explanation,
+    knowledgePoint: '',
+    sources: result.sources,
+    createdAt: now,
+    expiresAt: now + TTL_MS,
+  };
 }

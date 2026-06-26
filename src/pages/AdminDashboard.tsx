@@ -1,13 +1,13 @@
 import React from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { useCurrentUser } from '@/store/useAuthStore';
+import { useAuthStore } from '@/store/useAuthStore';
 
 export default function AdminDashboard() {
-  const currentUser = useCurrentUser();
+  const currentUser = useAuthStore(state => state.currentUser);
   const navigate = useNavigate();
   const location = useLocation();
 
-  if (!currentUser?.isAdmin) {
+  if (currentUser?.role !== 'admin') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-amber-50 to-orange-50 dark:from-gray-900 dark:to-gray-800">
         <div className="text-center bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl shadow-xl p-10 max-w-md mx-4 border border-white/20">

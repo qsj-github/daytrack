@@ -17,6 +17,7 @@ export interface ExamEntry {
   year: number;
   category: string;
   file: () => Promise<{ default: Record<string, unknown>[] }>;
+  timeLimit?: number;
 }
 
 export interface ExamCategory {

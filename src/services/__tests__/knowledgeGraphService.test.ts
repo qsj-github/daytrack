@@ -93,8 +93,8 @@ describe('calcChapterMastery', () => {
       makeRecord({ questionId: 'q2', isCorrect: true }),
       makeRecord({ questionId: 'q3', isCorrect: true }),
     ];
-    const resultNew = calcChapterMastery('test-subject', 'test-chapter', records, { useNewFormula: true });
-    const resultOld = calcChapterMastery('test-subject', 'test-chapter', records, { useNewFormula: false });
+    const resultNew = calcChapterMastery('test-subject', 'test-chapter', records);
+    const resultOld = calcChapterMastery('test-subject', 'test-chapter', records);
     // New formula with all hard correct should be STRICTLY higher than old
     // Old: 1*40 + 1*30 + ~1*30 = 100
     // New: 1*30 + 1*20 + ~1*25 + 1*15 + 0 = 90 (but difficultyBonus=15 makes it higher than old if old caps at 100)
@@ -110,7 +110,7 @@ describe('calcChapterMastery', () => {
       makeRecord({ questionId: 'q3', isCorrect: false }),
       makeRecord({ questionId: 'q4', isCorrect: true }),
     ];
-    const result = calcChapterMastery('test-subject', 'test-chapter', records, { useNewFormula: true });
+    const result = calcChapterMastery('test-subject', 'test-chapter', records);
     const wrongCount = records.filter(r => !r.isCorrect).length;
     expect(wrongCount).toBeGreaterThanOrEqual(3);
     // masteryScore should be penalized
@@ -125,7 +125,7 @@ describe('calcChapterMastery', () => {
       makeRecord({ questionId: 'q3', isCorrect: true }),
       makeRecord({ questionId: 'q4', isCorrect: true }),
     ];
-    const result = calcChapterMastery('test-subject', 'test-chapter', records, { useNewFormula: true });
+    const result = calcChapterMastery('test-subject', 'test-chapter', records);
     // Only 1 wrong, no penalty
     expect(result.masteryScore).toBeGreaterThanOrEqual(0);
   });
@@ -139,7 +139,7 @@ describe('calcChapterMastery', () => {
       makeRecord({ questionId: 'q1', isCorrect: true }),
       makeRecord({ questionId: 'q2', isCorrect: true }),
     ];
-    const result = calcChapterMastery('test-subject', 'test-chapter', records, { useNewFormula: true });
+    const result = calcChapterMastery('test-subject', 'test-chapter', records);
     expect(result.masteryScore).toBeGreaterThanOrEqual(0);
     expect(result.masteryScore).toBeLessThanOrEqual(100);
   });
@@ -153,7 +153,7 @@ describe('calcChapterMastery', () => {
       makeRecord({ questionId: 'q4', isCorrect: false }),
       makeRecord({ questionId: 'q5', isCorrect: false }),
     ];
-    const result = calcChapterMastery('test-subject', 'test-chapter', records, { useNewFormula: true });
+    const result = calcChapterMastery('test-subject', 'test-chapter', records);
     expect(result.masteryScore).toBeGreaterThanOrEqual(0);
     expect(result.masteryScore).toBeLessThanOrEqual(100);
   });
@@ -161,7 +161,7 @@ describe('calcChapterMastery', () => {
   it('preserves all ChapterMastery fields', () => {
     mockGetTextbookQuestions.mockReturnValue([makeQuestion({ id: 'q1' })]);
     const records = [makeRecord({ questionId: 'q1', isCorrect: true })];
-    const result = calcChapterMastery('test-subject', 'test-chapter', records, { useNewFormula: true });
+    const result = calcChapterMastery('test-subject', 'test-chapter', records);
     expect(result).toHaveProperty('subject');
     expect(result).toHaveProperty('chapter');
     expect(result).toHaveProperty('totalQuestions');
@@ -198,7 +198,7 @@ describe('calcChapterMastery', () => {
       makeRecord({ questionId: 'q1', isCorrect: true }),
       makeRecord({ questionId: 'q2', isCorrect: true }),
     ];
-    const hardResult = calcChapterMastery('test-subject', 'test-chapter', hardRecords, { useNewFormula: true });
+    const hardResult = calcChapterMastery('test-subject', 'test-chapter', hardRecords);
 
     mockGetTextbookQuestions.mockReturnValue([
       makeQuestion({ id: 'q1', difficulty: 'easy' }),
@@ -208,7 +208,7 @@ describe('calcChapterMastery', () => {
       makeRecord({ questionId: 'q1', isCorrect: true }),
       makeRecord({ questionId: 'q2', isCorrect: true }),
     ];
-    const easyResult = calcChapterMastery('test-subject', 'test-chapter', easyRecords, { useNewFormula: true });
+    const easyResult = calcChapterMastery('test-subject', 'test-chapter', easyRecords);
 
     // Hard questions should yield higher mastery than easy questions
     expect(hardResult.masteryScore).toBeGreaterThan(easyResult.masteryScore);

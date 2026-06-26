@@ -17,10 +17,9 @@ vi.mock('../rag/streamService', () => ({
 }));
 
 import { getExplanation, refreshExplanation } from '../aiExplanationService';
-import type { ExplainQuestion } from '../aiExplanationService';
 import { ragExplainStream } from '../rag/streamService';
 
-const mockQuestion: ExplainQuestion = {
+const mockQuestion = {
   questionId: 'q-test-1',
   text: '测试题',
   options: ['A. 选项1', 'B. 选项2'],
