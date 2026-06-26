@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import { Task, Page, DocPageContent, TaskTag, StudyMaterial, LearningPath, AppSettings, User, KnowledgeEntry, PracticeRecord, KnowledgeProgress, ErrorGeneTag, WeaknessPlan, PracticeSession, AiExplanation, SubjectProgress, QuestionNote, FeatureLink, QuestionMark, CheckinDay, PDFAnnotation, QARecord } from '../types';
+import { Task, Page, DocPageContent, TaskTag, StudyMaterial, LearningPath, AppSettings, User, KnowledgeEntry, PracticeRecord, KnowledgeProgress, ErrorGeneTag, WeaknessPlan, PracticeSession, AiExplanation, SubjectProgress, QuestionNote, FeatureLink, QuestionMark, CheckinDay, PDFAnnotation, QARecord, EssayScoreCache } from '../types';
 
 const db = new Dexie('DayTrackDB') as Dexie & {
   users: EntityTable<User, 'id'>;
@@ -24,6 +24,7 @@ const db = new Dexie('DayTrackDB') as Dexie & {
   checkins: EntityTable<CheckinDay, 'id'>;
   pdfAnnotations: EntityTable<PDFAnnotation, 'id'>;
   qaHistory: EntityTable<QARecord, 'id'>;
+  essayScores: EntityTable<EssayScoreCache, 'id'>;
 };
 
 db.version(1).stores({
@@ -122,6 +123,10 @@ db.version(18).stores({}).upgrade(async (tx) => {
 
 db.version(19).stores({
   qaHistory: 'id, subject, createdAt',
+});
+
+db.version(20).stores({
+  essayScores: 'id, questionId, createdAt',
 });
 
 export { db };
