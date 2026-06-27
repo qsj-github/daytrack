@@ -44,6 +44,11 @@ export const useAuthStore = create<AuthState>()(
       paidUntil: null,
 
       seedAdmin: async () => {
+        // 安全：生产环境禁止本地 seedAdmin，避免 admin/admin123 默认凭证被滥用
+        if (import.meta.env.PROD) {
+          console.warn('[DayTrack] 生产环境已禁用本地 seedAdmin，请使用后端登录');
+          return;
+        }
         try {
           const existing = await db.users.where('username').equals('admin').first();
           if (!existing) {

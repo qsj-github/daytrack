@@ -93,6 +93,7 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
+    sourcemap: false, // 安全：生产构建显式关闭 sourcemap，避免源码泄露
     rollupOptions: {
       output: {
         manualChunks: {

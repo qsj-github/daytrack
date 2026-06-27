@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import toast from 'react-hot-toast';
 import { db } from '@/lib/db';
 import { api, type ScoringRequest, type ScoringResponse } from '@/services/api';
 import type { PracticeQuestion, ScoredSubQuestion, EssayScoreCache } from '@/types';
@@ -147,6 +148,11 @@ export const useScoringStore = create<ScoringState>((set, get) => ({
       set(s => ({
         scoreResults: { ...s.scoreResults, [questionId]: result },
       }));
+    } catch (err) {
+      // 评分失败（网络/AI 服务/缓存写入）— 友好提示，不让错误冒泡成未处理 Promise
+      console.error('[scoreEssay] failed', err);
+      const message = err instanceof Error ? err.message : 'AI 评分服务暂时不可用';
+      toast.error(`评分失败：${message}，请稍后重试`);
     } finally {
       set(s => ({ scoring: { ...s.scoring, [questionId]: false } }));
     }

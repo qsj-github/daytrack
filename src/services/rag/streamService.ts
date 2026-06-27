@@ -1,9 +1,22 @@
 // SSE 流式读取服务，调用后端 /api/rag/* 端点
 // 后端编排模式下，前端不再直接调用 AI 提供商，而是通过后端统一处理 RAG 检索与生成
 
-const API_BASE = import.meta.env.VITE_API_URL || (import.meta.env.PROD
-  ? (() => { throw new Error('[DayTrack] VITE_API_URL 未配置，生产环境必须设置此变量'); })()
-  : 'http://localhost:3001');
+// 生产环境强制 HTTPS，避免 token 在 SSE 流中明文传输
+function getStreamApiBase(): string {
+  const url = import.meta.env.VITE_API_URL;
+  if (!url) {
+    if (import.meta.env.PROD) {
+      throw new Error('[DayTrack] VITE_API_URL 未配置，生产环境必须设置此变量');
+    }
+    return 'http://localhost:3001';
+  }
+  if (import.meta.env.PROD && !url.startsWith('https://')) {
+    throw new Error(`[DayTrack] 生产环境 VITE_API_URL 必须使用 HTTPS，当前: ${url}`);
+  }
+  return url;
+}
+
+const API_BASE = getStreamApiBase();
 
 /** 从 localStorage 获取 JWT token */
 function getToken(): string | null {

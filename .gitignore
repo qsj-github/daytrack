@@ -16,8 +16,13 @@ src/data/questions/*_test_output.json
 
 # Environment files with secrets
 .env
-.env.*
+.env.local
+.env.*.local
+.env.production
+.env.production.local
+# 允许提交：.env.example（模板）、.env.development（开发默认值，无敏感信息）
 !.env.example
+!.env.development
 
 # RAG pipeline dry-run outputs
 data_pipeline/rag_embed/all_textbook_chunks.json

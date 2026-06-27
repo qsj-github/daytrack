@@ -606,7 +606,8 @@ export const MockExamPage: React.FC = () => {
             <div className="space-y-2">
               {questions.map((q, idx) => {
                 const userAns = userAnswers[q.id] || '';
-                const isCorrect = userAns && userAns.trim().toUpperCase() === q.answer.trim().toUpperCase();
+                // 与交卷时持久化逻辑（L79）保持一致，避免 multi-choice 等带空格/顺序差异的误判
+                const isCorrect = userAns && checkAnswer(userAns, q);
                 const isExpanded = expandedQuestions.has(q.id);
                 const exp = explanations.get(q.id);
                 const isLoadingExp = loadingExplanations.has(q.id);

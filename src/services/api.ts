@@ -1,4 +1,5 @@
 // 生产环境必须显式配置 VITE_API_URL，缺失时抛错避免静默回退到 localhost
+// 生产环境强制 HTTPS，防止 token/密码明文传输
 function getApiBase(): string {
   const url = import.meta.env.VITE_API_URL;
   if (!url) {
@@ -6,6 +7,9 @@ function getApiBase(): string {
       throw new Error('[DayTrack] VITE_API_URL 未配置，生产环境必须设置此变量指向后端地址');
     }
     return 'http://localhost:3001';
+  }
+  if (import.meta.env.PROD && !url.startsWith('https://')) {
+    throw new Error(`[DayTrack] 生产环境 VITE_API_URL 必须使用 HTTPS，当前: ${url}`);
   }
   return url;
 }

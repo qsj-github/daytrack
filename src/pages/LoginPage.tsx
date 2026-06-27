@@ -168,7 +168,7 @@ export function LoginPage() {
             </p>
           </div>
 
-          {!isRegisterMode && (
+          {!isRegisterMode && import.meta.env.DEV && (
             <div className="mt-4 p-3 rounded-md" style={{ backgroundColor: 'var(--card-tint-lavender)', border: '1px solid var(--color-hairline)' }}>
               <p className="text-caption text-center" style={{ color: 'var(--color-charcoal)' }}>
                 测试账号：<span className="font-semibold">admin</span> / <span className="font-semibold">admin123</span>

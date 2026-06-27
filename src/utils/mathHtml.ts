@@ -135,11 +135,23 @@ export function renderMathHtml(text: string): string {
   }
 
   // ── Step 6: 渲染公式 ──
+  // 安全：使用 trust 白名单回调，仅允许 \href/\url 指向 http/https/mailto，
+  // 阻止 javascript: 等危险协议导致的 XSS
   html = html.replace(/%%FORMULA_(\d+)_(D|I)%%/g, (_, idx, mode) => {
     const latex = formulas[parseInt(idx)];
     const displayMode = mode === 'D';
     try {
-      const rendered = katex.renderToString(latex, { displayMode, throwOnError: false, trust: true });
+      const rendered = katex.renderToString(latex, {
+        displayMode,
+        throwOnError: false,
+        trust: (context: { command?: string; url?: string }) => {
+          // 仅允许 \href、\url 中使用安全协议
+          if (context.command === '\\href' || context.command === '\\url') {
+            return /^https?:|^mailto:/i.test(context.url || '');
+          }
+          return false;
+        },
+      });
       if (displayMode) {
         return `<div style="text-align:center;margin:8px 0;overflow-x:auto">${rendered}</div>`;
       }

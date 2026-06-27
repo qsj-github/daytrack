@@ -55,9 +55,12 @@ class ErrorBoundary extends Component<
         <div style={{ padding: 32, fontFamily: 'monospace', color: '#c00', whiteSpace: 'pre-wrap' }}>
           <h2>💥 Runtime Error</h2>
           <p>{this.state.error?.message}</p>
-          <p style={{ fontSize: 12, color: '#666', marginTop: 12 }}>
-            {this.state.error?.stack}
-          </p>
+          {/* 安全：仅开发环境显示 stack trace，生产环境隐藏避免泄露内部结构 */}
+          {import.meta.env.DEV && (
+            <p style={{ fontSize: 12, color: '#666', marginTop: 12 }}>
+              {this.state.error?.stack}
+            </p>
+          )}
           <button
             onClick={() => { this.setState({ hasError: false, error: null }); window.location.reload(); }}
             style={{ marginTop: 16, padding: '8px 16px', cursor: 'pointer' }}
