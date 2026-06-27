@@ -4,10 +4,10 @@
     "type": "choice",
     "question": "1. _____",
     "options": [
-      "A. Option A",
-      "B. Option B",
-      "C. Option C",
-      "D. Option D"
+      "A. ignore",
+      "B. protect",
+      "C. resolve",
+      "D. discuss"
     ],
     "answer": "C",
     "explanation": "正确答案为 C。本题考查英语词汇与语篇理解能力。",
@@ -24,10 +24,10 @@
     "type": "choice",
     "question": "2. _____",
     "options": [
-      "A. Option A",
-      "B. Option B",
-      "C. Option C",
-      "D. Option D"
+      "A. seek",
+      "B. refuse",
+      "C. wait",
+      "D. regret"
     ],
     "answer": "A",
     "explanation": "正确答案为 A。本题考查英语词汇与语篇理解能力。",
@@ -44,10 +44,10 @@
     "type": "choice",
     "question": "3. _____",
     "options": [
-      "A. Option A",
-      "B. Option B",
-      "C. Option C",
-      "D. Option D"
+      "A. rise",
+      "B. hurt",
+      "C. last",
+      "D. mislead"
     ],
     "answer": "B",
     "explanation": "正确答案为 B。本题考查英语词汇与语篇理解能力。",
@@ -64,10 +64,10 @@
     "type": "choice",
     "question": "4. _____",
     "options": [
-      "A. Option A",
-      "B. Option B",
-      "C. Option C",
-      "D. Option D"
+      "A. expose",
+      "B. alert",
+      "C. tie",
+      "D. treat"
     ],
     "answer": "A",
     "explanation": "正确答案为 A。本题考查英语词汇与语篇理解能力。",
@@ -84,10 +84,10 @@
     "type": "choice",
     "question": "5. _____",
     "options": [
-      "A. Option A",
-      "B. Option B",
-      "C. Option C",
-      "D. Option D"
+      "A. message",
+      "B. review",
+      "C. concept",
+      "D. trial"
     ],
     "answer": "D",
     "explanation": "正确答案为 D。本题考查英语词汇与语篇理解能力。",
@@ -124,10 +124,10 @@
     "type": "choice",
     "question": "7. _____",
     "options": [
-      "A. Option A",
-      "B. Option B",
-      "C. Option C",
-      "D. Option D"
+      "A. unless",
+      "B. when",
+      "C. if",
+      "D. though"
     ],
     "answer": "B",
     "explanation": "正确答案为 B。本题考查英语词汇与语篇理解能力。",
@@ -144,10 +144,10 @@
     "type": "choice",
     "question": "8. _____",
     "options": [
-      "A. Option A",
-      "B. Option B",
-      "C. Option C",
-      "D. Option D"
+      "A. change",
+      "B. continue",
+      "C. happen",
+      "D. disappear"
     ],
     "answer": "C",
     "explanation": "正确答案为 C。本题考查英语词汇与语篇理解能力。",
@@ -164,10 +164,10 @@
     "type": "choice",
     "question": "9. _____",
     "options": [
-      "A. Option A",
-      "B. Option B",
-      "C. Option C",
-      "D. Option D"
+      "A. rather than",
+      "B. regardless of",
+      "C. owing to",
+      "D. such as"
     ],
     "answer": "D",
     "explanation": "正确答案为 D。本题考查英语词汇与语篇理解能力。",
@@ -184,10 +184,10 @@
     "type": "choice",
     "question": "10. _____",
     "options": [
-      "A. Option A",
-      "B. Option B",
-      "C. Option C",
-      "D. Option D"
+      "A. disagree",
+      "B. discover",
+      "C. forgive",
+      "D. forget"
     ],
     "answer": "B",
     "explanation": "正确答案为 B。本题考查英语词汇与语篇理解能力。",
@@ -204,10 +204,10 @@
     "type": "choice",
     "question": "11. _____",
     "options": [
-      "A. Option A",
-      "B. Option B",
-      "C. Option C",
-      "D. Option D"
+      "A. food",
+      "B. pay",
+      "C. marriage",
+      "D. schooling"
     ],
     "answer": "A",
     "explanation": "正确答案为 A。本题考查英语词汇与语篇理解能力。",
@@ -224,10 +224,10 @@
     "type": "choice",
     "question": "12. _____",
     "options": [
-      "A. Option A",
-      "B. Option B",
-      "C. Option C",
-      "D. Option D"
+      "A. begin with",
+      "B. lead to",
+      "C. rest on",
+      "D. learn from"
     ],
     "answer": "B",
     "explanation": "正确答案为 B。本题考查英语词汇与语篇理解能力。",
@@ -244,10 +244,10 @@
     "type": "choice",
     "question": "13. _____",
     "options": [
-      "A. Option A",
-      "B. Option B",
-      "C. Option C",
-      "D. Option D"
+      "A. withdrawal",
+      "B. persistence",
+      "C. diligence",
+      "D. inquiry"
     ],
     "answer": "D",
     "explanation": "正确答案为 D。本题考查英语词汇与语篇理解能力。",
@@ -264,10 +264,10 @@
     "type": "choice",
     "question": "14. _____",
     "options": [
-      "A. Option A",
-      "B. Option B",
-      "C. Option C",
-      "D. Option D"
+      "A. self-deceptive",
+      "B. self-reliant",
+      "C. self-destructive",
+      "D. self-evident"
     ],
     "answer": "C",
     "explanation": "正确答案为 C。本题考查英语词汇与语篇理解能力。",
@@ -284,10 +284,10 @@
     "type": "choice",
     "question": "15. _____",
     "options": [
-      "A. Option A",
-      "B. Option B",
-      "C. Option C",
-      "D. Option D"
+      "A. trace",
+      "B. define",
+      "C. resist",
+      "D. replace"
     ],
     "answer": "C",
     "explanation": "正确答案为 C。本题考查英语词汇与语篇理解能力。",
@@ -304,10 +304,10 @@
     "type": "choice",
     "question": "16. _____",
     "options": [
-      "A. Option A",
-      "B. Option B",
-      "C. Option C",
-      "D. Option D"
+      "A. conceal",
+      "B. overlook",
+      "C. predict",
+      "D. design"
     ],
     "answer": "C",
     "explanation": "正确答案为 C。本题考查英语词汇与语篇理解能力。",
@@ -324,10 +324,10 @@
     "type": "choice",
     "question": "17. _____",
     "options": [
-      "A. Option A",
-      "B. Option B",
-      "C. Option C",
-      "D. Option D"
+      "A. remember",
+      "B. promise",
+      "C. pretend",
+      "D. choose"
     ],
     "answer": "D",
     "explanation": "正确答案为 D。本题考查英语词汇与语篇理解能力。",
@@ -344,10 +344,10 @@
     "type": "choice",
     "question": "18. _____",
     "options": [
-      "A. Option A",
-      "B. Option B",
-      "C. Option C",
-      "D. Option D"
+      "A. outcome",
+      "B. relief",
+      "C. plan",
+      "D. duty"
     ],
     "answer": "A",
     "explanation": "正确答案为 A。本题考查英语词汇与语篇理解能力。",
@@ -364,10 +364,10 @@
     "type": "choice",
     "question": "19. _____",
     "options": [
-      "A. Option A",
-      "B. Option B",
-      "C. Option C",
-      "D. Option D"
+      "A. where",
+      "B. why",
+      "C. whether",
+      "D. how"
     ],
     "answer": "C",
     "explanation": "正确答案为 C。本题考查英语词汇与语篇理解能力。",
@@ -384,10 +384,10 @@
     "type": "choice",
     "question": "20. _____",
     "options": [
-      "A. Option A",
-      "B. Option B",
-      "C. Option C",
-      "D. Option D"
+      "A. limitations",
+      "B. consequences",
+      "C. investments",
+      "D. strategies"
     ],
     "answer": "B",
     "explanation": "正确答案为 B。本题考查英语词汇与语篇理解能力。",
@@ -850,7 +850,7 @@
       "D. Ask for an opinion",
       "E. Find the \"me too\"s",
       "F. Name, places, things",
-      "G. Pay a unique compliment ## Five ways to make conversation with anyone Conversations are links, which means when you have a conversation with a new person a link gets formed and every conversation you have after that moment will strengthen the link. You meet new people every day: the grocery worker, the cab driver, new people at work or the security guard at the door. Simply starting a conversation with them will form a link. Here are five simple ways that you can make the first move and start a conversation with strangers. 41. Suppose you are in a room with someone you don't know and something within you says \"I want to talk with this person\"—this is something that mostly happens with all of us. You wanted to say something—the first word—but it just won't come out, it feels like it is stuck somewhere. I know the feeling and here is my advice: just get it out. Just think: what is the worst that could happen? They won't talk with you? Well, they are not talking with you now! I truly believe that once you get that first word out everything else will just flow. So keep it simple: “Hi”, “Hey” or “Hello”—do the best you can to gather all of the enthusiasm and energy you can, put on a big smile and say “Hi”. 42. It's a problem all of us face; you have limited time with the person that you want to talk with and you want to make this talk memorable. Honestly, if we got stuck in the rut of “hi”, “hello”, “how are you?” and “what’s going on?”, you will fail to give the initial jolt to the conversation that can make it so memorable. So don't be afraid to ask more personal questions. Trust me, you'll be surprised to see how much people are willing to share if you just ask. 43. When you meet a person for the first time, make an effort to find the things which you and that person have in common so that you can build the conversation from that point. When you start conversation from there and then move outwards, you'll find all of a sudden that the conversation becomes a lot easier. 44. Imagine you are pouring your heart out to someone and they are just busy on their phone, and if you ask for their attention you get the response “I can multitask”. So when someone tries to communicate with you, just be in that communication wholeheartedly. Make eye contact. Trust me, eye contact is where all the magic happens. When you make eye contact, you can feel the conversation. 45. You all came into a conversation where you first met the person, but after some time you may have met again and have forgotten their name. Isn't that awkward! So, remember the little details of the people you met or you talked with; perhaps the places they have been to, the places they want to go, the things they like, the things they hate—whatever you talk about. When you remember such things you can automatically become investor in their wellbeing. So they feel a responsibility to you to keep that relationship going. That's it. Five amazing ways that you can make conversation with almost anyone. Every person is a really good book to read, or to have a conversation with!"
+      "G. Pay a unique compliment"
     ],
     "answer": "A",
     "explanation": "正确答案为 F。本题考查段落与小标题的匹配能力。",
@@ -873,7 +873,7 @@
       "D. Ask for an opinion",
       "E. Find the \"me too\"s",
       "F. Name, places, things",
-      "G. Pay a unique compliment ## Five ways to make conversation with anyone Conversations are links, which means when you have a conversation with a new person a link gets formed and every conversation you have after that moment will strengthen the link. You meet new people every day: the grocery worker, the cab driver, new people at work or the security guard at the door. Simply starting a conversation with them will form a link. Here are five simple ways that you can make the first move and start a conversation with strangers. 41. Suppose you are in a room with someone you don't know and something within you says \"I want to talk with this person\"—this is something that mostly happens with all of us. You wanted to say something—the first word—but it just won't come out, it feels like it is stuck somewhere. I know the feeling and here is my advice: just get it out. Just think: what is the worst that could happen? They won't talk with you? Well, they are not talking with you now! I truly believe that once you get that first word out everything else will just flow. So keep it simple: “Hi”, “Hey” or “Hello”—do the best you can to gather all of the enthusiasm and energy you can, put on a big smile and say “Hi”. 42. It's a problem all of us face; you have limited time with the person that you want to talk with and you want to make this talk memorable. Honestly, if we got stuck in the rut of “hi”, “hello”, “how are you?” and “what’s going on?”, you will fail to give the initial jolt to the conversation that can make it so memorable. So don't be afraid to ask more personal questions. Trust me, you'll be surprised to see how much people are willing to share if you just ask. 43. When you meet a person for the first time, make an effort to find the things which you and that person have in common so that you can build the conversation from that point. When you start conversation from there and then move outwards, you'll find all of a sudden that the conversation becomes a lot easier. 44. Imagine you are pouring your heart out to someone and they are just busy on their phone, and if you ask for their attention you get the response “I can multitask”. So when someone tries to communicate with you, just be in that communication wholeheartedly. Make eye contact. Trust me, eye contact is where all the magic happens. When you make eye contact, you can feel the conversation. 45. You all came into a conversation where you first met the person, but after some time you may have met again and have forgotten their name. Isn't that awkward! So, remember the little details of the people you met or you talked with; perhaps the places they have been to, the places they want to go, the things they like, the things they hate—whatever you talk about. When you remember such things you can automatically become investor in their wellbeing. So they feel a responsibility to you to keep that relationship going. That's it. Five amazing ways that you can make conversation with almost anyone. Every person is a really good book to read, or to have a conversation with!"
+      "G. Pay a unique compliment"
     ],
     "answer": "C",
     "explanation": "正确答案为 A。本题考查段落与小标题的匹配能力。",
@@ -896,7 +896,7 @@
       "D. Ask for an opinion",
       "E. Find the \"me too\"s",
       "F. Name, places, things",
-      "G. Pay a unique compliment ## Five ways to make conversation with anyone Conversations are links, which means when you have a conversation with a new person a link gets formed and every conversation you have after that moment will strengthen the link. You meet new people every day: the grocery worker, the cab driver, new people at work or the security guard at the door. Simply starting a conversation with them will form a link. Here are five simple ways that you can make the first move and start a conversation with strangers. 41. Suppose you are in a room with someone you don't know and something within you says \"I want to talk with this person\"—this is something that mostly happens with all of us. You wanted to say something—the first word—but it just won't come out, it feels like it is stuck somewhere. I know the feeling and here is my advice: just get it out. Just think: what is the worst that could happen? They won't talk with you? Well, they are not talking with you now! I truly believe that once you get that first word out everything else will just flow. So keep it simple: “Hi”, “Hey” or “Hello”—do the best you can to gather all of the enthusiasm and energy you can, put on a big smile and say “Hi”. 42. It's a problem all of us face; you have limited time with the person that you want to talk with and you want to make this talk memorable. Honestly, if we got stuck in the rut of “hi”, “hello”, “how are you?” and “what’s going on?”, you will fail to give the initial jolt to the conversation that can make it so memorable. So don't be afraid to ask more personal questions. Trust me, you'll be surprised to see how much people are willing to share if you just ask. 43. When you meet a person for the first time, make an effort to find the things which you and that person have in common so that you can build the conversation from that point. When you start conversation from there and then move outwards, you'll find all of a sudden that the conversation becomes a lot easier. 44. Imagine you are pouring your heart out to someone and they are just busy on their phone, and if you ask for their attention you get the response “I can multitask”. So when someone tries to communicate with you, just be in that communication wholeheartedly. Make eye contact. Trust me, eye contact is where all the magic happens. When you make eye contact, you can feel the conversation. 45. You all came into a conversation where you first met the person, but after some time you may have met again and have forgotten their name. Isn't that awkward! So, remember the little details of the people you met or you talked with; perhaps the places they have been to, the places they want to go, the things they like, the things they hate—whatever you talk about. When you remember such things you can automatically become investor in their wellbeing. So they feel a responsibility to you to keep that relationship going. That's it. Five amazing ways that you can make conversation with almost anyone. Every person is a really good book to read, or to have a conversation with!"
+      "G. Pay a unique compliment"
     ],
     "answer": "E",
     "explanation": "正确答案为 G。本题考查段落与小标题的匹配能力。",
@@ -919,7 +919,7 @@
       "D. Ask for an opinion",
       "E. Find the \"me too\"s",
       "F. Name, places, things",
-      "G. Pay a unique compliment ## Five ways to make conversation with anyone Conversations are links, which means when you have a conversation with a new person a link gets formed and every conversation you have after that moment will strengthen the link. You meet new people every day: the grocery worker, the cab driver, new people at work or the security guard at the door. Simply starting a conversation with them will form a link. Here are five simple ways that you can make the first move and start a conversation with strangers. 41. Suppose you are in a room with someone you don't know and something within you says \"I want to talk with this person\"—this is something that mostly happens with all of us. You wanted to say something—the first word—but it just won't come out, it feels like it is stuck somewhere. I know the feeling and here is my advice: just get it out. Just think: what is the worst that could happen? They won't talk with you? Well, they are not talking with you now! I truly believe that once you get that first word out everything else will just flow. So keep it simple: “Hi”, “Hey” or “Hello”—do the best you can to gather all of the enthusiasm and energy you can, put on a big smile and say “Hi”. 42. It's a problem all of us face; you have limited time with the person that you want to talk with and you want to make this talk memorable. Honestly, if we got stuck in the rut of “hi”, “hello”, “how are you?” and “what’s going on?”, you will fail to give the initial jolt to the conversation that can make it so memorable. So don't be afraid to ask more personal questions. Trust me, you'll be surprised to see how much people are willing to share if you just ask. 43. When you meet a person for the first time, make an effort to find the things which you and that person have in common so that you can build the conversation from that point. When you start conversation from there and then move outwards, you'll find all of a sudden that the conversation becomes a lot easier. 44. Imagine you are pouring your heart out to someone and they are just busy on their phone, and if you ask for their attention you get the response “I can multitask”. So when someone tries to communicate with you, just be in that communication wholeheartedly. Make eye contact. Trust me, eye contact is where all the magic happens. When you make eye contact, you can feel the conversation. 45. You all came into a conversation where you first met the person, but after some time you may have met again and have forgotten their name. Isn't that awkward! So, remember the little details of the people you met or you talked with; perhaps the places they have been to, the places they want to go, the things they like, the things they hate—whatever you talk about. When you remember such things you can automatically become investor in their wellbeing. So they feel a responsibility to you to keep that relationship going. That's it. Five amazing ways that you can make conversation with almost anyone. Every person is a really good book to read, or to have a conversation with!"
+      "G. Pay a unique compliment"
     ],
     "answer": "B",
     "explanation": "正确答案为 D。本题考查段落与小标题的匹配能力。",
@@ -942,7 +942,7 @@
       "D. Ask for an opinion",
       "E. Find the \"me too\"s",
       "F. Name, places, things",
-      "G. Pay a unique compliment ## Five ways to make conversation with anyone Conversations are links, which means when you have a conversation with a new person a link gets formed and every conversation you have after that moment will strengthen the link. You meet new people every day: the grocery worker, the cab driver, new people at work or the security guard at the door. Simply starting a conversation with them will form a link. Here are five simple ways that you can make the first move and start a conversation with strangers. 41. Suppose you are in a room with someone you don't know and something within you says \"I want to talk with this person\"—this is something that mostly happens with all of us. You wanted to say something—the first word—but it just won't come out, it feels like it is stuck somewhere. I know the feeling and here is my advice: just get it out. Just think: what is the worst that could happen? They won't talk with you? Well, they are not talking with you now! I truly believe that once you get that first word out everything else will just flow. So keep it simple: “Hi”, “Hey” or “Hello”—do the best you can to gather all of the enthusiasm and energy you can, put on a big smile and say “Hi”. 42. It's a problem all of us face; you have limited time with the person that you want to talk with and you want to make this talk memorable. Honestly, if we got stuck in the rut of “hi”, “hello”, “how are you?” and “what’s going on?”, you will fail to give the initial jolt to the conversation that can make it so memorable. So don't be afraid to ask more personal questions. Trust me, you'll be surprised to see how much people are willing to share if you just ask. 43. When you meet a person for the first time, make an effort to find the things which you and that person have in common so that you can build the conversation from that point. When you start conversation from there and then move outwards, you'll find all of a sudden that the conversation becomes a lot easier. 44. Imagine you are pouring your heart out to someone and they are just busy on their phone, and if you ask for their attention you get the response “I can multitask”. So when someone tries to communicate with you, just be in that communication wholeheartedly. Make eye contact. Trust me, eye contact is where all the magic happens. When you make eye contact, you can feel the conversation. 45. You all came into a conversation where you first met the person, but after some time you may have met again and have forgotten their name. Isn't that awkward! So, remember the little details of the people you met or you talked with; perhaps the places they have been to, the places they want to go, the things they like, the things they hate—whatever you talk about. When you remember such things you can automatically become investor in their wellbeing. So they feel a responsibility to you to keep that relationship going. That's it. Five amazing ways that you can make conversation with almost anyone. Every person is a really good book to read, or to have a conversation with!"
+      "G. Pay a unique compliment"
     ],
     "answer": "F",
     "explanation": "正确答案为 C。本题考查段落与小标题的匹配能力。",
