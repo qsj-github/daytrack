@@ -1,12 +1,13 @@
 """Bug 反馈 router。"""
 from datetime import datetime, timedelta
 from html import escape
+from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, field_validator
 from sqlalchemy.orm import Session
 
-from auth import get_current_user
+from auth import get_current_user, require_admin
 from models import Feedback, User, get_db
 
 router = APIRouter(prefix="/api", tags=["feedback"])
@@ -59,3 +60,65 @@ def submit_feedback(
     db.refresh(feedback)
 
     return {"id": feedback.id, "created_at": feedback.created_at.isoformat()}
+
+
+class FeedbackOut(BaseModel):
+    id: int
+    user_id: int
+    username: str
+    content: str
+    created_at: str
+
+
+class FeedbackListResponse(BaseModel):
+    items: list[FeedbackOut]
+    total: int
+    page: int
+    pageSize: int
+
+
+@router.get("/admin/feedback")
+def list_feedback(
+    range: Literal["today", "7d", "30d", "all"] = Query("7d"),
+    page: int = Query(1, ge=1),
+    pageSize: int = Query(20, ge=1, le=50),
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    now = datetime.utcnow()
+    if range == "today":
+        start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    elif range == "7d":
+        start = now - timedelta(days=7)
+    elif range == "30d":
+        start = now - timedelta(days=30)
+    else:  # all
+        start = None
+
+    query = db.query(Feedback)
+    if start is not None:
+        query = query.filter(Feedback.created_at >= start)
+
+    total = query.count()
+    items = (
+        query.order_by(Feedback.created_at.desc())
+        .offset((page - 1) * pageSize)
+        .limit(pageSize)
+        .all()
+    )
+
+    return {
+        "items": [
+            {
+                "id": f.id,
+                "user_id": f.user_id,
+                "username": f.username,
+                "content": f.content,
+                "created_at": f.created_at.isoformat() if f.created_at else None,
+            }
+            for f in items
+        ],
+        "total": total,
+        "page": page,
+        "pageSize": pageSize,
+    }
