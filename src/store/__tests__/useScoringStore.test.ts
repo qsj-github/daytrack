@@ -1,0 +1,139 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { useScoringStore, computeCacheId } from '@/store/useScoringStore';
+import { db } from '@/lib/db';
+import type { PracticeQuestion } from '@/types';
+
+vi.mock('@/services/api', () => ({
+  api: {
+    scoreEssay: vi.fn(),
+  },
+}));
+
+const { api } = await import('@/services/api');
+
+const mockQuestion: PracticeQuestion = {
+  id: 'q-essay-1',
+  type: 'essay',
+  question: '(1) 思路 (2) 代码',
+  answer: '参考答案',
+  source: 'exam',
+  subject: '408',
+  difficulty: 'hard',
+  maxScore: 13,
+};
+
+const mockScoringResponse = {
+  score: 9,
+  maxScore: 13,
+  subScores: [
+    { subId: '1', label: '思路', maxScore: 5, score: 3 },
+    { subId: '2', label: '代码', maxScore: 8, score: 6 },
+  ],
+};
+
+beforeEach(async () => {
+  await db.essayScores.clear();
+  await db.practiceRecords.clear();
+  useScoringStore.setState({ scoring: {}, scoreResults: {} });
+  vi.clearAllMocks();
+});
+
+describe('useScoringStore', () => {
+  it('缓存命中时不调 API', async () => {
+    const userAnswer = '我的答案内容足够长';
+    const cacheId = await computeCacheId(mockQuestion.id, userAnswer);
+    // 预先写入缓存
+    await db.essayScores.put({
+      id: cacheId,
+      questionId: mockQuestion.id,
+      userAnswer,
+      score: 9,
+      maxScore: 13,
+      subScores: mockScoringResponse.subScores,
+      scoredAt: Date.now(),
+      modelVersion: 'test',
+    });
+    // 预先写入 practiceRecord
+    await db.practiceRecords.put({
+      id: 'record-1',
+      questionId: mockQuestion.id,
+      userId: 'u1',
+      userAnswer,
+      correctAnswer: '参考答案',
+      isCorrect: false,
+      subject: '408',
+      source: 'exam',
+      answeredAt: Date.now(),
+      reviewedCount: 0,
+    });
+
+    await useScoringStore.getState().scoreEssay(mockQuestion, userAnswer, 'record-1');
+
+    expect(api.scoreEssay).not.toHaveBeenCalled();
+    const record = await db.practiceRecords.get('record-1');
+    expect(record?.score).toBe(9);
+    expect(record?.isCorrect).toBe(true); // 9/13 ≈ 0.69 ≥ 0.6
+  });
+
+  it('缓存未命中时调 API 并写缓存 + 更新 record', async () => {
+    vi.mocked(api.scoreEssay).mockResolvedValue(mockScoringResponse);
+    await db.practiceRecords.put({
+      id: 'record-2',
+      questionId: mockQuestion.id,
+      userId: 'u1',
+      userAnswer: '我的答案',
+      correctAnswer: '参考答案',
+      isCorrect: false,
+      subject: '408',
+      source: 'exam',
+      answeredAt: Date.now(),
+      reviewedCount: 0,
+    });
+
+    await useScoringStore.getState().scoreEssay(mockQuestion, '我的答案', 'record-2');
+
+    expect(api.scoreEssay).toHaveBeenCalledWith(expect.objectContaining({
+      questionId: mockQuestion.id,
+      userAnswer: '我的答案',
+      maxScore: 13,
+    }));
+
+    const record = await db.practiceRecords.get('record-2');
+    expect(record?.score).toBe(9);
+    expect(record?.maxScore).toBe(13);
+    expect(record?.scoreRate).toBeCloseTo(9 / 13, 2);
+    expect(record?.isCorrect).toBe(true);
+    expect(record?.subScores).toHaveLength(2);
+
+    // 缓存被写入
+    const cacheId = await computeCacheId(mockQuestion.id, '我的答案');
+    const cached = await db.essayScores.get(cacheId);
+    expect(cached?.score).toBe(9);
+  });
+
+  it('得分率 < 0.6 时 isCorrect 为 false', async () => {
+    vi.mocked(api.scoreEssay).mockResolvedValue({
+      score: 5,
+      maxScore: 13,
+      subScores: [{ subId: '1', label: '整题', maxScore: 13, score: 5 }],
+    });
+    await db.practiceRecords.put({
+      id: 'record-low',
+      questionId: mockQuestion.id,
+      userId: 'u1',
+      userAnswer: '差答案',
+      correctAnswer: '参考',
+      isCorrect: false,
+      subject: '408',
+      source: 'exam',
+      answeredAt: Date.now(),
+      reviewedCount: 0,
+    });
+
+    await useScoringStore.getState().scoreEssay(mockQuestion, '差答案', 'record-low');
+
+    const record = await db.practiceRecords.get('record-low');
+    expect(record?.scoreRate).toBeLessThan(0.6);
+    expect(record?.isCorrect).toBe(false);
+  });
+});

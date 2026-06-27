@@ -315,7 +315,15 @@ function promoteSubQuestionsFromAnswer(questionText: string, answer: string | un
   return questionText.trimEnd() + '\n' + subQuestions.join('\n');
 }
 
-function enrichQuestion(raw: Record<string, unknown>, source: QuestionSource, sourceLabel: string, year?: number): PracticeQuestion {
+// 简答题类型：需要补 maxScore（优先 raw.score，缺省 10）
+const SHORT_ANSWER_TYPES: ReadonlySet<PracticeQuestion['type']> = new Set([
+  'essay',
+  'short-answer',
+  'translation',
+  'writing',
+]);
+
+export function enrichQuestion(raw: Record<string, unknown>, source: QuestionSource, sourceLabel: string, year?: number): PracticeQuestion {
   // 自动解包嵌套格式（universalExamImporter 输出的 content/assets 结构）
   raw = unwrapNestedRaw(raw);
 
@@ -417,6 +425,10 @@ function enrichQuestion(raw: Record<string, unknown>, source: QuestionSource, so
     section: (raw.section as string) || undefined,
     referenceAnswer: (raw.referenceAnswer as string) || undefined,
     ...(typeof raw.nodeId === 'string' ? { nodeId: raw.nodeId } : {}),
+    // 简答题补 maxScore：优先用 raw.score（ExamQuestion 元数据），缺省 10
+    ...(SHORT_ANSWER_TYPES.has(finalType)
+      ? { maxScore: (raw as { score?: number }).score ?? 10 }
+      : {}),
     ...(markReview ? { status: 'needs_review' as const } : {}),
   };
 }

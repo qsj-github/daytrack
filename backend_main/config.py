@@ -17,3 +17,15 @@ FREE_RATE_LIMIT_PER_MINUTE = int(os.getenv("FREE_RATE_LIMIT_PER_MINUTE", "5"))
 PAID_RATE_LIMIT_PER_MINUTE = int(os.getenv("PAID_RATE_LIMIT_PER_MINUTE", "20"))
 FREE_DAILY_LIMIT = int(os.getenv("FREE_DAILY_LIMIT", "30"))
 PAID_DAILY_LIMIT = int(os.getenv("PAID_DAILY_LIMIT", "200"))
+
+# === 评分 LLM 配置 ===
+LLM_API_KEY = os.getenv("LLM_API_KEY", "")
+LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://open.bigmodel.cn/api/paas/v4")
+LLM_MODEL = os.getenv("LLM_MODEL", "glm-4-flash")
+LLM_MAX_TOKENS = int(os.getenv("LLM_MAX_TOKENS", "2048"))
+LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "30.0"))
+
+# === 评分专用限流（独立于 RAG 限流，避免互相挤占）===
+SCORING_RATE_LIMIT_PER_MINUTE = int(os.getenv("SCORING_RATE_LIMIT_PER_MINUTE", "3"))
+SCORING_DAILY_LIMIT_FREE = int(os.getenv("SCORING_DAILY_LIMIT_FREE", "10"))
+SCORING_DAILY_LIMIT_PAID = int(os.getenv("SCORING_DAILY_LIMIT_PAID", "50"))
