@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { db } from '../lib/db';
 import { withDbError } from '../utils/dbErrorToast';
-import { Page, PageType, DocPageContent } from '../types';
+import { Page } from '../types';
 
 interface PageStore {
   pages: Page[];

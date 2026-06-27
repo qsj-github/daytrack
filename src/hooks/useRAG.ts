@@ -107,12 +107,6 @@ export function useRAGContext(): RAGContextHookReturn {
     }
   }, []);
 
-  const clear = useCallback(() => {
-    setContext(null);
-    setError(null);
-    abortControllerRef.current?.abort();
-  }, []);
-
   useEffect(() => {
     return () => { abortControllerRef.current?.abort(); };
   }, []);

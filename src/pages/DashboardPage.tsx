@@ -48,7 +48,7 @@ function GlassCard({ children, className, style, delay = 0 }: {
 
 export default function DashboardPage() {
   const { currentUser } = useAuthStore();
-  const { currentStreak, maxStreak, loadCheckins } = useCheckinStore();
+  const { currentStreak, loadCheckins } = useCheckinStore();
   const navigate = useNavigate();
   const userId = currentUser?.id ?? '';
 

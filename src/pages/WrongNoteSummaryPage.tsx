@@ -2,23 +2,19 @@ import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Sparkles, CheckCircle, FileText, Save, Loader2, PenTool,
-  Download, Redo2, LayoutDashboard, List,
+  PenTool, LayoutDashboard, List,
 } from 'lucide-react';
 import DashboardOverviewView from '@/components/wrong-note/DashboardOverviewView';
 import SearchManageView from '@/components/wrong-note/SearchManageView';
 import WrongNoteReviewEntry from '@/components/wrong-note/WrongNoteReviewEntry';
-import { useWrongNoteStore, deriveMasteryLevel } from '@/store/useWrongNoteStore';
+import { useWrongNoteStore } from '@/store/useWrongNoteStore';
 import { usePracticeStore } from '@/store/usePracticeStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
-import { usePageStore } from '@/store/usePageStore';
-import { useMaterialStore } from '@/store/useMaterialStore';
 import { getQuestionById } from '@/data/questions';
-import { summarizeWrongNotes, type WrongNoteInput } from '@/services/ai';
 import { NoteOrganizer } from '@/components/NoteOrganizer';
 import { db } from '@/lib/db';
 import { useWrongNoteView, type WrongNoteView } from '@/hooks/useWrongNoteView';
-import type { ErrorGeneTag, ErrorGeneCategory, PracticeRecord } from '@/types';
+import type { ErrorGeneTag, PracticeRecord } from '@/types';
 import toast from 'react-hot-toast';
 
 const VIEW_TABS: { key: WrongNoteView; label: string; icon: typeof LayoutDashboard }[] = [
@@ -28,18 +24,12 @@ const VIEW_TABS: { key: WrongNoteView; label: string; icon: typeof LayoutDashboa
 
 export function WrongNoteSummaryPage() {
   const navigate = useNavigate();
-  const { records, plans, isLoading, fetchRecords, getTodayReviewQueue } = useWrongNoteStore();
+  const { records, fetchRecords, getTodayReviewQueue } = useWrongNoteStore();
   const practiceStore = usePracticeStore();
-  const { settings, fetchSettings } = useSettingsStore();
-  const { addPage, savePageContent } = usePageStore();
-  const { addMaterial } = useMaterialStore();
+  const { fetchSettings } = useSettingsStore();
 
   const [activeTab, setActiveTab] = useState<'summary' | 'organizer'>('summary');
   const [errorGenes, setErrorGenes] = useState<ErrorGeneTag[]>([]);
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [generatedBlocks, setGeneratedBlocks] = useState<object[] | null>(null);
-  const [generatedTitle, setGeneratedTitle] = useState('');
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [manageFilter, setManageFilter] = useState<string | undefined>();
 
   useEffect(() => {
@@ -49,7 +39,8 @@ export function WrongNoteSummaryPage() {
   }, [fetchRecords, fetchSettings]);
 
   // 今日复习队列
-  const reviewQueue = useMemo(() => getTodayReviewQueue(), [records]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const reviewQueue = useMemo(() => getTodayReviewQueue(), [records, getTodayReviewQueue]);
 
   // 视图状态机
   const viewState = useWrongNoteView(reviewQueue.length);
@@ -109,80 +100,6 @@ export function WrongNoteSummaryPage() {
     viewState.setView('manage');
     setManageFilter(filter);
   }, [viewState]);
-
-  const handleGenerate = async () => {
-    if (!settings) {
-      toast.error('请先在设置中配置 AI API Key');
-      return;
-    }
-    if (selectedIds.size === 0) {
-      toast.error('请至少选择一道错题');
-      return;
-    }
-    setIsGenerating(true);
-    try {
-      const selected = records.filter(r => selectedIds.has(r.id));
-      const noteInputs: WrongNoteInput[] = selected.map(r => {
-        const q = getQuestionById(r.questionId);
-        return {
-          question: q?.question || `题目 ID: ${r.questionId}`,
-          userAnswer: r.userAnswer,
-          correctAnswer: r.correctAnswer,
-          explanation: q?.explanation,
-          subject: r.subject,
-        };
-      });
-      const result = await summarizeWrongNotes(noteInputs, settings);
-      setGeneratedBlocks(result.blocks);
-      setGeneratedTitle(result.title);
-      toast.success('总结生成完成');
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'AI 生成失败');
-    } finally {
-      setIsGenerating(false);
-    }
-  };
-
-  const handleSave = async () => {
-    if (!generatedBlocks) return;
-    const id = await addPage({
-      title: generatedTitle,
-      type: 'doc',
-      parentId: null,
-      taskId: null,
-      date: null,
-      tags: [],
-    });
-    await savePageContent(id, generatedBlocks);
-    toast.success('已保存为笔记');
-    navigate(`/doc/${id}`);
-  };
-
-  const handleSaveToMaterials = async () => {
-    if (!generatedBlocks) return;
-    const pageId = await addPage({
-      title: generatedTitle,
-      type: 'doc',
-      parentId: null,
-      taskId: null,
-      date: null,
-      tags: [],
-    });
-    await savePageContent(pageId, generatedBlocks);
-    const materialId = await addMaterial({
-      title: generatedTitle,
-      type: 'article',
-      url: null,
-      tags: ['错题总结'],
-      difficulty: 'intermediate',
-      learningPathId: null,
-      order: 0,
-    });
-    const { updateMaterial } = useMaterialStore.getState();
-    await updateMaterial(materialId, { aiNoteId: pageId });
-    toast.success('已导入知识库');
-    navigate(`/material/${materialId}`);
-  };
 
   return (
     <div style={{ background: 'var(--color-surface)', minHeight: '100vh' }}>
@@ -278,54 +195,6 @@ export function WrongNoteSummaryPage() {
               </motion.div>
             )}
           </AnimatePresence>
-        )}
-
-        {/* ── AI 总结浮层 ── */}
-        {generatedBlocks && (
-          <div
-            className="mt-4 p-4 rounded-xl"
-            style={{
-              background: 'var(--color-canvas)',
-              boxShadow: 'var(--shadow-card)',
-              border: '2px solid var(--color-primary)',
-            }}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <FileText size={16} style={{ color: 'var(--color-primary)' }} />
-                <h3 className="text-sm font-medium" style={{ color: 'var(--color-ink)' }}>{generatedTitle}</h3>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={handleSave}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium"
-                  style={{ background: 'var(--color-primary)', color: '#FFF' }}
-                >
-                  <Save size={12} /> 保存为笔记
-                </button>
-                <button
-                  onClick={handleSaveToMaterials}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium"
-                  style={{ background: 'var(--color-success)', color: '#FFF' }}
-                >
-                  <Download size={12} /> 导入知识库
-                </button>
-              </div>
-            </div>
-            <div className="space-y-2">
-              {generatedBlocks.map((block, i) => {
-                const b = block as { type: string; content?: { text: string }[]; props?: { level?: number } };
-                const text = b.content?.map(c => c.text).join('') || '';
-                if (b.type === 'heading') {
-                  const level = b.props?.level || 2;
-                  if (level === 1) return <h1 key={i} className="text-lg font-bold" style={{ color: 'var(--color-ink)' }}>{text}</h1>;
-                  return <h3 key={i} className="text-sm font-medium mt-3" style={{ color: 'var(--color-ink)' }}>{text}</h3>;
-                }
-                if (b.type === 'bulletListItem') return <li key={i} className="text-sm ml-4" style={{ color: 'var(--color-charcoal)' }}>{text}</li>;
-                return <p key={i} className="text-sm" style={{ color: 'var(--color-charcoal)' }}>{text}</p>;
-              })}
-            </div>
-          </div>
         )}
 
       </div>

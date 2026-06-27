@@ -138,7 +138,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
 
   useEffect(() => {
     loadNote(question.id);
-  }, [question.id]);
+  }, [question.id, loadNote]);
 
   const multi = isMultiChoice(question);
 

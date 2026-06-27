@@ -39,11 +39,6 @@ function nodeSize(level: number, relatedCount: number): number {
   return base + bonus;
 }
 
-/** 根据层级计算 dagre rankSep — 层级越高间距越大 */
-function rankSepForLevel(_level: number): number {
-  return 100; // 统一 100px，dagre 只看 edge 跨度
-}
-
 export function KnowledgeGraph({
   tree,
   progress = [],

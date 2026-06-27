@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { Plus, GraduationCap, FileText } from 'lucide-react';
 import { PageCover } from '@/components/PageCover';
 import { useMaterialStore } from '@/store/useMaterialStore';
@@ -13,7 +13,6 @@ export function MaterialsPage() {
   const { fetchMaterials, getFilteredMaterials, isLoading, activePathId, learningPaths, fetchLearningPaths } = useMaterialStore();
   const { fetchTags } = useTaskStore();
   const [searchParams, setSearchParams] = useSearchParams();
-  const navigate = useNavigate();
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingMaterial, setEditingMaterial] = useState<StudyMaterial | null>(null);
   const [quickNote, setQuickNote] = useState(() => localStorage.getItem('daytrack_knowledge_quicknote') || '');

@@ -8,6 +8,7 @@ import { usePracticeStore } from '@/store/usePracticeStore';
 import { useStudyProgressStore } from '@/store/useStudyProgressStore';
 import { getAvailableChapters, getTextbookQuestions, preloadExamCounts } from '@/data/questions';
 import { TEXTBOOK_SUBJECTS, EXAM_SUBJECTS, EXAM_CATEGORIES, type ExamEntry } from '@/data/questions/subjectsConfig';
+import type { SubjectProgress } from '@/types';
 import { SubjectCard } from '@/components/SubjectCard';
 import { ChapterList } from '@/components/ChapterList';
 import { ExamPaperCard } from '@/components/ExamPaperCard';
@@ -50,6 +51,7 @@ export function HomePage() {
     if (all.length > 0 && !selectedSubject) {
       setSelectedSubject(all[0].id);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // 加载真题题数（只加载真题 JSON，不阻塞教材数据）
@@ -233,7 +235,7 @@ function SubjectsTab({
   subjects: { id: string; name: string }[];
   selectedSubject: string;
   onSelectSubject: (id: string) => void;
-  progressStore: { getProgress: (subject: string) => any };
+  progressStore: { getProgress: (subject: string) => SubjectProgress | undefined };
 }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

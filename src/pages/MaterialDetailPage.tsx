@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, ExternalLink, FileText, BookOpen, CheckCircle, BookMarked, StickyNote,
-  Highlighter, MessageSquare, Bookmark, Trash2, ChevronRight, ChevronLeft,
+  Highlighter, MessageSquare, Bookmark, Trash2, ChevronRight,
 } from 'lucide-react';
 import { useMaterialStore } from '@/store/useMaterialStore';
 import { useAuthStore } from '@/store/useAuthStore';

@@ -41,7 +41,7 @@ interface TaskStore {
   unlinkMaterial: (taskId: string, materialId: string) => Promise<void>;
 }
 
-export const useTaskStore = create<TaskStore>((set, get) => ({
+export const useTaskStore = create<TaskStore>((set, _get) => ({
   tasks: [],
   tags: [],
   filter: {

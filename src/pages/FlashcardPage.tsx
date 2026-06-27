@@ -3,14 +3,14 @@
  * 基于 SM-2 算法的间隔重复复习
  * 评分：完全不会(0) → 完全错误(1) → 严重错误(2) → 勉强正确(3) → 正确回忆(4) → 完美回忆(5)
  */
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, RotateCcw, Brain, CheckCircle2, XCircle, Clock, Layers, Sparkles } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Brain, CheckCircle2, Layers, Sparkles } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { useAuthStore } from '@/store/useAuthStore';
 import { db } from '@/lib/db';
 import { getOrGenerateExplanation } from '@/services/aiExplanationService';
-import { calculateNextReview, mapToQuality, getDueReviews, SM2_QUALITY_LABELS, getSM2Progress } from '@/services/sm2Service';
+import { calculateNextReview, getDueReviews, SM2_QUALITY_LABELS } from '@/services/sm2Service';
 import type { PracticeQuestion, SM2Quality, SM2Progress } from '@/types';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { getQuestionById } from '@/data/questions';
@@ -114,7 +114,7 @@ export default function FlashcardPage() {
       setExplanation('解析加载失败');
     }
     setIsLoadingExplanation(false);
-  }, [question, userId, settings]);
+  }, [question, settings]);
 
   // 加载中
   if (isLoading) {

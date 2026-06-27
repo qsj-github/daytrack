@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { db } from '../lib/db';
 import { useAuthStore } from './useAuthStore';
-import type { StudyRound, SubjectProgress } from '../types';
+import type { SubjectProgress } from '../types';
 
 function getUserId(): string {
   return useAuthStore.getState().currentUser?.id || 'main';

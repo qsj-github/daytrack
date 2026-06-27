@@ -202,6 +202,7 @@ export function PracticePage() {
     if (targetIndex >= 0) {
       store.goToQuestion(targetIndex);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store.questions, store.goToQuestion]);
 
   // 没有进行中的练习时，跳转回首页
@@ -236,6 +237,7 @@ export function PracticePage() {
         });
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store.isFinished]);
 
   // Reset auto-checkin flag when starting a new practice
@@ -270,6 +272,7 @@ export function PracticePage() {
       store.reset();
       navigate('/home', { replace: true });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isExamMode, store.isFinished, store.reset, navigate]);
 
   const handleEarlySubmit = useCallback(() => {
@@ -279,6 +282,7 @@ export function PracticePage() {
   const handleConfirmSubmit = useCallback(() => {
     setShowSubmitConfirm(false);
     store.forceSubmit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store.forceSubmit]);
 
   const isAnswered = store.currentQuestion ? !!store.results[store.currentQuestion.id] : false;
@@ -404,6 +408,7 @@ export function PracticePage() {
       }
     }, 600);
     return () => { if (autoAdvanceRef.current) { clearTimeout(autoAdvanceRef.current); autoAdvanceRef.current = null; } };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store.flowPhase]);
 
   useEffect(() => {
@@ -429,6 +434,7 @@ export function PracticePage() {
           .catch(() => { /* 查询失败静默降级，不阻塞答题 */ });
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store.currentIndex, store.results]);
 
   // ==================== 完成页 ====================

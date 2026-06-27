@@ -37,7 +37,8 @@ export function Sidebar() {
   const { currentStreak, maxStreak, loadCheckins, getLastSevenDays } = useCheckinStore();
   const [showSearch, setShowSearch] = useState(false);
   const navigate = useNavigate();
-  const lastSevenDays = useMemo(() => getLastSevenDays(), [currentStreak]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const lastSevenDays = useMemo(() => getLastSevenDays(), [currentStreak, getLastSevenDays]);
 
   useEffect(() => { fetchPages(); }, [fetchPages]);
   useEffect(() => { loadCheckins('local'); }, [loadCheckins]);

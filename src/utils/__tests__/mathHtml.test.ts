@@ -104,8 +104,8 @@ describe('renderMathHtml', () => {
     });
 
     it('should handle null/undefined', () => {
-      expect(renderMathHtml(null as any)).toBe('');
-      expect(renderMathHtml(undefined as any)).toBe('');
+      expect(renderMathHtml(null as unknown as string)).toBe('');
+      expect(renderMathHtml(undefined as unknown as string)).toBe('');
     });
 
     it('should handle text without formulas', () => {

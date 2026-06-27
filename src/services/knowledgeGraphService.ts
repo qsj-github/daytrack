@@ -3,7 +3,7 @@
  * Ebbinghaus 遗忘曲线 + 掌握度评分 + 图谱数据生成
  */
 import { db } from '@/lib/db';
-import { getQuestionById, getTextbookQuestions } from '@/data/questions';
+import { getTextbookQuestions } from '@/data/questions';
 import type { PracticeRecord, PracticeQuestion } from '@/types';
 import {
   WANGDAO_SUBJECT_IDS,
@@ -345,7 +345,6 @@ export async function getAllNodeMastery(userId: string): Promise<NodeMastery[]> 
     getExamFrequencyMap(),
   ]);
 
-  const { KNOWLEDGE_KEYWORDS } = await import('@/data/knowledge/keywordMap');
   const { KNOWLEDGE_TREES } = await import('@/data/knowledge');
 
   // 按nodeId聚合映射
@@ -370,7 +369,6 @@ export async function getAllNodeMastery(userId: string): Promise<NodeMastery[]> 
 
   for (const [treeId, tree] of Object.entries(KNOWLEDGE_TREES)) {
     const leaves = tree.filter(n => n.level >= 2);
-    const subjectLabel = tree.find(n => n.level === 0)?.label ?? treeId;
 
     for (const node of leaves) {
       const qids = nodeQuestionMap.get(node.id) ?? [];

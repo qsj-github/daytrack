@@ -1,13 +1,12 @@
 import { useState, useMemo, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Search, Filter, ChevronDown, ChevronRight, Trash2,
-  Download, RotateCcw, Check, Square, CheckSquare,
+  Search, Filter,
+  Download, RotateCcw, Square, CheckSquare,
 } from 'lucide-react';
 import WrongRecordCard from '@/components/WrongRecordCard';
 import { deriveMasteryLevel, useWrongNoteStore } from '@/store/useWrongNoteStore';
 import { getQuestionById } from '@/data/questions';
-import type { PracticeRecord, MasteryLevel } from '@/types';
+import type { PracticeRecord } from '@/types';
 
 interface Props {
   allRecords: PracticeRecord[];
@@ -235,7 +234,7 @@ export default function SearchManageView({
                       <div className="flex-1 min-w-0">
                         <WrongRecordCard
                           record={r}
-                          errorGenes={genesByRecordId.get(r.id)?.map(g => g.category) as any}
+                          errorGenes={genesByRecordId.get(r.id)?.map(g => g.category)}
                           isExpanded={expandedId === r.id}
                           onToggleExpand={() => setExpandedId(expandedId === r.id ? null : r.id)}
                           onDelete={() => {}}

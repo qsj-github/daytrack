@@ -5,7 +5,7 @@ import { useWrongNoteStore, deriveMasteryLevel } from '@/store/useWrongNoteStore
 import { RadarChart, calculateRadarData } from '@/components/RadarChart';
 import { AnalysisDashboard } from '@/components/AnalysisDashboard';
 import { KnowledgeGraphPanel } from '@/components/KnowledgeGraphPanel';
-import type { ErrorGeneCategory, PracticeRecord } from '@/types';
+import type { PracticeRecord } from '@/types';
 
 /* ── 掌握度颜色 ── */
 const MASTERY_COLORS = {
@@ -24,7 +24,7 @@ export default function WrongQuestionAnalysis() {
     fetchRecords();
     fetchPlans();
     fetchGenes();
-  }, []);
+  }, [fetchRecords, fetchPlans, fetchGenes]);
 
   /* ── 雷达图数据 ── */
   const radarData = useMemo(() => {

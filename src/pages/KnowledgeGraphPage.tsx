@@ -8,7 +8,7 @@ import { KNOWLEDGE_TREES, SUBJECT_LABELS } from '@/data/knowledge';
 import { useAuthStore } from '@/store/useAuthStore';
 import { usePracticeStore } from '@/store/usePracticeStore';
 import { db } from '@/lib/db';
-import { getAllNodeMastery, getExamFrequencyMap } from '@/services/knowledgeGraphService';
+import { getAllNodeMastery } from '@/services/knowledgeGraphService';
 import type { NodeMastery } from '@/services/knowledgeGraphService';
 import type { KnowledgeProgress } from '@/types';
 import { cn } from '@/utils/cn';

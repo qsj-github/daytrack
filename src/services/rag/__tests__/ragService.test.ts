@@ -126,7 +126,7 @@ describe('RAGService', () => {
     it('should throw on non-ok response', async () => {
       spyOnFetch({ error: 'bad request' }, false, 400);
 
-      await expect(service.search('test')).rejects.toThrow('RAG API error 400');
+      await expect(service.search('test')).rejects.toThrow('RAG API error: 400');
     });
   });
 

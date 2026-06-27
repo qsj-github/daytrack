@@ -423,3 +423,99 @@ describe('getGenesByQuestionId', () => {
     expect(genes).toEqual([]);
   });
 });
+
+// ═══════════════════════════════════════════════
+// deleteRecord — 计划状态与 DB 事务一致性
+// ═══════════════════════════════════════════════
+
+describe('deleteRecord', () => {
+  beforeEach(async () => {
+    await db.practiceRecords.clear();
+    await db.errorGenes.clear();
+    await db.weakPlans.clear();
+    useWrongNoteStore.setState({
+      records: [],
+      genes: [],
+      plans: [],
+      deletedStack: [],
+    });
+  });
+
+  it('删除共享计划中的一条记录时，计划应保留剩余记录', async () => {
+    // 计划 P1 关联两条错题记录 R1、R2
+    const r1 = makeRecord({ id: 'r1', questionId: 'q-1' });
+    const r2 = makeRecord({ id: 'r2', questionId: 'q-2' });
+    const plan = makePlan({ id: 'p1', recordIds: ['r1', 'r2'] });
+
+    await db.practiceRecords.bulkAdd([r1, r2]);
+    await db.weakPlans.add(plan);
+
+    useWrongNoteStore.setState({
+      records: [r1, r2],
+      plans: [plan],
+    });
+
+    await useWrongNoteStore.getState().deleteRecord('r1');
+
+    const state = useWrongNoteStore.getState();
+    // R1 已从 records 移除
+    expect(state.records.map(r => r.id)).toEqual(['r2']);
+    // 计划 P1 仍在 state 中，且 recordIds 只剩 R2
+    expect(state.plans).toHaveLength(1);
+    expect(state.plans[0].id).toBe('p1');
+    expect(state.plans[0].recordIds).toEqual(['r2']);
+    // DB 中计划也保留了 R2
+    const dbPlan = await db.weakPlans.get('p1');
+    expect(dbPlan).not.toBeNull();
+    expect(dbPlan!.recordIds).toEqual(['r2']);
+  });
+
+  it('删除计划中最后一条记录时，计划应被移除', async () => {
+    const r1 = makeRecord({ id: 'r1', questionId: 'q-1' });
+    const plan = makePlan({ id: 'p1', recordIds: ['r1'] });
+
+    await db.practiceRecords.add(r1);
+    await db.weakPlans.add(plan);
+
+    useWrongNoteStore.setState({
+      records: [r1],
+      plans: [plan],
+    });
+
+    await useWrongNoteStore.getState().deleteRecord('r1');
+
+    const state = useWrongNoteStore.getState();
+    expect(state.records).toEqual([]);
+    expect(state.plans).toEqual([]);
+    // DB 中计划已删除
+    const dbPlan = await db.weakPlans.get('p1');
+    expect(dbPlan).toBeUndefined();
+  });
+
+  it('undoDelete 应恢复已删除的记录及其关联的计划记录', async () => {
+    const r1 = makeRecord({ id: 'r1', questionId: 'q-1' });
+    const r2 = makeRecord({ id: 'r2', questionId: 'q-2' });
+    const plan = makePlan({ id: 'p1', recordIds: ['r1', 'r2'] });
+
+    await db.practiceRecords.bulkAdd([r1, r2]);
+    await db.weakPlans.add(plan);
+
+    useWrongNoteStore.setState({
+      records: [r1, r2],
+      plans: [plan],
+    });
+
+    await useWrongNoteStore.getState().deleteRecord('r1');
+    // 撤销
+    const ok = await useWrongNoteStore.getState().undoDelete();
+    expect(ok).toBe(true);
+
+    const state = useWrongNoteStore.getState();
+    // R1 恢复到 records
+    expect(state.records.map(r => r.id).sort()).toEqual(['r1', 'r2']);
+    // 计划 P1 的 recordIds 恢复为 [r1, r2]
+    expect(state.plans).toHaveLength(1);
+    expect(state.plans[0].id).toBe('p1');
+    expect(state.plans[0].recordIds.sort()).toEqual(['r1', 'r2']);
+  });
+});

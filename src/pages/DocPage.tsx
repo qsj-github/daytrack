@@ -64,21 +64,22 @@ export function DocPage() {
   };
 
   const blocksToMarkdown = (blocks: object[]): string => {
-    return blocks.map((block: any) => {
-      if (block.type === 'heading') {
-        const level = block.props?.level || 1;
+    return blocks.map((block) => {
+      const b = block as { type?: string; props?: { level?: number; checked?: boolean }; content?: { text?: string }[] };
+      if (b.type === 'heading') {
+        const level = b.props?.level || 1;
         const prefix = '#'.repeat(level);
-        return `${prefix} ${block.content?.[0]?.text || ''}`;
+        return `${prefix} ${b.content?.[0]?.text || ''}`;
       }
-      if (block.type === 'paragraph') {
-        return block.content?.[0]?.text || '';
+      if (b.type === 'paragraph') {
+        return b.content?.[0]?.text || '';
       }
-      if (block.type === 'bulletListItem') {
-        return `- ${block.content?.[0]?.text || ''}`;
+      if (b.type === 'bulletListItem') {
+        return `- ${b.content?.[0]?.text || ''}`;
       }
-      if (block.type === 'checkListItem') {
-        const checked = block.props?.checked ? 'x' : ' ';
-        return `- [${checked}] ${block.content?.[0]?.text || ''}`;
+      if (b.type === 'checkListItem') {
+        const checked = b.props?.checked ? 'x' : ' ';
+        return `- [${checked}] ${b.content?.[0]?.text || ''}`;
       }
       return '';
     }).filter(line => line !== '').join('\n\n');
@@ -156,7 +157,7 @@ export function DocPage() {
           {/* 面包屑导航 */}
           {breadcrumbs.length > 1 && (
             <div className="flex items-center gap-1 text-sm text-gray-400">
-              {breadcrumbs.slice(0, -1).map((crumb, idx) => (
+              {breadcrumbs.slice(0, -1).map((crumb, _idx) => (
                 <span key={crumb.id} className="flex items-center gap-1">
                   <button
                     onClick={() => navigate(`/doc/${crumb.id}`)}

@@ -55,7 +55,7 @@ export function ChapterHeatBar({ records, subject }: Props) {
             borderRadius: '8px',
             fontSize: '13px',
           }}
-          formatter={(value: number, _: string, props: any) => [`${value}% (${props.payload?.count ?? 0}题)`, '正确率']}
+          formatter={(value: number, _: string, props: { payload?: { count?: number } }) => [`${value}% (${props.payload?.count ?? 0}题)`, '正确率']}
         />
         <Bar dataKey="正确率" radius={[0, 4, 4, 0]}>
           {data.map((entry, i) => (

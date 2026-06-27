@@ -12,7 +12,6 @@ import { db } from '@/lib/db';
 
 const INITIAL_EF = 2.5;
 const MIN_EF = 1.3;
-const INITIAL_INTERVALS = [1, 6]; // 前两次固定间隔
 
 /**
  * 计算下次 EF 因子

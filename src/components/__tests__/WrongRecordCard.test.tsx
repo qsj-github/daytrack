@@ -12,13 +12,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
+import type { PracticeRecord } from '@/types';
 
 const FIXED_NOW = new Date('2026-06-15T12:00:00Z').getTime();
 const DAY = 86400000;
 
 vi.mock('../../data/questions', () => ({
   getQuestionById: (id: string) => {
-    const bank: Record<string, any> = {
+    const bank: Record<string, unknown> = {
       'q-binary-tree': {
         id: 'q-binary-tree',
         question: '二叉树的前序遍历结果是什么？',
@@ -41,7 +42,7 @@ vi.mock('../../data/questions', () => ({
 
 import WrongRecordCard from '../WrongRecordCard';
 
-function makeRecord(overrides: Record<string, any> = {}) {
+function makeRecord(overrides: Partial<PracticeRecord> = {}): PracticeRecord {
   return {
     id: 'rec-001',
     questionId: 'q-binary-tree',
@@ -52,7 +53,7 @@ function makeRecord(overrides: Record<string, any> = {}) {
     reviewedCount: 1,
     subject: '数据结构',
     ...overrides,
-  } as any;
+  } as PracticeRecord;
 }
 
 describe('WrongRecordCard', () => {

@@ -73,7 +73,7 @@ export function BlockEditor({ content, onChange, editable = true }: BlockEditorP
 
     const container = editorContainerRef.current;
 
-    const handleInput = (e: Event) => {
+    const handleInput = (_e: Event) => {
       const selection = window.getSelection();
       if (!selection || selection.rangeCount === 0) return;
 
@@ -131,6 +131,7 @@ export function BlockEditor({ content, onChange, editable = true }: BlockEditorP
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [linkMenu.show, linkMenu.selectedIndex, filteredPages, hideLinkMenu]);
 
   // 插入页面链接
@@ -168,7 +169,7 @@ export function BlockEditor({ content, onChange, editable = true }: BlockEditorP
 
     const container = editorContainerRef.current;
 
-    const handleClick = (e: MouseEvent) => {
+    const handleClick = (_e: MouseEvent) => {
       const selection = window.getSelection();
       if (!selection || selection.rangeCount === 0) return;
 

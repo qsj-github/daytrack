@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { db } from '../lib/db';
-import { type StudyMaterial, type MaterialStatus, type MaterialDifficulty, type MaterialType, type LearningPath } from '../types';
+import { type StudyMaterial, type MaterialStatus, type MaterialDifficulty, type LearningPath } from '../types';
 import toast from 'react-hot-toast';
 
 interface MaterialState {

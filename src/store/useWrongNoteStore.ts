@@ -198,7 +198,12 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     set((state) => ({
       records: state.records.filter(r => r.id !== recordId),
       genes: state.genes.filter(g => g.recordId !== recordId),
-      plans: state.plans.filter(p => !p.recordIds.includes(recordId)),
+      // 与 DB 事务保持一致：从计划中移除该 recordId，仅当计划无剩余记录时才丢弃
+      plans: state.plans
+        .map(p => p.recordIds.includes(recordId)
+          ? { ...p, recordIds: p.recordIds.filter(id => id !== recordId) }
+          : p)
+        .filter(p => p.recordIds.length > 0),
       deletedStack: [...state.deletedStack, { record, genes, planPatches }].slice(-5),
     }));
   },

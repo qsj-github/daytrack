@@ -1534,7 +1534,7 @@ function fixMathrmDedup(text: string): string {
 const MATHRM_CHAIN_DEDUP: AnomalyPattern = {
   id: 'P62-MATHRM-CHAIN-DEDUP',
   name: '数学模式mathrm链前缀重复',
-  description: 'OCR 将 \mathrm{MB/s} 拆为 \mathrm{M}\mathrm{B}\mathrm{MB/s}，导致渲染重复。修复：移除重复前缀。',
+  description: 'OCR 将 \\mathrm{MB/s} 拆为 \\mathrm{M}\\mathrm{B}\\mathrm{MB/s}，导致渲染重复。修复：移除重复前缀。',
   severity: 'warning',
   detect: (q) => {
     const text = [q.question, q.explanation, q.answer].filter(Boolean).join(' ');

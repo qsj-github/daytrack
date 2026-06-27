@@ -8,7 +8,7 @@ vi.mock('@blocknote/react', () => ({
 }));
 
 vi.mock('@blocknote/mantine', () => ({
-  BlockNoteView: ({ editable }: any) => (
+  BlockNoteView: ({ editable }: { editable?: boolean }) => (
     <div data-testid="blocknote-view" data-editable={editable} />
   ),
 }));

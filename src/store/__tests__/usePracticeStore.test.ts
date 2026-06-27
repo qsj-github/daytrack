@@ -1,12 +1,13 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import type { PracticeRecord, PracticeQuestion } from '@/types';
 
 // Mock the questions module before importing the store
 vi.mock('@/data/questions', () => ({
   getQuestionById: vi.fn((id: string) => {
-    const questions: Record<string, any> = {
-      'q-1': { id: 'q-1', question: '什么是二叉树?', type: 'choice', options: ['A', 'B', 'C', 'D'], answer: 'A', subject: '数据结构', chapter: '树' },
-      'q-2': { id: 'q-2', question: '解释堆排序', type: 'choice', options: ['A', 'B', 'C', 'D'], answer: 'B', subject: '数据结构', chapter: '排序' },
-      'q-3': { id: 'q-3', question: '图的遍历方式', type: 'choice', options: ['A', 'B', 'C', 'D'], answer: 'C', subject: '数据结构', chapter: '图' },
+    const questions: Record<string, PracticeQuestion> = {
+      'q-1': { id: 'q-1', question: '什么是二叉树?', type: 'choice', options: ['A', 'B', 'C', 'D'], answer: 'A', subject: '数据结构', chapter: '树', source: 'textbook', difficulty: 'medium' },
+      'q-2': { id: 'q-2', question: '解释堆排序', type: 'choice', options: ['A', 'B', 'C', 'D'], answer: 'B', subject: '数据结构', chapter: '排序', source: 'textbook', difficulty: 'medium' },
+      'q-3': { id: 'q-3', question: '图的遍历方式', type: 'choice', options: ['A', 'B', 'C', 'D'], answer: 'C', subject: '数据结构', chapter: '图', source: 'textbook', difficulty: 'medium' },
     };
     return questions[id];
   }),
@@ -90,7 +91,7 @@ vi.mock('@/lib/api', () => ({
 }));
 
 vi.mock('@/utils/answerCheck', () => ({
-  checkAnswer: vi.fn((userAnswer: string, question: any) => userAnswer === question.answer),
+  checkAnswer: vi.fn((userAnswer: string, question: PracticeQuestion) => userAnswer === question.answer),
 }));
 
 vi.mock('@/services/sm2Service', () => ({
@@ -360,7 +361,7 @@ describe('startWrongQuestionPracticeByIds', () => {
     vi.mocked(db.practiceRecords.bulkGet).mockResolvedValue([
       { id: 'rec-1', questionId: 'q-1', subject: '数据结构', isCorrect: false, userId: 'test-user' },
       { id: 'rec-2', questionId: 'q-2', subject: '数据结构', isCorrect: false, userId: 'test-user' },
-    ] as any);
+    ] as unknown as PracticeRecord[]);
 
     const result = await usePracticeStore.getState().startWrongQuestionPracticeByIds(['rec-1', 'rec-2'], '数据结构');
 
@@ -388,7 +389,7 @@ describe('startWrongQuestionPracticeByIds', () => {
     vi.mocked(db.practiceRecords.bulkGet).mockResolvedValue([
       { id: 'rec-1', questionId: 'q-1', subject: '数据结构', isCorrect: false, userId: 'test-user' },
       { id: 'rec-2', questionId: 'q-1', subject: '数据结构', isCorrect: false, userId: 'test-user' },
-    ] as any);
+    ] as unknown as PracticeRecord[]);
 
     const result = await usePracticeStore.getState().startWrongQuestionPracticeByIds(['rec-1', 'rec-2'], '数据结构');
 
@@ -400,7 +401,7 @@ describe('startWrongQuestionPracticeByIds', () => {
   it('subject 未传时用首条有效记录的 subject 兜底', async () => {
     vi.mocked(db.practiceRecords.bulkGet).mockResolvedValue([
       { id: 'rec-1', questionId: 'q-1', subject: '计算机网络', isCorrect: false, userId: 'test-user' },
-    ] as any);
+    ] as unknown as PracticeRecord[]);
 
     const result = await usePracticeStore.getState().startWrongQuestionPracticeByIds(['rec-1']);
 

@@ -24,7 +24,7 @@ export function QuestionNoteEditor({ questionId, onClose }: Props) {
         setPdfPage(note.pdfPage?.toString() || '');
       }
     });
-  }, [questionId]);
+  }, [questionId, loadNote]);
 
   const existing = notes.get(questionId);
 

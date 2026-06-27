@@ -233,6 +233,7 @@ const DIMENSION_MAP: { dimension: string; categories: ErrorGeneCategory[] }[] = 
   { dimension: '时间管理', categories: ['time-pressure'] },
 ];
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function calculateRadarData(
   genes: { category: string; knowledgePoint: string }[],
   totalByCategory: Map<string, number>,

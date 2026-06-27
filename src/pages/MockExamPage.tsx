@@ -153,7 +153,7 @@ export const MockExamPage: React.FC = () => {
     } finally {
       setIsAnalyzing(false);
     }
-  }, [questions, userAnswers, startTime, currentUser]);
+  }, [questions, userAnswers, startTime, currentUser, config.subject]);
 
   useEffect(() => {
     handleSubmitRef.current = handleSubmitExam;
