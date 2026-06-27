@@ -1,3 +1,5 @@
+import type { FeedbackTimeRange, FeedbackListResponse } from '@/types';
+
 // 生产环境必须显式配置 VITE_API_URL，缺失时抛错避免静默回退到 localhost
 // 生产环境强制 HTTPS，防止 token/密码明文传输
 function getApiBase(): string {
@@ -41,7 +43,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   });
 
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error || '请求失败');
+  if (!res.ok) throw new Error(data.detail || data.error || '请求失败');
   return data as T;
 }
 
@@ -51,6 +53,16 @@ export const api = {
   put: <T>(path: string, body?: unknown) => request<T>('PUT', path, body),
   delete: <T>(path: string) => request<T>('DELETE', path),
   scoreEssay: (req: ScoringRequest) => request<ScoringResponse>('POST', '/api/score/essay', req),
+  submitFeedback: (content: string) =>
+    request<{ id: number; created_at: string }>('POST', '/api/feedback', { content }),
+  getFeedbacks: (params: { range: FeedbackTimeRange; page?: number; pageSize?: number }) => {
+    const qs = new URLSearchParams({
+      range: params.range,
+      page: String(params.page ?? 1),
+      pageSize: String(params.pageSize ?? 20),
+    });
+    return request<FeedbackListResponse>('GET', `/api/admin/feedback?${qs.toString()}`);
+  },
 };
 
 export interface LoginResult {
