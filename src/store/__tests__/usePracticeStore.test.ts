@@ -92,6 +92,7 @@ vi.mock('@/lib/api', () => ({
 
 vi.mock('@/utils/answerCheck', () => ({
   checkAnswer: vi.fn((userAnswer: string, question: PracticeQuestion) => userAnswer === question.answer),
+  isChoiceLike: vi.fn((q: PracticeQuestion) => ['choice', 'multi-choice', 'judgment', 'fill-blank', 'match'].includes(q.type)),
 }));
 
 vi.mock('@/services/sm2Service', () => ({

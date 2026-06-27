@@ -76,7 +76,7 @@ interface WrongNoteState {
   fetchPlans: () => Promise<void>;
   fetchGenes: (recordId?: string) => Promise<void>;
   getGenesByQuestionId: (questionId: string) => Promise<ErrorGeneTag[]>;
-  processWrongAnswer: (record: PracticeRecord) => Promise<void>;
+  processWrongAnswer: (record: PracticeRecord) => Promise<boolean>;
   processCorrectAnswer: (subject: string, knowledgePoint: string, errorCategory: ErrorGeneCategory) => Promise<void>;
   advancePhase: (planId: string) => Promise<void>;
   getDueReviews: () => WeaknessPlan[];
@@ -316,11 +316,11 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
   processWrongAnswer: async (record) => {
     // AI 调用改为后端编排，前端不再需要 API Key 检查
     const { settings } = useSettingsStore.getState();
-    if (!settings) return;
+    if (!settings) return false;
 
     const question = getQuestionById(record.questionId);
     const result = await analyzeErrorGenes(record, question);
-    if (!result) return;
+    if (!result) return false;
 
     const tags = createErrorGeneTags(result, record.id);
     const plans = createWeaknessPlan(result, record, getUserId());
@@ -355,6 +355,7 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     }
 
     await get().fetchPlans();
+    return true;
   },
 
   processCorrectAnswer: async (subject, knowledgePoint, errorCategory) => {

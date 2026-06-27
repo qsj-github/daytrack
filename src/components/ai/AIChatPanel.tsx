@@ -188,6 +188,8 @@ export const AIChatPanel = memo<AIChatPanelProps>(
     // 流式累加 ref —— 避免 token 高频更新导致性能问题
     const streamingRef = useRef<string>('');
     const rafRef = useRef<number | null>(null);
+    // 当前流式请求的 AbortController —— 切题/卸载时 abort，避免后台残留请求
+    const abortRef = useRef<AbortController | null>(null);
 
     // messages ref — 避免 sendMessage 闭包过期
     const messagesRef = useRef(messages);
@@ -213,16 +215,20 @@ export const AIChatPanel = memo<AIChatPanelProps>(
       if (isOpen && !hasOpened) setHasOpened(true);
     }, [isOpen, hasOpened]);
 
-    // clear messages when question changes
+    // clear messages when question changes — 同时 abort 上一次流式请求
     useEffect(() => {
+      abortRef.current?.abort();
+      abortRef.current = null;
       setMessages([]);
       setInput('');
       streamingRef.current = '';
     }, [questionContext?.id]);
 
-    // 清理 requestAnimationFrame
+    // 卸载时 abort 残留请求 + 清理 requestAnimationFrame
     useEffect(() => {
       return () => {
+        abortRef.current?.abort();
+        abortRef.current = null;
         if (rafRef.current !== null) {
           cancelAnimationFrame(rafRef.current);
         }
@@ -278,6 +284,11 @@ export const AIChatPanel = memo<AIChatPanelProps>(
         setIsLoading(true);
         streamingRef.current = '';
 
+        // 创建本次请求的 AbortController，切题/卸载时会 abort
+        abortRef.current?.abort();
+        const controller = new AbortController();
+        abortRef.current = controller;
+
         let streamSucceeded = false;
 
         try {
@@ -300,8 +311,12 @@ export const AIChatPanel = memo<AIChatPanelProps>(
             onError: (err: Error) => {
               throw err;
             },
-          });
+          }, controller.signal);
         } catch (streamErr) {
+          // 切题/卸载主动 abort —— 静默退出，不降级、不报错
+          if (controller.signal.aborted) {
+            return;
+          }
           // 429 额度超限 —— 直接展示友好提示，不降级
           if (isQuotaError(streamErr)) {
             const quotaMsg = quotaErrorMessage(streamErr);

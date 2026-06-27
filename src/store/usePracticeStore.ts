@@ -7,7 +7,7 @@ import { useStudyProgressStore } from './useStudyProgressStore';
 import { useQuestionMarkStore } from './useQuestionMarkStore';
 import type { PracticeQuestion, PracticeRecord, LastSessionSnapshot } from '../types';
 import { getTextbookQuestions, getQuestionById, loadExamQuestionsById } from '../data/questions';
-import { checkAnswer } from '@/utils/answerCheck';
+import { checkAnswer, isChoiceLike } from '@/utils/answerCheck';
 import { mapToQuality, calculateNextReview } from '@/services/sm2Service';
 
 type PracticeMode = 'chapter' | 'exam' | 'wrong-questions' | 'weak-spot' | null;
@@ -60,7 +60,7 @@ interface PracticeState {
   /** 考试计时器 interval ID，存入 store 避免 HMR 丢失引用 */
   timerInterval: ReturnType<typeof setInterval> | null;
 
-  startChapterPractice: (subject: string, chapter: string) => Promise<void>;
+  startChapterPractice: (subject: string, chapter: string) => Promise<boolean>;
   startExamPractice: (subject: string, timeLimitMinutes?: number) => Promise<void>;
   startExamPaperPractice: (examId: string, timeLimitMinutes?: number) => Promise<boolean>;
   startWrongQuestionPractice: (subject: string) => Promise<boolean>;
@@ -146,7 +146,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
 
   startChapterPractice: async (subject, chapter) => {
     const questions = getTextbookQuestions(subject, chapter);
-    if (questions.length === 0) return;
+    if (questions.length === 0) return false;
     await useQuestionMarkStore.getState().fetchAll();
     const bookmarkedIds = useQuestionMarkStore.getState().getMarkedIds('bookmark');
     const markedIds = useQuestionMarkStore.getState().getMarkedIds('marked');
@@ -163,6 +163,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       bookmarks: bookmarkedIds,
       markedQuestions: markedIds,
     });
+    return true;
   },
 
   startExamPractice: async (subject, timeLimitMinutes = 180) => {
@@ -571,9 +572,12 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
           );
         }
       }
-    } else {
+    } else if (isChoiceLike(question)) {
+      // 选择/判断/填空类：isCorrect=false 是真错，立即入库错题本
       useWrongNoteStore.getState().processWrongAnswer(record);
     }
+    // 简答题（essay/translation/writing 等）：isCorrect=false 仅表示"未评分"，
+    // 不立即入错题本，等 useScoringStore.scoreEssay 评分后根据得分率决定
 
     const { token } = useAuthStore.getState();
     if (token) {

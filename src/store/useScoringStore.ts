@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import { api, type ScoringRequest, type ScoringResponse } from '@/services/api';
 import type { PracticeQuestion, ScoredSubQuestion, EssayScoreCache } from '@/types';
 import { usePracticeStore } from '@/store/usePracticeStore';
+import { useWrongNoteStore } from '@/store/useWrongNoteStore';
 
 /** 得分率阈值：≥ 此值视为 isCorrect=true */
 const SCORE_PASS_THRESHOLD = 0.6;
@@ -99,6 +100,32 @@ export const useScoringStore = create<ScoringState>((set, get) => ({
         subScores: result.subScores,
         isCorrect,
       });
+
+      // 4.5 评分完成后同步错题本/补弱计划
+      // 简答题提交时未入错题本（isCorrect=false 仅表示"未评分"），
+      // 评分后才根据 scoreRate 决定：判对→推进已有 plan；判错→入错题本
+      const wrongStore = useWrongNoteStore.getState();
+      if (isCorrect) {
+        // 评分判对：查找该题历史错题记录，关联补弱计划并推进阶段
+        const priorWrong = await db.practiceRecords
+          .where('questionId').equals(questionId)
+          .and(r => r.id !== recordId && !r.isCorrect)
+          .toArray();
+        const priorIds = new Set(priorWrong.map(r => r.id));
+        for (const plan of wrongStore.plans) {
+          if (plan.recordIds.some(rid => priorIds.has(rid))) {
+            await wrongStore.processCorrectAnswer(
+              plan.subject, plan.knowledgePoint, plan.errorCategory
+            );
+          }
+        }
+      } else {
+        // 评分判错：读取更新后的 record 入错题本（触发错因分析 + 补弱计划）
+        const updatedRecord = await db.practiceRecords.get(recordId);
+        if (updatedRecord) {
+          await wrongStore.processWrongAnswer(updatedRecord);
+        }
+      }
 
       // 5. 同步更新 usePracticeStore 的 results，让 finishPractice 能读到分数折算对题数
       const practiceStore = usePracticeStore.getState();

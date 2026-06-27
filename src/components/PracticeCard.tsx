@@ -542,8 +542,8 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
             </div>
           )}
 
-          {/* AI 评分：简答题提交后展示评分按钮，评分完成展示分数 */}
-          {isShortAnswer && !isExamMode && (
+          {/* AI 评分：简答题提交后展示评分按钮，评分完成展示分数（考试模式也允许，AI 评分不泄露正确答案） */}
+          {isShortAnswer && (
             <div className="mt-4 border-t pt-4" style={{ borderColor: 'var(--color-hairline-soft)' }}>
               {!scoreResult ? (
                 <button

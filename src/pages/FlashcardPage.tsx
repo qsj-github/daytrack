@@ -72,11 +72,12 @@ export default function FlashcardPage() {
     const currentProgress = dueCards[currentIndex] ?? null;
     const newProgress = calculateNextReview(currentProgress, question.id, quality);
 
-    // 更新 practiceRecords 中的 SM-2 字段
-    const existing = await db.practiceRecords
+    // 更新 practiceRecords 中的 SM-2 字段（命中最新一条记录，避免更新到历史记录）
+    const candidates = await db.practiceRecords
       .where('questionId').equals(question.id)
       .filter(r => r.userId === userId)
-      .first();
+      .sortBy('answeredAt');
+    const existing = candidates.length > 0 ? candidates[candidates.length - 1] : undefined;
 
     if (existing) {
       await db.practiceRecords.update(existing.id, {

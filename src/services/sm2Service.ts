@@ -129,17 +129,26 @@ export async function getSM2Progress(userId: string): Promise<SM2Progress[]> {
     .equals(userId)
     .toArray();
 
-  return records
-    .filter(r => r.sm2EfFactor !== undefined)
-    .map(r => ({
-      questionId: r.questionId,
-      efFactor: r.sm2EfFactor ?? INITIAL_EF,
-      interval: r.sm2Interval ?? 0,
-      repetitions: r.sm2Repetitions ?? 0,
-      nextReviewAt: r.nextReviewAt ?? 0,
-      lastReviewAt: r.lastReviewedAt ?? r.answeredAt,
-      lastQuality: (r.sm2LastQuality ?? 3) as SM2Quality,
-    }));
+  // 按 questionId 去重：同一题多条记录只保留最新一条（answeredAt 最大），
+  // 避免重复记录进入复习队列导致同一题被复习多次
+  const byQuestion = new Map<string, typeof records[number]>();
+  for (const r of records) {
+    if (r.sm2EfFactor === undefined) continue;
+    const existing = byQuestion.get(r.questionId);
+    if (!existing || r.answeredAt > existing.answeredAt) {
+      byQuestion.set(r.questionId, r);
+    }
+  }
+
+  return [...byQuestion.values()].map(r => ({
+    questionId: r.questionId,
+    efFactor: r.sm2EfFactor ?? INITIAL_EF,
+    interval: r.sm2Interval ?? 0,
+    repetitions: r.sm2Repetitions ?? 0,
+    nextReviewAt: r.nextReviewAt ?? 0,
+    lastReviewAt: r.lastReviewedAt ?? r.answeredAt,
+    lastQuality: (r.sm2LastQuality ?? 3) as SM2Quality,
+  }));
 }
 
 /** 获取今日待复习题目 */

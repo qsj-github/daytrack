@@ -19,7 +19,7 @@ import { TEXTBOOK_SUBJECTS } from '@/data/questions/subjectsConfig';
 import { generateExamPaper, analyzeExamResult, type ExamConfig, type ExamResult } from '@/services/mockExamService';
 import { getExplanation, getCachedExplanationLegacy } from '@/services/aiExplanationService';
 import { db } from '@/lib/db';
-import { checkAnswer } from '@/utils/answerCheck';
+import { checkAnswer, isChoiceLike } from '@/utils/answerCheck';
 import { mapToQuality, calculateNextReview } from '@/services/sm2Service';
 import { api } from '@/services/api';
 import type { PracticeQuestion, AiExplanation, PracticeRecord, SM2Quality } from '@/types';
@@ -131,7 +131,9 @@ export const MockExamPage: React.FC = () => {
 
       // 触发错误基因分析 + SM-2 复习调度
       const wrongStore = useWrongNoteStore.getState();
+      const questionById = new Map(questions.map(q => [q.id, q]));
       for (const record of records) {
+        const q = questionById.get(record.questionId);
         if (record.isCorrect) {
           // 查找该题曾经的错题记录，关联补弱计划并推进阶段
           const priorWrong = await db.practiceRecords
@@ -144,9 +146,12 @@ export const MockExamPage: React.FC = () => {
               wrongStore.processCorrectAnswer(plan.subject, plan.knowledgePoint, plan.errorCategory);
             }
           }
-        } else {
+        } else if (q && isChoiceLike(q)) {
+          // 选择/判断/填空类：立即入错题本
           await wrongStore.processWrongAnswer(record);
         }
+        // 简答题：交卷时未评分，不入错题本（避免污染）
+        // 简答题 AI 评分入口在结果阶段缺失，是已知限制（见报告）
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : '分析失败');
@@ -502,6 +507,7 @@ export const MockExamPage: React.FC = () => {
             userAnswer={userAnswers[currentQ.id] || ''}
             isAnswered={!!userAnswers[currentQ.id]}
             onAnswer={handleAnswer}
+            isExamMode
           />
 
           {/* 导航按钮 */}

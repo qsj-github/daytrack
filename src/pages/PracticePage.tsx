@@ -21,6 +21,8 @@ import { EXAM_SUBJECTS } from '@/data/questions/subjectsConfig';
 import { getExplanation, getCachedExplanationLegacy, refreshExplanation } from '@/services/aiExplanationService';
 import { getNextHint } from '@/services/aiHintService';
 import { renderMathHtml } from '@/utils/mathHtml';
+import { QuotaError } from '@/services/rag/streamService';
+import toast from 'react-hot-toast';
 import type { AiExplanation, PracticeQuestion, ErrorGeneTag } from '@/types';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { ShortcutHelpModal } from '@/components/ShortcutHelpModal';
@@ -310,8 +312,12 @@ export function PracticePage() {
           expiresAt: Date.now() + 7 * 24 * 3600 * 1000,
         });
       }
-    } catch {
-      // 静默降级
+    } catch (err) {
+      // 额度超限 —— 明确提示用户，不静默降级
+      if (err instanceof QuotaError) {
+        toast.error(err.toUserMessage());
+      }
+      // 其他错误静默降级（已由 getExplanation 内部捕获返回 failed）
     } finally {
       setIsExplanationLoading(false);
     }
@@ -347,8 +353,12 @@ export function PracticePage() {
           expiresAt: Date.now() + 7 * 24 * 3600 * 1000,
         });
       }
-    } catch {
-      // 静默降级
+    } catch (err) {
+      // 额度超限 —— 明确提示用户，不静默降级
+      if (err instanceof QuotaError) {
+        toast.error(err.toUserMessage());
+      }
+      // 其他错误静默降级（已由 refreshExplanation 内部捕获返回 failed）
     } finally {
       setIsExplanationLoading(false);
     }

@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { usePageStore } from '../store/usePageStore';
 import { useCheckinStore } from '../store/useCheckinStore';
+import { useAuthStore } from '../store/useAuthStore';
 import { NavItem } from './sidebar/NavItem';
 import { NavGroup } from './sidebar/NavGroup';
 import { RecentDocs } from './sidebar/RecentDocs';
@@ -35,13 +36,14 @@ const learningItems: NavItemDef[] = [
 export function Sidebar() {
   const { fetchPages, addPage } = usePageStore();
   const { currentStreak, maxStreak, loadCheckins, getLastSevenDays } = useCheckinStore();
+  const userId = useAuthStore(s => s.currentUser?.id || 'main');
   const [showSearch, setShowSearch] = useState(false);
   const navigate = useNavigate();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const lastSevenDays = useMemo(() => getLastSevenDays(), [currentStreak, getLastSevenDays]);
 
   useEffect(() => { fetchPages(); }, [fetchPages]);
-  useEffect(() => { loadCheckins('local'); }, [loadCheckins]);
+  useEffect(() => { loadCheckins(userId); }, [loadCheckins, userId]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

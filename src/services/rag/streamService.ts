@@ -118,6 +118,7 @@ async function handle429(response: Response): Promise<QuotaError> {
 async function parseSSEStream(
   body: ReadableStream<Uint8Array>,
   callbacks: StreamCallbacks,
+  signal?: AbortSignal,
 ): Promise<void> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
@@ -148,6 +149,8 @@ async function parseSSEStream(
       }
     }
   } catch (err) {
+    // 用户主动 abort 不算错误，静默忽略
+    if (signal?.aborted) return;
     callbacks.onError(err instanceof Error ? err : new Error(String(err)));
   }
 }
@@ -158,6 +161,7 @@ export async function streamChat(
   subject: string | undefined,
   history: ChatMessage[],
   callbacks: StreamCallbacks,
+  signal?: AbortSignal,
 ): Promise<void> {
   try {
     const token = requireToken();
@@ -168,6 +172,7 @@ export async function streamChat(
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify({ query, subject, history, stream: true }),
+      signal,
     });
 
     if (response.status === 429) {
@@ -180,8 +185,10 @@ export async function streamChat(
       return;
     }
 
-    await parseSSEStream(response.body, callbacks);
+    await parseSSEStream(response.body, callbacks, signal);
   } catch (err) {
+    // 用户主动 abort 静默忽略
+    if (signal?.aborted) return;
     callbacks.onError(err instanceof Error ? err : new Error(String(err)));
   }
 }
@@ -191,6 +198,7 @@ export async function streamExplain(
   question: ExplainQuestion,
   subject: string | undefined,
   callbacks: StreamCallbacks,
+  signal?: AbortSignal,
 ): Promise<void> {
   try {
     const token = requireToken();
@@ -208,6 +216,7 @@ export async function streamExplain(
         user_answer: question.userAnswer,
         chapter: question.chapter,
       }),
+      signal,
     });
 
     if (response.status === 429) {
@@ -220,8 +229,10 @@ export async function streamExplain(
       return;
     }
 
-    await parseSSEStream(response.body, callbacks);
+    await parseSSEStream(response.body, callbacks, signal);
   } catch (err) {
+    // 用户主动 abort 静默忽略
+    if (signal?.aborted) return;
     callbacks.onError(err instanceof Error ? err : new Error(String(err)));
   }
 }
@@ -324,7 +335,7 @@ export async function ragGenerateQuestions(
 }
 
 // Promise 封装的流式解析：内部调用 streamExplain，收集 token 拼接
-export async function ragExplainStream(question: ExplainQuestion): Promise<{
+export async function ragExplainStream(question: ExplainQuestion, signal?: AbortSignal): Promise<{
   explanation: string;
   sources: RAGSource[];
 }> {
@@ -332,6 +343,18 @@ export async function ragExplainStream(question: ExplainQuestion): Promise<{
     let explanation = '';
     let sources: RAGSource[] = [];
     let settled = false;
+
+    // abort 时静默结束：已收集内容则返回，否则 reject AbortError
+    signal?.addEventListener('abort', () => {
+      if (!settled) {
+        settled = true;
+        if (explanation) {
+          resolve({ explanation, sources });
+        } else {
+          reject(new DOMException('Aborted', 'AbortError'));
+        }
+      }
+    });
 
     streamExplain(question, question.subject, {
       onToken: (token) => { explanation += token; },
@@ -353,7 +376,7 @@ export async function ragExplainStream(question: ExplainQuestion): Promise<{
           }
         }
       },
-    });
+    }, signal);
   });
 }
 
