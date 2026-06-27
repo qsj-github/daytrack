@@ -23,7 +23,7 @@ MinerU PDF 解析输出 (HTML/JSON)
     ↓
 MinerU 原始 JSON（如 MinerU_xxx.json）
     ↓
-mineruImporter.ts 处理:
+ExamMineruImporter.ts 处理:
   1. 过滤考试说明（P12）
   2. applyAutoFixes() — 自动修复
   3. extractEnglishOptions() — 提取英语选项
@@ -84,7 +84,7 @@ subjectsConfig.ts 注册 → index.ts 懒加载 → PracticePage 使用
 ### 步骤 2: 运行导入器
 
 ```bash
-npx tsx src/data/questions/mineruImporter.ts
+npx tsx src/data/questions/ExamMineruImporter.ts
 ```
 
 ### 步骤 3: 检查报告

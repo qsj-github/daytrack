@@ -105,15 +105,16 @@ Pipeline order (strict):
 
 ## Exam Data Processing Workflow
 
-**Tools**: `scripts/` directory contains Python/Node utilities for exam PDF parsing.
+**Tools**: CLI scripts in `src/data/questions/` — `ExamMineruImporter.ts` and `extractAnswersFromMd.ts`.
 
 ### Pipeline
 
 ```
-PDF → MinerU (online) → JSON
-  → scripts/mineru_parser.py → *_exam.json (DayTrack format)
-  → scripts/postprocess_exam.cjs → *_exam_fixed.json (auto-fixed)
-  → Manual review (_needsReview items)
+PDF → MinerU (online) → content_list.json + full.md
+  → ExamMineruImporter.ts (npx tsx) → *_exam.json (DayTrack format)
+  → extractAnswersFromMd.ts (npx tsx) → *_exam.json (answer field enriched)
+  → mineruPatternLibrary.ts (anomaly detection & auto-fix)
+  → Manual review
   → Register in subjectsConfig.ts
 ```
 
@@ -121,42 +122,35 @@ PDF → MinerU (online) → JSON
 
 Use MinerU online tool (https://mineru.net):
 1. Upload PDF, select: **Text + Formula + Table**
-2. Download JSON to `src/data/questions/`
-3. Naming: `YYYY年考试名称.json`
+2. Download output to `src/data/questions/{年份}.pdf-{uuid}/`
+3. Key files: `{uuid}_content_list.json` (structure) + `full.md` (text/answers)
 
 ### Step 2: Convert to DayTrack Format
 
 ```bash
-python scripts/mineru_parser.py <input.json> [output.json] [--year YEAR] [--name NAME]
+npx tsx src/data/questions/ExamMineruImporter.ts [year]
 ```
 
-Handles: text/title/list/table/image/interline_equation blocks, option extraction, answer table parsing.
+Reads `{uuid}_content_list.json` (v1 only, excludes `_v2.json`/`_clean.json`).
+Handles: text/title/list/table/image/interline_equation blocks, option extraction.
+Outputs: `*_exam.json`.
 
-### Step 3: Auto Post-Processing
+### Step 3: Enrich Answers from full.md
 
 ```bash
-node scripts/postprocess_exam.cjs <input.json> [output.json]
+npx tsx src/data/questions/extractAnswersFromMd.ts [year]
 ```
 
-Auto-fixes:
-- LaTeX: numbers outside `$...$` → moved inside
-- LaTeX: `{{N}}` → `{N}`
-- Table cells: `\n` → `<br>`
-- Question type: auto-detect choice vs essay
-- ID format: 3-digit zero-padding
+Reads `full.md`, extracts answer letters (A/B/C/D) via regex patterns, writes back to `*_exam.json` `answer` field.
 
-### Step 4: OCR Validation & Fix
+### Step 4: Anomaly Detection & Auto-Fix
 
-```bash
-python scripts/validate_exam_ocr.py <exam_json_path>
-python scripts/fix_exam_ocr.py <exam_json_path> [--dry-run]
-```
-
-Detects and fixes common OCR errors (character substitution, spelling, text merging).
+Use `mineruPatternLibrary.ts` (exports `detectAnomalies()`, `applyAutoFixes()`).
+Covers: missing options, hash-named images (P61), LaTeX errors, etc.
 
 ### Step 5: Manual Review
 
-Check `_needsReview` flagged items:
+Check flagged items:
 - Missing options for choice questions
 - Missing answers for essay questions
 - Short/incomplete answers
