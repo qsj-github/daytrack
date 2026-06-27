@@ -32,6 +32,7 @@ const WrongNoteSummaryPage = lazy(() => import('./pages/WrongNoteSummaryPage').t
 const WrongQuestionAnalysis = lazy(() => import('./pages/WrongQuestionAnalysis'));
 const KnowledgeGraphPage = lazy(() => import('./pages/KnowledgeGraphPage').then(m => ({ default: m.KnowledgeGraphPage })));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const AdminDashboard = lazy(() => import('@/pages/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
 
 // ──────────────────── Error Boundary ────────────────────
 
@@ -171,6 +172,7 @@ export default function App() {
           <Route path="mock-exam" element={<MockExamPage />} />
           <Route path="practice-result" element={<PracticeResultPage />} />
           <Route path="profile" element={<ProfilePage />} />
+          <Route path="admin" element={<AdminDashboard />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
