@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from dotenv import load_dotenv
 from models import init_db, User, SessionLocal
 from auth import hash_password
-from routers import auth, admin, sync, rag_proxy, scoring
+from routers import auth, admin, sync, rag_proxy, scoring, feedback
 
 load_dotenv()
 
@@ -55,6 +55,7 @@ app.include_router(admin.router)
 app.include_router(sync.router)
 app.include_router(rag_proxy.router)
 app.include_router(scoring.router)
+app.include_router(feedback.router)
 
 
 @app.get("/health")
