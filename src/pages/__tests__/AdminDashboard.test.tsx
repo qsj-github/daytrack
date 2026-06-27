@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { AdminDashboard } from '@/pages/AdminDashboard';
 import { useAuthStore } from '@/store/useAuthStore';
 import { api } from '@/services/api';
+import type { User } from '@/types';
 
 vi.mock('@/services/api');
 vi.mock('react-router-dom', async (importOriginal) => {
@@ -21,7 +22,7 @@ describe('AdminDashboard', () => {
 
   it('非 admin 用户显示权限不足', () => {
     useAuthStore.setState({
-      currentUser: { id: '1', username: 'user', role: 'user' } as any,
+      currentUser: { id: '1', username: 'user', role: 'user' } as unknown as User,
     });
     render(
       <MemoryRouter>
@@ -33,7 +34,7 @@ describe('AdminDashboard', () => {
 
   it('admin 用户显示反馈管理标题', () => {
     useAuthStore.setState({
-      currentUser: { id: '1', username: 'admin', role: 'admin' } as any,
+      currentUser: { id: '1', username: 'admin', role: 'admin' } as unknown as User,
     });
     vi.mocked(api.getFeedbacks).mockResolvedValueOnce({
       items: [],
@@ -51,7 +52,7 @@ describe('AdminDashboard', () => {
 
   it('显示反馈列表', async () => {
     useAuthStore.setState({
-      currentUser: { id: '1', username: 'admin', role: 'admin' } as any,
+      currentUser: { id: '1', username: 'admin', role: 'admin' } as unknown as User,
     });
     vi.mocked(api.getFeedbacks).mockResolvedValueOnce({
       items: [
@@ -80,7 +81,7 @@ describe('AdminDashboard', () => {
 
   it('空反馈显示空态', async () => {
     useAuthStore.setState({
-      currentUser: { id: '1', username: 'admin', role: 'admin' } as any,
+      currentUser: { id: '1', username: 'admin', role: 'admin' } as unknown as User,
     });
     vi.mocked(api.getFeedbacks).mockResolvedValueOnce({
       items: [],
@@ -100,7 +101,7 @@ describe('AdminDashboard', () => {
 
   it('时间范围切换触发新请求', async () => {
     useAuthStore.setState({
-      currentUser: { id: '1', username: 'admin', role: 'admin' } as any,
+      currentUser: { id: '1', username: 'admin', role: 'admin' } as unknown as User,
     });
     vi.mocked(api.getFeedbacks)
       .mockResolvedValueOnce({ items: [], total: 0, page: 1, pageSize: 20 })
