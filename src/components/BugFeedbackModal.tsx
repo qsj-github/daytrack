@@ -10,8 +10,8 @@ interface BugFeedbackModalProps {
   onClose: () => void;
 }
 
-const MIN_LENGTH = 30;
-const MAX_LENGTH = 500;
+const MIN_LENGTH = 5;
+const MAX_LENGTH = 30;
 
 export function BugFeedbackModal({ isOpen, onClose }: BugFeedbackModalProps) {
   const [content, setContent] = useState('');
@@ -21,7 +21,6 @@ export function BugFeedbackModal({ isOpen, onClose }: BugFeedbackModalProps) {
 
   const trimmedLength = content.trim().length;
   const isValid = trimmedLength >= MIN_LENGTH && trimmedLength <= MAX_LENGTH;
-  const remaining = MAX_LENGTH - content.length;
 
   const handleSubmit = async () => {
     if (!isValid || submitting) return;
@@ -51,70 +50,114 @@ export function BugFeedbackModal({ isOpen, onClose }: BugFeedbackModalProps) {
       onClick={handleClose}
     >
       <div
-        className="w-full max-w-md mx-4 rounded-xl shadow-2xl overflow-hidden"
-        style={{ backgroundColor: 'var(--color-background)' }}
+        className="w-full max-w-md mx-4 rounded-xl overflow-hidden"
+        style={{
+          backgroundColor: 'var(--color-canvas)',
+          border: '2px solid var(--color-hairline)',
+          boxShadow: '6px 6px 0 var(--color-hairline)',
+        }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* 标题栏 */}
+        {/* 标题栏 - 紫色强调 */}
         <div
-          className="flex items-center justify-between p-5 border-b"
-          style={{ borderColor: 'var(--color-hairline)' }}
+          className="flex items-center justify-between p-4"
+          style={{
+            backgroundColor: 'var(--color-primary)',
+            color: '#fff',
+            borderBottom: '2px solid var(--color-hairline)',
+          }}
         >
-          <div className="flex items-center gap-2">
-            <PixelIcon.Bug size={18} style={{ color: 'var(--color-primary)' }} />
-            <h3 className="text-body-lg-bold" style={{ color: 'var(--color-ink)' }}>
-              反馈问题
-            </h3>
+          <div className="flex items-center gap-2.5">
+            <PixelIcon.Bug size={20} />
+            <h3 className="text-base font-bold">反馈问题</h3>
           </div>
           <button
             onClick={handleClose}
-            className="p-1.5 rounded-md transition-colors hover:opacity-80"
-            style={{ color: 'var(--color-steel)' }}
+            className="p-1.5 rounded-md transition-colors hover:bg-white/20"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* 内容区 */}
-        <div className="p-5 space-y-3">
-          <label className="text-body-sm" style={{ color: 'var(--color-ink)' }}>
+        <div className="p-5 space-y-3" style={{ backgroundColor: 'var(--color-canvas)' }}>
+          <label className="text-body-sm font-semibold" style={{ color: 'var(--color-ink)' }}>
             描述你遇到的问题：
           </label>
           <textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
             maxLength={MAX_LENGTH}
-            rows={6}
-            className="w-full px-3 py-2 rounded-md resize-none input-field"
-            placeholder="请详细描述 bug 的现象、复现步骤（至少 30 字）..."
-            style={{ backgroundColor: 'var(--color-surface)' }}
+            rows={4}
+            className="w-full px-3 py-2 rounded-md resize-none outline-none"
+            placeholder="简述 bug 现象（5-30 字）..."
+            style={{
+              backgroundColor: 'var(--color-canvas)',
+              border: '2px solid var(--color-hairline)',
+              color: 'var(--color-ink)',
+              boxShadow: 'inset 2px 2px 0 var(--color-hairline-soft)',
+            }}
           />
-          <div className="flex justify-between items-center text-caption">
-            <span style={{ color: trimmedLength < MIN_LENGTH ? 'var(--color-error)' : 'var(--color-steel)' }}>
-              {trimmedLength < MIN_LENGTH ? `至少还需 ${MIN_LENGTH - trimmedLength} 字` : `还可输入 ${remaining} 字`}
+          <div className="flex justify-between items-center">
+            <span
+              className="inline-block text-caption font-mono px-2 py-0.5 rounded"
+              style={{
+                backgroundColor: trimmedLength < MIN_LENGTH ? 'var(--color-error-soft)' : 'var(--color-success-soft)',
+                border: `1px solid ${trimmedLength < MIN_LENGTH ? 'var(--color-error)' : 'var(--color-success)'}`,
+                color: trimmedLength < MIN_LENGTH ? 'var(--color-error)' : 'var(--color-success)',
+              }}
+            >
+              {trimmedLength < MIN_LENGTH ? `至少还需 ${MIN_LENGTH - trimmedLength} 字` : '字数合适'}
+            </span>
+            <span className="text-caption" style={{ color: 'var(--color-stone)' }}>
+              {content.length} / {MAX_LENGTH}
             </span>
           </div>
           <div
-            className="text-caption p-2 rounded-md"
-            style={{ backgroundColor: 'var(--color-hairline-soft)', color: 'var(--color-steel)' }}
+            className="text-caption p-2 rounded-md flex items-center gap-1.5"
+            style={{
+              backgroundColor: 'var(--color-warning-soft)',
+              border: '1px solid var(--color-warning)',
+              color: '#8A5A1A',
+            }}
           >
-            ⚠️ 提交后无法撤回，请确认描述准确
+            <span>⚠️</span>
+            <span>提交后无法撤回，请确认描述准确</span>
           </div>
         </div>
 
         {/* 底部按钮 */}
         <div
-          className="flex justify-end gap-2 p-4 border-t"
-          style={{ borderColor: 'var(--color-hairline)' }}
+          className="flex justify-end gap-2.5 p-4"
+          style={{
+            backgroundColor: 'var(--color-surface)',
+            borderTop: '2px solid var(--color-hairline)',
+          }}
         >
-          <button onClick={handleClose} className="btn-secondary">
+          <button
+            onClick={handleClose}
+            className="px-4 py-2 rounded-md text-sm font-semibold transition-all"
+            style={{
+              backgroundColor: 'var(--color-canvas)',
+              color: 'var(--color-ink)',
+              border: '2px solid var(--color-hairline)',
+              boxShadow: '3px 3px 0 var(--color-hairline)',
+            }}
+          >
             取消
           </button>
           <button
             onClick={handleSubmit}
             disabled={!isValid || submitting}
-            className="btn-primary"
-            style={{ opacity: isValid && !submitting ? 1 : 0.5 }}
+            className="px-4 py-2 rounded-md text-sm font-semibold transition-all"
+            style={{
+              backgroundColor: 'var(--color-primary)',
+              color: '#fff',
+              border: '2px solid var(--color-hairline)',
+              boxShadow: isValid && !submitting ? '3px 3px 0 var(--color-hairline)' : '3px 3px 0 var(--color-hairline-soft)',
+              opacity: isValid && !submitting ? 1 : 0.5,
+              cursor: isValid && !submitting ? 'pointer' : 'not-allowed',
+            }}
           >
             {submitting ? '提交中...' : '提交反馈'}
           </button>

@@ -25,18 +25,18 @@ describe('BugFeedbackModal', () => {
     expect(screen.getByRole('textbox')).toBeTruthy();
   });
 
-  it('字数不足 30 时提交按钮禁用', () => {
+  it('字数不足 5 时提交按钮禁用', () => {
     render(<BugFeedbackModal isOpen={true} onClose={() => {}} />);
     const textarea = screen.getByRole('textbox');
-    fireEvent.change(textarea, { target: { value: '太短了' } });
+    fireEvent.change(textarea, { target: { value: '太短' } });
     const submitBtn = screen.getByText('提交反馈');
     expect(submitBtn).toBeDisabled();
   });
 
-  it('字数达 30 时提交按钮启用', () => {
+  it('字数达 5 时提交按钮启用', () => {
     render(<BugFeedbackModal isOpen={true} onClose={() => {}} />);
     const textarea = screen.getByRole('textbox');
-    fireEvent.change(textarea, { target: { value: 'x'.repeat(30) } });
+    fireEvent.change(textarea, { target: { value: 'x'.repeat(5) } });
     const submitBtn = screen.getByText('提交反馈');
     expect(submitBtn).not.toBeDisabled();
   });
@@ -61,7 +61,7 @@ describe('BugFeedbackModal', () => {
     vi.mocked(api.submitFeedback).mockResolvedValueOnce({ id: 1, created_at: '2026-06-28T10:00:00Z' });
     const onClose = vi.fn();
     render(<BugFeedbackModal isOpen={true} onClose={onClose} />);
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'x'.repeat(30) } });
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'x'.repeat(5) } });
     fireEvent.click(screen.getByText('提交反馈'));
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith('反馈已提交，感谢');
@@ -73,7 +73,7 @@ describe('BugFeedbackModal', () => {
     vi.mocked(api.submitFeedback).mockRejectedValueOnce(new Error('提交过于频繁，请1小时后再试'));
     const onClose = vi.fn();
     render(<BugFeedbackModal isOpen={true} onClose={onClose} />);
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'x'.repeat(30) } });
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'x'.repeat(5) } });
     fireEvent.click(screen.getByText('提交反馈'));
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith('提交过于频繁，请1小时后再试');

@@ -33,12 +33,14 @@ describe('PixelIcon', () => {
     expect(svg?.getAttribute('width')).toBe('20');
   });
 
-  it('使用 currentColor 填充以适配主题', () => {
+  it('使用具体颜色填充（非 currentColor）', () => {
     const { container } = render(<PixelIcon.Bug />);
     const rects = container.querySelectorAll('rect');
     expect(rects.length).toBeGreaterThan(0);
     rects.forEach((r) => {
-      expect(r.getAttribute('fill')).toBe('currentColor');
+      const fill = r.getAttribute('fill');
+      expect(fill).toBeTruthy();
+      expect(fill).not.toBe('currentColor');
     });
   });
 

@@ -62,7 +62,7 @@ def test_submit_feedback_success(client, auth_headers):
     """登录用户成功提交反馈。"""
     resp = client.post(
         "/api/feedback",
-        json={"content": "这是一个测试反馈，描述了一个 bug：" + "x" * 20},
+        json={"content": "这是一个测试反馈"},
         headers=auth_headers,
     )
     assert resp.status_code == 200
@@ -72,20 +72,20 @@ def test_submit_feedback_success(client, auth_headers):
 
 
 def test_submit_feedback_too_short(client, auth_headers):
-    """内容短于 30 字返回 422。"""
+    """内容短于 5 字返回 422。"""
     resp = client.post(
         "/api/feedback",
-        json={"content": "太短了"},
+        json={"content": "太短"},
         headers=auth_headers,
     )
     assert resp.status_code == 422
 
 
 def test_submit_feedback_too_long(client, auth_headers):
-    """内容超过 500 字返回 422。"""
+    """内容超过 30 字返回 422。"""
     resp = client.post(
         "/api/feedback",
-        json={"content": "x" * 501},
+        json={"content": "x" * 31},
         headers=auth_headers,
     )
     assert resp.status_code == 422
@@ -95,14 +95,14 @@ def test_submit_feedback_unauthorized(client):
     """未登录返回 401。"""
     resp = client.post(
         "/api/feedback",
-        json={"content": "x" * 30},
+        json={"content": "合法长度反馈"},
     )
     assert resp.status_code == 401
 
 
 def test_submit_feedback_rate_limited(client, auth_headers):
     """1 小时内第 3 次提交返回 429。"""
-    content = "x" * 30
+    content = "合法长度反馈内容"
     for _ in range(2):
         resp = client.post("/api/feedback", json={"content": content}, headers=auth_headers)
         assert resp.status_code == 200
