@@ -7,6 +7,7 @@ import os
 import time
 from collections import defaultdict
 from contextlib import asynccontextmanager
+from typing import Literal
 from fastapi import FastAPI, HTTPException, Request, Depends, Security
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
@@ -23,12 +24,19 @@ from llm_service import LLMService
 from reranker_service import RerankerService
 
 # Simple in-memory rate limiter for endpoints
+# 注意：基于 IP 的限流在主后端转发场景下会失效（request.client.host 永远是代理 IP，
+# 所有用户共享同一个限流桶）。真正的限流由主后端按 user_id 统一管理，
+# RAG 后端只做 API Key 鉴权。以下限流函数与状态保留以便未来需要时启用，
+# 当前各端点不再调用。
 _search_rate_limits: dict[str, list[float]] = defaultdict(list)
 _upload_rate_limits: dict[str, list[float]] = defaultdict(list)
 SEARCH_RATE_LIMIT_WINDOW = 60  # seconds
 SEARCH_RATE_LIMIT_MAX = 30  # requests per window per IP
 UPLOAD_RATE_LIMIT_WINDOW = 60  # seconds
 UPLOAD_RATE_LIMIT_MAX = 10  # uploads per window per IP
+
+# questions collection（历年真题）单条文本截断长度，避免 LLM context 超长
+QUESTION_TEXT_MAX_CHARS = 500
 
 logging.basicConfig(
     level=logging.INFO,
@@ -317,6 +325,10 @@ class ExplainRequest(BaseModel):
     question: dict
     subject: str = None
     stream: bool = False
+    # 新增字段（向后兼容，旧请求不传不影响）
+    mode: Literal["explain", "diagnose"] = "explain"
+    user_answer: str | None = None
+    chapter: str | None = None
 
     @field_validator('question')
     @classmethod
@@ -377,7 +389,7 @@ async def health_check():
 
 @app.post("/api/rag/search")
 async def rag_search(request: RAGSearchRequest, req: Request, _auth: None = Depends(verify_api_key)):
-    _check_search_rate_limit(req)
+    # 限流由主后端按 user_id 统一管理，RAG 后端只做 API Key 鉴权
     try:
         query_embedding = (await asyncio.to_thread(
             embedding_service.embed_texts, [request.query]
@@ -407,7 +419,7 @@ async def rag_search(request: RAGSearchRequest, req: Request, _auth: None = Depe
 
 @app.post("/api/rag/batch-search")
 async def rag_batch_search(request: RAGBatchSearchRequest, req: Request, _auth: None = Depends(verify_api_key)):
-    _check_search_rate_limit(req)
+    # 限流由主后端按 user_id 统一管理，RAG 后端只做 API Key 鉴权
     try:
         embeddings = await asyncio.to_thread(
             embedding_service.embed_texts, request.queries
@@ -444,7 +456,7 @@ async def rag_add_documents(
     req: Request,
     _auth: None = Depends(verify_api_key),
 ):
-    _check_upload_rate_limit(req)
+    # 限流由主后端按 user_id 统一管理，RAG 后端只做 API Key 鉴权
     if not request.documents:
         return {"status": "success", "count": 0, "errors": []}
 
@@ -572,13 +584,13 @@ async def _retrieve_context(query: str, subject: str = None) -> tuple[str, list[
         except Exception:
             logger.warning("Query rewriting failed, using original query", exc_info=True)
 
-    # 向量检索 knowledge + textbook 两个 collection
+    # 向量检索 knowledge + textbook + questions 三个 collection
     query_embedding = (await asyncio.to_thread(
         embedding_service.embed_texts, [search_query]
     ))[0]
 
     raw_results = []
-    for collection_name in ["knowledge", "textbook"]:
+    for collection_name in ["knowledge", "textbook", "questions"]:
         try:
             results = await asyncio.to_thread(
                 chroma_service.search,
@@ -588,6 +600,12 @@ async def _retrieve_context(query: str, subject: str = None) -> tuple[str, list[
             )
             for r in results:
                 r["collection"] = collection_name
+                # questions collection（历年真题）内容可能很长（题干+选项+答案+解析），
+                # 截断单条文本以控制 LLM context 总长度
+                if collection_name == "questions" and isinstance(r.get("text"), str):
+                    text = r["text"]
+                    if len(text) > QUESTION_TEXT_MAX_CHARS:
+                        r["text"] = text[:QUESTION_TEXT_MAX_CHARS] + "…"
             raw_results.extend(results)
         except Exception:
             logger.warning("Search in collection '%s' failed", collection_name, exc_info=True)
@@ -672,7 +690,7 @@ def _format_sources(sources: list[dict]) -> list[dict]:
 @app.post("/api/rag/chat")
 async def rag_chat(request: ChatRequest, req: Request, _auth: None = Depends(verify_api_key)):
     """知识问答：检索 → LLM 生成回答，支持流式 SSE。"""
-    _check_search_rate_limit(req)
+    # 限流由主后端按 user_id 统一管理，RAG 后端只做 API Key 鉴权
     try:
         context, sources = await _retrieve_context(request.query, request.subject)
         formatted_sources = _format_sources(sources)
@@ -724,24 +742,39 @@ async def _rag_chat_stream(query: str, context: str, history: list[dict], source
 
 @app.post("/api/rag/explain")
 async def rag_explain(request: ExplainRequest, req: Request, _auth: None = Depends(verify_api_key)):
-    """题目解析：检索 → LLM 增强解析，支持流式 SSE。"""
-    _check_search_rate_limit(req)
+    """题目解析：检索 → LLM 增强解析，支持流式 SSE 与 diagnose 模式。"""
     try:
-        # 用题目文本作为检索查询
         query_text = request.question.get("text", "")
         context, sources = await _retrieve_context(query_text, request.subject)
         formatted_sources = _format_sources(sources)
 
+        # diagnose 模式：非流式 JSON 诊断
+        if request.mode == "diagnose":
+            try:
+                result = await llm_service.rag_diagnose(
+                    question=request.question,
+                    context=context,
+                    user_answer=request.user_answer,
+                    chapter=request.chapter,
+                )
+            except Exception:
+                logger.error("LLM rag_diagnose failed", exc_info=True)
+                raise HTTPException(status_code=503, detail="AI 诊断服务暂不可用")
+            return result
+
+        # explain 模式：流式或非流式
         if request.stream:
             return StreamingResponse(
-                _rag_explain_stream(request.question, context, formatted_sources),
+                _rag_explain_stream(request.question, context, formatted_sources,
+                                    user_answer=request.user_answer, chapter=request.chapter),
                 media_type="text/event-stream",
             )
 
-        # 非流式：L1 降级
+        # 非流式 explain：L1 降级
         try:
             answer = await llm_service.rag_explain(
-                question=request.question, context=context, stream=False
+                question=request.question, context=context, stream=False,
+                user_answer=request.user_answer, chapter=request.chapter,
             )
         except Exception:
             logger.error("LLM rag_explain failed", exc_info=True)
@@ -755,11 +788,13 @@ async def rag_explain(request: ExplainRequest, req: Request, _auth: None = Depen
         raise HTTPException(status_code=500, detail="RAG explain request failed")
 
 
-async def _rag_explain_stream(question: dict, context: str, sources: list[dict]):
+async def _rag_explain_stream(question: dict, context: str, sources: list[dict],
+                               user_answer: str | None = None, chapter: str | None = None):
     """SSE 流式输出题目解析。"""
     try:
         gen = await llm_service.rag_explain(
-            question=question, context=context, stream=True
+            question=question, context=context, stream=True,
+            user_answer=user_answer, chapter=chapter,
         )
         async for token in gen:
             data = json.dumps({"type": "token", "content": token}, ensure_ascii=False)
@@ -778,7 +813,7 @@ async def _rag_explain_stream(question: dict, context: str, sources: list[dict])
 @app.post("/api/rag/questions")
 async def rag_questions(request: QuestionsRequest, req: Request, _auth: None = Depends(verify_api_key)):
     """AI 出题：检索 → LLM 生成题目，返回 JSON。"""
-    _check_search_rate_limit(req)
+    # 限流由主后端按 user_id 统一管理，RAG 后端只做 API Key 鉴权
     try:
         context, sources = await _retrieve_context(request.topic, request.subject)
         formatted_sources = _format_sources(sources)

@@ -1,72 +1,182 @@
-import { callAI } from './ai';
+// AI 解析服务 — RAG 后端编排模式
+// 移除前端 callAI 调用，改为通过 RAG 后端 /api/rag/explain 生成解析
+// 带 TTL 缓存（7 天）+ 手动刷新
 import { db } from '../lib/db';
-import type { AppSettings, PracticeQuestion, AiExplanation } from '../types';
-import { canUse, recordUsage, getLimitInfo } from './usageLimitService';
+import type { AiExplanation, PracticeQuestion } from '../types';
+import { ragExplainStream, QuotaError, type RAGSource, type ExplainQuestion } from './rag/streamService';
 
-function buildExplanationPrompt(question: PracticeQuestion): string {
-  let prompt = `请解析这道题。
+const TTL_MS = 7 * 24 * 3600 * 1000; // 7 天
 
-题目：${question.question}`;
+export type { ExplainQuestion };
 
-  if (question.options && question.options.length > 0) {
-    prompt += `\n选项：${question.options.join(' | ')}`;
-  }
-
-  prompt += `\n正确答案：${question.answer}`;
-
-  if (question.explanation) {
-    prompt += `\n参考解析：${question.explanation}`;
-  }
-
-  prompt += `\n\n请简要说明：\n1. 考察了什么知识点\n2. 为什么正确答案是对的，错误选项为什么错\n\n100-200字，用中文。`;
-
-  return prompt;
+export interface ExplanationResult {
+  explanation: string;
+  sources: string[];
+  fromCache: boolean;
+  failed?: boolean;
 }
 
-export async function generateExplanation(
-  question: PracticeQuestion,
-  settings: AppSettings
-): Promise<AiExplanation> {
-  const prompt = buildExplanationPrompt(question);
-  const response = await callAI(settings, prompt, 512);
+/** 把 RAGSource 数组格式化为可读的来源文本数组 */
+function formatSources(sources: RAGSource[]): string[] {
+  return sources.map(s =>
+    s.metadata?.chapter
+      ? `[${s.metadata.source || '来源'}:${s.metadata.chapter}] ${s.text}`
+      : s.text,
+  );
+}
 
-  return {
-    id: question.id,
-    questionId: question.id,
-    explanation: response,
+/**
+ * 写入缓存：先清理同 questionId + userAnswer 的旧记录（含过期），再写入新记录。
+ * 失败仅记日志，不向上抛 — 调用方用 try/catch 隔离，保证解析仍能返回。
+ */
+async function cacheExplanation(
+  question: ExplainQuestion,
+  explanation: string,
+  sourceTexts: string[],
+): Promise<void> {
+  if (!question.questionId) return;
+  const now = Date.now();
+  await db.aiExplanations
+    .where('questionId').equals(question.questionId)
+    .and(r => (r.userAnswer || '') === (question.userAnswer || ''))
+    .delete();
+  await db.aiExplanations.put({
+    id: `exp-${question.questionId}-${now}`,
+    questionId: question.questionId,
+    userAnswer: question.userAnswer,
+    explanation,
+    sources: sourceTexts,
     knowledgePoint: '',
-    createdAt: Date.now(),
-  };
+    createdAt: now,
+    expiresAt: now + TTL_MS,
+  });
 }
 
-export async function getCachedExplanation(questionId: string): Promise<AiExplanation | undefined> {
-  return db.aiExplanations.get(questionId);
+/** 包裹 cacheExplanation：失败仅记日志，不影响调用方返回解析结果 */
+async function writeCacheSafely(
+  question: ExplainQuestion,
+  explanation: string,
+  sourceTexts: string[],
+): Promise<void> {
+  try {
+    await cacheExplanation(question, explanation, sourceTexts);
+  } catch (err) {
+    console.error('[aiExplanation] 缓存写入失败:', err);
+  }
 }
 
-async function saveExplanation(exp: AiExplanation): Promise<void> {
-  await db.aiExplanations.put(exp);
+/** 查询未过期的缓存（按 questionId + userAnswer 组合 key） */
+async function getCachedExplanation(
+  questionId: string | undefined,
+  userAnswer?: string,
+): Promise<AiExplanation | undefined> {
+  if (!questionId) return undefined;
+  const now = Date.now();
+  return db.aiExplanations
+    .where('questionId').equals(questionId)
+    .and(r =>
+      r.expiresAt > now &&
+      (r.userAnswer || '') === (userAnswer || ''),
+    )
+    .first();
 }
 
-export async function getOrGenerateExplanation(
-  question: PracticeQuestion,
-  settings: AppSettings
-): Promise<AiExplanation> {
-  const cached = await db.aiExplanations.get(question.id);
+/** 获取解析：优先缓存，未命中走 RAG 流式生成 */
+export async function getExplanation(question: ExplainQuestion): Promise<ExplanationResult> {
+  if (!question.questionId) {
+    return { explanation: '', sources: [], fromCache: false, failed: true };
+  }
+  // 1. 查缓存
+  const cached = await getCachedExplanation(question.questionId, question.userAnswer);
   if (cached) {
-    return cached;
+    return {
+      explanation: cached.explanation,
+      sources: cached.sources || [],
+      fromCache: true,
+    };
   }
 
-  // 没有缓存，需要调用AI生成 — 先检查用量限制
-  if (!canUse('explanation')) {
-    const info = getLimitInfo('explanation');
-    const msg = info.isPaid
-      ? 'AI 服务暂时不可用，请稍后重试'
-      : `免费用户今日 AI 解析额度已用完（${info.limit} 次/天），升级 PRO 解锁无限用量`;
-    throw new Error(msg);
-  }
+  // 2. 流式生成
+  try {
+    const { explanation, sources } = await ragExplainStream(question);
+    const sourceTexts = formatSources(sources);
 
-  const exp = await generateExplanation(question, settings);
-  recordUsage('explanation');
-  await saveExplanation(exp);
-  return exp;
+    // 写缓存（失败不阻塞返回 — 错误被 writeCacheSafely 捕获，解析仍能返回）
+    await writeCacheSafely(question, explanation, sourceTexts);
+
+    return {
+      explanation,
+      sources: sourceTexts,
+      fromCache: false,
+    };
+  } catch (err) {
+    // QuotaError 向上抛，让 UI 显示额度提示
+    if (err instanceof QuotaError) throw err;
+    console.error('[aiExplanation] 生成失败:', err);
+    return {
+      explanation: '',
+      sources: [],
+      fromCache: false,
+      failed: true,
+    };
+  }
+}
+
+/** 强制刷新：删除缓存后重新生成 */
+export async function refreshExplanation(question: ExplainQuestion): Promise<ExplanationResult> {
+  if (!question.questionId) {
+    return { explanation: '', sources: [], fromCache: false, failed: true };
+  }
+  await db.aiExplanations
+    .where('questionId').equals(question.questionId)
+    .and(r => (r.userAnswer || '') === (question.userAnswer || ''))
+    .delete();
+
+  try {
+    const { explanation, sources } = await ragExplainStream(question);
+    const sourceTexts = formatSources(sources);
+
+    await writeCacheSafely(question, explanation, sourceTexts);
+
+    return { explanation, sources: sourceTexts, fromCache: false };
+  } catch (err) {
+    if (err instanceof QuotaError) throw err;
+    console.error('[aiExplanation] 刷新失败:', err);
+    return { explanation: '', sources: [], fromCache: false, failed: true };
+  }
+}
+
+/** 兼容旧调用方：仅查询缓存 */
+export async function getCachedExplanationLegacy(questionId: string): Promise<AiExplanation | undefined> {
+  return db.aiExplanations
+    .where('questionId').equals(questionId)
+    .first();
+}
+
+/**
+ * 兼容旧调用方：接受 PracticeQuestion + settings，返回 AiExplanation 格式。
+ * settings 参数已不再使用（RAG 后端自行读取配置），保留形参以兼容旧签名。
+ */
+export async function getOrGenerateExplanationCompat(
+  question: PracticeQuestion,
+  _settings?: unknown,
+): Promise<AiExplanation> {
+  const result = await getExplanation({
+    questionId: question.id,
+    text: question.question,
+    options: question.options,
+    answer: question.answer,
+    subject: question.subject,
+    chapter: question.chapter,
+  });
+  const now = Date.now();
+  return {
+    id: `exp-${question.id}-${now}`,
+    questionId: question.id,
+    explanation: result.explanation,
+    knowledgePoint: '',
+    sources: result.sources,
+    createdAt: now,
+    expiresAt: now + TTL_MS,
+  };
 }

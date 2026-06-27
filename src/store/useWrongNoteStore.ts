@@ -319,7 +319,7 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     if (!settings) return;
 
     const question = getQuestionById(record.questionId);
-    const result = await analyzeErrorGenes(record, question, settings);
+    const result = await analyzeErrorGenes(record, question);
     if (!result) return;
 
     const tags = createErrorGeneTags(result, record.id);

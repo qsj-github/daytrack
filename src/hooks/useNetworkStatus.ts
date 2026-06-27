@@ -17,14 +17,23 @@ export interface NetworkStatus {
 
 /** 队列消费处理器（按请求类型分发） */
 async function defaultQueueHandler(type: string, payload: Record<string, unknown>): Promise<unknown> {
-  const { getOrGenerateExplanation } = await import('@/services/aiExplanationService');
+  const { getExplanation } = await import('@/services/aiExplanationService');
   const { generateQuestions } = await import('@/services/aiQuestionGenService');
   const { settings } = useSettingsStore.getState();
   if (!settings) throw new Error('AI settings not configured');
 
   switch (type) {
-    case 'explanation':
-      return getOrGenerateExplanation(payload.question as PracticeQuestion, settings);
+    case 'explanation': {
+      const question = payload.question as PracticeQuestion;
+      return getExplanation({
+        questionId: question.id,
+        text: question.question,
+        options: question.options,
+        answer: question.answer,
+        subject: question.subject,
+        chapter: question.chapter,
+      });
+    }
     case 'question-gen':
       return generateQuestions(payload.config as QuestionGenConfig, settings);
     default:

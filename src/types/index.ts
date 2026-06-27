@@ -309,7 +309,9 @@ export interface AiExplanation {
   userAnswer?: string;
   explanation: string;
   knowledgePoint: string;
+  sources?: string[];        // RAG 引用来源
   createdAt: number;
+  expiresAt: number;         // TTL 过期时间戳
 }
 
 /** 考研知识库条目 */

@@ -10,7 +10,9 @@ import type {
 } from './types';
 
 const DEFAULT_CONFIG: RAGConfig = {
-  baseUrl: import.meta.env.VITE_API_URL || 'http://localhost:3001',
+  baseUrl: import.meta.env.VITE_API_URL || (import.meta.env.PROD
+    ? (() => { throw new Error('[DayTrack] VITE_API_URL 未配置，生产环境必须设置此变量'); })()
+    : 'http://localhost:3001'),
   cacheEnabled: true,
   cacheTTL: 5 * 60 * 1000,
   maxRetries: 2,

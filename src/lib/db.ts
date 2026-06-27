@@ -126,7 +126,25 @@ db.version(19).stores({
 });
 
 db.version(20).stores({
+  // scoring 分支：新增 essayScores 缓存表
   essayScores: 'id, questionId, scoredAt',
+  // kg 分支：aiExplanations 索引新增 expiresAt
+  aiExplanations: 'id, questionId, createdAt, expiresAt',
+}).upgrade(async (tx) => {
+  // 为旧 aiExplanations 记录补默认值
+  const TTL_MS = 7 * 24 * 3600 * 1000;
+  await tx.table('aiExplanations').toCollection().modify((record) => {
+    if (!record.expiresAt) {
+      // 旧记录按 createdAt + 7 天计算，已过期的设为 0（触发重新生成）
+      record.expiresAt = record.createdAt ? record.createdAt + TTL_MS : 0;
+    }
+    if (!record.sources) {
+      record.sources = [];
+    }
+    if (record.userAnswer === undefined) {
+      record.userAnswer = '';
+    }
+  });
 });
 
 export { db };

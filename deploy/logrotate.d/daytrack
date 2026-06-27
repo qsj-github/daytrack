@@ -1,0 +1,27 @@
+# DayTrack 日志轮转配置
+# 部署：sudo cp daytrack /etc/logrotate.d/daytrack
+#
+# 说明：systemd 服务默认输出到 journald，此配置用于：
+#   1. journald 日志大小限制（防磁盘占满）
+#   2. 若改用文件日志时的轮转规则
+
+# journald 配置建议（替代方案）：
+# 编辑 /etc/systemd/journald.conf：
+#   SystemMaxUse=500M
+#   MaxRetentionSec=30day
+# 然后：sudo systemctl restart systemd-journald
+
+/opt/daytrack/backend_main/logs/*.log /opt/daytrack/backend_rag/logs/*.log {
+    daily
+    rotate 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0640 daytrack daytrack
+    sharedscripts
+    postrotate
+        # 通知 uvicorn 重新打开日志文件
+        systemctl reload daytrack-main daytrack-rag 2>/dev/null || true
+    endscript
+}

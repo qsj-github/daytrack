@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { QuotaError, streamChat, streamExplain, ragChat, ragExplain, ragGenerateQuestions } from '../streamService';
+import { QuotaError, streamChat, streamExplain, ragChat, ragExplain, ragGenerateQuestions, ragExplainStream, ragExplainDiagnose, type ExplainQuestion } from '../streamService';
 
 describe('QuotaError', () => {
   it('从后端 429 响应构造完整用量信息', () => {
@@ -282,5 +282,90 @@ describe('有 token 时的网络请求', () => {
 
     expect(caughtError).not.toBeNull();
     expect(caughtError!.message).toContain('请求失败');
+  });
+});
+
+const mockQuestion: ExplainQuestion = {
+  text: '测试题目',
+  options: ['A. 选项1', 'B. 选项2'],
+  answer: 'A',
+  userAnswer: 'B',
+  subject: 'os',
+  chapter: '进程管理',
+  questionId: 'q-1',
+};
+
+describe('ragExplainStream', () => {
+  beforeEach(() => {
+    localStorage.setItem('daytrack-auth', JSON.stringify({
+      state: { token: 'fake-token' },
+      version: 0,
+    }));
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+
+  it('ExplainQuestion 接口包含 questionId/userAnswer/subject/chapter 字段', () => {
+    const q: ExplainQuestion = {
+      text: 'x', questionId: 'q1', userAnswer: 'A', subject: 'os', chapter: 'ch1',
+    };
+    expect(q.questionId).toBe('q1');
+    expect(q.userAnswer).toBe('A');
+  });
+
+  it('ragExplainStream 应返回 explanation 和 sources', async () => {
+    const encoder = new TextEncoder();
+    const sseChunks = [
+      encoder.encode('data: {"type":"token","content":"**为什么对**"}\n\n'),
+      encoder.encode('data: {"type":"token","content":"：因为..."}\n\n'),
+      encoder.encode('data: {"type":"done","sources":[]}\n\n'),
+    ];
+    const mockStream = new ReadableStream({
+      start(controller) {
+        sseChunks.forEach(c => controller.enqueue(c));
+        controller.close();
+      },
+    });
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      body: mockStream,
+    }));
+
+    const result = await ragExplainStream(mockQuestion);
+    expect(result.explanation).toContain('**为什么对**');
+    expect(result.explanation).toContain('因为');
+    expect(Array.isArray(result.sources)).toBe(true);
+  });
+
+  it('ragExplainDiagnose 应返回结构化错因对象', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        category: 'concept-forgotten',
+        knowledge_point: '进程同步',
+        reason: '混淆了进程和线程',
+        confidence: 0.85,
+        suggestion: '复习进程章节',
+      }),
+    }));
+
+    const result = await ragExplainDiagnose(mockQuestion);
+    expect(result.category).toBe('concept-forgotten');
+    expect(result.knowledge_point).toBe('进程同步');
+    expect(result.confidence).toBe(0.85);
+  });
+
+  it('ragExplainStream 在 401 时抛出错误', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      body: null,
+    }));
+    await expect(ragExplainStream(mockQuestion)).rejects.toThrow();
   });
 });

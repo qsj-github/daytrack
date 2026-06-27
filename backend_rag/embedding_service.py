@@ -1,5 +1,6 @@
 import time
 import hashlib
+from collections import OrderedDict
 from typing import Optional
 from zhipuai import ZhipuAI
 from config import ZHIPU_API_KEY, EMBEDDING_MODEL, MAX_INPUT_LENGTH, RATE_LIMIT_PER_SECOND
@@ -10,10 +11,32 @@ class EmbeddingService:
         if not ZHIPU_API_KEY:
             raise ValueError("ZHIPU_API_KEY is not configured")
         self.client = ZhipuAI(api_key=ZHIPU_API_KEY)
-        self.cache: dict[str, list[float]] = {}
+        # LRU 缓存：上限 10000 条，超出时淘汰最久未访问的
+        self.cache: OrderedDict[str, list[float]] = OrderedDict()
+        self.cache_max_size = 10000
         self.request_timestamps: list[float] = []
         self.max_retries = 3
-        self.batch_size = 100
+        # 智谱 embedding-2 API 限制：
+        #   1. input 数组最大 64 条/次
+        #   2. 批量总字符数约 ≤ 12000（实测 12770 失败、12316 成功）
+        # 为安全起见，按总字符数动态分批，上限 8000 字符。
+        self.batch_size = 64
+        self.max_batch_chars = 8000
+
+    def _cache_get(self, key: str) -> Optional[list[float]]:
+        """LRU 读取：命中时移到末尾（最近使用）"""
+        if key not in self.cache:
+            return None
+        self.cache.move_to_end(key)
+        return self.cache[key]
+
+    def _cache_put(self, key: str, value: list[float]) -> None:
+        """LRU 写入：超出上限时淘汰最久未访问的（头部）"""
+        if key in self.cache:
+            self.cache.move_to_end(key)
+        self.cache[key] = value
+        if len(self.cache) > self.cache_max_size:
+            self.cache.popitem(last=False)
 
     def _truncate_text(self, text: str) -> str:
         return text[:MAX_INPUT_LENGTH]
@@ -47,6 +70,14 @@ class EmbeddingService:
                 if attempt < self.max_retries - 1:
                     wait_time = 2 ** attempt
                     time.sleep(wait_time)
+        # 失败时打印批量信息以便诊断
+        import logging
+        logging.getLogger(__name__).error(
+            "Embedding batch failed (size=%d): %s. Text lengths: %s. First 3 previews: %s",
+            len(texts), last_error,
+            [len(t) for t in texts[:10]],
+            [repr(t[:80]) for t in texts[:3]],
+        )
         raise RuntimeError(f"Embedding API failed after {self.max_retries} retries: {last_error}")
 
     def embed_texts(self, texts: list[str]) -> list[list[float]]:
@@ -59,18 +90,35 @@ class EmbeddingService:
 
         for i, text in enumerate(truncated_texts):
             cache_key = self._get_cache_key(text)
-            if cache_key in self.cache:
-                results[i] = self.cache[cache_key]
+            cached = self._cache_get(cache_key)
+            if cached is not None:
+                results[i] = cached
             else:
                 texts_to_fetch.append((i, text))
 
-        for batch_start in range(0, len(texts_to_fetch), self.batch_size):
-            batch = texts_to_fetch[batch_start:batch_start + self.batch_size]
-            batch_texts = [text for _, text in batch]
+        # 动态分批：同时满足 条数 ≤ batch_size 和 总字符数 ≤ max_batch_chars
+        batch: list[tuple[int, str]] = []
+        batch_chars = 0
+        for item in texts_to_fetch:
+            text = item[1]
+            # 如果加入当前文本会超限，先提交当前批次
+            if batch and (len(batch) >= self.batch_size or batch_chars + len(text) > self.max_batch_chars):
+                batch_texts = [t for _, t in batch]
+                batch_embeddings = self._call_api_with_retry(batch_texts)
+                for (idx, t), embedding in zip(batch, batch_embeddings):
+                    results[idx] = embedding
+                    self._cache_put(self._get_cache_key(t), embedding)
+                batch = []
+                batch_chars = 0
+            batch.append(item)
+            batch_chars += len(text)
+
+        # 提交最后一批
+        if batch:
+            batch_texts = [t for _, t in batch]
             batch_embeddings = self._call_api_with_retry(batch_texts)
-            for (idx, text), embedding in zip(batch, batch_embeddings):
+            for (idx, t), embedding in zip(batch, batch_embeddings):
                 results[idx] = embedding
-                cache_key = self._get_cache_key(text)
-                self.cache[cache_key] = embedding
+                self._cache_put(self._get_cache_key(t), embedding)
 
         return [r for r in results if r is not None]

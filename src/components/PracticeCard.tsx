@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle, XCircle, Sparkles, BookOpen, ExternalLink, AlertTriangle, MessageCircle } from 'lucide-react';
+import { CheckCircle, XCircle, Sparkles, BookOpen, ExternalLink, AlertTriangle, RefreshCw } from 'lucide-react';
 import 'katex/dist/katex.min.css';
 import { BlockMath } from 'react-katex';
 import type { PracticeQuestion, AiExplanation, ContentBlock, ErrorGeneTag } from '../types';
@@ -22,6 +22,7 @@ interface PracticeCardProps {
   aiExplanation?: AiExplanation | null;
   isExplanationLoading?: boolean;
   onRequestExplanation?: () => void;
+  onRefreshExplanation?: () => void;
   /** 流程子状态：submitted 时播放动画，reviewing 时展示解析 */
   flowPhase?: 'idle' | 'submitted' | 'reviewing';
   /** 最近一次提交的正确性 */
@@ -32,8 +33,6 @@ interface PracticeCardProps {
   isExamMode?: boolean;
   /** 错题重做模式下，该题的历史错因基因（复发预警用） */
   recurrenceGenes?: ErrorGeneTag[];
-  /** 打开 AI 辅导面板 */
-  onOpenAITutor?: () => void;
 }
 
 const TYPE_LABEL: Record<string, string> = {
@@ -123,7 +122,7 @@ function BlockRenderer({ block, imageDir, onImageClick }: { block: ContentBlock;
   }
 }
 
-export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hidePassage, aiExplanation, isExplanationLoading, onRequestExplanation, flowPhase, lastSubmitCorrect, onAdvanceToReviewing, isExamMode, recurrenceGenes, onOpenAITutor }: PracticeCardProps) {
+export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hidePassage, aiExplanation, isExplanationLoading, onRequestExplanation, onRefreshExplanation, flowPhase, lastSubmitCorrect, onAdvanceToReviewing, isExamMode, recurrenceGenes }: PracticeCardProps) {
   const [selected, setSelected] = useState<string>(userAnswer || '');
   const [pendingOption, setPendingOption] = useState<string | null>(null);
   const pendingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -642,19 +641,6 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
                   上次错因：{recurrenceGenes[0].reason}
                 </p>
               )}
-              {onOpenAITutor && (
-                <button
-                  onClick={onOpenAITutor}
-                  className="flex items-center gap-1.5 text-caption-bold px-3 py-1.5 rounded-md transition-colors"
-                  style={{
-                    backgroundColor: 'var(--color-error)',
-                    color: '#FFF',
-                  }}
-                >
-                  <MessageCircle size={13} />
-                  让 AI 帮我攻克
-                </button>
-              )}
             </div>
           )}
 
@@ -679,12 +665,36 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
                     <Sparkles size={14} style={{ color: 'var(--color-link-blue)' }} />
                     <p className="text-caption-bold" style={{ color: 'var(--color-link-blue)' }}>AI 解析</p>
                     <span className="text-micro" style={{ color: 'var(--color-steel)' }}>针对你的错误生成</span>
+                    {onRefreshExplanation && (
+                      <button
+                        onClick={onRefreshExplanation}
+                        className="ml-auto flex items-center gap-1 text-micro px-2 py-1 rounded transition-colors hover:opacity-70"
+                        style={{ color: 'var(--color-steel)' }}
+                        title="重新生成解析"
+                      >
+                        <RefreshCw size={12} />
+                        刷新
+                      </button>
+                    )}
                   </div>
                   <div
                     className="text-body-sm leading-relaxed whitespace-pre-wrap"
                     style={{ color: 'var(--color-ink)' }}
                     dangerouslySetInnerHTML={{ __html: renderMathHtml(aiExplanation.explanation) }}
                   />
+                  {aiExplanation.sources && aiExplanation.sources.length > 0 && (
+                    <div className="mt-3 pt-3 border-t" style={{ borderColor: 'var(--color-hairline-soft)' }}>
+                      <div className="flex items-center gap-1 mb-1">
+                        <BookOpen size={11} style={{ color: 'var(--color-steel)' }} />
+                        <p className="text-micro" style={{ color: 'var(--color-steel)' }}>来源引用</p>
+                      </div>
+                      <ul className="space-y-0.5">
+                        {aiExplanation.sources.map((src, i) => (
+                          <li key={i} className="text-micro pl-3" style={{ color: 'var(--color-steel)' }}>• {src}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <button
@@ -751,12 +761,36 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
               <div className="flex items-center gap-2 mb-1">
                 <Sparkles size={14} style={{ color: 'var(--color-link-blue)' }} />
                 <p className="text-caption-bold" style={{ color: 'var(--color-link-blue)' }}>AI 解析</p>
+                {onRefreshExplanation && (
+                  <button
+                    onClick={onRefreshExplanation}
+                    className="ml-auto flex items-center gap-1 text-micro px-2 py-1 rounded transition-colors hover:opacity-70"
+                    style={{ color: 'var(--color-steel)' }}
+                    title="重新生成解析"
+                  >
+                    <RefreshCw size={12} />
+                    刷新
+                  </button>
+                )}
               </div>
               <div
                 className="text-body-sm leading-relaxed whitespace-pre-wrap"
                 style={{ color: 'var(--color-ink)' }}
                 dangerouslySetInnerHTML={{ __html: renderMathHtml(aiExplanation.explanation) }}
               />
+              {aiExplanation.sources && aiExplanation.sources.length > 0 && (
+                <div className="mt-2 pt-2 border-t" style={{ borderColor: 'var(--color-hairline-soft)' }}>
+                  <div className="flex items-center gap-1 mb-1">
+                    <BookOpen size={11} style={{ color: 'var(--color-steel)' }} />
+                    <p className="text-micro" style={{ color: 'var(--color-steel)' }}>来源引用</p>
+                  </div>
+                  <ul className="space-y-0.5">
+                    {aiExplanation.sources.map((src, i) => (
+                      <li key={i} className="text-micro pl-3" style={{ color: 'var(--color-steel)' }}>• {src}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           ) : !question.explanation && onRequestExplanation ? (
             <button
