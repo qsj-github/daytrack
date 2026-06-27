@@ -543,3 +543,22 @@ export interface QARecord {
   subject?: string;
   createdAt: number;
 }
+
+// ==================== Bug 反馈 ====================
+
+export interface BugFeedback {
+  id: number;
+  user_id: number;
+  username: string;
+  content: string;
+  created_at: string;  // ISO 8601
+}
+
+export interface FeedbackListResponse {
+  items: BugFeedback[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export type FeedbackTimeRange = 'today' | '7d' | '30d' | 'all';
