@@ -186,3 +186,14 @@ def record_usage(db: Session, user_id: str, endpoint: str) -> None:
     """记录一次 LLM 调用。"""
     db.add(LLMUsage(user_id=user_id, endpoint=endpoint))
     db.commit()
+
+
+class Feedback(Base):
+    """用户 bug 反馈记录。"""
+    __tablename__ = "feedbacks"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, nullable=False, index=True)  # 关联 users.id
+    username = Column(String, nullable=False)  # 提交时快照
+    content = Column(Text, nullable=False)  # 30~500 字，存储前已 HTML 转义
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
