@@ -4,7 +4,7 @@
  */
 import { db } from '@/lib/db';
 import { getTextbookQuestions } from '@/data/questions';
-import { checkAnswer } from '@/utils/answerCheck';
+import { checkAnswer, isChoiceLike } from '@/utils/answerCheck';
 import { shuffle } from '@/utils/array';
 import type { PracticeQuestion, PracticeRecord } from '@/types';
 
@@ -97,6 +97,9 @@ export async function generateExamPaper(
   let staticPool = chapters.length > 0
     ? chapters.flatMap(ch => getTextbookQuestions(subject, ch))
     : getTextbookQuestions(subject);
+
+  // 题型过滤：模考只考客观题（简答/翻译/写作无 AI 评分入口，会污染模考分数）
+  staticPool = staticPool.filter(isChoiceLike);
 
   // 难度过滤（静态池）
   if (difficulty !== 'mixed' && staticPool.length > 0) {

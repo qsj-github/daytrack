@@ -23,3 +23,7 @@ src/data/questions/*_test_output.json
 data_pipeline/rag_embed/all_textbook_chunks.json
 data_pipeline/rag_embed/dry_run_output.json
 data_pipeline/rag_embed/.upload_checkpoint.json
+
+# Backend runtime data
+backend_main/daytrack.db
+backend_rag/data/

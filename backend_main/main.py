@@ -2,9 +2,12 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
+from dotenv import load_dotenv
 from models import init_db, User, SessionLocal
 from auth import hash_password
 from routers import auth, admin, sync, rag_proxy, scoring
+
+load_dotenv()
 
 
 @asynccontextmanager

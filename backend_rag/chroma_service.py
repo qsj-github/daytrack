@@ -5,11 +5,11 @@ from config import CHROMA_PERSIST_DIR
 
 class ChromaService:
     def __init__(self):
-        self.client = chromadb.Client(Settings(
-            chroma_db_impl="duckdb+parquet",
-            persist_directory=CHROMA_PERSIST_DIR,
-            anonymized_telemetry=False
-        ))
+        # 新版 chromadb 使用 PersistentClient（旧版 chroma_db_impl 已废弃）
+        self.client = chromadb.PersistentClient(
+            path=CHROMA_PERSIST_DIR,
+            settings=Settings(anonymized_telemetry=False),
+        )
 
     def create_collection(self, name: str):
         return self.client.get_or_create_collection(name=name)
@@ -67,5 +67,5 @@ class ChromaService:
             raise RuntimeError(f"Failed to delete collection: {e}")
 
     def list_collections(self) -> list[str]:
-        collections = self.client.list_collections()
-        return [c.name for c in collections]
+        # 新版 chromadb list_collections 返回 list[str]（旧版返回 Collection 对象）
+        return list(self.client.list_collections())
