@@ -1,4 +1,4 @@
-import type { FeedbackTimeRange, FeedbackListResponse } from '@/types';
+import type { FeedbackTimeRange, FeedbackListResponse, TextbookByNodeResponse } from '@/types';
 
 // 生产环境必须显式配置 VITE_API_URL，缺失时抛错避免静默回退到 localhost
 // 生产环境强制 HTTPS，防止 token/密码明文传输
@@ -63,6 +63,14 @@ export const api = {
     });
     return request<FeedbackListResponse>('GET', `/api/admin/feedback?${qs.toString()}`);
   },
+  // 教材章节内容拉取（不消耗 LLM 配额）
+  textbookByNode: (subject: string, nodeId: string, offset: number = 0) =>
+    request<TextbookByNodeResponse>('POST', '/api/rag/textbook/by-node', {
+      subject,
+      node_id: nodeId,
+      offset,
+      limit: 5,
+    }),
 };
 
 export interface LoginResult {
