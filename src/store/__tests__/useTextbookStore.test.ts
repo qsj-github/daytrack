@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { useTextbookStore } from '../useTextbookStore';
-import { db } from '@/lib/db';
 
 vi.mock('@/services/textbookService', () => ({
   textbookService: {
@@ -35,7 +34,7 @@ describe('useTextbookStore', () => {
         status: 'reading' as const, lastReadAt: 0, readingMs: 0, scrollPosition: 0,
         createdAt: 0, updatedAt: 0 },
     ];
-    (textbookService.getProgress as any).mockResolvedValue(mockProgress);
+    vi.mocked(textbookService.getProgress).mockResolvedValue(mockProgress);
 
     await useTextbookStore.getState().loadProgress('u1', 'sub');
 
@@ -51,7 +50,7 @@ describe('useTextbookStore', () => {
       status: 'reading' as const, lastReadAt: now, readingMs: 5000,
       scrollPosition: 0.3, createdAt: now, updatedAt: now,
     };
-    (textbookService.upsertProgress as any).mockResolvedValue(undefined);
+    vi.mocked(textbookService.upsertProgress).mockResolvedValue(undefined);
 
     await useTextbookStore.getState().upsertProgress(p);
 

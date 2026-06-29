@@ -18,6 +18,7 @@ import FlashcardPage from './pages/FlashcardPage';
 import ProfilePage from './pages/ProfilePage';
 import { KnowledgeQAPage } from './pages/KnowledgeQAPage';
 import { PracticeResultPage } from './pages/PracticeResultPage';
+import { TextbookPage } from '@/pages/TextbookPage';
 import { useAuthStore } from './store/useAuthStore';
 import { checkAndNotify, requestNotificationPermission } from './services/reminderService';
 import { OfflineBanner } from './components/OfflineBanner';
@@ -166,6 +167,8 @@ export default function App() {
           <Route path="weakness" element={<Navigate to="/wrong-note-summary" replace />} />
           <Route path="knowledge" element={<KnowledgeGraphPage />} />
           <Route path="knowledge/:subjectId" element={<KnowledgeGraphPage />} />
+          <Route path="textbook" element={<TextbookPage />} />
+          <Route path="textbook/:subjectId/:nodeId" element={<TextbookPage />} />
           <Route path="knowledge-qa" element={<KnowledgeQAPage />} />
           <Route path="breakthrough" element={<BreakthroughPage />} />
           <Route path="ai-gen" element={<AiQuestionGenPage />} />

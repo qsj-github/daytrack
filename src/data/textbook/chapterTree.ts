@@ -1,14 +1,22 @@
 import dsKnowledgeTags from '@/data/questions/ds_knowledge_tags.json';
 import type { ChapterNode } from '@/types';
 
+interface KnowledgeTagEntry {
+  id: string;
+  label?: string;
+  section?: string;
+  sectionName?: string;
+  keywords?: string[];
+}
+
 /**
  * 从 knowledge_tags.json 构建数据结构章节树。
  *
  * knowledge_tags.json 是扁平结构，每个条目含 id/label/section/sectionName/keywords。
  * 通过 section 数字（如 "1.1" → 主章 1）解析为层级。
  */
-function buildChapterTree(tags: Record<string, any>): ChapterNode[] {
-  return Object.values(tags).map((tag: any) => {
+function buildChapterTree(tags: Record<string, KnowledgeTagEntry>): ChapterNode[] {
+  return Object.values(tags).map((tag) => {
     const section: string = tag.section || '';
     const parts = section.split('.');
     const chapterNum = parts.length > 0 ? parseInt(parts[0], 10) || 0 : 0;
