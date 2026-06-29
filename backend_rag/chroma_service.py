@@ -69,3 +69,31 @@ class ChromaService:
     def list_collections(self) -> list[str]:
         # 新版 chromadb list_collections 返回 list[str]（旧版返回 Collection 对象）
         return list(self.client.list_collections())
+
+    def get_by_metadata(self, collection_name: str, where: dict) -> list[dict]:
+        """按 metadata 直接过滤获取 chunks（不需要 embedding query）。
+
+        Args:
+            collection_name: collection 名
+            where: metadata 过滤条件，如 {"node_id": "ds-1.1-concept"}
+
+        Returns:
+            chunks 列表，每个含 id/text/metadata
+        """
+        try:
+            collection = self.client.get_or_create_collection(name=collection_name)
+            result = collection.get(where=where)
+            return [
+                {
+                    "id": cid,
+                    "text": doc,
+                    "metadata": meta,
+                }
+                for cid, doc, meta in zip(
+                    result.get("ids", []),
+                    result.get("documents", []),
+                    result.get("metadatas", []),
+                )
+            ]
+        except Exception as e:
+            raise RuntimeError(f"Failed to get_by_metadata: {e}")
