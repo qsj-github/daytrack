@@ -562,3 +562,50 @@ export interface FeedbackListResponse {
 }
 
 export type FeedbackTimeRange = 'today' | '7d' | '30d' | 'all';
+
+// ==================== 教材阅读 ====================
+
+export interface ChapterNode {
+  id: string;          // 来自 knowledge_tags.json 的 tag id，如 "ds-1.1-concept"
+  label: string;       // 知识点显示名
+  section: string;     // 章节号，如 "1.1"
+  sectionName: string; // 章节中文名
+  keywords: string[];
+  level: number;       // 0=章, 1=节
+  chapterNum: number;  // 主章号，如 1
+}
+
+export interface TextbookChunk {
+  id: string;
+  text: string;
+  section: string;
+  section_name: string;
+  node_id: string;
+}
+
+export interface TextbookByNodeResponse {
+  chunks: TextbookChunk[];
+  total: number;
+  has_more: boolean;
+  node_id: string;
+}
+
+export interface ChapterProgress {
+  id: string;          // `${userId}:${subjectId}:${nodeId}`
+  userId: string;
+  subjectId: string;
+  nodeId: string;
+  status: 'not-started' | 'reading' | 'completed';
+  lastReadAt: number;
+  readingMs: number;
+  scrollPosition: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface TextbookCacheEntry {
+  nodeId: string;       // 主键
+  subject: string;
+  response: TextbookByNodeResponse;
+  fetchedAt: number;
+}
