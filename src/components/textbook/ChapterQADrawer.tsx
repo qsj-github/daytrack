@@ -1,0 +1,233 @@
+import { useState, useEffect, useRef } from 'react';
+import { X, Send, Loader2 } from 'lucide-react';
+import { streamChat, QuotaError, type RAGSource } from '@/services/rag/streamService';
+import { renderMathHtml } from '@/utils/mathHtml';
+
+interface DrawerMessage {
+  role: 'user' | 'assistant';
+  content: string;
+  streaming?: boolean;
+  sources?: RAGSource[];
+  error?: boolean;
+}
+
+interface Props {
+  subject: string;
+  nodeId: string;
+  onClose: () => void;
+}
+
+export function ChapterQADrawer({ subject, nodeId, onClose }: Props) {
+  const [messages, setMessages] = useState<DrawerMessage[]>([]);
+  const [input, setInput] = useState('');
+  const [streaming, setStreaming] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+
+  // 章节切换时清空当前抽屉 state（不删 IndexedDB 历史）
+  // 关闭抽屉时组件卸载，state 自动销毁（B7 决策：章节 QA 是临时辅导）
+  useEffect(() => {
+    setMessages([]);
+    setInput('');
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+    }
+  }, [nodeId]);
+
+  // 关闭时取消进行中的请求
+  useEffect(() => {
+    return () => {
+      if (abortRef.current) abortRef.current.abort();
+    };
+  }, []);
+
+  const handleSend = async () => {
+    if (!input.trim() || streaming) return;
+    const query = input.trim();
+    setInput('');
+    setStreaming(true);
+    setMessages((m) => [...m, { role: 'user', content: query }]);
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    await streamChat(
+      query,
+      subject,
+      // 只传最近 3 轮对话，避免长 context
+      messages.slice(-3).map((m) => ({ role: m.role, content: m.content })),
+      {
+        onToken: (token) => {
+          setMessages((m) => {
+            const last = m[m.length - 1];
+            if (last?.role === 'assistant' && last.streaming) {
+              return [...m.slice(0, -1), { ...last, content: last.content + token }];
+            }
+            return [...m, { role: 'assistant', content: token, streaming: true }];
+          });
+        },
+        onDone: (sources) => {
+          setMessages((m) => {
+            const last = m[m.length - 1];
+            return [...m.slice(0, -1), { ...last, streaming: false, sources }];
+          });
+          setStreaming(false);
+          abortRef.current = null;
+        },
+        onError: (err) => {
+          const errorMsg = err instanceof QuotaError
+            ? `今日 AI 问答次数已用尽（${err.used}/${err.limit}），明日重置`
+            : '请求失败，请稍后重试';
+          setMessages((m) => {
+            const last = m[m.length - 1];
+            if (last?.role === 'assistant' && last.streaming && last.content) {
+              // 保留已生成内容，追加中断提示
+              return [...m.slice(0, -1), {
+                ...last,
+                streaming: false,
+                content: last.content + '\n\n[回答中断：' + errorMsg + ']',
+              }];
+            }
+            return [...m, { role: 'assistant', content: errorMsg, error: true }];
+          });
+          setStreaming(false);
+          abortRef.current = null;
+        },
+      },
+      controller.signal,
+    );
+  };
+
+  return (
+    <div
+      className="fixed right-0 top-0 bottom-0 w-96 flex flex-col z-40"
+      style={{
+        backgroundColor: 'var(--color-canvas)',
+        borderLeft: '1px solid var(--color-hairline)',
+        boxShadow: 'var(--shadow-xl)',
+      }}
+    >
+      {/* 抽屉头部 */}
+      <header
+        className="flex items-center justify-between p-3 border-b"
+        style={{ borderColor: 'var(--color-hairline)' }}
+      >
+        <span className="text-body-sm-medium" style={{ color: 'var(--color-ink)' }}>
+          本节问答
+        </span>
+        <button
+          onClick={onClose}
+          className="p-1 rounded-md transition-colors hover:bg-[var(--color-surface)]"
+          style={{ color: 'var(--color-steel)' }}
+        >
+          <X size={16} />
+        </button>
+      </header>
+
+      {/* 消息列表 */}
+      <div className="flex-1 overflow-y-auto p-3 space-y-3">
+        {messages.length === 0 && (
+          <div className="flex flex-col items-center mt-8 gap-2">
+            <div
+              className="w-10 h-10 rounded-xl flex items-center justify-center"
+              style={{ backgroundColor: 'var(--card-tint-lavender)' }}
+            >
+              <Send size={18} style={{ color: 'var(--color-primary)' }} />
+            </div>
+            <p className="text-caption" style={{ color: 'var(--color-stone)' }}>
+              问与本节相关的任何问题
+            </p>
+          </div>
+        )}
+        {messages.map((m, i) => (
+          <div
+            key={i}
+            className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
+          >
+            <div
+              className="max-w-[85%] px-3 py-2 rounded-lg text-body-sm"
+              style={
+                m.role === 'user'
+                  ? {
+                      backgroundColor: 'var(--color-primary)',
+                      color: 'var(--color-on-dark)',
+                    }
+                  : m.error
+                    ? {
+                        backgroundColor: 'var(--card-tint-rose)',
+                        color: 'var(--color-error)',
+                        border: '1px solid var(--color-error)',
+                      }
+                    : {
+                        backgroundColor: 'var(--color-surface)',
+                        color: 'var(--color-ink)',
+                      }
+              }
+            >
+              <div
+                dangerouslySetInnerHTML={{ __html: renderMathHtml(m.content) }}
+              />
+              {m.sources && m.sources.length > 0 && (
+                <div
+                  className="mt-2 pt-2 border-t text-micro"
+                  style={{
+                    borderColor: 'var(--color-hairline-soft)',
+                    color: 'var(--color-steel)',
+                  }}
+                >
+                  来源：{m.sources.length} 条教材段落
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+        {streaming && (
+          <div className="flex justify-start">
+            <Loader2
+              size={14}
+              className="animate-spin"
+              style={{ color: 'var(--color-stone)' }}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* 输入栏 */}
+      <footer
+        className="border-t p-3"
+        style={{
+          borderColor: 'var(--color-hairline)',
+          backgroundColor: 'var(--color-canvas)',
+        }}
+      >
+        <div className="flex gap-2">
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+              }
+            }}
+            placeholder="问与本节相关的问题..."
+            className="flex-1 px-3 py-2 rounded-md text-body-sm focus:outline-none focus:ring-1"
+            style={{
+              border: '1px solid var(--color-hairline-soft)',
+              color: 'var(--color-ink)',
+              backgroundColor: 'var(--color-canvas)',
+            }}
+            disabled={streaming}
+          />
+          <button
+            onClick={handleSend}
+            disabled={streaming || !input.trim()}
+            className="btn-primary px-3 py-2 disabled:opacity-50"
+          >
+            <Send size={14} />
+          </button>
+        </div>
+      </footer>
+    </div>
+  );
+}
