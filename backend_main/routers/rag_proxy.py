@@ -199,3 +199,32 @@ async def rag_questions(request: Request, user=Depends(get_current_user), db: Se
     if is_stream:
         return await _proxy_stream("questions", body, user)
     return await _proxy_non_stream("questions", body, user, db)
+
+
+@router.post("/textbook/by-node")
+async def textbook_by_node(
+    request: Request,
+    user=Depends(get_current_user),
+):
+    """代理教材章节拉取（不消耗 LLM 配额，仅做 JWT 鉴权）。
+
+    教材阅读是基础学习行为，不应计入 LLM 限流。仅做 JWT 鉴权后透传到 RAG 后端。
+    """
+    body = await request.body()
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            resp = await client.post(
+                f"{RAG_BACKEND_URL}/api/rag/textbook/by-node",
+                content=body,
+                headers=_rag_headers(),
+            )
+    except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPError) as e:
+        raise HTTPException(status_code=503, detail=f"RAG 后端不可用: {type(e).__name__}")
+
+    if resp.status_code != 200:
+        raise HTTPException(status_code=resp.status_code, detail=resp.text)
+
+    try:
+        return resp.json()
+    except (json.JSONDecodeError, ValueError):
+        raise HTTPException(status_code=502, detail="RAG 后端返回无效响应")
