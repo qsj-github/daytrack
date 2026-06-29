@@ -4,6 +4,7 @@ import hmac
 import json
 import logging
 import os
+import re
 import time
 from collections import defaultdict
 from contextlib import asynccontextmanager
@@ -838,6 +839,105 @@ async def rag_questions(request: QuestionsRequest, req: Request, _auth: None = D
     except Exception:
         logger.error("RAG questions failed", exc_info=True)
         raise HTTPException(status_code=500, detail="RAG questions request failed")
+
+
+class TextbookByNodeRequest(BaseModel):
+    subject: str
+    node_id: str
+    offset: int = 0
+    limit: int = 5
+
+    @field_validator('subject')
+    @classmethod
+    def validate_subject(cls, v: str) -> str:
+        allowed = {"wangdao-structures"}
+        if v not in allowed:
+            raise ValueError(f"subject must be one of {allowed}")
+        return v
+
+    @field_validator('node_id')
+    @classmethod
+    def validate_node_id(cls, v: str) -> str:
+        # 允许字母+数字+点+连字符（如 ds-1.1-concept-0），禁止特殊字符
+        if not re.match(r'^[a-z]+-[\d.]+-?[a-z0-9.-]*$', v):
+            raise ValueError("invalid node_id format")
+        return v
+
+    @field_validator('offset')
+    @classmethod
+    def validate_offset(cls, v: int) -> int:
+        if v < 0 or v > 1000:
+            raise ValueError("offset must be between 0 and 1000")
+        return v
+
+    @field_validator('limit')
+    @classmethod
+    def validate_limit(cls, v: int) -> int:
+        if v < 1 or v > 20:
+            raise ValueError("limit must be between 1 and 20")
+        return v
+
+
+@app.post("/api/rag/textbook/by-node")
+async def textbook_by_node(
+    request: TextbookByNodeRequest,
+    _auth: None = Depends(verify_api_key),
+):
+    """按知识点节点 ID 拉取教材 chunks（不调用 LLM，不消耗配额）。
+
+    使用 ChromaDB get(where=...) 直接按 metadata 过滤，按 chunk_id 排序返回。
+    教材阅读是基础学习行为，应免费且不限次。
+    """
+    try:
+        all_chunks = await asyncio.to_thread(
+            chroma_service.get_by_metadata,
+            collection_name="textbook",
+            where={"node_id": request.node_id, "subject": request.subject},
+        )
+    except Exception:
+        logger.error("textbook_by_node retrieval failed", exc_info=True)
+        raise HTTPException(status_code=500, detail="Textbook retrieval failed")
+
+    if not all_chunks:
+        return {
+            "chunks": [],
+            "total": 0,
+            "has_more": False,
+            "node_id": request.node_id,
+        }
+
+    # 按 chunk_id 排序（chunker 输出 id 形如 "ds-1.1-concept" 或 "ds-1.1-concept-0"）
+    def _sort_key(chunk):
+        cid = chunk.get("id", "")
+        # 按数字段排序：ds-1.1-concept-0 → [1, 1, 0]
+        nums = []
+        for part in cid.replace("-", ".").split("."):
+            try:
+                nums.append(int(part))
+            except ValueError:
+                nums.append(0)
+        return nums
+
+    all_chunks_sorted = sorted(all_chunks, key=_sort_key)
+    total = len(all_chunks_sorted)
+    page = all_chunks_sorted[request.offset : request.offset + request.limit]
+    has_more = (request.offset + request.limit) < total
+
+    return {
+        "chunks": [
+            {
+                "id": c.get("id", ""),
+                "text": c.get("text", ""),
+                "section": c.get("metadata", {}).get("section", ""),
+                "section_name": c.get("metadata", {}).get("section_name", ""),
+                "node_id": c.get("metadata", {}).get("node_id", ""),
+            }
+            for c in page
+        ],
+        "total": total,
+        "has_more": has_more,
+        "node_id": request.node_id,
+    }
 
 
 if __name__ == "__main__":
