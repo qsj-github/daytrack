@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import { Task, Page, DocPageContent, TaskTag, StudyMaterial, LearningPath, AppSettings, User, KnowledgeEntry, PracticeRecord, KnowledgeProgress, ErrorGeneTag, WeaknessPlan, PracticeSession, AiExplanation, SubjectProgress, QuestionNote, FeatureLink, QuestionMark, CheckinDay, PDFAnnotation, QARecord, EssayScoreCache } from '../types';
+import { Task, Page, DocPageContent, TaskTag, StudyMaterial, LearningPath, AppSettings, User, KnowledgeEntry, PracticeRecord, KnowledgeProgress, ErrorGeneTag, WeaknessPlan, PracticeSession, AiExplanation, SubjectProgress, QuestionNote, FeatureLink, QuestionMark, CheckinDay, PDFAnnotation, QARecord, EssayScoreCache, ChapterProgress, TextbookCacheEntry } from '../types';
 
 const db = new Dexie('DayTrackDB') as Dexie & {
   users: EntityTable<User, 'id'>;
@@ -25,6 +25,8 @@ const db = new Dexie('DayTrackDB') as Dexie & {
   pdfAnnotations: EntityTable<PDFAnnotation, 'id'>;
   qaHistory: EntityTable<QARecord, 'id'>;
   essayScores: EntityTable<EssayScoreCache, 'id'>;
+  chapterProgress: EntityTable<ChapterProgress, 'id'>;
+  textbookCache: EntityTable<TextbookCacheEntry, 'nodeId'>;
 };
 
 db.version(1).stores({
@@ -146,5 +148,11 @@ db.version(20).stores({
     }
   });
 });
+
+db.version(21).stores({
+  chapterProgress: 'id, userId, subjectId, nodeId, status, lastReadAt',
+  textbookCache: 'nodeId, fetchedAt',
+});
+// v21 升级无需数据迁移，新表自动创建
 
 export { db };
