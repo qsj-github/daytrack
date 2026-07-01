@@ -34,6 +34,7 @@ interface MaterialState {
   linkToQuestion: (materialId: string, questionId: string) => Promise<void>;
   unlinkQuestion: (materialId: string, questionId: string) => Promise<void>;
   getMaterialsByQuestion: (questionId: string) => StudyMaterial[];
+  getMaterialsByNode: (nodeId: string) => StudyMaterial[];
 }
 
 export const useMaterialStore = create<MaterialState>((set, get) => ({
@@ -170,5 +171,9 @@ export const useMaterialStore = create<MaterialState>((set, get) => ({
 
   getMaterialsByQuestion: (questionId) => {
     return get().materials.filter(m => m.linkedQuestionIds?.includes(questionId));
+  },
+
+  getMaterialsByNode: (nodeId) => {
+    return get().materials.filter(m => m.nodeIds?.includes(nodeId));
   },
 }));
