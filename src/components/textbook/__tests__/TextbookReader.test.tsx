@@ -1,0 +1,178 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { render, waitFor } from '@testing-library/react';
+import { TextbookReader } from '../TextbookReader';
+import { useTextbookStore } from '@/store/useTextbookStore';
+
+vi.mock('@/services/textbookService', () => ({
+  textbookService: {
+    getChapter: vi.fn().mockResolvedValue({
+      chunks: [
+        { id: 'c1', text: '测试内容', section: '1.1', section_name: '概念', node_id: 'ds-1.1-concept' },
+      ],
+      total: 1,
+      has_more: false,
+      node_id: 'ds-1.1-concept',
+    }),
+    getChapterMore: vi.fn(),
+    getProgress: vi.fn().mockResolvedValue([]),
+    getQuestionIdsByNode: vi.fn().mockResolvedValue([]),
+    upsertProgress: vi.fn().mockResolvedValue(undefined),
+  },
+}));
+
+vi.mock('@/store/useAuthStore', () => ({
+  useAuthStore: (selector: (s: { currentUser: { id: string } | null }) => unknown) =>
+    selector({ currentUser: { id: 'u1' } }),
+}));
+
+vi.mock('@/data/textbook/chapterTree', () => ({
+  DATA_STRUCTURES_CHAPTERS: [
+    { id: 'ds-1.1-concept', label: '概念', section: '1.1', sectionName: '基本概念', keywords: [], level: 1, chapterNum: 1 },
+    { id: 'ds-1.2-types', label: '类型', section: '1.2', sectionName: '数据类型', keywords: [], level: 1, chapterNum: 1 },
+  ],
+  findChapterById: (id: string) => ({
+    id, label: '测试', section: '1.1', sectionName: '测试', keywords: [], level: 1, chapterNum: 1,
+  }),
+}));
+
+describe('TextbookReader', () => {
+  beforeEach(() => {
+    useTextbookStore.setState({
+      activeSubject: 'wangdao-structures',
+      activeNodeId: null,
+      progress: [],
+      isLoading: false,
+    });
+    vi.clearAllMocks();
+  });
+
+  it('卸载时读取最新 store progress 标记完成（不依赖过期闭包）', async () => {
+    const nodeId = 'ds-1.1-concept';
+    const subject = 'wangdao-structures';
+
+    // 1. 渲染组件（progress 此时为空，闭包捕获空数组）
+    const { unmount } = render(
+      <TextbookReader subject={subject} nodeId={nodeId} onPractice={vi.fn()} onQA={vi.fn()} />,
+    );
+
+    // 2. 等待 chunks 加载完成
+    await waitFor(() => {
+      expect(document.body.textContent).toContain('测试内容');
+    });
+
+    // 3. 模拟 markAsReading 累加后 store 的最新状态
+    //    用户已阅读 65s > 60s 阈值，滚动到 60% > 50% 阈值
+    //    关键：这是在 effect 创建之后才更新的，旧闭包里的 progress 是空数组
+    const now = Date.now();
+    useTextbookStore.setState({
+      progress: [{
+        id: `u1:${subject}:${nodeId}`,
+        userId: 'u1',
+        subjectId: subject,
+        nodeId,
+        status: 'reading',
+        lastReadAt: now,
+        readingMs: 65000,
+        scrollPosition: 0.6,
+        createdAt: now,
+        updatedAt: now,
+      }],
+    });
+
+    // 4. 卸载组件 — cleanup 应通过 getState() 读取最新 progress 并标记 completed
+    unmount();
+
+    // 5. 验证 upsertProgress 被调用且 status='completed'
+    //    如果 bug 存在（闭包过期），cleanup 看到的是空 progress，不会调用 upsertProgress
+    const { textbookService } = await import('@/services/textbookService');
+    await waitFor(() => {
+      const completionCall = vi.mocked(textbookService.upsertProgress).mock.calls.find(
+        ([p]) => p.status === 'completed',
+      );
+      expect(completionCall).toBeDefined();
+      expect(completionCall![0].nodeId).toBe(nodeId);
+      expect(completionCall![0].readingMs).toBe(65000);
+    });
+  });
+
+  it('阅读时间不足阈值时不标记完成', async () => {
+    const nodeId = 'ds-1.1-concept';
+    const subject = 'wangdao-structures';
+
+    const { unmount } = render(
+      <TextbookReader subject={subject} nodeId={nodeId} onPractice={vi.fn()} onQA={vi.fn()} />,
+    );
+
+    await waitFor(() => {
+      expect(document.body.textContent).toContain('测试内容');
+    });
+
+    const now = Date.now();
+    useTextbookStore.setState({
+      progress: [{
+        id: `u1:${subject}:${nodeId}`,
+        userId: 'u1', subjectId: subject, nodeId,
+        status: 'reading', lastReadAt: now,
+        readingMs: 30000, // < 60000 阈值
+        scrollPosition: 0.8,
+        createdAt: now, updatedAt: now,
+      }],
+    });
+
+    unmount();
+
+    // 等待可能的异步调用完成
+    await new Promise((r) => setTimeout(r, 100));
+
+    const { textbookService } = await import('@/services/textbookService');
+    const completionCall = vi.mocked(textbookService.upsertProgress).mock.calls.find(
+      ([p]) => p.status === 'completed',
+    );
+    expect(completionCall).toBeUndefined();
+  });
+
+  it('有题时显示关联题目数且练习按钮可点击', async () => {
+    const { textbookService } = await import('@/services/textbookService');
+    vi.mocked(textbookService.getQuestionIdsByNode).mockResolvedValue(['q1', 'q2', 'q3']);
+
+    render(
+      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onQA={vi.fn()} />,
+    );
+
+    // 等待 chunks 和 questionIds 加载完成
+    await waitFor(() => {
+      expect(document.body.textContent).toContain('测试内容');
+    });
+    await waitFor(() => {
+      expect(document.body.textContent).toContain('本章关联 3 道题目');
+    });
+
+    // 练习按钮应可点击（未 disabled）
+    const btns = Array.from(document.body.querySelectorAll('button'));
+    const practiceButton = btns.find((b) => b.textContent?.includes('练习本章题目'));
+    expect(practiceButton).toBeTruthy();
+    expect(practiceButton?.disabled).toBe(false);
+  });
+
+  it('无题时显示暂无关联题目且练习按钮禁用', async () => {
+    const { textbookService } = await import('@/services/textbookService');
+    vi.mocked(textbookService.getQuestionIdsByNode).mockResolvedValue([]);
+
+    render(
+      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onQA={vi.fn()} />,
+    );
+
+    await waitFor(() => {
+      expect(document.body.textContent).toContain('测试内容');
+    });
+    await waitFor(() => {
+      expect(document.body.textContent).toContain('本章暂无关联题目');
+    });
+
+    // 练习按钮应禁用
+    const btns = Array.from(document.body.querySelectorAll('button'));
+    const practiceButton = btns.find((b) => b.textContent?.includes('练习本章题目'));
+    expect(practiceButton).toBeTruthy();
+    expect(practiceButton?.disabled).toBe(true);
+  });
+});

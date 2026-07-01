@@ -23,8 +23,8 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [readingMs, setReadingMs] = useState(0);
   const [loadMoreLoading, setLoadMoreLoading] = useState(false);
+  const [questionIds, setQuestionIds] = useState<string[]>([]);
 
   const requestIdRef = useRef(0);
   const readTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -36,7 +36,6 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
     setError(null);
     setChunks([]);
     setHasMore(false);
-    setReadingMs(0);
     try {
       const res = await textbookService.getChapter(subject, id);
       // 竞态保护：旧请求结果丢弃
@@ -57,11 +56,25 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
     loadChapter(nodeId);
   }, [nodeId, loadChapter]);
 
+  // 加载章节关联的题目 ID（async，首次调用会构建缓存）
+  useEffect(() => {
+    if (!nodeId) {
+      setQuestionIds([]);
+      return;
+    }
+    let cancelled = false;
+    textbookService.getQuestionIdsByNode(nodeId).then((ids) => {
+      if (!cancelled) setQuestionIds(ids);
+    }).catch(() => {
+      if (!cancelled) setQuestionIds([]);
+    });
+    return () => { cancelled = true; };
+  }, [nodeId]);
+
   // 阅读计时器：每 5s 累加 + 写进度
   useEffect(() => {
     if (!nodeId || !currentUser) return;
     readTimerRef.current = setInterval(() => {
-      setReadingMs((ms) => ms + 5000);
       markAsReading(currentUser.id, subject, nodeId);
     }, 5000);
     return () => {
@@ -70,15 +83,19 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
   }, [nodeId, currentUser, subject, markAsReading]);
 
   // 离开页面时尝试标记完成
+  // 注意：必须用 useTextbookStore.getState() 读最新 progress，
+  // 不能用闭包里的 progress/readingMs —— 它们在 [nodeId] effect 创建时就被捕获，
+  // 之后 markAsReading 累加的 readingMs 不会反映到闭包里，会导致永远过不了 60s 阈值。
   useEffect(() => {
     return () => {
       if (!nodeId || !currentUser) return;
       const id = `${currentUser.id}:${subject}:${nodeId}`;
-      const existing = progress.find((p) => p.id === id);
+      const latest = useTextbookStore.getState().progress;
+      const existing = latest.find((p) => p.id === id);
       if (existing) {
         markAsCompletedIfEligible(
           currentUser.id, subject, nodeId,
-          existing.readingMs + readingMs, existing.scrollPosition,
+          existing.readingMs, existing.scrollPosition,
         );
       }
     };
@@ -122,7 +139,6 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
     : null;
 
   const currentChapter = nodeId ? findChapterById(nodeId) : null;
-  const questionIds = nodeId ? textbookService.getQuestionIdsByNode(nodeId) : [];
 
   // 空状态：未选章节
   if (!nodeId) {
