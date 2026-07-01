@@ -16,7 +16,7 @@ interface Props {
 
 export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
   const currentUser = useAuthStore((s) => s.currentUser);
-  const { progress, markAsReading, markAsCompletedIfEligible, upsertProgress } = useTextbookStore();
+  const { markAsReading, markAsCompletedIfEligible, upsertProgress } = useTextbookStore();
 
   const [chunks, setChunks] = useState<TextbookChunk[]>([]);
   const [total, setTotal] = useState(0);
@@ -102,6 +102,16 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nodeId]);
 
+  // 卸载时清理滚动防抖定时器，避免过期回调写入旧数据
+  useEffect(() => {
+    return () => {
+      if (scrollTimerRef.current) {
+        clearTimeout(scrollTimerRef.current);
+        scrollTimerRef.current = null;
+      }
+    };
+  }, []);
+
   // 滚动防抖记录位置
   const handleScroll = useCallback((e: React.UIEvent<HTMLElement>) => {
     if (!nodeId || !currentUser) return;
@@ -110,12 +120,16 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
     scrollTimerRef.current = setTimeout(() => {
       const pos = el.scrollHeight > 0 ? el.scrollTop / el.scrollHeight : 0;
       const id = `${currentUser.id}:${subject}:${nodeId}`;
-      const existing = progress.find((p) => p.id === id);
+      // 必须从 store 读最新 progress，不能用闭包里的——
+      // markAsReading 每 5s 更新 readingMs，闭包里的 progress 会过时，
+      // 用旧值 upsertProgress 会回退 readingMs（Dexie put 是完全覆盖）。
+      const latest = useTextbookStore.getState().progress;
+      const existing = latest.find((p) => p.id === id);
       if (existing) {
         upsertProgress({ ...existing, scrollPosition: pos, updatedAt: Date.now() });
       }
     }, 3000);
-  }, [nodeId, currentUser, subject, progress, upsertProgress]);
+  }, [nodeId, currentUser, subject, upsertProgress]);
 
   const loadMore = async () => {
     if (!nodeId) return;

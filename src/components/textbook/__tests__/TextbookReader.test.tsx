@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, waitFor } from '@testing-library/react';
+import { render, waitFor, fireEvent } from '@testing-library/react';
 import { TextbookReader } from '../TextbookReader';
 import { useTextbookStore } from '@/store/useTextbookStore';
 
@@ -174,5 +174,62 @@ describe('TextbookReader', () => {
     const practiceButton = btns.find((b) => b.textContent?.includes('练习本章题目'));
     expect(practiceButton).toBeTruthy();
     expect(practiceButton?.disabled).toBe(true);
+  });
+
+  it('滚动防抖回调读取最新 progress，不回退 readingMs', async () => {
+    const nodeId = 'ds-1.1-concept';
+    const subject = 'wangdao-structures';
+    const { textbookService } = await import('@/services/textbookService');
+
+    render(
+      <TextbookReader subject={subject} nodeId={nodeId} onPractice={vi.fn()} onQA={vi.fn()} />,
+    );
+
+    await waitFor(() => {
+      expect(document.body.textContent).toContain('测试内容');
+    });
+
+    // 1. 初始 progress：readingMs=5000（模拟 markAsReading 第一次触发后）
+    const now = Date.now();
+    useTextbookStore.setState({
+      progress: [{
+        id: `u1:${subject}:${nodeId}`,
+        userId: 'u1', subjectId: subject, nodeId,
+        status: 'reading', lastReadAt: now,
+        readingMs: 5000,
+        scrollPosition: 0,
+        createdAt: now, updatedAt: now,
+      }],
+    });
+
+    vi.mocked(textbookService.upsertProgress).mockClear();
+
+    // 2. 触发滚动（handleScroll 设置 3s 防抖，闭包捕获 readingMs=5000）
+    const main = document.querySelector('main')!;
+    Object.defineProperty(main, 'scrollHeight', { value: 1000, configurable: true });
+    Object.defineProperty(main, 'scrollTop', { value: 600, configurable: true });
+    fireEvent.scroll(main);
+
+    // 3. 防抖窗口内 markAsReading 再次触发：readingMs 5000 → 10000
+    useTextbookStore.setState({
+      progress: [{
+        id: `u1:${subject}:${nodeId}`,
+        userId: 'u1', subjectId: subject, nodeId,
+        status: 'reading', lastReadAt: now,
+        readingMs: 10000,
+        scrollPosition: 0,
+        createdAt: now, updatedAt: now,
+      }],
+    });
+
+    // 4. 等待 3s 防抖回调执行
+    await new Promise((r) => setTimeout(r, 3200));
+
+    // 5. 回调应读取最新 readingMs=10000，而非闭包里的旧值 5000
+    const scrollCall = vi.mocked(textbookService.upsertProgress).mock.calls.find(
+      ([p]) => p.scrollPosition! > 0,
+    );
+    expect(scrollCall).toBeDefined();
+    expect(scrollCall![0].readingMs).toBe(10000);
   });
 });
