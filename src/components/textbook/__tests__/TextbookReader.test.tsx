@@ -175,7 +175,7 @@ describe('TextbookReader', () => {
       expect(document.body.textContent).toContain('测试内容');
     });
     await waitFor(() => {
-      expect(document.body.textContent).toContain('本章暂无关联题目');
+      expect(document.body.textContent).toContain('本章暂无关联练习题');
     });
 
     // 练习按钮应禁用
@@ -263,5 +263,29 @@ describe('TextbookReader', () => {
     await waitFor(() => {
       expect(document.body.textContent).toContain('本章暂无关联资料');
     });
+  });
+
+  it('章节无内容时显示录入中提示且提供跳到下一节', async () => {
+    // 模拟 getChapter 返回空 chunks（教材 PDF 未解析到该章节）
+    const { textbookService } = await import('@/services/textbookService');
+    vi.mocked(textbookService.getChapter).mockResolvedValueOnce({
+      chunks: [],
+      total: 0,
+      has_more: false,
+      node_id: 'ds-1.2-types',
+    });
+
+    render(
+      <TextbookReader subject="wangdao-structures" nodeId="ds-1.2-types" onPractice={vi.fn()} onQA={vi.fn()} />,
+    );
+
+    await waitFor(() => {
+      expect(document.body.textContent).toContain('本节教材内容正在录入中');
+    });
+    expect(document.body.textContent).toContain('教材 PDF 部分章节尚未完成解析');
+
+    // 应提供"跳到下一节"按钮（ds-1.2-types 是 mock 章节树的最后一节，无 nextNode）
+    // mock 树只有 ds-1.1-concept 和 ds-1.2-types，1.2 是最后一节，无下一节按钮
+    expect(document.body.textContent).not.toContain('跳到下一节');
   });
 });

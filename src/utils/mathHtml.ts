@@ -69,6 +69,15 @@ export function renderMathHtml(text: string): string {
   html = html.replace(/<div[^>]*style=["'][^"']*text-align\s*:\s*center[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi, (_, content) =>
     preserve(`<div style="text-align:center">${content.trim()}</div>`)
   );
+  // 保护 <details>...</details> 折叠块（教材中的 mermaid 图等用此结构包裹）
+  html = html.replace(/<details[^>]*>([\s\S]*?)<\/details>/gi, (full) => {
+    // 提取 summary 文本，转换为原生 details/summary 结构
+    const summaryMatch = full.match(/<summary[^>]*>([\s\S]*?)<\/summary>/i);
+    const summary = summaryMatch ? summaryMatch[1].trim() : '详情';
+    // 去掉 summary 标签后的内部内容（mermaid 代码块等）保持原样，由后续步骤处理
+    const inner = full.replace(/<\/?summary[^>]*>/gi, '').replace(/<\/?details[^>]*>/gi, '');
+    return preserve(`<details style="margin:8px 0;padding:4px 8px;border:1px solid var(--color-hairline-soft,#e5e7eb);border-radius:6px;background:var(--color-surface,#f9fafb)"><summary style="cursor:pointer;font-size:12px;color:var(--color-steel,#6b7280)">${summary}</summary>${inner}</details>`);
+  });
 
   // ── Step 0.6: MinerU <eq> 标签转换为 $...$ ──
   html = html.replace(/<eq>([\s\S]*?)<\/eq>/gi, (_, content) => `$${content}$`);

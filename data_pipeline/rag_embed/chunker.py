@@ -31,9 +31,18 @@ class TextChunker:
         r"|一、.*题|二、.*题|三、.*题"  # 选择题/应用题等
         r"|答案与解析|答案|解析"
         r"|解答|命题追踪"
+        r"|归纳总结|思维拓展|注意"
         r"|\d{2}\.\s"  # 答案编号如 "01. D"
         r")"
     )
+    # 行内噪音：扫一扫二维码广告、王道水印、命题追踪考点提示行
+    _RE_INLINE_NOISE = re.compile(
+        r"^(?:扫一扫|视频讲解|王道计算机教育|命题追踪.*$)"
+    )
+    # 无效图片引用：images/ 相对路径（MinerU 解析时图片未下载到本地）
+    _RE_DEAD_IMAGE = re.compile(r'!\[[^\]]*\]\(images/[^)]+\)')
+    # 连续空行（3+ → 2）
+    _RE_BLANK_LINES = re.compile(r'\n{3,}')
 
     def _parse_sections(self, text: str) -> list[dict]:
         """解析 Markdown 标题层级，提取 section 编号及其对应内容。
@@ -56,7 +65,7 @@ class TextChunker:
                 skipping = False
                 # 保存上一个 section
                 if current_section is not None:
-                    current_section["content"] = "\n".join(content_lines).strip()
+                    current_section["content"] = self._clean_content("\n".join(content_lines))
                     sections.append(current_section)
                 section_num = m.group(1)
                 title = f"{section_num} {m.group(2).strip()}"
@@ -79,6 +88,10 @@ class TextChunker:
             if skipping:
                 continue
 
+            # 过滤行内噪音（扫一扫广告、王道水印、命题追踪考点提示）
+            if self._RE_INLINE_NOISE.match(line):
+                continue
+
             # 其他 ## 标题（无编号）归入当前 section
             if line.startswith("## ") and not m:
                 content_lines.append(line)
@@ -89,10 +102,24 @@ class TextChunker:
 
         # 保存最后一个 section
         if current_section is not None:
-            current_section["content"] = "\n".join(content_lines).strip()
+            current_section["content"] = self._clean_content("\n".join(content_lines))
             sections.append(current_section)
 
         return sections
+
+    def _clean_content(self, text: str) -> str:
+        """最终内容清理：移除无效图片引用、压缩连续空行。
+
+        教材 full.md 中的 images/xxx.jpg 是 MinerU 解析时的相对路径，
+        但图片文件未下载到本地，前端渲染会出现破损图标，RAG 检索也会引入噪音。
+        """
+        if not text:
+            return ""
+        # 移除无效图片引用
+        text = self._RE_DEAD_IMAGE.sub('', text)
+        # 压缩连续空行（3+ → 2）
+        text = self._RE_BLANK_LINES.sub('\n\n', text)
+        return text.strip()
 
     def _split_section_by_tags(
         self, content: str, tags: list[dict], section: str

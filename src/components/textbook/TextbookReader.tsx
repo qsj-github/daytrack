@@ -209,7 +209,7 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
     );
   }
 
-  // 空状态：章节无内容
+  // 空状态：章节无内容（教材 PDF 未解析到该章节，或内容缺失）
   if (chunks.length === 0) {
     return (
       <div
@@ -217,7 +217,18 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
         style={{ color: 'var(--color-stone)' }}
       >
         <BookOpen size={48} style={{ opacity: 0.4 }} />
-        <p className="text-body-md">本节暂无教材内容，请查看子章节</p>
+        <p className="text-body-md">本节教材内容正在录入中</p>
+        <p className="text-caption" style={{ color: 'var(--color-steel)' }}>
+          教材 PDF 部分章节尚未完成解析，可先学习其他章节
+        </p>
+        {nextNode && (
+          <button
+            onClick={() => useTextbookStore.getState().setActiveNodeId(nextNode.id)}
+            className="btn-secondary text-caption-bold mt-2"
+          >
+            跳到下一节 <ChevronRight size={14} />
+          </button>
+        )}
       </div>
     );
   }
@@ -285,7 +296,7 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
         <span className="text-caption" style={{ color: 'var(--color-steel)' }}>
           {questionIds.length > 0
             ? `本章关联 ${questionIds.length} 道题目`
-            : '本章暂无关联题目'}
+            : '本章暂无关联练习题'}
         </span>
         <div className="flex gap-2">
           <button onClick={onQA} className="btn-secondary text-caption-bold">
