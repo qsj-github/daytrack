@@ -91,6 +91,7 @@ export interface StudyMaterial {
   summary: string;         // AI 摘要
   mermaidCode: string;     // AI 生成的 Mermaid 脑图代码
   linkedQuestionIds?: string[];  // 关联题目 ID
+  nodeIds?: string[];           // 关联的知识点 ID 数组（如 ['ds-8.1-sort-concept', 'ds-8.2-quick-sort']）
   createdAt: number;
   updatedAt: number;
 }

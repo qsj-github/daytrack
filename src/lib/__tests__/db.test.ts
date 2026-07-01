@@ -83,3 +83,65 @@ describe('Dexie v21 textbook tables', () => {
     await expect(db.textbookCache.add(entry)).rejects.toThrow();
   });
 });
+
+describe('Dexie v22 materials nodeIds 索引', () => {
+  beforeEach(async () => {
+    await db.materials.clear();
+  });
+
+  it('materials 支持按 nodeIds 多值索引查询', async () => {
+    const now = Date.now();
+    await db.materials.bulkAdd([
+      {
+        id: 'm1', title: '栈的思维导图', type: 'article', url: 'https://example.com/stack',
+        tags: [], difficulty: 'beginner', status: 'not-started',
+        learningPathId: null, order: 0, aiNoteId: null, summary: '', mermaidCode: '',
+        nodeIds: ['ds-3.1-stack-concept', 'ds-3.2-stack-ops'],
+        createdAt: now, updatedAt: now,
+      },
+      {
+        id: 'm2', title: '队列讲义', type: 'pdf', url: null,
+        tags: [], difficulty: 'intermediate', status: 'in-progress',
+        learningPathId: null, order: 0, aiNoteId: null, summary: '', mermaidCode: '',
+        nodeIds: ['ds-3.3-queue-concept'],
+        createdAt: now, updatedAt: now,
+      },
+      {
+        id: 'm3', title: '无知识点关联的旧资料', type: 'article', url: 'https://example.com/old',
+        tags: [], difficulty: 'beginner', status: 'completed',
+        learningPathId: null, order: 0, aiNoteId: null, summary: '', mermaidCode: '',
+        createdAt: now, updatedAt: now,
+      },
+    ]);
+
+    const stackMaterials = await db.materials
+      .where('nodeIds')
+      .equals('ds-3.1-stack-concept')
+      .toArray();
+    expect(stackMaterials.length).toBe(1);
+    expect(stackMaterials[0].id).toBe('m1');
+
+    const queueMaterials = await db.materials
+      .where('nodeIds')
+      .equals('ds-3.3-queue-concept')
+      .toArray();
+    expect(queueMaterials.length).toBe(1);
+    expect(queueMaterials[0].id).toBe('m2');
+  });
+
+  it('旧资料（无 nodeIds）不报错且不匹配查询', async () => {
+    const now = Date.now();
+    await db.materials.add({
+      id: 'm-old', title: '旧资料', type: 'article', url: 'https://example.com',
+      tags: [], difficulty: 'beginner', status: 'not-started',
+      learningPathId: null, order: 0, aiNoteId: null, summary: '', mermaidCode: '',
+      createdAt: now, updatedAt: now,
+    });
+
+    const result = await db.materials
+      .where('nodeIds')
+      .equals('ds-1.1-concept')
+      .toArray();
+    expect(result.length).toBe(0);
+  });
+});

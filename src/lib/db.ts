@@ -155,4 +155,10 @@ db.version(21).stores({
 });
 // v21 升级无需数据迁移，新表自动创建
 
+// v22: materials 表加 nodeIds 多值索引
+db.version(22).stores({
+  materials: 'id, type, status, difficulty, learningPathId, createdAt, *tags, *linkedQuestionIds, *nodeIds',
+});
+// v22 升级无需数据迁移：旧资料 nodeIds 为 undefined，查询时用 ?.includes() 兼容
+
 export { db };
