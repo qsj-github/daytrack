@@ -26,14 +26,29 @@ function MaterialItem({ material }: { material: StudyMaterial }) {
   const diff = DIFFICULTY_MAP[material.difficulty];
   const status = STATUS_MAP[material.status];
 
+  const isExternalLink = material.type === 'article' && material.url;
+  // 安全校验：只允许 http/https 协议进入 href。
+  // 不安全 URL（如 javascript:）绝不能写入 href ——
+  // 即使 onClick 调了 preventDefault，中键/Ctrl+点击/右键"打开链接"可能绕过 onClick 触发 XSS。
+  const safeHref = (() => {
+    if (!material.url) return null;
+    try {
+      const parsed = new URL(material.url);
+      return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? material.url : null;
+    } catch {
+      return null;
+    }
+  })();
+
   const handleClick = (e: React.MouseEvent) => {
-    if (material.type === 'article' && material.url) {
-      e.preventDefault();
-      window.open(material.url, '_blank', 'noopener,noreferrer');
+    if (!isExternalLink) return;
+    e.preventDefault();
+    if (safeHref) {
+      window.open(safeHref, '_blank', 'noopener,noreferrer');
+    } else {
+      console.warn('Blocked unsafe or invalid URL:', material.url);
     }
   };
-
-  const isExternalLink = material.type === 'article' && material.url;
 
   return (
     <div
@@ -54,7 +69,7 @@ function MaterialItem({ material }: { material: StudyMaterial }) {
         <div className="flex-1 min-w-0">
           {isExternalLink ? (
             <a
-              href={material.url!}
+              href={safeHref || '#'}
               onClick={handleClick}
               className="text-body-sm-medium truncate inline-flex items-center gap-1"
               style={{ color: 'var(--color-ink)' }}
@@ -87,12 +102,24 @@ function MaterialItem({ material }: { material: StudyMaterial }) {
 }
 
 export function ChapterMaterialsDrawer({ subject: _subject, nodeId, onClose }: Props) {
-  const { getMaterialsByNode } = useMaterialStore();
   const [materials, setMaterials] = useState<StudyMaterial[]>([]);
 
   useEffect(() => {
-    setMaterials(getMaterialsByNode(nodeId));
-  }, [nodeId, getMaterialsByNode]);
+    // 用户可能直接从教材页进入，未访问过资料库，store materials 为空。
+    // 此时必须先从 DB 加载，否则 getMaterialsByNode 永远返回空。
+    let cancelled = false;
+    const load = async () => {
+      if (useMaterialStore.getState().materials.length === 0) {
+        await useMaterialStore.getState().fetchMaterials();
+      }
+      // nodeId 在 await 期间可能已切换，丢弃过期结果
+      if (!cancelled) {
+        setMaterials(useMaterialStore.getState().getMaterialsByNode(nodeId));
+      }
+    };
+    load();
+    return () => { cancelled = true; };
+  }, [nodeId]);
 
   return (
     <div
