@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
-import { X, Link as LinkIcon, Upload, Tag as TagIcon } from 'lucide-react';
+import { X, Link as LinkIcon, Upload, Tag as TagIcon, BookOpen } from 'lucide-react';
 import { useMaterialStore } from '../store/useMaterialStore';
 import { useTaskStore } from '../store/useTaskStore';
 import { type StudyMaterial, type MaterialType, type MaterialDifficulty } from '../types';
 import { QuestionLinker } from './QuestionLinker';
+import { DATA_STRUCTURES_CHAPTERS } from '@/data/textbook/chapterTree';
 
 interface MaterialFormModalProps {
   material: StudyMaterial | null;
@@ -33,6 +34,7 @@ export function MaterialFormModal({ material, learningPathId, onClose }: Materia
   const [newTagName, setNewTagName] = useState('');
   const [newTagColor, setNewTagColor] = useState('blue');
   const [linkedQuestionIds, setLinkedQuestionIds] = useState<string[]>(material?.linkedQuestionIds || []);
+  const [selectedNodeIds, setSelectedNodeIds] = useState<string[]>(material?.nodeIds || []);
   const [deleteConfirm, setDeleteConfirm] = useState(false);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -59,6 +61,7 @@ export function MaterialFormModal({ material, learningPathId, onClose }: Materia
       difficulty,
       learningPathId: learningPathId,
       order: material?.order ?? 0,
+      nodeIds: selectedNodeIds,
     };
 
     if (material) {
@@ -103,6 +106,12 @@ export function MaterialFormModal({ material, learningPathId, onClose }: Materia
   const handleToggleTag = (tagId: string) => {
     setSelectedTagIds(prev =>
       prev.includes(tagId) ? prev.filter(id => id !== tagId) : [...prev, tagId]
+    );
+  };
+
+  const handleToggleNode = (nodeId: string) => {
+    setSelectedNodeIds(prev =>
+      prev.includes(nodeId) ? prev.filter(id => id !== nodeId) : [...prev, nodeId]
     );
   };
 
@@ -297,6 +306,40 @@ export function MaterialFormModal({ material, learningPathId, onClose }: Materia
               onLink={(id) => setLinkedQuestionIds([...linkedQuestionIds, id])}
               onUnlink={(id) => setLinkedQuestionIds(linkedQuestionIds.filter(q => q !== id))}
             />
+          </div>
+
+          {/* 关联知识点 */}
+          <div className="space-y-2 pt-2" style={{ borderTop: '1px solid var(--color-hairline)' }}>
+            <label className="block text-caption-bold mb-1.5 flex items-center gap-1.5" style={{ color: 'var(--color-slate)' }}>
+              <BookOpen size={14} /> 关联知识点
+            </label>
+            <div className="max-h-40 overflow-y-auto rounded-md p-2 space-y-1" style={{ border: '1px solid var(--color-hairline)', backgroundColor: 'var(--color-canvas)' }}>
+              {DATA_STRUCTURES_CHAPTERS.map(node => {
+                const isSelected = selectedNodeIds.includes(node.id);
+                return (
+                  <label
+                    key={node.id}
+                    className="flex items-center gap-2 px-2 py-1 rounded-sm cursor-pointer hover:bg-[var(--color-surface)]"
+                    style={{ color: 'var(--color-ink)' }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => handleToggleNode(node.id)}
+                      className="rounded"
+                    />
+                    <span className="text-caption">
+                      {node.section} {node.label}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+            {selectedNodeIds.length > 0 && (
+              <p className="text-micro" style={{ color: 'var(--color-steel)' }}>
+                已选 {selectedNodeIds.length} 个知识点
+              </p>
+            )}
           </div>
 
           <div className="flex items-center justify-between pt-4">
