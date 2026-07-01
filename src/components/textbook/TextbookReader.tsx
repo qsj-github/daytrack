@@ -5,6 +5,7 @@ import { useTextbookStore } from '@/store/useTextbookStore';
 import { useAuthStore } from '@/store/useAuthStore';
 import { DATA_STRUCTURES_CHAPTERS, findChapterById } from '@/data/textbook/chapterTree';
 import { ChunkCard } from './ChunkCard';
+import { ChapterMaterialsDrawer } from './ChapterMaterialsDrawer';
 import type { TextbookChunk } from '@/types';
 
 interface Props {
@@ -25,6 +26,7 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [loadMoreLoading, setLoadMoreLoading] = useState(false);
   const [questionIds, setQuestionIds] = useState<string[]>([]);
+  const [materialsOpen, setMaterialsOpen] = useState(false);
 
   const requestIdRef = useRef(0);
   const readTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -290,6 +292,12 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
             本节问答
           </button>
           <button
+            onClick={() => setMaterialsOpen(true)}
+            className="btn-secondary text-caption-bold"
+          >
+            <BookOpen size={14} /> 本节资料
+          </button>
+          <button
             onClick={() => onPractice(nodeId, questionIds)}
             disabled={questionIds.length === 0}
             className="btn-primary text-caption-bold disabled:opacity-50"
@@ -298,6 +306,13 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
           </button>
         </div>
       </footer>
+      {materialsOpen && (
+        <ChapterMaterialsDrawer
+          subject={subject}
+          nodeId={nodeId}
+          onClose={() => setMaterialsOpen(false)}
+        />
+      )}
     </main>
   );
 }

@@ -35,6 +35,15 @@ vi.mock('@/data/textbook/chapterTree', () => ({
   }),
 }));
 
+// mock react-router-dom 的 Link（ChapterMaterialsDrawer 内部使用）
+vi.mock('react-router-dom', () => ({
+  Link: ({ children, to, onClick }: { children: React.ReactNode; to: string; onClick?: () => void }) => (
+    <a href={to} onClick={(e) => { e.preventDefault(); onClick?.(); }} data-to={to}>
+      {children}
+    </a>
+  ),
+}));
+
 describe('TextbookReader', () => {
   beforeEach(() => {
     useTextbookStore.setState({
@@ -231,5 +240,28 @@ describe('TextbookReader', () => {
     );
     expect(scrollCall).toBeDefined();
     expect(scrollCall![0].readingMs).toBe(10000);
+  });
+
+  it('底部显示本节资料按钮且点击打开抽屉', async () => {
+    render(
+      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onQA={vi.fn()} />,
+    );
+
+    await waitFor(() => {
+      expect(document.body.textContent).toContain('测试内容');
+    });
+
+    const materialsBtn = Array.from(document.body.querySelectorAll('button')).find(
+      (b) => b.textContent?.includes('本节资料'),
+    );
+    expect(materialsBtn).toBeTruthy();
+
+    expect(document.body.textContent).not.toContain('本章暂无关联资料');
+
+    fireEvent.click(materialsBtn!);
+
+    await waitFor(() => {
+      expect(document.body.textContent).toContain('本章暂无关联资料');
+    });
   });
 });
