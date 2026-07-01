@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { textbookService, TEXTBOOK_CACHE_TTL_MS } from '../textbookService';
+import { textbookService, TEXTBOOK_CACHE_TTL_MS, _resetQuestionIdsCache } from '../textbookService';
 import { db } from '@/lib/db';
 
 // mock api module
@@ -7,6 +7,25 @@ vi.mock('@/services/api', () => ({
   api: {
     textbookByNode: vi.fn(),
   },
+}));
+
+// mock TEXTBOOK_SUBJECTS 避免加载真实的大 JSON 文件
+vi.mock('@/data/questions/subjectsConfig', () => ({
+  TEXTBOOK_SUBJECTS: [
+    {
+      id: 'wangdao-structures',
+      name: '测试·数据结构',
+      file: async () => ({
+        default: [
+          { id: 'q1', nodeId: 'ds-1.1-concept', question: '题1' },
+          { id: 'q2', nodeId: 'ds-1.1-concept', question: '题2' },
+          { id: 'q3', nodeId: 'ds-1.2-types', question: '题3' },
+          { id: 'q4', nodeId: '', question: '无 nodeId 的题' },
+          { id: 'q5', question: '缺 nodeId 字段的题' },
+        ],
+      }),
+    },
+  ],
 }));
 
 import { api } from '@/services/api';
@@ -142,10 +161,31 @@ describe('textbookService', () => {
   });
 
   describe('getQuestionIdsByNode', () => {
-    it('未实现时返回空数组（占位，待 v2 接入 knowledge_tags）', () => {
-      const result = textbookService.getQuestionIdsByNode('ds-1.1-concept');
-      // 当前返回空数组，待 v2 接入题目映射
-      expect(Array.isArray(result)).toBe(true);
+    beforeEach(() => {
+      _resetQuestionIdsCache();
+    });
+
+    it('返回指定 nodeId 关联的题目 ID 列表', async () => {
+      const result = await textbookService.getQuestionIdsByNode('ds-1.1-concept');
+      expect(result).toEqual(['q1', 'q2']);
+    });
+
+    it('不同 nodeId 返回不同题目', async () => {
+      const result = await textbookService.getQuestionIdsByNode('ds-1.2-types');
+      expect(result).toEqual(['q3']);
+    });
+
+    it('不存在的 nodeId 返回空数组', async () => {
+      const result = await textbookService.getQuestionIdsByNode('ds-9.9-nonexistent');
+      expect(result).toEqual([]);
+    });
+
+    it('缓存命中：第二次调用不重新加载 JSON', async () => {
+      // 第一次调用构建缓存
+      await textbookService.getQuestionIdsByNode('ds-1.1-concept');
+      // 第二次调用应命中缓存
+      const result = await textbookService.getQuestionIdsByNode('ds-1.1-concept');
+      expect(result).toEqual(['q1', 'q2']);
     });
   });
 });

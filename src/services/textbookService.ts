@@ -1,9 +1,38 @@
 import { db } from '@/lib/db';
 import { api } from './api';
+import { TEXTBOOK_SUBJECTS } from '@/data/questions/subjectsConfig';
 import type { ChapterProgress, TextbookByNodeResponse } from '@/types';
 
 /** 教材内容缓存 TTL：24 小时 */
 export const TEXTBOOK_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+
+/** nodeId → questionIds 映射缓存（首次调用 getQuestionIdsByNode 时构建） */
+let _nodeIdToQuestionIdsCache: Map<string, string[]> | null = null;
+
+/** 重置题目映射缓存（仅用于测试） */
+export function _resetQuestionIdsCache(): void {
+  _nodeIdToQuestionIdsCache = null;
+}
+
+/** 加载王道教材题 JSON，构建 nodeId → questionIds 映射 */
+async function buildNodeIdToQuestionIdsCache(): Promise<Map<string, string[]>> {
+  const cache = new Map<string, string[]>();
+  for (const subject of TEXTBOOK_SUBJECTS) {
+    try {
+      const { default: questions } = await subject.file();
+      for (const q of questions) {
+        const nid = (q as { nodeId?: string }).nodeId;
+        if (nid) {
+          if (!cache.has(nid)) cache.set(nid, []);
+          cache.get(nid)!.push(q.id as string);
+        }
+      }
+    } catch (err) {
+      console.warn(`Failed to load textbook questions for ${subject.id}:`, err);
+    }
+  }
+  return cache;
+}
 
 export const textbookService = {
   /**
@@ -54,9 +83,13 @@ export const textbookService = {
 
   /**
    * 查询章节关联的题目 ID。
-   * v1 返回空数组（待 v2 接入 knowledge_tags.json 的题目映射）。
+   * 首次调用时加载王道教材题 JSON 并构建 nodeId → questionIds 映射缓存。
+   * 后续调用直接查缓存。无 nodeId 的题目跳过。
    */
-  getQuestionIdsByNode(_nodeId: string): string[] {
-    return [];
+  async getQuestionIdsByNode(nodeId: string): Promise<string[]> {
+    if (!_nodeIdToQuestionIdsCache) {
+      _nodeIdToQuestionIdsCache = await buildNodeIdToQuestionIdsCache();
+    }
+    return _nodeIdToQuestionIdsCache.get(nodeId) ?? [];
   },
 };
