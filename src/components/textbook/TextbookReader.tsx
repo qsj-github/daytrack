@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { Play, ChevronLeft, ChevronRight, BookOpen } from 'lucide-react';
 import { useTextbookStore } from '@/store/useTextbookStore';
 import { useAuthStore } from '@/store/useAuthStore';
-import { DATA_STRUCTURES_CHAPTERS, findChapterById, getNodePdfLocation, getPdfUrlByIndex } from '@/data/textbook/chapterTree';
+import { getChapters, findChapterById, getNodePdfLocation, getPdfUrl } from '@/data/textbook/chapterTree';
 import { ChapterMaterialsDrawer } from './ChapterMaterialsDrawer';
 
 interface Props {
@@ -37,9 +37,9 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
   };
 
   // 当前章节对应的 PDF 位置（pdfIndex + page）
-  const pdfLocation = nodeId ? getNodePdfLocation(nodeId) : undefined;
-  // 根据 pdfIndex 获取 PDF URL（支持多 PDF 文件切换）
-  const pdfUrl = pdfLocation ? getPdfUrlByIndex(pdfLocation.pdfIndex, subject) : '/data/textbooks/数据结构.pdf';
+  const pdfLocation = nodeId ? getNodePdfLocation(subject, nodeId) : undefined;
+  // 获取 PDF URL
+  const pdfUrl = getPdfUrl(subject);
   const targetPage = pdfLocation?.page;
   // PDF.js 官方 viewer 的 iframe src（章节联动通过 #page=N，大纲默认打开）
   const viewerSrc = `/pdfjs-viewer/web/viewer.html?file=${encodeURIComponent(pdfUrl)}#page=${targetPage ?? 1}&zoom=auto&pagemode=bookmarks`;
@@ -89,14 +89,15 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nodeId]);
 
-  // 上/下章导航
-  const currentIndex = nodeId ? DATA_STRUCTURES_CHAPTERS.findIndex((c) => c.id === nodeId) : -1;
-  const prevNode = currentIndex > 0 ? DATA_STRUCTURES_CHAPTERS[currentIndex - 1] : null;
-  const nextNode = currentIndex >= 0 && currentIndex < DATA_STRUCTURES_CHAPTERS.length - 1
-    ? DATA_STRUCTURES_CHAPTERS[currentIndex + 1]
+  // 上/下章导航（基于当前科目的章节列表）
+  const chapters = getChapters(subject);
+  const currentIndex = nodeId ? chapters.findIndex((c) => c.id === nodeId) : -1;
+  const prevNode = currentIndex > 0 ? chapters[currentIndex - 1] : null;
+  const nextNode = currentIndex >= 0 && currentIndex < chapters.length - 1
+    ? chapters[currentIndex + 1]
     : null;
 
-  const currentChapter = nodeId ? findChapterById(nodeId) : null;
+  const currentChapter = nodeId ? findChapterById(subject, nodeId) : null;
 
   // 空状态：未选章节
   if (!nodeId) {

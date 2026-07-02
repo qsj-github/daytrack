@@ -3,8 +3,14 @@ import { render, waitFor, fireEvent } from '@testing-library/react';
 import { TextbookReader } from '../TextbookReader';
 import { useTextbookStore } from '@/store/useTextbookStore';
 
-// 提升 store 引用，供 mock 内部使用
-const { storeRef } = vi.hoisted(() => ({ storeRef: {} as { getState: () => { progress: Array<{ id: string }> }; setState: (s: { progress: Array<{ id: string }> }) => void } }));
+// 提升 store 引用和测试章节数据，供 mock 内部使用（vi.mock 工厂被提升到文件顶部）
+const { storeRef, testChapters } = vi.hoisted(() => ({
+  storeRef: {} as { getState: () => { progress: Array<{ id: string }> }; setState: (s: { progress: Array<{ id: string }> }) => void },
+  testChapters: [
+    { id: 'ds-1.1-concept', label: '概念', section: '1.1', sectionName: '基本概念', keywords: [], level: 1, chapterNum: 1 },
+    { id: 'ds-1.2-types', label: '类型', section: '1.2', sectionName: '数据类型', keywords: [], level: 1, chapterNum: 1 },
+  ],
+}));
 
 vi.mock('@/services/textbookService', () => ({
   textbookService: {
@@ -28,18 +34,18 @@ vi.mock('@/store/useAuthStore', () => ({
 }));
 
 vi.mock('@/data/textbook/chapterTree', () => ({
-  DATA_STRUCTURES_CHAPTERS: [
-    { id: 'ds-1.1-concept', label: '概念', section: '1.1', sectionName: '基本概念', keywords: [], level: 1, chapterNum: 1 },
-    { id: 'ds-1.2-types', label: '类型', section: '1.2', sectionName: '数据类型', keywords: [], level: 1, chapterNum: 1 },
-  ],
-  findChapterById: (id: string) => ({
-    id, label: '测试', section: '1.1', sectionName: '测试', keywords: [], level: 1, chapterNum: 1,
-  }),
-  getNodePdfLocation: (nodeId: string) => {
+  DATA_STRUCTURES_CHAPTERS: testChapters,
+  getChapters: (_subject: string) => testChapters,
+  findChapterById: (_subject: string, nodeId: string) =>
+    testChapters.find((c) => c.id === nodeId) || {
+      id: nodeId, label: '测试', section: '1.1', sectionName: '测试', keywords: [], level: 1, chapterNum: 1,
+    },
+  getNodePdfLocation: (_subject: string, nodeId: string) => {
     if (nodeId === 'ds-1.1-concept') return { pdfIndex: 0, page: 1 };
     if (nodeId === 'ds-1.2-types') return { pdfIndex: 0, page: 6 };
     return undefined;
   },
+  getPdfUrl: (_subject: string) => '/data/textbooks/数据结构.pdf',
   getPdfUrlByIndex: (_pdfIndex: number) => '/data/textbooks/数据结构.pdf',
 }));
 

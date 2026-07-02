@@ -1,0 +1,374 @@
+{
+  "subject": "network",
+  "subjectName": "计算机网络",
+  "pdfFiles": [
+    {
+      "file": "计算机网络.pdf",
+      "startPage": 1,
+      "endPage": 299
+    }
+  ],
+  "chapterPageMap": {
+    "1": {
+      "pdfIndex": 0,
+      "page": 1,
+      "title": "计算机网络体系结构"
+    },
+    "2": {
+      "pdfIndex": 0,
+      "page": 30,
+      "title": "物理层"
+    },
+    "3": {
+      "pdfIndex": 0,
+      "page": 51,
+      "title": "数据链路层"
+    },
+    "4": {
+      "pdfIndex": 0,
+      "page": 126,
+      "title": "网络层"
+    },
+    "5": {
+      "pdfIndex": 0,
+      "page": 221,
+      "title": "传输层"
+    },
+    "6": {
+      "pdfIndex": 0,
+      "page": 263,
+      "title": "应用层"
+    }
+  },
+  "sectionPageMap": {
+    "1.1": {
+      "pdfIndex": 0,
+      "page": 1,
+      "title": "计算机网络概述"
+    },
+    "1.2": {
+      "pdfIndex": 0,
+      "page": 14,
+      "title": "计算机网络体系结构与参考模型"
+    },
+    "1.3": {
+      "pdfIndex": 0,
+      "page": 28,
+      "title": "本章小结及疑难点"
+    },
+    "1.4": {
+      "pdfIndex": 0,
+      "page": 33,
+      "title": "第1章第4节",
+      "estimated": true
+    },
+    "1.5": {
+      "pdfIndex": 0,
+      "page": 33,
+      "title": "第1章第5节",
+      "estimated": true
+    },
+    "1.6": {
+      "pdfIndex": 0,
+      "page": 33,
+      "title": "第1章第6节",
+      "estimated": true
+    },
+    "1.7": {
+      "pdfIndex": 0,
+      "page": 33,
+      "title": "第1章第7节",
+      "estimated": true
+    },
+    "1.8": {
+      "pdfIndex": 0,
+      "page": 33,
+      "title": "第1章第8节",
+      "estimated": true
+    },
+    "1.9": {
+      "pdfIndex": 0,
+      "page": 33,
+      "title": "第1章第9节",
+      "estimated": true
+    },
+    "1.10": {
+      "pdfIndex": 0,
+      "page": 33,
+      "title": "第1章第10节",
+      "estimated": true
+    },
+    "2.1": {
+      "pdfIndex": 0,
+      "page": 30,
+      "title": "通信基础"
+    },
+    "2.2": {
+      "pdfIndex": 0,
+      "page": 41,
+      "title": "传输介质"
+    },
+    "2.3": {
+      "pdfIndex": 0,
+      "page": 46,
+      "title": "物理层设备"
+    },
+    "2.4": {
+      "pdfIndex": 0,
+      "page": 49,
+      "title": "本章小结及疑难点"
+    },
+    "2.5": {
+      "pdfIndex": 0,
+      "page": 54,
+      "title": "第2章第5节",
+      "estimated": true
+    },
+    "2.6": {
+      "pdfIndex": 0,
+      "page": 54,
+      "title": "第2章第6节",
+      "estimated": true
+    },
+    "2.7": {
+      "pdfIndex": 0,
+      "page": 54,
+      "title": "第2章第7节",
+      "estimated": true
+    },
+    "2.8": {
+      "pdfIndex": 0,
+      "page": 104,
+      "title": "02.11 局域网的 MAC 帧"
+    },
+    "2.9": {
+      "pdfIndex": 0,
+      "page": 109,
+      "title": "第2章第9节",
+      "estimated": true
+    },
+    "2.10": {
+      "pdfIndex": 0,
+      "page": 109,
+      "title": "第2章第10节",
+      "estimated": true
+    },
+    "3.1": {
+      "pdfIndex": 0,
+      "page": 51,
+      "title": "数据链路层的功能"
+    },
+    "3.2": {
+      "pdfIndex": 0,
+      "page": 55,
+      "title": "组帧"
+    },
+    "3.3": {
+      "pdfIndex": 0,
+      "page": 57,
+      "title": "差错控制"
+    },
+    "3.4": {
+      "pdfIndex": 0,
+      "page": 62,
+      "title": "流量控制与可靠传输机制"
+    },
+    "3.5": {
+      "pdfIndex": 0,
+      "page": 78,
+      "title": "介质访问控制"
+    },
+    "3.6": {
+      "pdfIndex": 0,
+      "page": 99,
+      "title": "局域网"
+    },
+    "3.7": {
+      "pdfIndex": 0,
+      "page": 113,
+      "title": "广域网"
+    },
+    "3.8": {
+      "pdfIndex": 0,
+      "page": 117,
+      "title": "数据链路层设备"
+    },
+    "3.9": {
+      "pdfIndex": 0,
+      "page": 124,
+      "title": "本章小结及疑难点"
+    },
+    "3.10": {
+      "pdfIndex": 0,
+      "page": 129,
+      "title": "第3章第10节",
+      "estimated": true
+    },
+    "4.1": {
+      "pdfIndex": 0,
+      "page": 126,
+      "title": "网络层的功能"
+    },
+    "4.2": {
+      "pdfIndex": 0,
+      "page": 136,
+      "title": "IPv4"
+    },
+    "4.3": {
+      "pdfIndex": 0,
+      "page": 178,
+      "title": "IPv6"
+    },
+    "4.4": {
+      "pdfIndex": 0,
+      "page": 183,
+      "title": "路由算法与路由协议"
+    },
+    "4.5": {
+      "pdfIndex": 0,
+      "page": 205,
+      "title": "IP多播"
+    },
+    "4.6": {
+      "pdfIndex": 0,
+      "page": 208,
+      "title": "移动 IP"
+    },
+    "4.7": {
+      "pdfIndex": 0,
+      "page": 211,
+      "title": "网络层设备"
+    },
+    "4.8": {
+      "pdfIndex": 0,
+      "page": 220,
+      "title": "本章小结及疑难点"
+    },
+    "4.9": {
+      "pdfIndex": 0,
+      "page": 225,
+      "title": "第4章第9节",
+      "estimated": true
+    },
+    "4.10": {
+      "pdfIndex": 0,
+      "page": 225,
+      "title": "第4章第10节",
+      "estimated": true
+    },
+    "5.1": {
+      "pdfIndex": 0,
+      "page": 221,
+      "title": "传输层提供的服务"
+    },
+    "5.2": {
+      "pdfIndex": 0,
+      "page": 226,
+      "title": "UDP"
+    },
+    "5.3": {
+      "pdfIndex": 0,
+      "page": 233,
+      "title": "TCP"
+    },
+    "5.4": {
+      "pdfIndex": 0,
+      "page": 261,
+      "title": "本章小结及疑难点"
+    },
+    "5.5": {
+      "pdfIndex": 0,
+      "page": 266,
+      "title": "第5章第5节",
+      "estimated": true
+    },
+    "5.6": {
+      "pdfIndex": 0,
+      "page": 266,
+      "title": "第5章第6节",
+      "estimated": true
+    },
+    "5.7": {
+      "pdfIndex": 0,
+      "page": 266,
+      "title": "第5章第7节",
+      "estimated": true
+    },
+    "5.8": {
+      "pdfIndex": 0,
+      "page": 266,
+      "title": "第5章第8节",
+      "estimated": true
+    },
+    "5.9": {
+      "pdfIndex": 0,
+      "page": 266,
+      "title": "第5章第9节",
+      "estimated": true
+    },
+    "5.10": {
+      "pdfIndex": 0,
+      "page": 266,
+      "title": "第5章第10节",
+      "estimated": true
+    },
+    "6.1": {
+      "pdfIndex": 0,
+      "page": 263,
+      "title": "网络应用模型"
+    },
+    "6.2": {
+      "pdfIndex": 0,
+      "page": 266,
+      "title": "域名系统"
+    },
+    "6.3": {
+      "pdfIndex": 0,
+      "page": 273,
+      "title": "文件传输协议"
+    },
+    "6.4": {
+      "pdfIndex": 0,
+      "page": 279,
+      "title": "电子邮件"
+    },
+    "6.5": {
+      "pdfIndex": 0,
+      "page": 285,
+      "title": "万维网"
+    },
+    "6.6": {
+      "pdfIndex": 0,
+      "page": 299,
+      "title": "本章小结及疑难点"
+    },
+    "6.7": {
+      "pdfIndex": 0,
+      "page": 304,
+      "title": "第6章第7节",
+      "estimated": true
+    },
+    "6.8": {
+      "pdfIndex": 0,
+      "page": 304,
+      "title": "第6章第8节",
+      "estimated": true
+    },
+    "6.9": {
+      "pdfIndex": 0,
+      "page": 304,
+      "title": "第6章第9节",
+      "estimated": true
+    },
+    "6.10": {
+      "pdfIndex": 0,
+      "page": 304,
+      "title": "第6章第10节",
+      "estimated": true
+    }
+  },
+  "generatedBy": "build_pdf_page_map.py (based on MinerU content_list.json, merged 2 parts)",
+  "note": "章节标题通过 MinerU OCR 结果匹配，标注 estimated 的为插值或延伸估算",
+  "mineruCoverage": "第1-299页",
+  "totalPages": 299
+}
