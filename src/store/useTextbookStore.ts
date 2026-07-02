@@ -23,6 +23,10 @@ const READING_INCREMENT_MS = 5000;
 const COMPLETION_THRESHOLD_MS = 60000;
 const COMPLETION_THRESHOLD_SCROLL = 0.5;
 
+// loadProgress 请求序号：快速切换科目时，仅最新请求的响应写入 store，
+// 避免乱序返回导致 store.progress 被错误科目的条目污染。
+let _loadProgressSeq = 0;
+
 export const useTextbookStore = create<TextbookState>((set, get) => ({
   activeSubject: 'wangdao-structures',
   activeNodeId: null,
@@ -33,12 +37,17 @@ export const useTextbookStore = create<TextbookState>((set, get) => ({
   setActiveNodeId: (id) => set({ activeNodeId: id }),
 
   loadProgress: async (userId, subjectId) => {
+    const seq = ++_loadProgressSeq;
     set({ isLoading: true });
     try {
       const progress = await textbookService.getProgress(userId, subjectId);
+      // 仅当此次请求仍为最新时才写入，丢弃乱序返回的过期响应
+      if (seq !== _loadProgressSeq) return;
       set({ progress });
     } finally {
-      set({ isLoading: false });
+      if (seq === _loadProgressSeq) {
+        set({ isLoading: false });
+      }
     }
   },
 

@@ -120,4 +120,47 @@ describe('useTextbookStore', () => {
 
     expect(useTextbookStore.getState().progress[0].status).toBe('reading');
   });
+
+  it('loadProgress 乱序返回时丢弃过期响应，避免进度被错误科目污染', async () => {
+    // 模拟快速切换科目：先请求 OS，再请求网络；网络先返回，OS 后返回
+    const osProgress = [
+      { id: 'u1:wangdao-os:os-1.1', userId: 'u1', subjectId: 'wangdao-os', nodeId: 'os-1.1',
+        status: 'reading' as const, lastReadAt: 0, readingMs: 0, scrollPosition: 0,
+        createdAt: 0, updatedAt: 0 },
+    ];
+    const networkProgress = [
+      { id: 'u1:wangdao-network:cn-1.1', userId: 'u1', subjectId: 'wangdao-network', nodeId: 'cn-1.1',
+        status: 'reading' as const, lastReadAt: 0, readingMs: 0, scrollPosition: 0,
+        createdAt: 0, updatedAt: 0 },
+    ];
+
+    // 控制 Promise 解析顺序：第一个调用（OS）后 resolve，第二个调用（网络）先 resolve
+    let resolveOs: (v: typeof osProgress) => void = () => {};
+    let resolveNetwork: (v: typeof networkProgress) => void = () => {};
+    const osPromise = new Promise<typeof osProgress>((r) => { resolveOs = r; });
+    const networkPromise = new Promise<typeof networkProgress>((r) => { resolveNetwork = r; });
+
+    vi.mocked(textbookService.getProgress)
+      .mockReturnValueOnce(osPromise)
+      .mockReturnValueOnce(networkPromise);
+
+    // 发起两个并发请求
+    const osCall = useTextbookStore.getState().loadProgress('u1', 'wangdao-os');
+    const networkCall = useTextbookStore.getState().loadProgress('u1', 'wangdao-network');
+
+    // 网络先返回
+    resolveNetwork(networkProgress);
+    await networkCall;
+
+    // 此时 store 应为网络进度
+    expect(useTextbookStore.getState().progress).toEqual(networkProgress);
+
+    // OS 后返回（乱序）
+    resolveOs(osProgress);
+    await osCall;
+
+    // store 应仍为网络进度，不被 OS 覆盖
+    expect(useTextbookStore.getState().progress).toEqual(networkProgress);
+    expect(useTextbookStore.getState().isLoading).toBe(false);
+  });
 });
