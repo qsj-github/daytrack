@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { PageCover } from '@/components/PageCover';
-import { TextbookChapterTree } from '@/components/textbook/TextbookChapterTree';
 import { TextbookReader } from '@/components/textbook/TextbookReader';
 import { ChapterQADrawer } from '@/components/textbook/ChapterQADrawer';
 import { useTextbookStore } from '@/store/useTextbookStore';
@@ -12,7 +11,7 @@ export function TextbookPage() {
   const { subjectId, nodeId } = useParams();
   const navigate = useNavigate();
   const currentUser = useAuthStore((s) => s.currentUser);
-  const { activeNodeId, setActiveNodeId, loadProgress, progress } = useTextbookStore();
+  const { activeNodeId, setActiveNodeId, loadProgress } = useTextbookStore();
   const startKnowledgePointPractice = usePracticeStore((s) => s.startKnowledgePointPractice);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -54,11 +53,6 @@ export function TextbookPage() {
     <div className="h-full flex flex-col">
       <PageCover pageKey="textbook" title="教材学习" subtitle="王道数据结构" />
       <div className="flex-1 flex min-h-0">
-        <TextbookChapterTree
-          activeNodeId={activeNodeId}
-          onSelectNode={setActiveNodeId}
-          progress={progress}
-        />
         <TextbookReader
           subject={subject}
           nodeId={activeNodeId}

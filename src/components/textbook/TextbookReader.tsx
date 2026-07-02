@@ -26,8 +26,8 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
   // 根据 pdfIndex 获取 PDF URL（支持多 PDF 文件切换）
   const pdfUrl = pdfLocation ? getPdfUrlByIndex(pdfLocation.pdfIndex, subject) : '/data/textbooks/数据结构.pdf';
   const targetPage = pdfLocation?.page;
-  // PDF.js 官方 viewer 的 iframe src（章节联动通过 #page=N 实现）
-  const viewerSrc = `/pdfjs-viewer/web/viewer.html?file=${encodeURIComponent(pdfUrl)}#page=${targetPage ?? 1}&zoom=auto`;
+  // PDF.js 官方 viewer 的 iframe src（章节联动通过 #page=N，大纲默认打开）
+  const viewerSrc = `/pdfjs-viewer/web/viewer.html?file=${encodeURIComponent(pdfUrl)}#page=${targetPage ?? 1}&zoom=auto&pagemode=bookmarks`;
 
   // 加载章节关联的题目 ID（练习功能）
   useEffect(() => {
