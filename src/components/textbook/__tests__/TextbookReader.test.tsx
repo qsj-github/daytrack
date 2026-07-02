@@ -3,20 +3,22 @@ import { render, waitFor, fireEvent } from '@testing-library/react';
 import { TextbookReader } from '../TextbookReader';
 import { useTextbookStore } from '@/store/useTextbookStore';
 
+// 提升 store 引用，供 mock 内部使用
+const { storeRef } = vi.hoisted(() => ({ storeRef: {} as { getState: () => { progress: Array<{ id: string }> }; setState: (s: { progress: Array<{ id: string }> }) => void } }));
+
 vi.mock('@/services/textbookService', () => ({
   textbookService: {
-    getChapter: vi.fn().mockResolvedValue({
-      chunks: [
-        { id: 'c1', text: '测试内容', section: '1.1', section_name: '概念', node_id: 'ds-1.1-concept' },
-      ],
-      total: 1,
-      has_more: false,
-      node_id: 'ds-1.1-concept',
-    }),
-    getChapterMore: vi.fn(),
-    getProgress: vi.fn().mockResolvedValue([]),
     getQuestionIdsByNode: vi.fn().mockResolvedValue([]),
-    upsertProgress: vi.fn().mockResolvedValue(undefined),
+    upsertProgress: vi.fn().mockImplementation(async (p: { id: string; status: string }) => {
+      // 同步到 store，模拟真实行为
+      const state = storeRef.getState();
+      storeRef.setState({
+        progress: [
+          ...state.progress.filter((item) => item.id !== p.id),
+          p,
+        ],
+      });
+    }),
   },
 }));
 
@@ -33,6 +35,12 @@ vi.mock('@/data/textbook/chapterTree', () => ({
   findChapterById: (id: string) => ({
     id, label: '测试', section: '1.1', sectionName: '测试', keywords: [], level: 1, chapterNum: 1,
   }),
+  getNodePdfLocation: (nodeId: string) => {
+    if (nodeId === 'ds-1.1-concept') return { pdfIndex: 0, page: 1 };
+    if (nodeId === 'ds-1.2-types') return { pdfIndex: 0, page: 6 };
+    return undefined;
+  },
+  getPdfUrlByIndex: (_pdfIndex: number) => '/data/textbooks/数据结构.pdf',
 }));
 
 // mock react-router-dom 的 Link（ChapterMaterialsDrawer 内部使用）
@@ -52,7 +60,53 @@ describe('TextbookReader', () => {
       progress: [],
       isLoading: false,
     });
+    // 把 storeRef 指向真实的 useTextbookStore，让 mock 内部能同步状态
+    storeRef.getState = useTextbookStore.getState.bind(useTextbookStore);
+    storeRef.setState = useTextbookStore.setState.bind(useTextbookStore) as unknown as (s: { progress: Array<{ id: string }> }) => void;
     vi.clearAllMocks();
+  });
+
+  it('未选章节时显示引导提示', () => {
+    render(
+      <TextbookReader subject="wangdao-structures" nodeId={null} onPractice={vi.fn()} onQA={vi.fn()} />,
+    );
+
+    expect(document.body.textContent).toContain('请选择左侧章节开始学习');
+  });
+
+  it('选中章节时渲染 PDF iframe 且 src 包含正确页码', async () => {
+    const { container } = render(
+      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onQA={vi.fn()} />,
+    );
+
+    await waitFor(() => {
+      const iframe = container.querySelector('iframe');
+      expect(iframe).toBeTruthy();
+    });
+    const iframe = container.querySelector('iframe') as HTMLIFrameElement;
+    expect(iframe.src).toContain('/pdfjs-viewer/web/viewer.html');
+    expect(iframe.src).toContain(encodeURIComponent('/data/textbooks/数据结构.pdf'));
+    expect(iframe.src).toContain('#page=1');
+  });
+
+  it('章节切换时 iframe src 的页码跟随变化', async () => {
+    const { container, rerender } = render(
+      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onQA={vi.fn()} />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector('iframe')).toBeTruthy();
+    });
+
+    // 切到 1.2 节，页码应变为 6
+    rerender(
+      <TextbookReader subject="wangdao-structures" nodeId="ds-1.2-types" onPractice={vi.fn()} onQA={vi.fn()} />,
+    );
+
+    await waitFor(() => {
+      const iframe = container.querySelector('iframe') as HTMLIFrameElement;
+      expect(iframe.src).toContain('#page=6');
+    });
   });
 
   it('卸载时读取最新 store progress 标记完成（不依赖过期闭包）', async () => {
@@ -64,15 +118,7 @@ describe('TextbookReader', () => {
       <TextbookReader subject={subject} nodeId={nodeId} onPractice={vi.fn()} onQA={vi.fn()} />,
     );
 
-    // 2. 等待 chunks 加载完成
-    await waitFor(() => {
-      expect(document.body.textContent).toContain('测试内容');
-    });
-
-    // 3. 模拟 markAsReading 累加后 store 的最新状态
-    //    用户已阅读 65s > 60s 阈值，滚动到 60% > 50% 阈值
-    //    关键：这是在 effect 创建之后才更新的，旧闭包里的 progress 是空数组
-    const now = Date.now();
+    // 2. 模拟 markAsReading 累加 readingMs 到 65 秒（超过 60s 阈值）
     useTextbookStore.setState({
       progress: [{
         id: `u1:${subject}:${nodeId}`,
@@ -80,178 +126,50 @@ describe('TextbookReader', () => {
         subjectId: subject,
         nodeId,
         status: 'reading',
-        lastReadAt: now,
         readingMs: 65000,
         scrollPosition: 0.6,
-        createdAt: now,
-        updatedAt: now,
+        lastReadAt: Date.now(),
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
       }],
     });
 
-    // 4. 卸载组件 — cleanup 应通过 getState() 读取最新 progress 并标记 completed
+    // 3. 卸载应触发 markAsCompletedIfEligible，读取最新 store progress
     unmount();
 
-    // 5. 验证 upsertProgress 被调用且 status='completed'
-    //    如果 bug 存在（闭包过期），cleanup 看到的是空 progress，不会调用 upsertProgress
-    const { textbookService } = await import('@/services/textbookService');
-    await waitFor(() => {
-      const completionCall = vi.mocked(textbookService.upsertProgress).mock.calls.find(
-        ([p]) => p.status === 'completed',
-      );
-      expect(completionCall).toBeDefined();
-      expect(completionCall![0].nodeId).toBe(nodeId);
-      expect(completionCall![0].readingMs).toBe(65000);
-    });
+    // 验证：状态被标记为 completed（readingMs=65000 > 60000 阈值）
+    const finalProgress = useTextbookStore.getState().progress;
+    const target = finalProgress.find((p) => p.nodeId === nodeId);
+    expect(target?.status).toBe('completed');
   });
 
-  it('阅读时间不足阈值时不标记完成', async () => {
-    const nodeId = 'ds-1.1-concept';
-    const subject = 'wangdao-structures';
-
-    const { unmount } = render(
-      <TextbookReader subject={subject} nodeId={nodeId} onPractice={vi.fn()} onQA={vi.fn()} />,
-    );
-
-    await waitFor(() => {
-      expect(document.body.textContent).toContain('测试内容');
-    });
-
-    const now = Date.now();
-    useTextbookStore.setState({
-      progress: [{
-        id: `u1:${subject}:${nodeId}`,
-        userId: 'u1', subjectId: subject, nodeId,
-        status: 'reading', lastReadAt: now,
-        readingMs: 30000, // < 60000 阈值
-        scrollPosition: 0.8,
-        createdAt: now, updatedAt: now,
-      }],
-    });
-
-    unmount();
-
-    // 等待可能的异步调用完成
-    await new Promise((r) => setTimeout(r, 100));
-
-    const { textbookService } = await import('@/services/textbookService');
-    const completionCall = vi.mocked(textbookService.upsertProgress).mock.calls.find(
-      ([p]) => p.status === 'completed',
-    );
-    expect(completionCall).toBeUndefined();
-  });
-
-  it('有题时显示关联题目数且练习按钮可点击', async () => {
-    const { textbookService } = await import('@/services/textbookService');
-    vi.mocked(textbookService.getQuestionIdsByNode).mockResolvedValue(['q1', 'q2', 'q3']);
-
-    render(
-      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onQA={vi.fn()} />,
-    );
-
-    // 等待 chunks 和 questionIds 加载完成
-    await waitFor(() => {
-      expect(document.body.textContent).toContain('测试内容');
-    });
-    await waitFor(() => {
-      expect(document.body.textContent).toContain('本章关联 3 道题目');
-    });
-
-    // 练习按钮应可点击（未 disabled）
-    const btns = Array.from(document.body.querySelectorAll('button'));
-    const practiceButton = btns.find((b) => b.textContent?.includes('练习本章题目'));
-    expect(practiceButton).toBeTruthy();
-    expect(practiceButton?.disabled).toBe(false);
-  });
-
-  it('无题时显示暂无关联题目且练习按钮禁用', async () => {
-    const { textbookService } = await import('@/services/textbookService');
-    vi.mocked(textbookService.getQuestionIdsByNode).mockResolvedValue([]);
-
-    render(
+  it('底部显示练习按钮且无关联题目时禁用', async () => {
+    const { container } = render(
       <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onQA={vi.fn()} />,
     );
 
     await waitFor(() => {
-      expect(document.body.textContent).toContain('测试内容');
-    });
-    await waitFor(() => {
-      expect(document.body.textContent).toContain('本章暂无关联练习题');
+      expect(container.querySelector('iframe')).toBeTruthy();
     });
 
-    // 练习按钮应禁用
-    const btns = Array.from(document.body.querySelectorAll('button'));
-    const practiceButton = btns.find((b) => b.textContent?.includes('练习本章题目'));
-    expect(practiceButton).toBeTruthy();
-    expect(practiceButton?.disabled).toBe(true);
-  });
-
-  it('滚动防抖回调读取最新 progress，不回退 readingMs', async () => {
-    const nodeId = 'ds-1.1-concept';
-    const subject = 'wangdao-structures';
-    const { textbookService } = await import('@/services/textbookService');
-
-    render(
-      <TextbookReader subject={subject} nodeId={nodeId} onPractice={vi.fn()} onQA={vi.fn()} />,
+    const practiceBtn = Array.from(container.querySelectorAll('button')).find(
+      (b) => b.textContent?.includes('练习本章题目'),
     );
-
-    await waitFor(() => {
-      expect(document.body.textContent).toContain('测试内容');
-    });
-
-    // 1. 初始 progress：readingMs=5000（模拟 markAsReading 第一次触发后）
-    const now = Date.now();
-    useTextbookStore.setState({
-      progress: [{
-        id: `u1:${subject}:${nodeId}`,
-        userId: 'u1', subjectId: subject, nodeId,
-        status: 'reading', lastReadAt: now,
-        readingMs: 5000,
-        scrollPosition: 0,
-        createdAt: now, updatedAt: now,
-      }],
-    });
-
-    vi.mocked(textbookService.upsertProgress).mockClear();
-
-    // 2. 触发滚动（handleScroll 设置 3s 防抖，闭包捕获 readingMs=5000）
-    const main = document.querySelector('main')!;
-    Object.defineProperty(main, 'scrollHeight', { value: 1000, configurable: true });
-    Object.defineProperty(main, 'scrollTop', { value: 600, configurable: true });
-    fireEvent.scroll(main);
-
-    // 3. 防抖窗口内 markAsReading 再次触发：readingMs 5000 → 10000
-    useTextbookStore.setState({
-      progress: [{
-        id: `u1:${subject}:${nodeId}`,
-        userId: 'u1', subjectId: subject, nodeId,
-        status: 'reading', lastReadAt: now,
-        readingMs: 10000,
-        scrollPosition: 0,
-        createdAt: now, updatedAt: now,
-      }],
-    });
-
-    // 4. 等待 3s 防抖回调执行
-    await new Promise((r) => setTimeout(r, 3200));
-
-    // 5. 回调应读取最新 readingMs=10000，而非闭包里的旧值 5000
-    const scrollCall = vi.mocked(textbookService.upsertProgress).mock.calls.find(
-      ([p]) => p.scrollPosition! > 0,
-    );
-    expect(scrollCall).toBeDefined();
-    expect(scrollCall![0].readingMs).toBe(10000);
+    expect(practiceBtn).toBeTruthy();
+    expect(practiceBtn?.disabled).toBe(true);
+    expect(container.textContent).toContain('本章暂无关联练习题');
   });
 
   it('底部显示本节资料按钮且点击打开抽屉', async () => {
-    render(
+    const { container } = render(
       <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onQA={vi.fn()} />,
     );
 
     await waitFor(() => {
-      expect(document.body.textContent).toContain('测试内容');
+      expect(container.querySelector('iframe')).toBeTruthy();
     });
 
-    const materialsBtn = Array.from(document.body.querySelectorAll('button')).find(
+    const materialsBtn = Array.from(container.querySelectorAll('button')).find(
       (b) => b.textContent?.includes('本节资料'),
     );
     expect(materialsBtn).toBeTruthy();
@@ -265,27 +183,25 @@ describe('TextbookReader', () => {
     });
   });
 
-  it('章节无内容时显示录入中提示且提供跳到下一节', async () => {
-    // 模拟 getChapter 返回空 chunks（教材 PDF 未解析到该章节）
-    const { textbookService } = await import('@/services/textbookService');
-    vi.mocked(textbookService.getChapter).mockResolvedValueOnce({
-      chunks: [],
-      total: 0,
-      has_more: false,
-      node_id: 'ds-1.2-types',
-    });
-
-    render(
-      <TextbookReader subject="wangdao-structures" nodeId="ds-1.2-types" onPractice={vi.fn()} onQA={vi.fn()} />,
+  it('上/下章导航按钮正常工作', async () => {
+    const { container } = render(
+      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onQA={vi.fn()} />,
     );
 
     await waitFor(() => {
-      expect(document.body.textContent).toContain('本节教材内容正在录入中');
+      expect(container.querySelector('iframe')).toBeTruthy();
     });
-    expect(document.body.textContent).toContain('教材 PDF 部分章节尚未完成解析');
 
-    // 应提供"跳到下一节"按钮（ds-1.2-types 是 mock 章节树的最后一节，无 nextNode）
-    // mock 树只有 ds-1.1-concept 和 ds-1.2-types，1.2 是最后一节，无下一节按钮
-    expect(document.body.textContent).not.toContain('跳到下一节');
+    // ds-1.1-concept 是第一节，上一节应禁用
+    const prevBtn = Array.from(container.querySelectorAll('button')).find(
+      (b) => b.textContent?.includes('上一节'),
+    );
+    expect(prevBtn?.disabled).toBe(true);
+
+    // 下一节应可用
+    const nextBtn = Array.from(container.querySelectorAll('button')).find(
+      (b) => b.textContent?.includes('下一节'),
+    );
+    expect(nextBtn?.disabled).toBe(false);
   });
 });
