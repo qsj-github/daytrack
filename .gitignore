@@ -29,6 +29,12 @@ data_pipeline/rag_embed/all_textbook_chunks.json
 data_pipeline/rag_embed/dry_run_output.json
 data_pipeline/rag_embed/.upload_checkpoint.json
 
+# 教材 PDF 文件（体积大，用户自行放置到 public/data/textbooks/）
+public/data/textbooks/*.pdf
+
 # Backend runtime data
 backend_main/daytrack.db
 backend_rag/data/
+
+# PDF.js viewer 资源（体积大，部署时由 CI 或手动放置）
+public/pdfjs-viewer/
