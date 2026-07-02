@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { PageCover } from '@/components/PageCover';
 import { TextbookReader } from '@/components/textbook/TextbookReader';
 import { ChapterQADrawer } from '@/components/textbook/ChapterQADrawer';
 import { useTextbookStore } from '@/store/useTextbookStore';
@@ -51,15 +50,12 @@ export function TextbookPage() {
 
   return (
     <div className="h-full flex flex-col">
-      <PageCover pageKey="textbook" title="教材学习" subtitle="王道数据结构" />
-      <div className="flex-1 flex min-h-0">
-        <TextbookReader
-          subject={subject}
-          nodeId={activeNodeId}
-          onPractice={handlePractice}
-          onQA={() => setDrawerOpen(true)}
-        />
-      </div>
+      <TextbookReader
+        subject={subject}
+        nodeId={activeNodeId}
+        onPractice={handlePractice}
+        onQA={() => setDrawerOpen(true)}
+      />
       {drawerOpen && activeNodeId && (
         <ChapterQADrawer
           subject={subject}

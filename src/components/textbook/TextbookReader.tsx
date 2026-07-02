@@ -18,8 +18,23 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
 
   const [questionIds, setQuestionIds] = useState<string[]>([]);
   const [materialsOpen, setMaterialsOpen] = useState(false);
+  // 浮动 UI 显示状态：鼠标移到顶部/底部 80px 内时触发对应区域显示
+  const [uiHover, setUiHover] = useState<'top' | 'bottom' | null>(null);
 
   const readTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const containerRef = useRef<HTMLElement>(null);
+
+  // 鼠标移动检测：根据 Y 坐标判断是否显示顶部/底部浮动条
+  // 不阻挡 iframe 内 PDF.js 的点击交互（mousemove 事件不影响点击）
+  const handleMouseMove = (e: React.MouseEvent) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const localY = e.clientY - rect.top;
+    const h = rect.height;
+    if (localY < 80) setUiHover('top');
+    else if (localY > h - 80) setUiHover('bottom');
+    else setUiHover(null);
+  };
 
   // 当前章节对应的 PDF 位置（pdfIndex + page）
   const pdfLocation = nodeId ? getNodePdfLocation(nodeId) : undefined;
@@ -97,10 +112,25 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
   }
 
   return (
-    <main className="flex-1 flex flex-col overflow-hidden">
-      {/* 顶部导航：上/下章 + 当前章节标题 */}
+    <main
+      ref={containerRef}
+      onMouseMove={handleMouseMove}
+      className="flex-1 relative overflow-hidden"
+    >
+      {/* PDF 查看器：占满整个容器，最大化阅读区域 */}
+      <iframe
+        src={viewerSrc}
+        className="absolute inset-0 w-full h-full border-0"
+        title="教材阅读器"
+        allow="fullscreen"
+      />
+
+      {/* 浮动顶部条：默认滑出视口，鼠标移到顶部 80px 内或悬停时滑入 */}
       <header
-        className="flex items-center justify-between px-6 py-3 border-b shrink-0"
+        onMouseEnter={() => setUiHover('top')}
+        className={`absolute top-0 left-0 right-0 z-20 transition-transform duration-200 flex items-center justify-between px-6 py-2.5 border-b backdrop-blur-md shadow-sm ${
+          uiHover === 'top' ? 'translate-y-0' : '-translate-y-full'
+        }`}
         style={{
           borderColor: 'var(--color-hairline)',
           backgroundColor: 'var(--color-canvas)',
@@ -114,7 +144,7 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
         >
           <ChevronLeft size={16} /> 上一节
         </button>
-        <span className="text-body-sm-medium" style={{ color: 'var(--color-ink)' }}>
+        <span className="text-body-sm-medium truncate mx-4" style={{ color: 'var(--color-ink)' }}>
           {currentChapter?.section} {currentChapter?.sectionName}
         </span>
         <button
@@ -127,19 +157,12 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
         </button>
       </header>
 
-      {/* PDF 查看器（PDF.js 官方 viewer，iframe 嵌入） */}
-      <div className="flex-1 overflow-hidden">
-        <iframe
-          src={viewerSrc}
-          className="w-full h-full border-0"
-          title="教材阅读器"
-          allow="fullscreen"
-        />
-      </div>
-
-      {/* 底部操作栏：本节问答 + 练习本章题目 */}
+      {/* 浮动底部条：默认滑出视口，鼠标移到底部 80px 内或悬停时滑入 */}
       <footer
-        className="border-t px-6 py-3 flex items-center justify-between shrink-0"
+        onMouseEnter={() => setUiHover('bottom')}
+        className={`absolute bottom-0 left-0 right-0 z-20 transition-transform duration-200 flex items-center justify-between px-6 py-2.5 border-t backdrop-blur-md shadow-sm ${
+          uiHover === 'bottom' ? 'translate-y-0' : 'translate-y-full'
+        }`}
         style={{
           borderColor: 'var(--color-hairline)',
           backgroundColor: 'var(--color-canvas)',
