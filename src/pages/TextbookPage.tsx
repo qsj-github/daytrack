@@ -74,9 +74,10 @@ export function TextbookPage() {
 
   return (
     <div className="h-full flex flex-col relative">
-      {/* 科目切换器：左上角浮动像素标签栏（2px 硬边 + 像素投影，选中态主色填充） */}
+      {/* 科目切换器：左上角浮动像素标签栏（2px 硬边 + 像素投影，选中态主色填充）。
+          flex-nowrap + flex-shrink-0 防止按钮被压缩折叠；窄屏隐藏文字仅留图标 */}
       <div
-        className="absolute top-2 left-3 z-40 flex gap-0"
+        className="absolute top-2 left-3 z-40 flex flex-nowrap gap-0 max-w-[calc(100vw-24px)]"
         style={{
           backgroundColor: 'var(--color-canvas)',
           border: '2px solid var(--color-hairline)',
@@ -91,15 +92,15 @@ export function TextbookPage() {
               key={s.id}
               onClick={() => handleSubjectChange(s.id)}
               title={s.name}
-              className="flex items-center gap-1.5 px-3 py-1.5 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 transition-colors flex-shrink-0 whitespace-nowrap"
               style={{
                 backgroundColor: active ? 'var(--color-primary)' : 'transparent',
                 color: active ? '#fff' : 'var(--color-steel)',
                 borderRight: idx < TEXTBOOK_SUBJECTS.length - 1 ? '2px solid var(--color-hairline)' : 'none',
               }}
             >
-              <Icon size={13} />
-              <span className="text-caption-bold">{s.name}</span>
+              <Icon size={13} className="flex-shrink-0" />
+              <span className="text-caption-bold hidden sm:inline">{s.name}</span>
             </button>
           );
         })}
