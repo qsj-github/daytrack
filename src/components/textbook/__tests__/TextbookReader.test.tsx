@@ -36,6 +36,8 @@ vi.mock('@/store/useAuthStore', () => ({
 vi.mock('@/data/textbook/chapterTree', () => ({
   DATA_STRUCTURES_CHAPTERS: testChapters,
   getChapters: (_subject: string) => testChapters,
+  getChaptersByNumber: (_subject: string) => new Map([[1, testChapters]]),
+  getChapterTitle: (_subject: string, chNum: number) => `第${chNum}章 测试`,
   findChapterById: (_subject: string, nodeId: string) =>
     testChapters.find((c) => c.id === nodeId) || {
       id: nodeId, label: '测试', section: '1.1', sectionName: '测试', keywords: [], level: 1, chapterNum: 1,
@@ -77,7 +79,7 @@ describe('TextbookReader', () => {
       <TextbookReader subject="wangdao-structures" nodeId={null} onPractice={vi.fn()} onQA={vi.fn()} />,
     );
 
-    expect(document.body.textContent).toContain('请选择左侧章节开始学习');
+    expect(document.body.textContent).toContain('请从左侧大纲选择章节开始学习');
   });
 
   it('选中章节时渲染 PDF iframe 且 src 包含正确页码', async () => {
@@ -198,16 +200,12 @@ describe('TextbookReader', () => {
       expect(container.querySelector('iframe')).toBeTruthy();
     });
 
-    // ds-1.1-concept 是第一节，上一节应禁用
-    const prevBtn = Array.from(container.querySelectorAll('button')).find(
-      (b) => b.textContent?.includes('上一节'),
-    );
+    // ds-1.1-concept 是第一节，上一节应禁用（顶部条默认隐藏，用 aria-label 查找）
+    const prevBtn = container.querySelector('button[aria-label="上一节"]') as HTMLButtonElement | null;
     expect(prevBtn?.disabled).toBe(true);
 
     // 下一节应可用
-    const nextBtn = Array.from(container.querySelectorAll('button')).find(
-      (b) => b.textContent?.includes('下一节'),
-    );
+    const nextBtn = container.querySelector('button[aria-label="下一节"]') as HTMLButtonElement | null;
     expect(nextBtn?.disabled).toBe(false);
   });
 });

@@ -1,9 +1,10 @@
-import { useEffect, useState, useRef } from 'react';
-import { Play, ChevronLeft, ChevronRight, BookOpen } from 'lucide-react';
+import { useEffect, useState, useRef, useCallback } from 'react';
+import { Play, ChevronLeft, ChevronRight, BookOpen, List, PanelLeft } from 'lucide-react';
 import { useTextbookStore } from '@/store/useTextbookStore';
 import { useAuthStore } from '@/store/useAuthStore';
-import { getChapters, findChapterById, getNodePdfLocation, getPdfUrl } from '@/data/textbook/chapterTree';
+import { getChapters, getChapterTitle, findChapterById, getNodePdfLocation, getPdfUrl } from '@/data/textbook/chapterTree';
 import { ChapterMaterialsDrawer } from './ChapterMaterialsDrawer';
+import { ChapterOutlineDrawer } from './ChapterOutlineDrawer';
 
 interface Props {
   subject: string;
@@ -18,11 +19,54 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
 
   const [questionIds, setQuestionIds] = useState<string[]>([]);
   const [materialsOpen, setMaterialsOpen] = useState(false);
+  const [outlineOpen, setOutlineOpen] = useState(false);
   // 浮动 UI 显示状态：鼠标移到顶部/底部 80px 内时触发对应区域显示
   const [uiHover, setUiHover] = useState<'top' | 'bottom' | null>(null);
 
   const readTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const containerRef = useRef<HTMLElement>(null);
+  // 大纲面板延迟关闭计时器（hover 离开触发区/面板后延迟收起，避免鼠标移动误触）
+  const outlineCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearOutlineCloseTimer = useCallback(() => {
+    if (outlineCloseTimerRef.current) {
+      clearTimeout(outlineCloseTimerRef.current);
+      outlineCloseTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleOutlineClose = useCallback((delayMs: number) => {
+    clearOutlineCloseTimer();
+    outlineCloseTimerRef.current = setTimeout(() => {
+      setOutlineOpen(false);
+    }, delayMs);
+  }, [clearOutlineCloseTimer]);
+
+  // hover 左侧边缘触发区：进入即打开大纲（清除任何待关闭计时）
+  const handleTriggerEnter = useCallback(() => {
+    clearOutlineCloseTimer();
+    setOutlineOpen(true);
+  }, [clearOutlineCloseTimer]);
+
+  // 离开触发区：延迟关闭，给鼠标移入面板留出时间
+  const handleTriggerLeave = useCallback(() => {
+    scheduleOutlineClose(400);
+  }, [scheduleOutlineClose]);
+
+  // 面板内 hover：保持打开
+  const handleOutlineEnter = useCallback(() => {
+    clearOutlineCloseTimer();
+  }, [clearOutlineCloseTimer]);
+
+  // 离开面板：延迟关闭
+  const handleOutlineLeave = useCallback(() => {
+    scheduleOutlineClose(400);
+  }, [scheduleOutlineClose]);
+
+  const toggleOutline = useCallback(() => {
+    clearOutlineCloseTimer();
+    setOutlineOpen(prev => !prev);
+  }, [clearOutlineCloseTimer]);
 
   // 鼠标移动检测：根据 Y 坐标判断是否显示顶部/底部浮动条
   // 不阻挡 iframe 内 PDF.js 的点击交互（mousemove 事件不影响点击）
@@ -98,6 +142,10 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
     : null;
 
   const currentChapter = nodeId ? findChapterById(subject, nodeId) : null;
+  // 章节路径：「第N章 章名 / N.M 节名」
+  const chapterPath = currentChapter
+    ? `${getChapterTitle(subject, currentChapter.chapterNum)} / ${currentChapter.section} ${currentChapter.sectionName}`
+    : '';
 
   // 空状态：未选章节
   if (!nodeId) {
@@ -107,7 +155,21 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
         style={{ color: 'var(--color-stone)' }}
       >
         <BookOpen size={48} style={{ opacity: 0.4 }} />
-        <p className="text-body-md">请选择左侧章节开始学习</p>
+        <p className="text-body-md">请从左侧大纲选择章节开始学习</p>
+        <button
+          onClick={() => setOutlineOpen(true)}
+          className="mt-1 pixel-btn pixel-btn-primary"
+          style={{ fontSize: 12, padding: '6px 14px' }}
+        >
+          <List size={13} /> 打开章节目录
+        </button>
+        {outlineOpen && (
+          <ChapterOutlineDrawer
+            subject={subject}
+            activeNodeId={null}
+            onClose={() => setOutlineOpen(false)}
+          />
+        )}
       </div>
     );
   }
@@ -126,10 +188,44 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
         allow="fullscreen"
       />
 
+      {/* 左侧边缘 hover 触发区：宽 14px，鼠标进入唤出章节大纲 */}
+      {!outlineOpen && (
+        <div
+          onMouseEnter={handleTriggerEnter}
+          onMouseLeave={handleTriggerLeave}
+          className="absolute top-0 bottom-0 left-0 z-20 flex items-center justify-center cursor-pointer group"
+          style={{ width: 14 }}
+        >
+          <div
+            className="absolute inset-y-0 left-0 w-[3px] transition-colors group-hover:w-[4px]"
+            style={{ backgroundColor: 'var(--color-primary)' }}
+          />
+          <PanelLeft
+            size={12}
+            className="opacity-0 group-hover:opacity-70 transition-opacity"
+            style={{ color: 'var(--color-primary)' }}
+          />
+        </div>
+      )}
+
+      {/* 章节大纲滑出面板 */}
+      {outlineOpen && (
+        <div onMouseEnter={handleOutlineEnter} onMouseLeave={handleOutlineLeave}>
+          <ChapterOutlineDrawer
+            subject={subject}
+            activeNodeId={nodeId}
+            onClose={() => {
+              clearOutlineCloseTimer();
+              setOutlineOpen(false);
+            }}
+          />
+        </div>
+      )}
+
       {/* 浮动顶部条：默认滑出视口，鼠标移到顶部 80px 内或悬停时滑入 */}
       <header
         onMouseEnter={() => setUiHover('top')}
-        className={`absolute top-0 left-0 right-0 z-20 transition-transform duration-200 flex items-center justify-between px-6 py-2.5 border-b backdrop-blur-md shadow-sm ${
+        className={`absolute top-0 left-0 right-0 z-30 transition-transform duration-200 flex items-center justify-between px-4 py-2 border-b backdrop-blur-md shadow-sm ${
           uiHover === 'top' ? 'translate-y-0' : '-translate-y-full'
         }`}
         style={{
@@ -137,25 +233,51 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
           backgroundColor: 'var(--color-canvas)',
         }}
       >
-        <button
-          onClick={() => prevNode && useTextbookStore.getState().setActiveNodeId(prevNode.id)}
-          disabled={!prevNode}
-          className="flex items-center gap-1 text-caption transition-opacity hover:opacity-80 disabled:opacity-30"
-          style={{ color: 'var(--color-steel)' }}
-        >
-          <ChevronLeft size={16} /> 上一节
-        </button>
-        <span className="text-body-sm-medium truncate mx-4" style={{ color: 'var(--color-ink)' }}>
-          {currentChapter?.section} {currentChapter?.sectionName}
-        </span>
-        <button
-          onClick={() => nextNode && useTextbookStore.getState().setActiveNodeId(nextNode.id)}
-          disabled={!nextNode}
-          className="flex items-center gap-1 text-caption transition-opacity hover:opacity-80 disabled:opacity-30"
-          style={{ color: 'var(--color-steel)' }}
-        >
-          下一节 <ChevronRight size={16} />
-        </button>
+        <div className="flex items-center gap-2 min-w-0 flex-1">
+          <button
+            onClick={toggleOutline}
+            aria-label="切换章节目录"
+            title="章节目录"
+            className="flex items-center gap-1 px-2 py-1 rounded-sm transition-colors hover:bg-[var(--color-surface)]"
+            style={{
+              backgroundColor: outlineOpen ? 'var(--color-primary-light)' : 'transparent',
+              color: outlineOpen ? 'var(--color-primary)' : 'var(--color-steel)',
+            }}
+          >
+            <List size={15} />
+          </button>
+          <button
+            onClick={() => prevNode && useTextbookStore.getState().setActiveNodeId(prevNode.id)}
+            disabled={!prevNode}
+            aria-label="上一节"
+            title="上一节"
+            className="flex items-center gap-0.5 text-caption transition-opacity hover:opacity-80 disabled:opacity-30"
+            style={{ color: 'var(--color-steel)' }}
+          >
+            <ChevronLeft size={15} />
+          </button>
+          <span
+            className="text-caption truncate flex-1"
+            style={{ color: 'var(--color-ink)' }}
+            title={chapterPath}
+          >
+            <span style={{ color: 'var(--color-primary)', fontWeight: 600 }}>
+              第{currentChapter?.chapterNum}章
+            </span>
+            <span style={{ color: 'var(--color-stone)', margin: '0 4px' }}>/</span>
+            {currentChapter?.section} {currentChapter?.sectionName}
+          </span>
+          <button
+            onClick={() => nextNode && useTextbookStore.getState().setActiveNodeId(nextNode.id)}
+            disabled={!nextNode}
+            aria-label="下一节"
+            title="下一节"
+            className="flex items-center gap-0.5 text-caption transition-opacity hover:opacity-80 disabled:opacity-30"
+            style={{ color: 'var(--color-steel)' }}
+          >
+            <ChevronRight size={15} />
+          </button>
+        </div>
       </header>
 
       {/* 浮动底部条：默认滑出视口，鼠标移到底部 80px 内或悬停时滑入 */}

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { BookText, Cpu, Terminal, Network } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { TextbookReader } from '@/components/textbook/TextbookReader';
 import { ChapterQADrawer } from '@/components/textbook/ChapterQADrawer';
 import { useTextbookStore } from '@/store/useTextbookStore';
@@ -7,12 +9,17 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { usePracticeStore } from '@/store/usePracticeStore';
 import { getChapters } from '@/data/textbook/chapterTree';
 
-/** 408 四科教材列表 */
-const TEXTBOOK_SUBJECTS = [
-  { id: 'wangdao-structures', name: '数据结构' },
-  { id: 'wangdao-organization', name: '组成原理' },
-  { id: 'wangdao-os', name: '操作系统' },
-  { id: 'wangdao-network', name: '计算机网络' },
+/** 408 四科教材列表（含像素复古风格图标） */
+interface TextbookSubjectDef {
+  id: string;
+  name: string;
+  icon: LucideIcon;
+}
+const TEXTBOOK_SUBJECTS: TextbookSubjectDef[] = [
+  { id: 'wangdao-structures', name: '数据结构', icon: BookText },
+  { id: 'wangdao-organization', name: '组成原理', icon: Cpu },
+  { id: 'wangdao-os', name: '操作系统', icon: Terminal },
+  { id: 'wangdao-network', name: '计算机网络', icon: Network },
 ];
 
 export function TextbookPage() {
@@ -67,24 +74,32 @@ export function TextbookPage() {
 
   return (
     <div className="h-full flex flex-col relative">
-      {/* 科目选择器：固定左上角浮动，不占用 PDF 显示空间 */}
+      {/* 科目切换器：左上角浮动像素标签栏（2px 硬边 + 像素投影，选中态主色填充） */}
       <div
-        className="absolute top-2 left-3 z-30 flex gap-1 px-1.5 py-1 rounded-lg backdrop-blur-md shadow-sm"
-        style={{ backgroundColor: 'var(--color-canvas)' }}
+        className="absolute top-2 left-3 z-40 flex gap-0"
+        style={{
+          backgroundColor: 'var(--color-canvas)',
+          border: '2px solid var(--color-hairline)',
+          boxShadow: '3px 3px 0 0 var(--color-hairline)',
+        }}
       >
-        {TEXTBOOK_SUBJECTS.map(s => {
+        {TEXTBOOK_SUBJECTS.map((s, idx) => {
           const active = s.id === subject;
+          const Icon = s.icon;
           return (
             <button
               key={s.id}
               onClick={() => handleSubjectChange(s.id)}
-              className="px-2.5 py-1 rounded-md text-caption transition-colors"
+              title={s.name}
+              className="flex items-center gap-1.5 px-3 py-1.5 transition-colors"
               style={{
                 backgroundColor: active ? 'var(--color-primary)' : 'transparent',
                 color: active ? '#fff' : 'var(--color-steel)',
+                borderRight: idx < TEXTBOOK_SUBJECTS.length - 1 ? '2px solid var(--color-hairline)' : 'none',
               }}
             >
-              {s.name}
+              <Icon size={13} />
+              <span className="text-caption-bold">{s.name}</span>
             </button>
           );
         })}
