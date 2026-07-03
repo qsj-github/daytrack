@@ -66,15 +66,16 @@ export function ChapterOutlineDrawer({ subject, activeNodeId, onClose }: Props) 
 
   return (
     <>
-      {/* 点击遮罩关闭 */}
+      {/* 点击遮罩关闭（从 top-12 开始，避免覆盖顶部的科目切换器） */}
       <div
-        className="absolute inset-0 z-40"
+        className="absolute left-0 right-0 bottom-0 z-40"
+        style={{ top: 52, backgroundColor: 'rgba(0,0,0,0.18)' }}
         onClick={onClose}
-        style={{ backgroundColor: 'rgba(0,0,0,0.18)' }}
       />
       <aside
-        className="absolute top-0 left-0 bottom-0 z-50 flex flex-col animate-fade-in"
+        className="absolute left-0 bottom-0 z-50 flex flex-col animate-fade-in"
         style={{
+          top: 52,
           width: 288,
           backgroundColor: 'var(--color-canvas)',
           borderRight: '2px solid var(--color-hairline)',

@@ -188,20 +188,24 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
         allow="fullscreen"
       />
 
-      {/* 左侧边缘 hover 触发区：宽 14px，鼠标进入唤出章节大纲 */}
+      {/* 左侧边缘 hover 触发区：宽 12px，默认极淡竖线，hover 时主色高亮唤出大纲 */}
       {!outlineOpen && (
         <div
           onMouseEnter={handleTriggerEnter}
           onMouseLeave={handleTriggerLeave}
           className="absolute top-0 bottom-0 left-0 z-20 flex items-center justify-center cursor-pointer group"
-          style={{ width: 14 }}
+          style={{ width: 12 }}
         >
           <div
-            className="absolute inset-y-0 left-0 w-[3px] transition-colors group-hover:w-[4px]"
+            className="absolute inset-y-0 left-0 w-[2px] transition-all group-hover:w-[3px]"
+            style={{ backgroundColor: 'var(--color-hairline-soft)' }}
+          />
+          <div
+            className="absolute inset-y-0 left-0 w-[3px] opacity-0 group-hover:opacity-100 transition-opacity"
             style={{ backgroundColor: 'var(--color-primary)' }}
           />
           <PanelLeft
-            size={12}
+            size={11}
             className="opacity-0 group-hover:opacity-70 transition-opacity"
             style={{ color: 'var(--color-primary)' }}
           />
@@ -222,10 +226,11 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
         </div>
       )}
 
-      {/* 浮动顶部条：默认滑出视口，鼠标移到顶部 80px 内或悬停时滑入 */}
+      {/* 浮动顶部条：默认滑出视口，鼠标移到顶部 80px 内或悬停时滑入。
+          pl-16 避让左上角浮动科目标签栏，z-30 低于科目标签栏 z-40 */}
       <header
         onMouseEnter={() => setUiHover('top')}
-        className={`absolute top-0 left-0 right-0 z-30 transition-transform duration-200 flex items-center justify-between px-4 py-2 border-b backdrop-blur-md shadow-sm ${
+        className={`absolute top-0 left-0 right-0 z-30 transition-transform duration-200 flex items-center justify-between pl-16 pr-4 py-2 border-b backdrop-blur-md shadow-sm ${
           uiHover === 'top' ? 'translate-y-0' : '-translate-y-full'
         }`}
         style={{
