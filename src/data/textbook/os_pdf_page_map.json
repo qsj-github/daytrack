@@ -51,43 +51,10 @@
       "page": 15,
       "title": "操作系统的运行环境"
     },
-    "1.4": {
-      "pdfIndex": 0,
-      "page": 26,
-      "title": "操作系统结构"
-    },
-    "1.5": {
-      "pdfIndex": 0,
-      "page": 29,
-      "title": "操作系统引导"
-    },
     "1.6": {
       "pdfIndex": 0,
       "page": 30,
       "title": "虚拟机"
-    },
-    "1.7": {
-      "pdfIndex": 0,
-      "page": 35,
-      "title": "本章疑难点"
-    },
-    "1.8": {
-      "pdfIndex": 0,
-      "page": 40,
-      "title": "第1章第8节",
-      "estimated": true
-    },
-    "1.9": {
-      "pdfIndex": 0,
-      "page": 40,
-      "title": "第1章第9节",
-      "estimated": true
-    },
-    "1.10": {
-      "pdfIndex": 0,
-      "page": 40,
-      "title": "第1章第10节",
-      "estimated": true
     },
     "2.1": {
       "pdfIndex": 0,
@@ -97,7 +64,7 @@
     "2.2": {
       "pdfIndex": 0,
       "page": 66,
-      "title": "CPU 调度"
+      "title": "CPU调度"
     },
     "2.3": {
       "pdfIndex": 0,
@@ -109,41 +76,6 @@
       "page": 149,
       "title": "死锁"
     },
-    "2.5": {
-      "pdfIndex": 0,
-      "page": 176,
-      "title": "本章疑难点"
-    },
-    "2.6": {
-      "pdfIndex": 0,
-      "page": 181,
-      "title": "第2章第6节",
-      "estimated": true
-    },
-    "2.7": {
-      "pdfIndex": 0,
-      "page": 181,
-      "title": "第2章第7节",
-      "estimated": true
-    },
-    "2.8": {
-      "pdfIndex": 0,
-      "page": 181,
-      "title": "第2章第8节",
-      "estimated": true
-    },
-    "2.9": {
-      "pdfIndex": 0,
-      "page": 181,
-      "title": "第2章第9节",
-      "estimated": true
-    },
-    "2.10": {
-      "pdfIndex": 0,
-      "page": 181,
-      "title": "第2章第10节",
-      "estimated": true
-    },
     "3.1": {
       "pdfIndex": 0,
       "page": 177,
@@ -153,53 +85,6 @@
       "pdfIndex": 0,
       "page": 213,
       "title": "虚拟内存管理"
-    },
-    "3.3": {
-      "pdfIndex": 0,
-      "page": 251,
-      "title": "本章疑难点"
-    },
-    "3.4": {
-      "pdfIndex": 0,
-      "page": 256,
-      "title": "第3章第4节",
-      "estimated": true
-    },
-    "3.5": {
-      "pdfIndex": 0,
-      "page": 256,
-      "title": "第3章第5节",
-      "estimated": true
-    },
-    "3.6": {
-      "pdfIndex": 0,
-      "page": 256,
-      "title": "第3章第6节",
-      "estimated": true
-    },
-    "3.7": {
-      "pdfIndex": 0,
-      "page": 256,
-      "title": "第3章第7节",
-      "estimated": true
-    },
-    "3.8": {
-      "pdfIndex": 0,
-      "page": 256,
-      "title": "第3章第8节",
-      "estimated": true
-    },
-    "3.9": {
-      "pdfIndex": 0,
-      "page": 256,
-      "title": "第3章第9节",
-      "estimated": true
-    },
-    "3.10": {
-      "pdfIndex": 0,
-      "page": 256,
-      "title": "第3章第10节",
-      "estimated": true
     },
     "4.1": {
       "pdfIndex": 0,
@@ -214,108 +99,26 @@
     "4.3": {
       "pdfIndex": 0,
       "page": 294,
-      "title": "文件系统"
-    },
-    "4.4": {
-      "pdfIndex": 0,
-      "page": 305,
-      "title": "本章疑难点"
-    },
-    "4.5": {
-      "pdfIndex": 0,
-      "page": 310,
-      "title": "第4章第5节",
-      "estimated": true
-    },
-    "4.6": {
-      "pdfIndex": 0,
-      "page": 310,
-      "title": "第4章第6节",
-      "estimated": true
-    },
-    "4.7": {
-      "pdfIndex": 0,
-      "page": 310,
-      "title": "第4章第7节",
-      "estimated": true
-    },
-    "4.8": {
-      "pdfIndex": 0,
-      "page": 310,
-      "title": "第4章第8节",
-      "estimated": true
-    },
-    "4.9": {
-      "pdfIndex": 0,
-      "page": 310,
-      "title": "第4章第9节",
-      "estimated": true
-    },
-    "4.10": {
-      "pdfIndex": 0,
-      "page": 310,
-      "title": "第4章第10节",
-      "estimated": true
+      "title": "文件系统实现"
     },
     "5.1": {
       "pdfIndex": 0,
       "page": 306,
-      "title": "I/O 管理概述"
+      "title": "I/O管理概述"
     },
     "5.2": {
       "pdfIndex": 0,
       "page": 319,
-      "title": "设备独立性软件"
+      "title": "设备管理"
     },
     "5.3": {
       "pdfIndex": 0,
       "page": 340,
-      "title": "磁盘和固态硬盘①"
-    },
-    "5.4": {
-      "pdfIndex": 0,
-      "page": 359,
-      "title": "本章疑难点"
-    },
-    "5.5": {
-      "pdfIndex": 0,
-      "page": 364,
-      "title": "第5章第5节",
-      "estimated": true
-    },
-    "5.6": {
-      "pdfIndex": 0,
-      "page": 364,
-      "title": "第5章第6节",
-      "estimated": true
-    },
-    "5.7": {
-      "pdfIndex": 0,
-      "page": 364,
-      "title": "第5章第7节",
-      "estimated": true
-    },
-    "5.8": {
-      "pdfIndex": 0,
-      "page": 364,
-      "title": "第5章第8节",
-      "estimated": true
-    },
-    "5.9": {
-      "pdfIndex": 0,
-      "page": 364,
-      "title": "第5章第9节",
-      "estimated": true
-    },
-    "5.10": {
-      "pdfIndex": 0,
-      "page": 364,
-      "title": "第5章第10节",
-      "estimated": true
+      "title": "磁盘和固态硬盘"
     }
   },
-  "generatedBy": "build_pdf_page_map.py (based on MinerU content_list.json, merged 2 parts)",
-  "note": "章节标题通过 MinerU OCR 结果匹配，标注 estimated 的为插值或延伸估算",
+  "generatedBy": "build_pdf_page_map.py (based on MinerU content_list.json + knowledge_tags.json, merged 2 parts)",
+  "note": "仅包含 knowledge_tags.json 定义的 section；MinerU 未匹配的小节用相邻小节插值，标题取自 knowledge_tags",
   "mineruCoverage": "第1-359页",
   "totalPages": 359
 }

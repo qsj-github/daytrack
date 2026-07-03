@@ -41,11 +41,10 @@ def inject_bookmarks(pdf_path: Path, page_map: dict) -> int:
         return 0
 
     reader = PdfReader(str(pdf_path))
-    writer = PdfWriter(clone_from=reader)
-
-    # 清除原有书签
-    if writer.outline:
-        writer.outline = []
+    # 逐页添加创建新 writer（不 clone_from，避免复制原有 outline 导致重复）
+    writer = PdfWriter()
+    for page in reader.pages:
+        writer.add_page(page)
 
     chapter_map = page_map.get("chapterPageMap", {})
     section_map = page_map.get("sectionPageMap", {})

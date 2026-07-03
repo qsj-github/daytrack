@@ -3,6 +3,7 @@ import { Play, ChevronLeft, ChevronRight, BookOpen, List, PanelLeft } from 'luci
 import { useTextbookStore } from '@/store/useTextbookStore';
 import { useAuthStore } from '@/store/useAuthStore';
 import { getChapters, getChapterTitle, findChapterById, getNodePdfLocation, getPdfUrl } from '@/data/textbook/chapterTree';
+import { toSubjectName } from '@/services/subjectConstants';
 import { ChapterMaterialsDrawer } from './ChapterMaterialsDrawer';
 import { ChapterOutlineDrawer } from './ChapterOutlineDrawer';
 
@@ -11,9 +12,10 @@ interface Props {
   nodeId: string | null;
   onPractice: (nodeId: string, questionIds: string[]) => void;
   onQA: () => void;
+  onSubjectChange: (newSubject: string) => void;
 }
 
-export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
+export function TextbookReader({ subject, nodeId, onPractice, onQA, onSubjectChange }: Props) {
   const currentUser = useAuthStore((s) => s.currentUser);
   const { markAsReading, markAsCompletedIfEligible } = useTextbookStore();
 
@@ -168,6 +170,7 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
             subject={subject}
             activeNodeId={null}
             onClose={() => setOutlineOpen(false)}
+            onSubjectChange={onSubjectChange}
           />
         )}
       </div>
@@ -222,15 +225,15 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
               clearOutlineCloseTimer();
               setOutlineOpen(false);
             }}
+            onSubjectChange={onSubjectChange}
           />
         </div>
       )}
 
-      {/* 浮动顶部条：默认滑出视口，鼠标移到顶部 80px 内或悬停时滑入。
-          pl-16 避让左上角浮动科目标签栏，z-30 低于科目标签栏 z-40 */}
+      {/* 浮动顶部条：默认滑出视口，鼠标移到顶部 80px 内或悬停时滑入 */}
       <header
         onMouseEnter={() => setUiHover('top')}
-        className={`absolute top-0 left-0 right-0 z-30 transition-transform duration-200 flex items-center justify-between pl-16 pr-4 py-2 border-b backdrop-blur-md shadow-sm ${
+        className={`absolute top-0 left-0 right-0 z-30 transition-transform duration-200 flex items-center justify-between px-4 py-2 border-b backdrop-blur-md shadow-sm ${
           uiHover === 'top' ? 'translate-y-0' : '-translate-y-full'
         }`}
         style={{
@@ -266,6 +269,10 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA }: Props) {
             style={{ color: 'var(--color-ink)' }}
             title={chapterPath}
           >
+            <span style={{ color: 'var(--color-primary)', fontWeight: 600 }}>
+              {toSubjectName(subject)}
+            </span>
+            <span style={{ color: 'var(--color-stone)', margin: '0 4px' }}>/</span>
             <span style={{ color: 'var(--color-primary)', fontWeight: 600 }}>
               第{currentChapter?.chapterNum}章
             </span>

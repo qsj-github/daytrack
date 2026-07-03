@@ -1,12 +1,22 @@
 import { useState, useEffect, useMemo } from 'react';
-import { X, ChevronDown, ChevronRight, List } from 'lucide-react';
+import { X, ChevronDown, ChevronRight, List, BookText, Cpu, Terminal, Network } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { getChaptersByNumber, getChapterTitle } from '@/data/textbook/chapterTree';
 import { useTextbookStore } from '@/store/useTextbookStore';
+
+/** 408 四科教材 tab 配置（含像素复古风格图标） */
+const SUBJECT_TABS: Array<{ id: string; name: string; icon: LucideIcon }> = [
+  { id: 'wangdao-structures', name: '数据结构', icon: BookText },
+  { id: 'wangdao-organization', name: '组成原理', icon: Cpu },
+  { id: 'wangdao-os', name: '操作系统', icon: Terminal },
+  { id: 'wangdao-network', name: '计算机网络', icon: Network },
+];
 
 interface Props {
   subject: string;
   activeNodeId: string | null;
   onClose: () => void;
+  onSubjectChange: (newSubject: string) => void;
 }
 
 /** 按章号排序章节节点 */
@@ -25,7 +35,7 @@ function sortBySection(a: { section: string }, b: { section: string }): number {
  * 章节大纲滑出面板（像素复古风格）。
  * 由父组件控制渲染（open 时挂载），内部处理章节树展示、折叠、选中跳转。
  */
-export function ChapterOutlineDrawer({ subject, activeNodeId, onClose }: Props) {
+export function ChapterOutlineDrawer({ subject, activeNodeId, onClose, onSubjectChange }: Props) {
   const setActiveNodeId = useTextbookStore((s) => s.setActiveNodeId);
   const chaptersByNumber = useMemo(() => getChaptersByNumber(subject), [subject]);
 
@@ -101,6 +111,33 @@ export function ChapterOutlineDrawer({ subject, activeNodeId, onClose }: Props) 
             <X size={16} />
           </button>
         </header>
+
+        {/* 科目切换栏：4 科像素标签，选中态主色填充 */}
+        <div
+          className="flex flex-nowrap border-b"
+          style={{ borderColor: 'var(--color-hairline)' }}
+        >
+          {SUBJECT_TABS.map((s, idx) => {
+            const active = s.id === subject;
+            const Icon = s.icon;
+            return (
+              <button
+                key={s.id}
+                onClick={() => onSubjectChange(s.id)}
+                title={s.name}
+                className="flex items-center justify-center gap-1 py-2 flex-1 flex-shrink-0 transition-colors"
+                style={{
+                  backgroundColor: active ? 'var(--color-primary)' : 'transparent',
+                  color: active ? '#fff' : 'var(--color-steel)',
+                  borderRight: idx < SUBJECT_TABS.length - 1 ? '1px solid var(--color-hairline)' : 'none',
+                }}
+              >
+                <Icon size={12} className="flex-shrink-0" />
+                <span className="text-micro font-medium hidden sm:inline">{s.name}</span>
+              </button>
+            );
+          })}
+        </div>
 
         <nav className="flex-1 overflow-y-auto py-2">
           {Array.from(chaptersByNumber.entries())

@@ -33,6 +33,7 @@ SUBJECTS = [
         "name": "数据结构",
         "pdf_file": "数据结构.pdf",
         "total_pages": 399,
+        "knowledge_tags_file": QUESTIONS_DIR / "ds_knowledge_tags.json",
         "content_lists": [
             {"path": QUESTIONS_DIR / "2026数据结构.pdf-39428177-716a-4ed2-8d87-69d9ef89ba21" / "c001fb57-ac04-40e7-8a6c-6dc26d7f9455_content_list.json", "offset": 0},
             {"path": QUESTIONS_DIR / "2026数据结构.pdf-28109134-3f35-4c07-90ce-bb6285279b9d" / "8c08ca9f-3347-478e-8388-5f7f35565b23_content_list.json", "offset": 200},
@@ -48,6 +49,7 @@ SUBJECTS = [
         "name": "操作系统",
         "pdf_file": "操作系统.pdf",
         "total_pages": 359,
+        "knowledge_tags_file": QUESTIONS_DIR / "os_knowledge_tags.json",
         "content_lists": [
             {"path": QUESTIONS_DIR / "2026操作系统_removed_cropped-compressed.pdf-1daa5888-e09c-43b3-b249-bf778ca8f78a" / "84e50faf-18a4-40ba-9577-d7b458339a81_content_list.json", "offset": 0},
             {"path": QUESTIONS_DIR / "2026操作系统_removed_cropped-compressed.pdf-a5e9cbd6-05f7-4d12-aa87-c238c7b8b2e8" / "2d447dec-042b-444b-ad43-c765e29dde05_content_list.json", "offset": 200},
@@ -63,6 +65,7 @@ SUBJECTS = [
         "name": "计算机组成原理",
         "pdf_file": "计算机组成原理.pdf",
         "total_pages": 336,
+        "knowledge_tags_file": QUESTIONS_DIR / "co_knowledge_tags.json",
         "content_lists": [
             {"path": QUESTIONS_DIR / "2026计算机组成原理-.pdf-e935472b-8867-4744-bdad-52e212900220" / "56c1be60-841a-4b4f-95ae-21971149a559_content_list.json", "offset": 0},
             {"path": QUESTIONS_DIR / "2026计算机组成原理-.pdf-27d4a108-7756-435c-aea9-4a2b910da7e8" / "276b4503-e9b7-40e2-96cd-96447864bf05_content_list.json", "offset": 200},
@@ -78,6 +81,7 @@ SUBJECTS = [
         "name": "计算机网络",
         "pdf_file": "计算机网络.pdf",
         "total_pages": 299,
+        "knowledge_tags_file": QUESTIONS_DIR / "network_knowledge_tags.json",
         "content_lists": [
             {"path": QUESTIONS_DIR / "2026计算机网络-compressed_removed_cropped.pdf-086c6268-d6e8-4583-a5b5-86e6159e0dca" / "778ab7c9-ae8f-407f-8688-2ba7e5e773c0_content_list.json", "offset": 0},
             {"path": QUESTIONS_DIR / "2026计算机网络-compressed_removed_cropped.pdf-d95c65a8-d719-4d50-846b-8e241fa6bdcd" / "a0856df3-4b50-4d9d-9195-e4dc438cf05a_content_list.json", "offset": 200},
@@ -131,6 +135,27 @@ def is_section_title(text: str):
     return None
 
 
+def load_valid_sections(knowledge_tags_path: Path):
+    """读取 knowledge_tags.json，返回 (valid_sections 集合, section_name 映射)。
+    只为这些 section 生成 page_map，避免生成书里不存在的「估算」小节。
+    """
+    if not knowledge_tags_path.exists():
+        print(f"  [警告] knowledge_tags.json 不存在: {knowledge_tags_path.name}")
+        return set(), {}
+
+    with open(knowledge_tags_path, encoding='utf-8') as f:
+        tags = json.load(f)
+
+    valid = set()
+    names = {}
+    for entry in tags.values():
+        sec = entry.get('section', '').strip()
+        if sec and sec not in valid:
+            valid.add(sec)
+            names[sec] = entry.get('sectionName', '') or entry.get('label', '')
+    return valid, names
+
+
 def build_subject_map(subject: dict):
     """为单个科目构建章节→页码映射（合并前后两段 content_list）"""
     key = subject["key"]
@@ -141,6 +166,11 @@ def build_subject_map(subject: dict):
     print(f"\n{'='*60}")
     print(f"处理科目: {name} (key={key}, PDF={subject['pdf_file']}, 总页数={total_pages})")
     print(f"{'='*60}")
+
+    # 读取 knowledge_tags.json，获取该科目实际定义的 section 集合
+    valid_sections, section_names = load_valid_sections(subject["knowledge_tags_file"])
+    valid_chapter_nums = {int(s.split('.')[0]) for s in valid_sections if '.' in s}
+    print(f"  knowledge_tags 定义: {len(valid_sections)} 个小节, {len(valid_chapter_nums)} 个主章")
 
     chapters = {}  # {章号: {page, title}}
     sections = {}  # {(章,节): {page, title}}
@@ -198,71 +228,97 @@ def build_subject_map(subject: dict):
 
     print(f"\n  MinerU 合并覆盖: 第1-{max_page}页 (PDF 总 {total_pages} 页)")
 
-    # 主章标题回退：用小节 X.1 的页码作为第X章起始页
-    for ch in range(1, 21):
-        if ch not in chapters and ch in chapter_titles:
-            key_x1 = f'{ch}.1'
-            if key_x1 in sections:
-                chapters[ch] = {
-                    'pdfIndex': 0,
-                    'page': sections[key_x1]['page'],
-                    'title': chapter_titles.get(ch, f'第{ch}章'),
-                }
-                print(f"  [主章回退] 第{ch}章 {chapter_titles.get(ch)} → 第{sections[key_x1]['page']}页 (基于 {key_x1})")
+    # 过滤前：记录每章第一个 MinerU 匹配小节的页码（用于主章回退，即使该小节被过滤）
+    raw_first_section_page = {}
+    for sec_key in sorted(sections.keys(), key=lambda x: tuple(int(n) for n in x.split('.'))):
+        ch = int(sec_key.split('.')[0])
+        if ch not in raw_first_section_page:
+            raw_first_section_page[ch] = sections[sec_key]['page']
 
-    # 对未匹配的主章用延伸估算
-    if chapters:
-        max_chapter = max(chapters.keys())
-        unmatched_chapters = [ch for ch in chapter_titles if ch > max_chapter and ch not in chapters]
-        if unmatched_chapters:
-            last_page = chapters[max_chapter]['page']
-            remaining_pages = total_pages - last_page
-            avg_chapter_pages = max(10, remaining_pages // (len(unmatched_chapters) + 1))
-            for ch in unmatched_chapters:
-                est_page = min(last_page + avg_chapter_pages, total_pages)
-                chapters[ch] = {
-                    'pdfIndex': 0,
-                    'page': est_page,
-                    'title': chapter_titles.get(ch, f'第{ch}章'),
-                    'estimated': True,
-                }
-                print(f"  [主章延伸估算] 第{ch}章 {chapter_titles.get(ch)} → 第{est_page}页")
-                last_page = est_page
+    # 过滤：只保留 knowledge_tags 里定义的 section，丢弃 MinerU 误匹配的多余小节
+    if valid_sections:
+        dropped = {k: v for k, v in sections.items() if k not in valid_sections}
+        for dk in dropped:
+            print(f"  [过滤] 丢弃不在 knowledge_tags 的小节: {dk} {dropped[dk].get('title', '')}")
+        sections = {k: v for k, v in sections.items() if k in valid_sections}
 
-    # 对未匹配的小节插值估算
-    sorted_matched = sorted(sections.items(), key=lambda x: tuple(int(n) for n in x[0].split('.')))
-    matched_keys = set(s[0] for s in sorted_matched)
-    for ch in chapters:
-        for sec in range(1, 11):
-            sec_key = f'{ch}.{sec}'
-            if sec_key in sections:
-                continue
-            prev_match = None
-            next_match = None
-            for s, info in sorted_matched:
-                s_parts = s.split('.')
-                s_ch, s_sec = int(s_parts[0]), int(s_parts[1])
-                if s_ch == ch:
-                    if s_sec < sec:
-                        prev_match = (s, info)
-                    elif s_sec > sec:
-                        next_match = (s, info)
-                        break
-
-            if prev_match:
-                est_page = prev_match[1]['page'] + 5
-            elif next_match:
-                est_page = max(chapters[ch]['page'], next_match[1]['page'] - 5)
+    # 主章标题回退：用该章第一个已匹配小节页码；若无，用过滤前的原始页码
+    for ch in valid_chapter_nums:
+        if ch not in chapters:
+            # 优先用过滤后 sections 里该章最小 section 号的页码
+            ch_sections = sorted(
+                [(int(s.split('.')[1]), s) for s in sections if int(s.split('.')[0]) == ch],
+            )
+            if ch_sections:
+                first_sec_key = ch_sections[0][1]
+                fallback_page = sections[first_sec_key]['page']
+                fallback_source = first_sec_key
+            elif ch in raw_first_section_page:
+                fallback_page = raw_first_section_page[ch]
+                fallback_source = 'MinerU 原始匹配'
             else:
-                est_page = chapters[ch]['page'] + (sec - 1) * 5
+                continue
+            chapters[ch] = {
+                'pdfIndex': 0,
+                'page': fallback_page,
+                'title': chapter_titles.get(ch, f'第{ch}章'),
+            }
+            print(f"  [主章回退] 第{ch}章 {chapter_titles.get(ch)} → 第{fallback_page}页 (基于 {fallback_source})")
 
-            is_estimated = sec_key not in matched_keys
-            sections[sec_key] = {
+    # 对未匹配的主章用延伸估算（仅对 knowledge_tags 定义的章）
+    matched_chapter_nums = set(chapters.keys())
+    unmatched_chapters = sorted(valid_chapter_nums - matched_chapter_nums)
+    if unmatched_chapters and chapters:
+        max_chapter = max(chapters.keys())
+        last_page = chapters[max_chapter]['page']
+        remaining_pages = total_pages - last_page
+        avg_chapter_pages = max(10, remaining_pages // (len(unmatched_chapters) + 1))
+        for ch in unmatched_chapters:
+            est_page = min(last_page + avg_chapter_pages, total_pages)
+            chapters[ch] = {
                 'pdfIndex': 0,
                 'page': est_page,
-                'title': f'第{ch}章第{sec}节',
-                'estimated': is_estimated,
+                'title': chapter_titles.get(ch, f'第{ch}章'),
             }
+            print(f"  [主章插值] 第{ch}章 {chapter_titles.get(ch)} → 第{est_page}页")
+            last_page = est_page
+
+    # 对 knowledge_tags 定义但 MinerU 未匹配的小节，用相邻已匹配小节插值
+    sorted_matched = sorted(sections.items(), key=lambda x: tuple(int(n) for n in x[0].split('.')))
+    for sec_key in sorted(valid_sections, key=lambda x: tuple(int(n) for n in x.split('.'))):
+        if sec_key in sections:
+            continue
+        ch_str, sec_str = sec_key.split('.')
+        ch, sec = int(ch_str), int(sec_str)
+        prev_match = None
+        next_match = None
+        for s, info in sorted_matched:
+            s_parts = s.split('.')
+            s_ch, s_sec = int(s_parts[0]), int(s_parts[1])
+            if s_ch == ch:
+                if s_sec < sec:
+                    prev_match = (s, info)
+                elif s_sec > sec:
+                    next_match = (s, info)
+                    break
+        if prev_match:
+            est_page = prev_match[1]['page'] + 3
+        elif next_match:
+            est_page = max(chapters.get(ch, {}).get('page', 1), next_match[1]['page'] - 3)
+        else:
+            est_page = chapters.get(ch, {}).get('page', 1)
+        sections[sec_key] = {
+            'pdfIndex': 0,
+            'page': est_page,
+            'title': section_names.get(sec_key, f'{ch}.{sec}'),
+        }
+        print(f"  [小节插值] {sec_key} {section_names.get(sec_key, '')} → 第{est_page}页 (MinerU 未匹配)")
+
+    # 用 knowledge_tags 的 sectionName 修正小节标题（MinerU OCR 标题可能有噪声）
+    for sec_key in sections:
+        clean_name = section_names.get(sec_key)
+        if clean_name:
+            sections[sec_key]['title'] = clean_name
 
     # 构建输出
     chapter_page_map = {}
@@ -287,8 +343,8 @@ def build_subject_map(subject: dict):
         'pdfFiles': [{'file': subject['pdf_file'], 'startPage': 1, 'endPage': total_pages}],
         'chapterPageMap': chapter_page_map,
         'sectionPageMap': section_page_map,
-        'generatedBy': 'build_pdf_page_map.py (based on MinerU content_list.json, merged 2 parts)',
-        'note': '章节标题通过 MinerU OCR 结果匹配，标注 estimated 的为插值或延伸估算',
+        'generatedBy': 'build_pdf_page_map.py (based on MinerU content_list.json + knowledge_tags.json, merged 2 parts)',
+        'note': '仅包含 knowledge_tags.json 定义的 section；MinerU 未匹配的小节用相邻小节插值，标题取自 knowledge_tags',
         'mineruCoverage': f'第1-{max_page}页',
         'totalPages': total_pages,
     }
@@ -297,10 +353,9 @@ def build_subject_map(subject: dict):
     with open(subject["output"], 'w', encoding='utf-8') as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
 
-    est_count = len([s for s in section_page_map.values() if s.get('estimated')])
     print(f"\n  输出: {subject['output'].name}")
     print(f"  主章映射: {len(chapter_page_map)} 条")
-    print(f"  小节映射: {len(section_page_map)} 条 (其中估算 {est_count} 条)")
+    print(f"  小节映射: {len(section_page_map)} 条 (全部来自 knowledge_tags 定义)")
 
 
 if __name__ == '__main__':

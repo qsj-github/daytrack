@@ -1,26 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { BookText, Cpu, Terminal, Network } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import { TextbookReader } from '@/components/textbook/TextbookReader';
 import { ChapterQADrawer } from '@/components/textbook/ChapterQADrawer';
 import { useTextbookStore } from '@/store/useTextbookStore';
 import { useAuthStore } from '@/store/useAuthStore';
 import { usePracticeStore } from '@/store/usePracticeStore';
 import { getChapters } from '@/data/textbook/chapterTree';
-
-/** 408 四科教材列表（含像素复古风格图标） */
-interface TextbookSubjectDef {
-  id: string;
-  name: string;
-  icon: LucideIcon;
-}
-const TEXTBOOK_SUBJECTS: TextbookSubjectDef[] = [
-  { id: 'wangdao-structures', name: '数据结构', icon: BookText },
-  { id: 'wangdao-organization', name: '组成原理', icon: Cpu },
-  { id: 'wangdao-os', name: '操作系统', icon: Terminal },
-  { id: 'wangdao-network', name: '计算机网络', icon: Network },
-];
 
 export function TextbookPage() {
   const { subjectId, nodeId } = useParams();
@@ -74,43 +59,12 @@ export function TextbookPage() {
 
   return (
     <div className="h-full flex flex-col relative">
-      {/* 科目切换器：左上角浮动像素标签栏（2px 硬边 + 像素投影，选中态主色填充）。
-          flex-nowrap + flex-shrink-0 防止按钮被压缩折叠；窄屏隐藏文字仅留图标 */}
-      <div
-        className="absolute top-2 left-3 z-40 flex flex-nowrap gap-0 max-w-[calc(100vw-24px)]"
-        style={{
-          backgroundColor: 'var(--color-canvas)',
-          border: '2px solid var(--color-hairline)',
-          boxShadow: '3px 3px 0 0 var(--color-hairline)',
-        }}
-      >
-        {TEXTBOOK_SUBJECTS.map((s, idx) => {
-          const active = s.id === subject;
-          const Icon = s.icon;
-          return (
-            <button
-              key={s.id}
-              onClick={() => handleSubjectChange(s.id)}
-              title={s.name}
-              className="flex items-center gap-1.5 px-3 py-1.5 transition-colors flex-shrink-0 whitespace-nowrap"
-              style={{
-                backgroundColor: active ? 'var(--color-primary)' : 'transparent',
-                color: active ? '#fff' : 'var(--color-steel)',
-                borderRight: idx < TEXTBOOK_SUBJECTS.length - 1 ? '2px solid var(--color-hairline)' : 'none',
-              }}
-            >
-              <Icon size={13} className="flex-shrink-0" />
-              <span className="text-caption-bold hidden sm:inline">{s.name}</span>
-            </button>
-          );
-        })}
-      </div>
-
       <TextbookReader
         subject={subject}
         nodeId={activeNodeId}
         onPractice={handlePractice}
         onQA={() => setDrawerOpen(true)}
+        onSubjectChange={handleSubjectChange}
       />
       {drawerOpen && activeNodeId && (
         <ChapterQADrawer

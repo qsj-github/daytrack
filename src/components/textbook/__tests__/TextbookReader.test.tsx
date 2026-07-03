@@ -33,6 +33,18 @@ vi.mock('@/store/useAuthStore', () => ({
     selector({ currentUser: { id: 'u1' } }),
 }));
 
+vi.mock('@/services/subjectConstants', () => ({
+  toSubjectName: (subjectId: string) => {
+    const map: Record<string, string> = {
+      'wangdao-structures': '数据结构',
+      'wangdao-os': '操作系统',
+      'wangdao-organization': '组成原理',
+      'wangdao-network': '计算机网络',
+    };
+    return map[subjectId] || subjectId;
+  },
+}));
+
 vi.mock('@/data/textbook/chapterTree', () => ({
   DATA_STRUCTURES_CHAPTERS: testChapters,
   getChapters: (_subject: string) => testChapters,
@@ -76,7 +88,7 @@ describe('TextbookReader', () => {
 
   it('未选章节时显示引导提示', () => {
     render(
-      <TextbookReader subject="wangdao-structures" nodeId={null} onPractice={vi.fn()} onQA={vi.fn()} />,
+      <TextbookReader subject="wangdao-structures" nodeId={null} onPractice={vi.fn()} onQA={vi.fn()} onSubjectChange={vi.fn()} />,
     );
 
     expect(document.body.textContent).toContain('请从左侧大纲选择章节开始学习');
@@ -84,7 +96,7 @@ describe('TextbookReader', () => {
 
   it('选中章节时渲染 PDF iframe 且 src 包含正确页码', async () => {
     const { container } = render(
-      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onQA={vi.fn()} />,
+      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onQA={vi.fn()} onSubjectChange={vi.fn()} />,
     );
 
     await waitFor(() => {
@@ -99,7 +111,7 @@ describe('TextbookReader', () => {
 
   it('章节切换时 iframe src 的页码跟随变化', async () => {
     const { container, rerender } = render(
-      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onQA={vi.fn()} />,
+      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onQA={vi.fn()} onSubjectChange={vi.fn()} />,
     );
 
     await waitFor(() => {
@@ -108,7 +120,7 @@ describe('TextbookReader', () => {
 
     // 切到 1.2 节，页码应变为 6
     rerender(
-      <TextbookReader subject="wangdao-structures" nodeId="ds-1.2-types" onPractice={vi.fn()} onQA={vi.fn()} />,
+      <TextbookReader subject="wangdao-structures" nodeId="ds-1.2-types" onPractice={vi.fn()} onQA={vi.fn()} onSubjectChange={vi.fn()} />,
     );
 
     await waitFor(() => {
@@ -123,7 +135,7 @@ describe('TextbookReader', () => {
 
     // 1. 渲染组件（progress 此时为空，闭包捕获空数组）
     const { unmount } = render(
-      <TextbookReader subject={subject} nodeId={nodeId} onPractice={vi.fn()} onQA={vi.fn()} />,
+      <TextbookReader subject={subject} nodeId={nodeId} onPractice={vi.fn()} onQA={vi.fn()} onSubjectChange={vi.fn()} />,
     );
 
     // 2. 模拟 markAsReading 累加 readingMs 到 65 秒（超过 60s 阈值）
@@ -153,7 +165,7 @@ describe('TextbookReader', () => {
 
   it('底部显示练习按钮且无关联题目时禁用', async () => {
     const { container } = render(
-      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onQA={vi.fn()} />,
+      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onQA={vi.fn()} onSubjectChange={vi.fn()} />,
     );
 
     await waitFor(() => {
@@ -170,7 +182,7 @@ describe('TextbookReader', () => {
 
   it('底部显示本节资料按钮且点击打开抽屉', async () => {
     const { container } = render(
-      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onQA={vi.fn()} />,
+      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onQA={vi.fn()} onSubjectChange={vi.fn()} />,
     );
 
     await waitFor(() => {
@@ -193,7 +205,7 @@ describe('TextbookReader', () => {
 
   it('上/下章导航按钮正常工作', async () => {
     const { container } = render(
-      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onQA={vi.fn()} />,
+      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onQA={vi.fn()} onSubjectChange={vi.fn()} />,
     );
 
     await waitFor(() => {
