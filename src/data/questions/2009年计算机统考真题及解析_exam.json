@@ -289,7 +289,7 @@
       "D. 2009H"
     ],
     "answer": "C",
-    "explanation": "相对寻址$\\mathrm{PC}) + \\mathrm{A}$，首先要求的是取指令后 PC 的值。转移指令由两个字节组成，每取一个字节 PC 值自动加 1，因此取指令后 PC 值为$\\mathrm{H}$$\\mathrm{H}$ = 2002$\\mathrm{H}\\mathrm{EA}$ = ($\\mathrm{PC}$$\\mathrm{AH}$$\\mathrm{H}$ = 2008$\\mathrm{H}$。\n【易错点】本题易误选 A 或 B。选项 A 没有考虑 PC 值的自动更新，选项 B 虽然考虑了 PC 值要自动更新，但没有注意到该转移指令是一条两字节指令，PC 值仅仅 “+1” 而不是 “+2”。",
+    "explanation": "相对寻址$\\mathrm{EA = (PC) + A}$，首先要求的是取指令后 PC 的值。转移指令由两个字节组成，每取一个字节 PC 值自动加 1，因此取指令后 PC 值为$2000\\mathrm{H} + 2 = 2002\\mathrm{H}$，$\\mathrm{EA = (PC) + A = 2002H + 06H = 2008H}$。\n【易错点】本题易误选 A 或 B。选项 A 没有考虑 PC 值的自动更新，选项 B 虽然考虑了 PC 值要自动更新，但没有注意到该转移指令是一条两字节指令，PC 值仅仅 “+1” 而不是 “+2”。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2009年真题",

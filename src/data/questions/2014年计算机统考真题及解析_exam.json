@@ -484,7 +484,7 @@
       "D. 320K"
     ],
     "answer": "A",
-    "explanation": "簇的总数为$\\mathrm{GB}$$\\mathrm{KB}$ = 2.5$\\mathrm{M}$，用一位标识一簇是否被分配，则整个磁盘共需要$2.5\\mathrm{M}$位，即需要$\\mathrm{M}$ / 8 = 320$\\mathrm{KB}$，因此共需要$\\mathrm{KB}\\mathrm{KB}$$ = 80$个簇，选A。",
+    "explanation": "簇的总数为$10\\mathrm{GB} / 4\\mathrm{KB} = 2.5\\mathrm{M}$，用一位标识一簇是否被分配，则整个磁盘共需要$2.5\\mathrm{M}$位，即需要$2.5\\mathrm{M} / 8 = 320\\mathrm{KB}$，因此共需要$320\\mathrm{KB} / 4\\mathrm{KB} = 80$个簇，选A。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2014年真题",

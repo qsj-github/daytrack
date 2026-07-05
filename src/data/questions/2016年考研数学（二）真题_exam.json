@@ -56,7 +56,7 @@
   {
     "id": "exam-2016年考研数学（二）真题-004",
     "type": "choice",
-    "question": "设函数 $f(x)$ 在 $(-∞□+∞)$ 内连续，其导数的图像如图所示，则（）。",
+    "question": "设函数 $f(x)$ 在 $(-∞,+∞)$ 内连续，其导数的图像如图所示，则（）。",
     "options": null,
     "answer": "B",
     "explanation": "B",

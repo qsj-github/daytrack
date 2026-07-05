@@ -83,25 +83,29 @@ function normalizeAnswer(raw: unknown): string {
 
 /**
  * 判断一道题是否需要人工复核。
- * 选择题无答案、选择题无选项且题干中也提取不到 → needs_review。
+ * choice/multi-choice无答案、无选项且题干中也提取不到 → needs_review。
  * 题目文本引用图片（如下图/如图）但无任何图片 → needs_review。
+ * essay/fill-blank等主观题不检查选项。
  */
 function needsReview(raw: Record<string, unknown>): boolean {
   const type = (raw.type as string) || 'choice';
   const answer = normalizeAnswer(raw.answer);
 
-  // 选择题无答案 → 需复核
-  if (type === 'choice' && !answer) return true;
-  // 选择题无选项且题干中也提取不到 → 需复核
-  if (type === 'choice' && (!Array.isArray(raw.options) || (raw.options as unknown[]).length === 0)) {
-    const extracted = extractOptionsFromText((raw.question as string) || '');
-    if (!extracted || extracted.length < 2) return true;
+  const isChoiceType = type === 'choice' || type === 'multi-choice';
+
+  if (isChoiceType) {
+    if (!answer) return true;
+    if (!Array.isArray(raw.options) || (raw.options as unknown[]).length === 0) {
+      const extracted = extractOptionsFromText((raw.question as string) || '');
+      if (!extracted || extracted.length < 2) return true;
+    }
   }
-  // 题目引用图片但无任何图片 → 需复核
+
   const qText = (raw.question as string) || '';
   const hasRelatedImages = Array.isArray(raw.relatedImages) && (raw.relatedImages as string[]).length > 0;
   const hasImgTag = /<img\s/i.test(qText);
-  if (questionReferencesImage(qText) && !hasRelatedImages && !hasImgTag) return true;
+  const hasTableTag = /<table[\s>]/i.test(qText);
+  if (questionReferencesImage(qText) && !hasRelatedImages && !hasImgTag && !hasTableTag) return true;
 
   return false;
 }
