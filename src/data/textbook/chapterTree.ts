@@ -95,31 +95,36 @@ const NETWORK_CHAPTER_TITLES: Record<number, string> = {
   4: '第4章 网络层', 5: '第5章 传输层', 6: '第6章 应用层',
 };
 
-// 构建 4 科配置
+// 构建 4 科配置（每科 buildChapterTree 只调用一次，结果复用给 chapters 和 chaptersByNumber）
+const dsChapters = buildChapterTree(dsKnowledgeTags);
+const osChapters = buildChapterTree(osKnowledgeTags);
+const coChapters = buildChapterTree(coKnowledgeTags);
+const networkChapters = buildChapterTree(networkKnowledgeTags);
+
 const SUBJECT_CONFIGS: Record<string, SubjectConfig> = {
   'wangdao-structures': {
-    chapters: buildChapterTree(dsKnowledgeTags),
+    chapters: dsChapters,
     pageMap: dsPdfPageMap as PdfPageMap,
     chapterTitles: DS_CHAPTER_TITLES,
-    chaptersByNumber: buildChaptersByNumber(buildChapterTree(dsKnowledgeTags)),
+    chaptersByNumber: buildChaptersByNumber(dsChapters),
   },
   'wangdao-os': {
-    chapters: buildChapterTree(osKnowledgeTags),
+    chapters: osChapters,
     pageMap: osPdfPageMap as PdfPageMap,
     chapterTitles: OS_CHAPTER_TITLES,
-    chaptersByNumber: buildChaptersByNumber(buildChapterTree(osKnowledgeTags)),
+    chaptersByNumber: buildChaptersByNumber(osChapters),
   },
   'wangdao-organization': {
-    chapters: buildChapterTree(coKnowledgeTags),
+    chapters: coChapters,
     pageMap: coPdfPageMap as PdfPageMap,
     chapterTitles: CO_CHAPTER_TITLES,
-    chaptersByNumber: buildChaptersByNumber(buildChapterTree(coKnowledgeTags)),
+    chaptersByNumber: buildChaptersByNumber(coChapters),
   },
   'wangdao-network': {
-    chapters: buildChapterTree(networkKnowledgeTags),
+    chapters: networkChapters,
     pageMap: networkPdfPageMap as PdfPageMap,
     chapterTitles: NETWORK_CHAPTER_TITLES,
-    chaptersByNumber: buildChaptersByNumber(buildChapterTree(networkKnowledgeTags)),
+    chaptersByNumber: buildChaptersByNumber(networkChapters),
   },
 };
 
@@ -173,28 +178,4 @@ export function getPdfUrl(subject: string): string {
   const config = getSubjectConfig(subject);
   const file = config.pageMap.pdfFiles[0];
   return file ? `/data/textbooks/${file.file}` : '/data/textbooks/数据结构.pdf';
-}
-
-// ========== 向后兼容导出（数据结构） ==========
-// 保留这些导出避免破坏现有引用，新代码应使用上面的 subject 参数化函数
-
-/** @deprecated 使用 getChapters('wangdao-structures') 代替 */
-export const DATA_STRUCTURES_CHAPTERS: ChapterNode[] = SUBJECT_CONFIGS['wangdao-structures'].chapters;
-
-/** @deprecated 使用 getChaptersByNumber('wangdao-structures') 代替 */
-export const CHAPTERS_BY_NUMBER: Map<number, ChapterNode[]> = SUBJECT_CONFIGS['wangdao-structures'].chaptersByNumber;
-
-/** @deprecated 使用 getChapterTitle('wangdao-structures', chNum) 代替 */
-export function getChapterTitleLegacy(chapterNum: number): string {
-  return DS_CHAPTER_TITLES[chapterNum] || `第${chapterNum}章`;
-}
-
-/** @deprecated 使用 findChapterById('wangdao-structures', nodeId) 代替 */
-export function findChapterByIdLegacy(nodeId: string): ChapterNode | undefined {
-  return SUBJECT_CONFIGS['wangdao-structures'].chapters.find(c => c.id === nodeId);
-}
-
-/** @deprecated 使用 getPdfUrl('wangdao-structures') 代替 */
-export function getPdfUrlByIndex(_pdfIndex: number, subject?: string): string {
-  return getPdfUrl(subject || 'wangdao-structures');
 }

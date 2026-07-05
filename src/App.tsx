@@ -1,5 +1,5 @@
 import { useEffect, Suspense, lazy, Component, type ReactNode, type ErrorInfo } from 'react';
-import { BrowserRouter, Routes, Route, Outlet, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation } from 'react-router-dom';
 import { Calendar, LogOut, Shield } from 'lucide-react';
 import { format } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
@@ -78,6 +78,10 @@ class ErrorBoundary extends Component<
 
 function MasterLayout() {
   const { currentUser, logout } = useAuthStore();
+  const location = useLocation();
+  // 教材学习页使用 iframe 内嵌 PDF.js viewer，需要占满剩余高度且不允许外层滚动
+  // （否则 iframe h-full 无法正确获取高度，PDF 只显示一小块）
+  const isTextbookPage = location.pathname.startsWith('/textbook');
 
   // 启动时检查复习提醒
   useEffect(() => {
@@ -125,7 +129,9 @@ function MasterLayout() {
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto scrollbar-thin">
+        <div
+          className={`flex-1 min-h-0 ${isTextbookPage ? 'overflow-hidden flex flex-col' : 'overflow-y-auto'} scrollbar-thin`}
+        >
           <Suspense fallback={
             <div className="flex items-center justify-center h-full">
               <div className="flex flex-col items-center gap-3">
@@ -134,7 +140,13 @@ function MasterLayout() {
               </div>
             </div>
           }>
-            <Outlet />
+            {isTextbookPage ? (
+              <div className="flex-1 min-h-0 flex flex-col">
+                <Outlet />
+              </div>
+            ) : (
+              <Outlet />
+            )}
           </Suspense>
         </div>
       </main>
@@ -168,6 +180,7 @@ export default function App() {
           <Route path="knowledge" element={<KnowledgeGraphPage />} />
           <Route path="knowledge/:subjectId" element={<KnowledgeGraphPage />} />
           <Route path="textbook" element={<TextbookPage />} />
+          <Route path="textbook/:subjectId" element={<TextbookPage />} />
           <Route path="textbook/:subjectId/:nodeId" element={<TextbookPage />} />
           <Route path="knowledge-qa" element={<KnowledgeQAPage />} />
           <Route path="breakthrough" element={<BreakthroughPage />} />

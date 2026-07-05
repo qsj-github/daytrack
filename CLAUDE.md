@@ -4,60 +4,146 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-DayTrack (行迹录) is a web app for **考研408智能刷题** (postgraduate exam 408 smart practice). It's a React SPA using local-first storage via IndexedDB.
+DayTrack (行迹录) is a full-stack web app for **考研智能刷题** (postgraduate exam smart practice), covering 408 计算机统考、考研数学二、考研英语二 with textbook questions from 王道 series. The frontend is a local-first React SPA (IndexedDB persistence); two FastAPI backends provide auth/sync/scoring and RAG-powered AI services.
+
+## Repository Layout
+
+```
+DayTrack/
+├── src/                  # Frontend (React + TypeScript + Vite)
+│   ├── components/       # UI components (co-located __tests__)
+│   ├── pages/            # Route-level pages
+│   ├── store/            # Zustand stores
+│   ├── services/         # Business logic + API clients (incl. rag/)
+│   ├── data/             # Static question/knowledge data + MinerU pipeline
+│   ├── lib/db.ts         # Dexie schema (20 versions)
+│   ├── types/            # Shared TypeScript types
+│   └── utils/            # Pure helpers (mathHtml, answerCheck, etc.)
+├── backend_main/         # FastAPI: auth/admin/sync/scoring/feedback (port 3001)
+├── backend_rag/          # FastAPI: RAG search/chat/explain/questions (port 8000, internal only)
+├── data_pipeline/rag_embed/  # ChromaDB ingestion (chunker + uploader)
+├── deploy/               # Nginx, systemd, logrotate configs
+├── scripts/              # Python/Node utilities for exam PDF parsing & validation
+└── public/data/exams/    # Exam JSON + images (img_q{n}_{idx}.jpg)
+```
 
 ## Commands
 
+### Frontend
+
 ```bash
-# Development
 npm run dev              # Vite dev server (HMR)
+npm run build            # tsc && vite build (production)
+npm run lint             # ESLint (ts,tsx) — max-warnings 0 enforced
+npm test                 # vitest run (single run)
+npm run test:watch       # vitest watch mode
+npm run test:coverage    # v8 coverage report
+npx vitest run src/path/to/file.test.ts   # Single test file
+```
 
-# Build
-npm run build            # TypeScript check + Vite build
+### Backend (Python 3.10+)
 
-# Testing
-npm test                 # Run all tests once (vitest run)
-npm run test:watch       # Watch mode
-npm run test:coverage    # Coverage report
+```bash
+# Main backend (port 3001)
+cd backend_main && python -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/uvicorn main:app --reload --port 3001
 
-# Lint
-npm run lint             # ESLint (max-warnings 0)
+# RAG backend (port 8000, internal only — accessed via main backend proxy)
+cd backend_rag && python -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/uvicorn main:app --reload --port 8000
 
-# Single test file
-npx vitest run src/path/to/file.test.ts
+# Backend tests (pytest)
+cd backend_main && .venv/bin/pytest
+cd backend_rag && .venv/bin/pytest
+```
+
+### Data Pipeline
+
+```bash
+# MinerU → DayTrack JSON (run from repo root)
+npx tsx src/data/questions/ExamMineruImporter.ts [year]
+npx tsx src/data/questions/extractAnswersFromMd.ts [year]
+
+# RAG embedding upload to ChromaDB
+cd data_pipeline/rag_embed && python main.py
 ```
 
 ## Architecture
 
-### Data Flow: State → DB → UI
+### Three-Tier Topology
 
-- **Zustand stores** (`src/store/`) — in-memory runtime state (current timer, active practice session, UI state)
-- **Dexie.js** (`src/lib/db.ts`) — IndexedDB wrapper, all persistent data lives here (~20 tables)
+```
+Browser ──HTTPS──> Nginx:80 ──> uvicorn:3001 (backend_main)
+                                    │
+                                    └──httpx──> uvicorn:8000 (backend_rag, internal only)
+                                                          │
+                                                          ├── ChromaDB (PersistentClient, ./data)
+                                                          ├── 智谱 GLM (embeddings + LLM)
+                                                          └── Jina Reranker (top20 → top5)
+
+Frontend dist ──> CDN (BytePlus Edge Pages / Tencent Cloud)
+```
+
+**Critical**: Frontend never talks to `backend_rag` directly — all RAG requests are proxied through `backend_main/routers/rag_proxy.py` to keep `RAG_API_KEY` off the client.
+
+### Frontend Data Flow: State → DB → UI
+
+- **Zustand stores** (`src/store/`) — in-memory runtime state (current timer, active session, UI state, scoring)
+- **Dexie.js** (`src/lib/db.ts`) — IndexedDB wrapper, 20 schema versions, ~23 tables
 - **React components** — subscribe to Zustand selectors, re-render on change
+- **Offline cache layer** (`src/services/rag/ragCache.ts`) — RAG retrieval 5min TTL, LLM responses 30min TTL, 教材知识点 24h TTL
 
 ### Core Domain Modules
 
 | Module | Store | Key Service | Description |
 |--------|-------|-------------|-------------|
-| Practice | `usePracticeStore` | `sm2Service` | Question drill engine with SM-2 spaced repetition |
-| Wrong Notes | `useWrongNoteStore` | `errorGeneService` | 错题基因诊断 — AI-powered error root-cause analysis |
-| Knowledge Graph | `useStudyProgressStore` | `knowledgeGraphService` | Chapter/topic mastery tracking with @antv/g6 visualization |
-| Mock Exam | — | `mockExamService` | Timed exam simulation with real 408 exam papers |
-| AI | — | `ai.ts`, `aiExplanationService` | LLM integration for explanations, hints, question generation |
+| Practice | `usePracticeStore` | `sm2Service` | Question drill with SM-2 spaced repetition |
+| Wrong Notes | `useWrongNoteStore` | `errorGeneService` | 错题基因诊断 — AI error root-cause analysis |
+| Knowledge Graph | `useStudyProgressStore` | `knowledgeGraphService` | Chapter/topic mastery with @antv/g6 |
+| Mock Exam | — | `mockExamService` | Timed exam (objective questions only — subjective filtered via `isChoiceLike`) |
+| AI Scoring | `useScoringStore` | `api.scoreEssay` | 简答题/翻译/写作 AI 评分 via `/api/score/essay` |
+| RAG QA | — | `ragService` (`/api/rag/chat`) | Knowledge Q&A with SSE streaming |
+| RAG Explain | — | `ragService` (`/api/rag/explain`) | Question-specific 辅导 with RAG context |
 | Tasks | `useTaskStore` | — | Kanban task board with tag system |
 | Materials | `useMaterialStore` | — | Study material management (articles, PDFs) |
+| Check-in | `useCheckinStore` | — | Daily streak tracking |
+
+### Backend_main (FastAPI + SQLite)
+
+Routers under `backend_main/routers/`:
+- `auth.py` — JWT login/register, login rate-limit (5 fails → 10-min lock)
+- `admin.py` — admin user management
+- `sync.py` — practice session sync
+- `rag_proxy.py` — proxies `/api/rag/*` to RAG backend, enforces per-user LLM quota
+- `scoring.py` — `/api/score/essay` for AI 简答题评分 (independent rate limit)
+- `feedback.py` — user bug/feedback collection
+
+Models: SQLAlchemy + SQLite (`backend_main/models.py`). LLM usage tracked in `llm_usage` table (user_id, endpoint, timestamp) for quota enforcement.
+
+### Backend_rag (FastAPI + ChromaDB + GLM)
+
+Endpoints under `backend_rag/main.py` (all require `verify_api_key`):
+- `/api/rag/search`, `/api/rag/batch-search` — vector retrieval (topK 1-100)
+- `/api/rag/documents` — ChromaDB document upload
+- `/api/rag/chat` — knowledge Q&A (SSE streaming supported)
+- `/api/rag/explain` — question解析 (mode: `explain` | `diagnose`, SSE streaming)
+- `/api/rag/questions` — AI 出题 (returns JSON)
+
+**RAG retrieval flow**: query → 智谱 glm-4-flash 查询改写 → embedding-2 → ChromaDB top20 across `knowledge`/`textbook`/`questions` collections → Jina Reranker top5 → LLM generation. Fallbacks: rewrite fail → original query; rerank fail → vector score order; LLM fail → return retrieval-only results.
 
 ### Question Data Pipeline
 
 Questions come from two sources loaded into `src/data/questions/`:
-- **Textbook questions**: JSON files per subject (王道系列), parsed via `cleanText()` + `extractOptions()` + `parseRawContentBlocks()`
-- **Exam papers**: Year-specific JSON files (2009-2025), with image mapping, OCR cleanup, and enrichment pipeline
+- **Textbook questions**: 4 王道 subjects (2026), parsed via `cleanText()` + `extractOptions()` + `parseRawContentBlocks()`
+- **Exam papers**: 34 papers across 3 categories — 408统考 (2009-2025), 数学二 (2015-2020), 英语二 (2014-2024), with image mapping and MinerU OCR cleanup
 
 Key functions in `src/data/questions/index.ts`:
 - `getTextbookQuestions(subject, chapter)` — chapter-filtered questions
 - `getExamQuestionsById(examId)` — full exam paper
 - `cleanText()` — strips OCR artifacts, preserves `<img>` tags
 - `parseRawContentBlocks()` — splits mixed text/image content into structured blocks
+
+Exam registration: edit `src/data/questions/subjectsConfig.ts` `EXAM_SUBJECTS` array.
 
 ### Knowledge Tree Structure
 
@@ -71,16 +157,17 @@ Each exports a `KnowledgeNode[]` tree. The `knowledgeMappingService` auto-maps q
 
 ### AI Services Pattern
 
-AI calls go through `src/services/ai.ts` (`callAI` + `extractJsonFromResponse`). Domain-specific services wrap this:
-- `errorGeneService` — analyzes wrong answers → error gene tags (concept-forgotten, misreading, etc.)
-- `aiExplanationService` — generates per-question explanations
+AI calls go through `src/services/ai.ts` (`callAI` + `extractJsonFromResponse`) or `src/services/rag/ragService.ts` (RAG-enhanced). Domain services wrap these:
+- `errorGeneService` — analyzes wrong answers → error gene tags
+- `aiExplanationService` / `aiExplanationWithRAG` — per-question explanations (RAG-enhanced path uses `/api/rag/explain`)
 - `aiHintService` — progressive hints without spoiling answer
 - `aiQuestionGenService` — generates new questions from knowledge entries
+- `useScoringStore` → `api.scoreEssay` — 简答题 AI 评分
 
 ### Error Gene System
 
 错误基因分类 (error gene taxonomy) defined in `src/constants/errorGene.ts`:
-- `concept-forgotten`, `concept-misunderstood`, `application-failure`, `confusion`, `misreading`, `careless`, `calculation`
+`concept-forgotten`, `concept-misunderstood`, `application-failure`, `confusion`, `misreading`, `careless`, `calculation`
 
 Each wrong answer gets AI-analyzed → tagged with genes → drives targeted weak-spot practice in `BreakthroughPage`.
 
@@ -91,40 +178,161 @@ Each wrong answer gets AI-analyzed → tagged with genes → drives targeted wea
 - EF factor adjustment
 - Interval calculation: [1, 6, then interval × EF]
 
-Integrated into practice flow via `useWrongNoteStore` — wrong answers schedule reviews.
+Integrated into practice flow via `useWrongNoteStore` — wrong answers schedule reviews. Flashcard review queues deduplicated in `FlashcardPage`.
 
 ## Tech Stack
 
-- **UI**: React 18 + TypeScript + Tailwind CSS 3
-- **State**: Zustand 4 (stores in `src/store/`)
-- **DB**: Dexie 4 (IndexedDB, schema in `src/lib/db.ts`)
+### Frontend
+- **UI**: React 18 + TypeScript + Tailwind CSS 3 (Notion-inspired design tokens)
+- **State**: Zustand 4 (stores in `src/store/`, `persist` middleware for auth)
+- **DB**: Dexie 4 (IndexedDB, 20 schema versions in `src/lib/db.ts`)
 - **Routing**: React Router 7
 - **Charts**: Recharts
 - **Graph**: @antv/g6 (knowledge graph visualization)
 - **Editor**: BlockNote (rich text for notes/docs)
 - **Math**: KaTeX (LaTeX rendering in questions)
 - **Diagrams**: Mermaid
-- **PDF**: pdfjs-dist
-- **PWA**: vite-plugin-pwa with Workbox
+- **PDF**: pdfjs-dist (excluded from Vite optimizeDeps)
+- **PWA**: vite-plugin-pwa with Workbox (auto-update, offline support)
 - **Testing**: Vitest + Testing Library + jsdom + fake-indexeddb
 - **Build**: Vite 5, target ES2022
 
+### Backend
+- **Framework**: FastAPI + Uvicorn
+- **DB**: SQLite + SQLAlchemy (main), ChromaDB PersistentClient (RAG)
+- **Auth**: JWT (python-jose) + passlib[bcrypt]
+- **LLM**: 智谱 GLM-4-Flash (chat/explain/query rewrite) + embedding-2
+- **Reranker**: Jina Reranker API
+- **HTTP**: httpx (main → RAG proxy)
+- **Testing**: pytest
+
 ## Path Aliases
 
-`@/*` maps to `./src/*` (configured in tsconfig.json and vite.config.ts).
+`@/*` maps to `./src/*` (configured in `tsconfig.json` and `vite.config.ts`).
 
 ## Testing Conventions
 
+### Frontend
 - Test files: `__tests__/` directories or `*.test.ts(x)` next to source
 - Setup: `src/test/setup.ts` (imports `@testing-library/jest-dom` + `fake-indexeddb/auto`)
 - DOM tests use `jsdom` environment
 - DB-dependent tests use `fake-indexeddb` — no real IndexedDB needed
+- Store tests: clear state with `useXxxStore.setState({...})` + `localStorage.clear()`
 - Coverage: v8 provider, excludes `src/test/` and `src/main.tsx`
+- Run `npm run lint` before commits (max-warnings 0 enforced)
+- Current coverage: ~370 tests, 29 skipped
+
+### Backend
+- pytest with `conftest.py` fixtures
+- Main: `test_feedback_api.py`, `test_llm_scorer.py`, `test_scoring_api.py`, `test_migration.py`, `test_security.py`
+- RAG: `test_chroma.py`, `test_embedding.py`, `test_explain_endpoint.py`, `test_llm_prompts.py`
 
 ## Key Patterns
 
-- **Local-first**: All data persists in IndexedDB. No backend required for core functionality. Optional API (`VITE_API_URL`) for auth/remote features.
-- **Auth**: Zustand-persisted to `localStorage` key `daytrack-auth`. `AuthGuard` component wraps routes.
+- **Local-first**: Core functionality persists in IndexedDB. Backend optional but required for AI/scoring/sync.
+- **Auth**: JWT-based, Zustand-persisted to `localStorage` key `daytrack-auth`. `AuthGuard` wraps routes. Local fallback: `admin` / `admin123` (SHA-256 via Web Crypto). Backend requires `ADMIN_PASSWORD` env (≥8 chars) or app exits.
 - **Dark mode**: CSS variables (`--color-surface`, `--color-ink`, etc.) toggled via `useThemeStore`.
-- **Offline**: PWA with service worker. `OfflineBanner` component detects network status.
-- **Content blocks**: Questions use `ContentBlock[]` type — text, image, code, table blocks parsed from raw HTML/OCR.
+- **Offline**: PWA with service worker. `OfflineBanner` detects network status.
+- **Content blocks**: Questions use `ContentBlock[]` type — text, image, code, table, math blocks parsed from raw HTML/OCR.
+- **Subject IDs**: Use unified helpers in `src/services/subjectConstants.ts` (`toSubjectName`, `toSubjectId`, `isExam408`, `isExam408Id`) — avoid mixing ID/name.
+- **考频统计**: Reuse `getExamFrequencyMap` — do not reimplement.
+
+## LaTeX Math Rendering Rules
+
+**Tool**: `src/utils/mathHtml.ts` — import `renderMathHtml()` for all math rendering.
+
+### Data Layer (`src/data/questions/index.ts`)
+- `$...$` inline math: **DO NOT** extract into `{type:'math'}` blocks. Keep in text blocks.
+- `$$...$$` block math: Extract into `{type:'math'}` blocks for `BlockRenderer`.
+
+### Rendering Layer Pipeline (strict order)
+1. Extract `$$...$$` and `$...$` into placeholders
+2. Protect whitelist HTML tags (`<pre>`, `<code>`, `<img>`, `<table>`, centered `<div>`)
+3. Strip other HTML tags
+4. HTML-escape `&`, `<`, `>`, `"`
+5. Restore whitelist tags (reverse order — last→first — or nested placeholders break)
+6. Render KaTeX from placeholders
+7. Convert newlines to `<br/>`
+
+**NEVER** escape before extracting formulas — causes `&gt;`/`&amp;` corruption.
+
+## Image Rendering Rules
+
+### Data Layer
+- Questions with images: set BOTH `<img src="...">` in question text AND `relatedImages` array in JSON
+- Image files: `public/data/exams/{examId}/imgs/img_q{n}_{idx}.jpg`
+- `relatedImages` paths: full absolute paths like `/data/exams/exam-408-2022/imgs/img_q7_1.jpg`
+- `imageDir`: set to `/data/exams/{examId}/imgs` for questions with images
+
+### Rendering Layer
+- `<img>` tags in question text: preserved by `renderMathHtml()` whitelist mechanism
+- `relatedImages` array: rendered separately in `PracticeCard.tsx` as `<img src={src} alt="题目配图">`
+- Two rendering paths coexist: question text `<img>` + `relatedImages` backup
+
+## Exam Data Processing Workflow
+
+**Tools**: CLI scripts in `src/data/questions/` — `ExamMineruImporter.ts` and `extractAnswersFromMd.ts`.
+
+### Pipeline
+
+```
+PDF → MinerU (online) → content_list.json + full.md
+  → ExamMineruImporter.ts (npx tsx) → *_exam.json (DayTrack format)
+  → extractAnswersFromMd.ts (npx tsx) → *_exam.json (answer field enriched)
+  → mineruPatternLibrary.ts (anomaly detection & auto-fix)
+  → Manual review
+  → Register in subjectsConfig.ts
+```
+
+### Steps
+
+1. **MinerU PDF Extraction**: Upload PDF to https://mineru.net (Text + Formula + Table), download to `src/data/questions/{年份}.pdf-{uuid}/`
+2. **Convert**: `npx tsx src/data/questions/ExamMineruImporter.ts [year]` — reads `{uuid}_content_list.json` (v1 only, excludes `_v2.json`/`_clean.json`)
+3. **Enrich Answers**: `npx tsx src/data/questions/extractAnswersFromMd.ts [year]` — extracts A/B/C/D from `full.md`
+4. **Anomaly Detection**: Use `mineruPatternLibrary.ts` (`detectAnomalies()`, `applyAutoFixes()`)
+5. **Manual Review**: Missing options/answers, short answers
+6. **Register**: Edit `src/data/questions/subjectsConfig.ts` `EXAM_SUBJECTS` array
+
+### Common Issues
+
+| Issue | Fix |
+|-------|-----|
+| LaTeX formula display error | Ensure `$...$` wraps all math content |
+| Table layout broken | Use `<br>` not `\n` in `<td>` |
+| Choice detected as essay | Check `options` array has ≥2 items |
+| ID format inconsistent | Script auto-pads to 3 digits |
+
+## Security & Quota Constraints
+
+- **RAG API Key**: Never hardcoded in frontend; only `backend_main` holds it and proxies to `backend_rag`. Comparison uses `hmac.compare_digest`.
+- **HTTPS**: Frontend `VITE_API_URL` must be HTTPS in production (throws otherwise).
+- **LLM Quota**: Free users 5/min, 30/day; paid users 20/min, 200/day. `/api/rag/chat` & `/explain` cost 1, `/api/rag/questions` costs 2, cache hits or RAG failures cost 0. Returns 429 with `reset_at` + upgrade hint when exceeded.
+- **Scoring Quota**: Independent from RAG — 3/min, 10/day (free), 50/day (paid).
+- **Login Lockout**: 5 failed attempts per username → 10-min lock.
+- **Prompt Isolation**: RAG context and user input MUST be separated by XML tags (`<retrieved_context>`, `<user_question>`).
+- **Rate Limit Storage**: SQLite `llm_usage` table (not Redis) due to 4G server memory constraint.
+- **Input Validation**: `topK` 1-100, query ≤2000 chars, history ≤20 messages (only `user`/`assistant` roles), question payload ≤8000 chars.
+- **Data Pipeline URLs**: Must validate HTTPS scheme (except localhost).
+- **Env Files**: `.env` and `.env.*` (excluding `.env.example`) gitignored.
+
+## Deployment
+
+See `deploy/README.md` for full guide. Summary:
+- **Systemd services**: `daytrack-main.service`, `daytrack-rag.service`
+- **Nginx**: `deploy/nginx/daytrack.conf` reverse proxy
+- **Logrotate**: `deploy/logrotate.d/daytrack`
+- **Frontend**: `npm run build` → `dist/` → CDN (BytePlus Edge Pages or Tencent Cloud)
+- **Server constraint**: 4G RAM → SQLite over Redis, embedded ChromaDB over server mode
+- **Backup**: cron daily SQLite backup
+
+## Gotchas
+
+- ESLint: `@typescript-eslint/no-unused-vars` enforced (prefix unused args with `_`)
+- `pdfjs-dist` excluded from Vite optimizeDeps
+- Build target: ES2022
+- No CI/CD configured yet
+- `cloudfunctions/` directory: removed (was empty)
+- `scripts/` contains Python/Node utilities for exam PDF parsing (not part of main build)
+- Dexie migrations: new tables/columns require new schema version in `src/lib/db.ts`
+- Mock exam only includes objective questions — subjective filtered by `isChoiceLike` in `mockExamService.ts`
+- `MockExamPage` results stage does NOT reuse `PracticeCard` — essay/short-answer scoring requires the AI scoring button path

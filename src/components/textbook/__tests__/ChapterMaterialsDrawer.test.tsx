@@ -24,7 +24,7 @@ describe('ChapterMaterialsDrawer', () => {
 
   it('无关联资料时显示空状态 + 引导', () => {
     const { container } = render(
-      <ChapterMaterialsDrawer subject="wangdao-structures" nodeId="ds-1.1-concept" onClose={vi.fn()} />,
+      <ChapterMaterialsDrawer nodeId="ds-1.1-concept" onClose={vi.fn()} />,
     );
 
     expect(container.textContent).toContain('本章暂无关联资料');
@@ -46,7 +46,7 @@ describe('ChapterMaterialsDrawer', () => {
     });
 
     const { container } = render(
-      <ChapterMaterialsDrawer subject="wangdao-structures" nodeId="ds-3.1-stack-concept" onClose={vi.fn()} />,
+      <ChapterMaterialsDrawer nodeId="ds-3.1-stack-concept" onClose={vi.fn()} />,
     );
 
     await waitFor(() => {
@@ -76,7 +76,7 @@ describe('ChapterMaterialsDrawer', () => {
     });
 
     const { container, rerender } = render(
-      <ChapterMaterialsDrawer subject="wangdao-structures" nodeId="ds-3.1-stack-concept" onClose={vi.fn()} />,
+      <ChapterMaterialsDrawer nodeId="ds-3.1-stack-concept" onClose={vi.fn()} />,
     );
 
     await waitFor(() => {
@@ -85,7 +85,7 @@ describe('ChapterMaterialsDrawer', () => {
     });
 
     rerender(
-      <ChapterMaterialsDrawer subject="wangdao-structures" nodeId="ds-3.3-queue-concept" onClose={vi.fn()} />,
+      <ChapterMaterialsDrawer nodeId="ds-3.3-queue-concept" onClose={vi.fn()} />,
     );
 
     await waitFor(() => {
@@ -111,7 +111,7 @@ describe('ChapterMaterialsDrawer', () => {
     const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
 
     const { container } = render(
-      <ChapterMaterialsDrawer subject="wangdao-structures" nodeId="ds-1.1-concept" onClose={vi.fn()} />,
+      <ChapterMaterialsDrawer nodeId="ds-1.1-concept" onClose={vi.fn()} />,
     );
 
     await waitFor(() => {
@@ -129,7 +129,7 @@ describe('ChapterMaterialsDrawer', () => {
   it('关闭按钮触发 onClose', () => {
     const onClose = vi.fn();
     const { container } = render(
-      <ChapterMaterialsDrawer subject="wangdao-structures" nodeId="ds-1.1-concept" onClose={onClose} />,
+      <ChapterMaterialsDrawer nodeId="ds-1.1-concept" onClose={onClose} />,
     );
 
     const closeBtn = container.querySelector('button[aria-label="关闭"]') as HTMLButtonElement;
@@ -151,7 +151,7 @@ describe('ChapterMaterialsDrawer', () => {
     useMaterialStore.setState({ materials: [] });
 
     const { container } = render(
-      <ChapterMaterialsDrawer subject="wangdao-structures" nodeId="ds-1.1-concept" onClose={vi.fn()} />,
+      <ChapterMaterialsDrawer nodeId="ds-1.1-concept" onClose={vi.fn()} />,
     );
 
     // 修复前：抽屉只读空 store，永远显示"本章暂无关联资料"
@@ -178,7 +178,7 @@ describe('ChapterMaterialsDrawer', () => {
     const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
 
     const { container } = render(
-      <ChapterMaterialsDrawer subject="wangdao-structures" nodeId="ds-1.1-concept" onClose={vi.fn()} />,
+      <ChapterMaterialsDrawer nodeId="ds-1.1-concept" onClose={vi.fn()} />,
     );
 
     await waitFor(() => {

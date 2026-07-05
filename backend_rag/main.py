@@ -887,12 +887,16 @@ async def textbook_by_node(
 
     使用 ChromaDB get(where=...) 直接按 metadata 过滤，按 chunk_id 排序返回。
     教材阅读是基础学习行为，应免费且不限次。
+
+    注意：只用 node_id 过滤。node_id 自带科目前缀（ds-/os-/co-/network-），
+    全局唯一，无需再按 subject 过滤；且数据管道写入的 subject 是中文（如"数据结构"），
+    与前端传入的英文 code（如 wangdao-structures）不匹配，加上反而查不到。
     """
     try:
         all_chunks = await asyncio.to_thread(
             chroma_service.get_by_metadata,
             collection_name="textbook",
-            where={"node_id": request.node_id, "subject": request.subject},
+            where={"node_id": request.node_id},
         )
     except Exception:
         logger.error("textbook_by_node retrieval failed", exc_info=True)

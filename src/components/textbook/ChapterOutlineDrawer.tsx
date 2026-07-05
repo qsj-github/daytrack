@@ -1,25 +1,15 @@
 import { useState, useEffect, useMemo } from 'react';
-import { X, ChevronDown, ChevronRight, List, BookText, Cpu, Terminal, Network } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { X, ChevronDown, ChevronRight, List } from 'lucide-react';
 import { getChaptersByNumber, getChapterTitle } from '@/data/textbook/chapterTree';
-import { useTextbookStore } from '@/store/useTextbookStore';
-
-/** 408 四科教材 tab 配置（含像素复古风格图标） */
-const SUBJECT_TABS: Array<{ id: string; name: string; icon: LucideIcon }> = [
-  { id: 'wangdao-structures', name: '数据结构', icon: BookText },
-  { id: 'wangdao-organization', name: '组成原理', icon: Cpu },
-  { id: 'wangdao-os', name: '操作系统', icon: Terminal },
-  { id: 'wangdao-network', name: '计算机网络', icon: Network },
-];
 
 interface Props {
   subject: string;
   activeNodeId: string | null;
   onClose: () => void;
-  onSubjectChange: (newSubject: string) => void;
+  onNodeSelect: (nodeId: string) => void;
 }
 
-/** 按章号排序章节节点 */
+/** 按 section 字符串排序章节节点（如 1.1 < 1.2 < 10.1） */
 function sortBySection(a: { section: string }, b: { section: string }): number {
   const ap = a.section.split('.').map(n => parseInt(n, 10) || 0);
   const bp = b.section.split('.').map(n => parseInt(n, 10) || 0);
@@ -32,11 +22,10 @@ function sortBySection(a: { section: string }, b: { section: string }): number {
 }
 
 /**
- * 章节大纲滑出面板（像素复古风格）。
- * 由父组件控制渲染（open 时挂载），内部处理章节树展示、折叠、选中跳转。
+ * 章节大纲侧边栏。
+ * 左侧固定宽 288px，内部处理章节树展示、折叠、选中跳转。
  */
-export function ChapterOutlineDrawer({ subject, activeNodeId, onClose, onSubjectChange }: Props) {
-  const setActiveNodeId = useTextbookStore((s) => s.setActiveNodeId);
+export function ChapterOutlineDrawer({ subject, activeNodeId, onClose, onNodeSelect }: Props) {
   const chaptersByNumber = useMemo(() => getChaptersByNumber(subject), [subject]);
 
   // 当前激活节点所在主章号
@@ -70,22 +59,22 @@ export function ChapterOutlineDrawer({ subject, activeNodeId, onClose, onSubject
   };
 
   const handleSelect = (nodeId: string) => {
-    setActiveNodeId(nodeId);
+    onNodeSelect(nodeId);
     onClose();
   };
 
   return (
     <>
-      {/* 点击遮罩关闭（从 top-12 开始，避免覆盖顶部的科目切换器） */}
+      {/* 遮罩层：点击关闭 */}
       <div
-        className="absolute left-0 right-0 bottom-0 z-40"
-        style={{ top: 52, backgroundColor: 'rgba(0,0,0,0.18)' }}
+        className="absolute inset-0 z-40"
+        style={{ backgroundColor: 'rgba(0,0,0,0.18)' }}
         onClick={onClose}
+        aria-hidden="true"
       />
       <aside
-        className="absolute left-0 bottom-0 z-50 flex flex-col animate-fade-in"
+        className="absolute left-0 top-0 bottom-0 z-50 flex flex-col animate-fade-in"
         style={{
-          top: 52,
           width: 288,
           backgroundColor: 'var(--color-canvas)',
           borderRight: '2px solid var(--color-hairline)',
@@ -111,33 +100,6 @@ export function ChapterOutlineDrawer({ subject, activeNodeId, onClose, onSubject
             <X size={16} />
           </button>
         </header>
-
-        {/* 科目切换栏：4 科像素标签，选中态主色填充 */}
-        <div
-          className="flex flex-nowrap border-b"
-          style={{ borderColor: 'var(--color-hairline)' }}
-        >
-          {SUBJECT_TABS.map((s, idx) => {
-            const active = s.id === subject;
-            const Icon = s.icon;
-            return (
-              <button
-                key={s.id}
-                onClick={() => onSubjectChange(s.id)}
-                title={s.name}
-                className="flex items-center justify-center gap-1 py-2 flex-1 flex-shrink-0 transition-colors"
-                style={{
-                  backgroundColor: active ? 'var(--color-primary)' : 'transparent',
-                  color: active ? '#fff' : 'var(--color-steel)',
-                  borderRight: idx < SUBJECT_TABS.length - 1 ? '1px solid var(--color-hairline)' : 'none',
-                }}
-              >
-                <Icon size={12} className="flex-shrink-0" />
-                <span className="text-micro font-medium hidden sm:inline">{s.name}</span>
-              </button>
-            );
-          })}
-        </div>
 
         <nav className="flex-1 overflow-y-auto py-2">
           {Array.from(chaptersByNumber.entries())

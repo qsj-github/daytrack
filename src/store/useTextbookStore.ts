@@ -3,12 +3,9 @@ import { textbookService } from '@/services/textbookService';
 import type { ChapterProgress } from '@/types';
 
 interface TextbookState {
-  activeSubject: string;
   activeNodeId: string | null;
   progress: ChapterProgress[];
-  isLoading: boolean;
 
-  setActiveSubject: (s: string) => void;
   setActiveNodeId: (id: string | null) => void;
   loadProgress: (userId: string, subjectId: string) => Promise<void>;
   upsertProgress: (p: ChapterProgress) => Promise<void>;
@@ -28,26 +25,20 @@ const COMPLETION_THRESHOLD_SCROLL = 0.5;
 let _loadProgressSeq = 0;
 
 export const useTextbookStore = create<TextbookState>((set, get) => ({
-  activeSubject: 'wangdao-structures',
   activeNodeId: null,
   progress: [],
-  isLoading: false,
 
-  setActiveSubject: (s) => set({ activeSubject: s, activeNodeId: null }),
   setActiveNodeId: (id) => set({ activeNodeId: id }),
 
   loadProgress: async (userId, subjectId) => {
     const seq = ++_loadProgressSeq;
-    set({ isLoading: true });
     try {
       const progress = await textbookService.getProgress(userId, subjectId);
       // 仅当此次请求仍为最新时才写入，丢弃乱序返回的过期响应
       if (seq !== _loadProgressSeq) return;
       set({ progress });
     } finally {
-      if (seq === _loadProgressSeq) {
-        set({ isLoading: false });
-      }
+      // 保留 finally 块结构以便未来扩展，但不再操作 isLoading
     }
   },
 

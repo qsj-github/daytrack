@@ -91,7 +91,7 @@ function groupQuestionsByType(questions: PracticeQuestion[]) {
       group = { key: g.key, label: g.label, items: [] };
       groupMap.set(g.key, group);
       groups.push(group);
-    }
+    } 
     group.items.push({ question: q, globalIndex: idx });
   });
 

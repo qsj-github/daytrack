@@ -32,6 +32,9 @@ export function ChapterQADrawer({ subject, nodeId, onClose }: Props) {
       abortRef.current.abort();
       abortRef.current = null;
     }
+    // abort 后 streamChat 走 signal.aborted 静默返回路径，不会触发 onError，
+    // 必须手动重置 streaming，否则抽屉永久转圈、输入框锁死。
+    setStreaming(false);
   }, [nodeId]);
 
   // 关闭时取消进行中的请求
@@ -100,7 +103,7 @@ export function ChapterQADrawer({ subject, nodeId, onClose }: Props) {
 
   return (
     <div
-      className="fixed right-0 top-0 bottom-0 w-96 flex flex-col z-40"
+      className="absolute right-0 top-0 bottom-0 w-96 flex flex-col z-50"
       style={{
         backgroundColor: 'var(--color-canvas)',
         borderLeft: '1px solid var(--color-hairline)',

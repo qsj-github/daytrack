@@ -9,14 +9,20 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
 ).href;
 
 interface PdfViewerPanelProps {
-  data: Uint8Array;
+  /** PDF 字节数据（与 url 二选一） */
+  data?: Uint8Array;
+  /** PDF 文件 URL（与 data 二选一，适合大文件流式加载） */
+  url?: string;
   className?: string;
+  /** 初始页码 */
   initialPage?: number;
+  /** 外部控制的页码（变化时跳转，用于章节联动） */
+  page?: number;
 }
 
 const DEFAULT_SCALE = 1.2;
 
-export function PdfViewerPanel({ data, className, initialPage }: PdfViewerPanelProps) {
+export function PdfViewerPanel({ data, url, className, initialPage, page }: PdfViewerPanelProps) {
   const [totalPages, setTotalPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(initialPage || 1);
   const [scale, setScale] = useState(DEFAULT_SCALE);
@@ -30,24 +36,28 @@ export function PdfViewerPanel({ data, className, initialPage }: PdfViewerPanelP
   const pdfRef = useRef<pdfjsLib.PDFDocumentProxy | null>(null);
   const renderingRef = useRef(false);
 
-  // Load PDF document
+  // Load PDF document (支持 url 或 data 两种加载方式)
   useEffect(() => {
     let cancelled = false;
     const loadPdf = async () => {
       try {
         setLoading(true);
         setError(null);
-        let pdfBytes: Uint8Array | ArrayBuffer;
-        try {
-          pdfBytes = data.slice(0);
-        } catch {
-          throw new Error('PDF 文件数据已损坏，请在资料库中重新上传');
+        let loadingTask;
+        if (url) {
+          // 用 fetch 预下载为 ArrayBuffer，绕过 pdfjs 内部流式读取（部分内嵌浏览器/环境不支持）
+          const resp = await fetch(url);
+          if (!resp.ok) throw new Error(`PDF 加载失败: HTTP ${resp.status}`);
+          const buf = new Uint8Array(await resp.arrayBuffer());
+          loadingTask = pdfjsLib.getDocument({ data: buf });
+        } else {
+          loadingTask = pdfjsLib.getDocument({ data: data!.slice(0) });
         }
-        const pdf = await pdfjsLib.getDocument({ data: pdfBytes }).promise;
+        const pdf = await loadingTask.promise;
         if (cancelled) return;
         pdfRef.current = pdf;
         setTotalPages(pdf.numPages);
-        setCurrentPage(1);
+        setCurrentPage(initialPage || 1);
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : 'PDF 加载失败');
       } finally {
@@ -56,7 +66,15 @@ export function PdfViewerPanel({ data, className, initialPage }: PdfViewerPanelP
     };
     loadPdf();
     return () => { cancelled = true; };
-  }, [data]);
+  }, [data, url, initialPage]);
+
+  // 外部 page 变化时跳转（章节联动）
+  useEffect(() => {
+    if (page && page !== currentPage && page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, totalPages]);
 
   // Render current page
   const renderPage = useCallback(async (pageNum: number, targetScale: number) => {

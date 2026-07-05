@@ -2,6 +2,8 @@
 
 ## Quick Commands
 
+### Frontend
+
 ```bash
 npm run dev          # Vite dev server
 npm run build        # tsc && vite build (production)
@@ -10,15 +12,57 @@ npm run test         # Vitest single run
 npm run test:watch   # Vitest watch mode
 ```
 
+### Backend (Python 3.10+)
+
+```bash
+# Main backend (port 3001)
+cd backend_main && .venv/bin/uvicorn main:app --reload --port 3001
+
+# RAG backend (port 8000, internal only)
+cd backend_rag && .venv/bin/uvicorn main:app --reload --port 8000
+
+# Backend tests
+cd backend_main && .venv/bin/pytest
+cd backend_rag && .venv/bin/pytest
+```
+
+### Data Pipeline
+
+```bash
+# MinerU → DayTrack JSON
+npx tsx src/data/questions/ExamMineruImporter.ts [year]
+npx tsx src/data/questions/extractAnswersFromMd.ts [year]
+
+# RAG embedding upload to ChromaDB
+cd data_pipeline/rag_embed && python main.py
+```
+
 ## Architecture
 
-**Stack**: React 18 + TypeScript + Vite + Zustand + Dexie.js + Tailwind CSS
+**Stack**: React 18 + TypeScript + Vite + Zustand + Dexie.js + Tailwind CSS (frontend) + FastAPI (two backends)
 
-**Data flow**: `Zustand (State) → Dexie.js (IndexedDB) → React (UI)`
+**Project**: Full-stack three-tier — frontend SPA (local-first IndexedDB) + `backend_main` (auth/sync/scoring) + `backend_rag` (RAG AI services, internal only).
+
+**Three-Tier Topology**:
+
+```
+Browser ──HTTPS──> Nginx ──> uvicorn:3001 (backend_main)
+                                │
+                                └──httpx──> uvicorn:8000 (backend_rag, internal only)
+                                                      │
+                                                      ├── ChromaDB (PersistentClient)
+                                                      ├── 智谱 GLM (embeddings + LLM)
+                                                      └── Jina Reranker (top20 → top5)
+```
+
+**Critical**: Frontend never talks to `backend_rag` directly — all RAG requests are proxied through `backend_main/routers/rag_proxy.py` to keep `RAG_API_KEY` off the client.
+
+**Frontend data flow**: `Zustand (State) → Dexie.js (IndexedDB) → React (UI)`
+- Offline cache layer (`src/services/rag/ragCache.ts`): RAG retrieval 5min TTL, LLM responses 30min TTL, 教材知识点 24h TTL
 
 **Path alias**: `@/` maps to `./src/`
 
-**Database**: IndexedDB via Dexie.js with 17 schema versions (see `src/lib/db.ts`)
+**Database**: IndexedDB via Dexie.js with 20 schema versions, ~23 tables (see `src/lib/db.ts`)
 - Schema migrations are versioned - new tables/columns require new version
 - Types defined in `src/types/index.ts`
 
@@ -26,6 +70,7 @@ npm run test:watch   # Vitest watch mode
 - Setup: `src/test/setup.ts` (imports jest-dom + fake-indexeddb)
 - Tests co-located in `__tests__/` directories
 - Coverage: V8 provider, excludes `src/test/` and `src/main.tsx`
+- ~370 tests, 29 skipped
 
 ## Key Conventions
 
@@ -42,9 +87,51 @@ npm run test:watch   # Vitest watch mode
 - Base URL: `VITE_API_URL` env var (defaults to `http://localhost:3001`)
 - Auth token from localStorage `daytrack-auth`
 
-**Auth**: Local IndexedDB + optional backend sync
-- Default admin: `admin` / `admin123` (seeded on first run)
-- Password: SHA-256 hash via Web Crypto API
+**Auth**: JWT-based (Zustand-persisted to `localStorage` key `daytrack-auth`). `AuthGuard` wraps routes.
+- Local fallback: `admin` / `admin123` (SHA-256 via Web Crypto, seeded on first run)
+- Backend requires `ADMIN_PASSWORD` env (≥8 chars) or app exits
+- Login lockout: 5 failed attempts per username → 10-min lock
+
+## Backend Modules
+
+### backend_main (FastAPI + SQLite, port 3001)
+
+Routers under `backend_main/routers/`:
+- `auth.py` — JWT login/register, login rate-limit
+- `admin.py` — admin user management
+- `sync.py` — practice session sync
+- `rag_proxy.py` — proxies `/api/rag/*` to RAG backend, enforces per-user LLM quota
+- `scoring.py` — `/api/score/essay` for AI 简答题评分 (independent rate limit)
+- `feedback.py` — user bug/feedback collection
+
+Models: SQLAlchemy + SQLite (`backend_main/models.py`). LLM usage tracked in `llm_usage` table (user_id, endpoint, timestamp) for quota enforcement.
+
+### backend_rag (FastAPI + ChromaDB + GLM, port 8000, internal only)
+
+Endpoints under `backend_rag/main.py` (all require `verify_api_key`):
+- `/api/rag/search`, `/api/rag/batch-search` — vector retrieval (topK 1-100)
+- `/api/rag/documents` — ChromaDB document upload
+- `/api/rag/chat` — knowledge Q&A (SSE streaming supported)
+- `/api/rag/explain` — question解析 (mode: `explain` | `diagnose`, SSE streaming)
+- `/api/rag/questions` — AI 出题 (returns JSON)
+
+**RAG retrieval flow**: query → 智谱 glm-4-flash 查询改写 → embedding-2 → ChromaDB top20 across `knowledge`/`textbook`/`questions` collections → Jina Reranker top5 → LLM generation. Fallbacks: rewrite fail → original query; rerank fail → vector score order; LLM fail → return retrieval-only results.
+
+## Core Domain Modules
+
+| Module | Store | Key Service | Description |
+|--------|-------|-------------|-------------|
+| Practice | `usePracticeStore` | `sm2Service` | Question drill with SM-2 spaced repetition |
+| Wrong Notes | `useWrongNoteStore` | `errorGeneService` | 错题基因诊断 — AI error root-cause analysis |
+| Knowledge Graph | `useStudyProgressStore` | `knowledgeGraphService` | Chapter/topic mastery with @antv/g6 |
+| Mock Exam | — | `mockExamService` | Timed exam (objective questions only — subjective filtered via `isChoiceLike`) |
+| AI Scoring | `useScoringStore` | `api.scoreEssay` | 简答题/翻译/写作 AI 评分 via `/api/score/essay` |
+| RAG QA | — | `ragService` (`/api/rag/chat`) | Knowledge Q&A with SSE streaming |
+| RAG Explain | — | `ragService` (`/api/rag/explain`) | Question-specific 辅导 with RAG context |
+| Tasks | `useTaskStore` | — | Kanban task board with tag system |
+| Check-in | `useCheckinStore` | — | Daily streak tracking |
+
+**AI Services Pattern**: AI calls go through `src/services/ai.ts` (`callAI` + `extractJsonFromResponse`) or `src/services/rag/ragService.ts` (RAG-enhanced). Query Rewriting and Reranking toggleable via env vars (`ENABLE_QUERY_REWRITING`, `ENABLE_RERANKING`).
 
 ## Testing Notes
 
@@ -55,9 +142,14 @@ npm run test:watch   # Vitest watch mode
 
 ## Build & Deploy
 
-- **Web**: `npm run build` → `dist/`
+- **Web**: `npm run build` → `dist/` → CDN (BytePlus Edge Pages or Tencent Cloud)
 - **PWA**: Configured via `vite-plugin-pwa` (auto-update, offline support)
 - **Static serve**: `npx serve -s dist -l 3000` (see `DayTrack.bat`)
+- **Systemd services**: `daytrack-main.service`, `daytrack-rag.service` (configs in `deploy/systemd/`)
+- **Nginx**: `deploy/nginx/daytrack.conf` reverse proxy
+- **Logrotate**: `deploy/logrotate.d/daytrack`
+- **Server constraint**: 4G RAM → SQLite over Redis, embedded ChromaDB over server mode
+- **Backup**: cron daily SQLite backup
 
 ## LaTeX Math Rendering Rules
 
@@ -168,11 +260,29 @@ Edit `src/data/questions/subjectsConfig.ts`, add to `EXAM_SUBJECTS` array.
 | Choice detected as essay | Check `options` array has ≥2 items |
 | ID format inconsistent | Script auto-pads to 3 digits |
 
+## Security & Quota Constraints
+
+- **RAG API Key**: Never hardcoded in frontend; only `backend_main` holds it and proxies to `backend_rag`. Comparison uses `hmac.compare_digest`.
+- **HTTPS**: Frontend `VITE_API_URL` must be HTTPS in production (throws otherwise).
+- **LLM Quota**: Free users 5/min, 30/day; paid users 20/min, 200/day. `/api/rag/chat` & `/explain` cost 1, `/api/rag/questions` costs 2, cache hits or RAG failures cost 0. Returns 429 with `reset_at` + upgrade hint when exceeded.
+- **Scoring Quota**: Independent from RAG — 3/min, 10/day (free), 50/day (paid).
+- **Login Lockout**: 5 failed attempts per username → 10-min lock.
+- **Prompt Isolation**: RAG context and user input MUST be separated by XML tags (`<retrieved_context>`, `<user_question>`).
+- **Rate Limit Storage**: SQLite `llm_usage` table (not Redis) due to 4G server memory constraint.
+- **Input Validation**: `topK` 1-100, query ≤2000 chars, history ≤20 messages (only `user`/`assistant` roles), question payload ≤8000 chars.
+- **Data Pipeline URLs**: Must validate HTTPS scheme (except localhost).
+- **Env Files**: `.env` and `.env.*` (excluding `.env.example`) gitignored.
+
 ## Gotchas
 
 - ESLint: `@typescript-eslint/no-unused-vars` enforced (prefix unused args with `_`)
 - `pdfjs-dist` excluded from Vite optimizeDeps
 - Build target: ES2022
 - No CI/CD configured yet
-- `cloudfunctions/` directory exists but is empty
+- `cloudfunctions/` directory: removed (was empty)
 - `scripts/` contains Python/Node utilities for exam PDF parsing (not part of main build)
+- Dexie migrations: new tables/columns require new schema version in `src/lib/db.ts`
+- Mock exam only includes objective questions — subjective filtered by `isChoiceLike` in `mockExamService.ts`
+- `MockExamPage` results stage does NOT reuse `PracticeCard` — essay/short-answer scoring requires the AI scoring button path
+- Subject IDs: Use unified helpers in `src/services/subjectConstants.ts` (`toSubjectName`, `toSubjectId`, `isExam408`, `isExam408Id`) — avoid mixing ID/name
+- 考频统计: Reuse `getExamFrequencyMap` — do not reimplement

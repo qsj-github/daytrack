@@ -4,7 +4,9 @@ import { useMaterialStore } from '../store/useMaterialStore';
 import { useTaskStore } from '../store/useTaskStore';
 import { type StudyMaterial, type MaterialType, type MaterialDifficulty } from '../types';
 import { QuestionLinker } from './QuestionLinker';
-import { DATA_STRUCTURES_CHAPTERS } from '@/data/textbook/chapterTree';
+import { getChapters } from '@/data/textbook/chapterTree';
+
+const DATA_STRUCTURES_CHAPTERS = getChapters('wangdao-structures');
 
 interface MaterialFormModalProps {
   material: StudyMaterial | null;

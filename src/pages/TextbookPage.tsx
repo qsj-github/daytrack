@@ -8,7 +8,7 @@ import { usePracticeStore } from '@/store/usePracticeStore';
 import { getChapters } from '@/data/textbook/chapterTree';
 
 export function TextbookPage() {
-  const { subjectId, nodeId } = useParams();
+  const { subjectId, nodeId: urlNodeId } = useParams();
   const navigate = useNavigate();
   const currentUser = useAuthStore((s) => s.currentUser);
   const { activeNodeId, setActiveNodeId, loadProgress } = useTextbookStore();
@@ -16,20 +16,33 @@ export function TextbookPage() {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const subject = subjectId || 'wangdao-structures';
+  const chapters = getChapters(subject);
 
-  // 首次进入或切换科目时，自动选中该科目第一章首节点
+  // URL 是唯一真相源：直接使用 URL 中的 nodeId（如果属于当前科目），否则回退到首节点
+  const nodeId = (() => {
+    if (urlNodeId && chapters.some(c => c.id === urlNodeId)) return urlNodeId;
+    return chapters[0]?.id ?? null;
+  })();
+
+  // URL 修正 + Store 同步：当 subject/urlNodeId 变化时执行
   useEffect(() => {
-    const chapters = getChapters(subject);
-    if (chapters.length === 0) return;
+    const currentChapters = getChapters(subject);
+    const isValidUrlNode = urlNodeId && currentChapters.some(c => c.id === urlNodeId);
 
-    // 若当前 activeNodeId 不属于此科目，或 URL 指定了 nodeId，则更新
-    const belongsToSubject = chapters.some(c => c.id === activeNodeId);
-    if (nodeId && nodeId !== activeNodeId) {
-      setActiveNodeId(nodeId);
-    } else if (!nodeId && !belongsToSubject) {
-      setActiveNodeId(chapters[0].id);
+    if (isValidUrlNode) {
+      // URL nodeId 有效：同步到 store（如果不同）
+      if (urlNodeId !== activeNodeId) {
+        setActiveNodeId(urlNodeId);
+      }
+    } else {
+      // URL nodeId 无效：重定向到首节点
+      if (currentChapters.length > 0) {
+        const firstId = currentChapters[0].id;
+        setActiveNodeId(firstId);
+        navigate(`/textbook/${subject}/${firstId}`, { replace: true });
+      }
     }
-  }, [subject, nodeId, activeNodeId, setActiveNodeId]);
+  }, [subject, urlNodeId]);
 
   // 加载阅读进度
   useEffect(() => {
@@ -37,39 +50,46 @@ export function TextbookPage() {
     loadProgress(currentUser.id, subject);
   }, [currentUser, subject, loadProgress]);
 
-  // URL 同步
-  useEffect(() => {
-    if (activeNodeId) {
-      navigate(`/textbook/${subject}/${activeNodeId}`, { replace: true });
-    }
-  }, [activeNodeId, subject, navigate]);
-
   const handlePractice = (targetNodeId: string, questionIds: string[]) => {
     if (questionIds.length === 0 || !currentUser) return;
     startKnowledgePointPractice(subject, questionIds);
     navigate('/practice');
   };
 
-  // 切换科目：清空当前节点，由上面的 effect 自动选中新科目首节点
+  // 切换科目：导航到新科目首节点
   const handleSubjectChange = (newSubject: string) => {
     if (newSubject === subject) return;
-    setActiveNodeId(null);
-    navigate(`/textbook/${newSubject}`, { replace: true });
+    const newChapters = getChapters(newSubject);
+    const firstNodeId = newChapters.length > 0 ? newChapters[0].id : null;
+    if (firstNodeId) {
+      navigate(`/textbook/${newSubject}/${firstNodeId}`, { replace: true });
+    } else {
+      navigate(`/textbook/${newSubject}`, { replace: true });
+    }
+  };
+
+  // 内部节点切换（点击目录/上下节）：直接导航
+  const handleNodeChange = (newNodeId: string) => {
+    if (newNodeId === nodeId) return;
+    if (chapters.some(c => c.id === newNodeId)) {
+      navigate(`/textbook/${subject}/${newNodeId}`, { replace: true });
+    }
   };
 
   return (
-    <div className="h-full flex flex-col relative">
+    <div className="flex-1 min-h-0 flex flex-col relative">
       <TextbookReader
         subject={subject}
-        nodeId={activeNodeId}
+        nodeId={nodeId}
         onPractice={handlePractice}
         onQA={() => setDrawerOpen(true)}
         onSubjectChange={handleSubjectChange}
+        onNodeChange={handleNodeChange}
       />
-      {drawerOpen && activeNodeId && (
+      {drawerOpen && nodeId && (
         <ChapterQADrawer
           subject={subject}
-          nodeId={activeNodeId}
+          nodeId={nodeId}
           onClose={() => setDrawerOpen(false)}
         />
       )}

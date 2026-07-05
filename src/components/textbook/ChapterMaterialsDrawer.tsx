@@ -5,7 +5,6 @@ import { useMaterialStore } from '@/store/useMaterialStore';
 import { type StudyMaterial } from '@/types';
 
 interface Props {
-  subject: string;
   nodeId: string;
   onClose: () => void;
 }
@@ -101,7 +100,7 @@ function MaterialItem({ material }: { material: StudyMaterial }) {
   );
 }
 
-export function ChapterMaterialsDrawer({ subject: _subject, nodeId, onClose }: Props) {
+export function ChapterMaterialsDrawer({ nodeId, onClose }: Props) {
   const [materials, setMaterials] = useState<StudyMaterial[]>([]);
 
   useEffect(() => {
@@ -123,7 +122,7 @@ export function ChapterMaterialsDrawer({ subject: _subject, nodeId, onClose }: P
 
   return (
     <div
-      className="fixed right-0 top-0 bottom-0 w-96 flex flex-col z-40"
+      className="absolute right-0 top-0 bottom-0 w-96 flex flex-col z-50"
       style={{
         backgroundColor: 'var(--color-canvas)',
         borderLeft: '1px solid var(--color-hairline)',

@@ -13,19 +13,15 @@ import { textbookService } from '@/services/textbookService';
 describe('useTextbookStore', () => {
   beforeEach(() => {
     useTextbookStore.setState({
-      activeSubject: 'wangdao-structures',
       activeNodeId: null,
       progress: [],
-      isLoading: false,
     });
     vi.clearAllMocks();
   });
 
-  it('setActiveSubject 同时清空 activeNodeId', () => {
+  it('setActiveNodeId 设置当前节点', () => {
     useTextbookStore.getState().setActiveNodeId('ds-1.1-concept');
-    useTextbookStore.getState().setActiveSubject('wangdao-os');
-    expect(useTextbookStore.getState().activeSubject).toBe('wangdao-os');
-    expect(useTextbookStore.getState().activeNodeId).toBeNull();
+    expect(useTextbookStore.getState().activeNodeId).toBe('ds-1.1-concept');
   });
 
   it('loadProgress 调用 service 并更新 state', async () => {
@@ -40,7 +36,6 @@ describe('useTextbookStore', () => {
 
     expect(textbookService.getProgress).toHaveBeenCalledWith('u1', 'sub');
     expect(useTextbookStore.getState().progress).toEqual(mockProgress);
-    expect(useTextbookStore.getState().isLoading).toBe(false);
   });
 
   it('upsertProgress 调用 service 并更新 state', async () => {
@@ -161,6 +156,5 @@ describe('useTextbookStore', () => {
 
     // store 应仍为网络进度，不被 OS 覆盖
     expect(useTextbookStore.getState().progress).toEqual(networkProgress);
-    expect(useTextbookStore.getState().isLoading).toBe(false);
   });
 });

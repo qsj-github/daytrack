@@ -45,6 +45,12 @@ def test_textbook_by_node_valid_request(client, auth_headers):
     assert body["chunks"][0]["text"] == "第一段"
     assert body["has_more"] is False
     assert body["node_id"] == "ds-1.1-concept"
+    # 回归保护：where 过滤器只用 node_id，不含 subject。
+    # 数据管道写入的 subject 是中文（如"数据结构"），与前端英文 code 不匹配，
+    # 加上 subject 会导致 AND 过滤永远查不到 chunks，整个教材功能失效。
+    _args, kwargs = mock_chroma.get_by_metadata.call_args
+    assert kwargs["where"] == {"node_id": "ds-1.1-concept"}
+    assert "subject" not in kwargs["where"]
 
 
 def test_textbook_by_node_empty_result(client, auth_headers):

@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
-import { Play, ChevronLeft, ChevronRight, BookOpen, List, PanelLeft } from 'lucide-react';
+import { Play, ChevronLeft, ChevronRight, BookOpen, ChevronDown, List } from 'lucide-react';
 import { useTextbookStore } from '@/store/useTextbookStore';
 import { useAuthStore } from '@/store/useAuthStore';
 import { getChapters, getChapterTitle, findChapterById, getNodePdfLocation, getPdfUrl } from '@/data/textbook/chapterTree';
@@ -13,84 +13,257 @@ interface Props {
   onPractice: (nodeId: string, questionIds: string[]) => void;
   onQA: () => void;
   onSubjectChange: (newSubject: string) => void;
+  onNodeChange: (newNodeId: string) => void;
 }
 
-export function TextbookReader({ subject, nodeId, onPractice, onQA, onSubjectChange }: Props) {
+/** 408 四科教材 */
+const SUBJECTS = [
+  { id: 'wangdao-structures', name: '数据结构' },
+  { id: 'wangdao-organization', name: '组成原理' },
+  { id: 'wangdao-os', name: '操作系统' },
+  { id: 'wangdao-network', name: '计算机网络' },
+];
+
+export function TextbookReader({ subject, nodeId, onPractice, onQA, onSubjectChange, onNodeChange }: Props) {
   const currentUser = useAuthStore((s) => s.currentUser);
   const { markAsReading, markAsCompletedIfEligible } = useTextbookStore();
 
   const [questionIds, setQuestionIds] = useState<string[]>([]);
   const [materialsOpen, setMaterialsOpen] = useState(false);
+  const [subjectMenuOpen, setSubjectMenuOpen] = useState(false);
   const [outlineOpen, setOutlineOpen] = useState(false);
-  // 浮动 UI 显示状态：鼠标移到顶部/底部 80px 内时触发对应区域显示
-  const [uiHover, setUiHover] = useState<'top' | 'bottom' | null>(null);
+  const [uiHover, setUiHover] = useState<'bottom' | null>(null);
+  const [iframeLoading, setIframeLoading] = useState(true);
+  const [iframeReady, setIframeReady] = useState(true);
+  const [iframeKey, setIframeKey] = useState(0);
 
   const readTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const containerRef = useRef<HTMLElement>(null);
-  // 大纲面板延迟关闭计时器（hover 离开触发区/面板后延迟收起，避免鼠标移动误触）
-  const outlineCloseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pdfAreaRef = useRef<HTMLDivElement | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const uiHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const resizeObserverRef = useRef<ResizeObserver | null>(null);
+  const resizeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const iframeLoadedRef = useRef(false);
+  const prevPdfUrlRef = useRef<string | null>(null);
+  const targetPageRef = useRef(1);
 
-  const clearOutlineCloseTimer = useCallback(() => {
-    if (outlineCloseTimerRef.current) {
-      clearTimeout(outlineCloseTimerRef.current);
-      outlineCloseTimerRef.current = null;
+  const clearUiHideTimer = useCallback(() => {
+    if (uiHideTimerRef.current) {
+      clearTimeout(uiHideTimerRef.current);
+      uiHideTimerRef.current = null;
     }
   }, []);
 
-  const scheduleOutlineClose = useCallback((delayMs: number) => {
-    clearOutlineCloseTimer();
-    outlineCloseTimerRef.current = setTimeout(() => {
-      setOutlineOpen(false);
+  const scheduleUiHide = useCallback((delayMs: number) => {
+    clearUiHideTimer();
+    uiHideTimerRef.current = setTimeout(() => {
+      setUiHover(null);
     }, delayMs);
-  }, [clearOutlineCloseTimer]);
+  }, [clearUiHideTimer]);
 
-  // hover 左侧边缘触发区：进入即打开大纲（清除任何待关闭计时）
-  const handleTriggerEnter = useCallback(() => {
-    clearOutlineCloseTimer();
-    setOutlineOpen(true);
-  }, [clearOutlineCloseTimer]);
+  const openMaterials = useCallback(() => {
+    setMaterialsOpen(true);
+  }, []);
 
-  // 离开触发区：延迟关闭，给鼠标移入面板留出时间
-  const handleTriggerLeave = useCallback(() => {
-    scheduleOutlineClose(400);
-  }, [scheduleOutlineClose]);
+  const jumpToPage = useCallback((page: number) => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+    try {
+      const iwin = iframe.contentWindow;
+      if (iwin) {
+        const newHash = `#page=${page}&zoom=page-fit&pagemode=none`;
+        if (iwin.location.hash !== newHash) {
+          iwin.location.hash = newHash;
+        }
+        iwin.dispatchEvent(new Event('resize'));
+      }
+    } catch {
+      // ignore cross-origin
+    }
+  }, []);
 
-  // 面板内 hover：保持打开
-  const handleOutlineEnter = useCallback(() => {
-    clearOutlineCloseTimer();
-  }, [clearOutlineCloseTimer]);
+  const triggerIframeResize = useCallback(() => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+    try {
+      const iwin = iframe.contentWindow;
+      if (iwin) iwin.dispatchEvent(new Event('resize'));
+    } catch {
+      // ignore cross-origin
+    }
+  }, []);
 
-  // 离开面板：延迟关闭
-  const handleOutlineLeave = useCallback(() => {
-    scheduleOutlineClose(400);
-  }, [scheduleOutlineClose]);
+  const handleIframeLoad = useCallback(() => {
+    iframeLoadedRef.current = true;
+    setIframeLoading(false);
+    // iframe 加载完成后，跳转到目标页码（因为 viewerSrc 固定 page=1）
+    jumpToPage(targetPageRef.current);
+  }, [jumpToPage]);
 
-  const toggleOutline = useCallback(() => {
-    clearOutlineCloseTimer();
-    setOutlineOpen(prev => !prev);
-  }, [clearOutlineCloseTimer]);
+  // 使用回调 ref 监听 PDF 区域 DOM 元素的挂载/卸载，在元素挂载时绑定 ResizeObserver
+  const pdfAreaCallbackRef = useCallback((node: HTMLDivElement | null) => {
+    // 先清理旧的 observer
+    if (resizeObserverRef.current) {
+      resizeObserverRef.current.disconnect();
+      resizeObserverRef.current = null;
+    }
+    if (resizeTimerRef.current) {
+      clearTimeout(resizeTimerRef.current);
+      resizeTimerRef.current = null;
+    }
 
-  // 鼠标移动检测：根据 Y 坐标判断是否显示顶部/底部浮动条
-  // 不阻挡 iframe 内 PDF.js 的点击交互（mousemove 事件不影响点击）
+    pdfAreaRef.current = node;
+
+    if (node && typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(() => {
+        if (resizeTimerRef.current) clearTimeout(resizeTimerRef.current);
+        resizeTimerRef.current = setTimeout(() => {
+          triggerIframeResize();
+        }, 100);
+      });
+      observer.observe(node);
+      resizeObserverRef.current = observer;
+    }
+  }, [triggerIframeResize]);
+
+  const iframeCallbackRef = useCallback((node: HTMLIFrameElement | null) => {
+    iframeRef.current = node;
+    // 新 iframe 挂载时，重置加载状态标记
+    if (node) {
+      iframeLoadedRef.current = false;
+    }
+  }, []);
+
+  // 监听窗口大小变化
+  useEffect(() => {
+    const handleWindowResize = () => {
+      if (resizeTimerRef.current) clearTimeout(resizeTimerRef.current);
+      resizeTimerRef.current = setTimeout(() => {
+        triggerIframeResize();
+      }, 100);
+    };
+    window.addEventListener('resize', handleWindowResize);
+
+    return () => {
+      window.removeEventListener('resize', handleWindowResize);
+      if (resizeObserverRef.current) {
+        resizeObserverRef.current.disconnect();
+        resizeObserverRef.current = null;
+      }
+      if (resizeTimerRef.current) {
+        clearTimeout(resizeTimerRef.current);
+        resizeTimerRef.current = null;
+      }
+    };
+  }, [triggerIframeResize]);
+
+  // 切换科目时关闭下拉菜单/目录抽屉
+  const handleSubjectSwitch = useCallback((newSubject: string) => {
+    if (newSubject === subject) {
+      setSubjectMenuOpen(false);
+      return;
+    }
+    setMaterialsOpen(false);
+    setOutlineOpen(false);
+    setSubjectMenuOpen(false);
+    onSubjectChange(newSubject);
+  }, [subject, onSubjectChange]);
+
   const handleMouseMove = (e: React.MouseEvent) => {
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
     const localY = e.clientY - rect.top;
     const h = rect.height;
-    if (localY < 80) setUiHover('top');
-    else if (localY > h - 80) setUiHover('bottom');
+    clearUiHideTimer();
+    if (localY > h - 80) setUiHover('bottom');
     else setUiHover(null);
   };
 
-  // 当前章节对应的 PDF 位置（pdfIndex + page）
-  const pdfLocation = nodeId ? getNodePdfLocation(subject, nodeId) : undefined;
-  // 获取 PDF URL
-  const pdfUrl = getPdfUrl(subject);
-  const targetPage = pdfLocation?.page;
-  // PDF.js 官方 viewer 的 iframe src（章节联动通过 #page=N，大纲默认打开）
-  const viewerSrc = `/pdfjs-viewer/web/viewer.html?file=${encodeURIComponent(pdfUrl)}#page=${targetPage ?? 1}&zoom=auto&pagemode=bookmarks`;
+  const handleFooterLeave = useCallback(() => {
+    scheduleUiHide(300);
+  }, [scheduleUiHide]);
 
-  // 加载章节关联的题目 ID（练习功能）
+  const handleFooterEnter = useCallback(() => {
+    clearUiHideTimer();
+    setUiHover('bottom');
+  }, [clearUiHideTimer]);
+
+  const lastMouseMoveRef = useRef(Date.now());
+  const uiHoverRef = useRef<'bottom' | null>(null);
+  useEffect(() => { uiHoverRef.current = uiHover; }, [uiHover]);
+  const handleMouseMoveWithTs = (e: React.MouseEvent) => {
+    lastMouseMoveRef.current = Date.now();
+    handleMouseMove(e);
+  };
+
+  useEffect(() => {
+    if (!nodeId) return;
+    const idleTimer = setInterval(() => {
+      if (uiHoverRef.current !== null) {
+        const elapsed = Date.now() - lastMouseMoveRef.current;
+        if (elapsed > 600) {
+          setUiHover(null);
+        }
+      }
+    }, 200);
+    return () => clearInterval(idleTimer);
+  }, [nodeId]);
+
+  const subjectMenuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!subjectMenuOpen) return;
+    const handleDocClick = (e: MouseEvent) => {
+      if (subjectMenuRef.current && !subjectMenuRef.current.contains(e.target as Node)) {
+        setSubjectMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleDocClick);
+    return () => document.removeEventListener('mousedown', handleDocClick);
+  }, [subjectMenuOpen]);
+
+  const pdfLocation = nodeId ? getNodePdfLocation(subject, nodeId) : undefined;
+  const pdfUrl = getPdfUrl(subject);
+  const targetPage = pdfLocation?.page ?? 1;
+  const viewerSrc = `/pdfjs-viewer/web/viewer.html?file=${encodeURIComponent(pdfUrl)}#page=1&zoom=page-fit&pagemode=none`;
+
+  // 同步 targetPage 到 ref，并在 iframe 已加载时跳页
+  useEffect(() => {
+    targetPageRef.current = targetPage;
+    if (iframeLoadedRef.current) {
+      jumpToPage(targetPage);
+    }
+  }, [targetPage, jumpToPage]);
+
+  // 科目切换时：两阶段切换 - 先卸载旧 iframe（取消所有请求），延迟后再挂载新 iframe
+  // 使用 200ms 延迟确保浏览器完全取消旧请求，避免并发大文件请求导致 Vite 服务器崩溃
+  useEffect(() => {
+    if (prevPdfUrlRef.current === pdfUrl) return;
+
+    // 首次挂载：不卸载，直接加载
+    if (prevPdfUrlRef.current === null) {
+      prevPdfUrlRef.current = pdfUrl;
+      return;
+    }
+
+    prevPdfUrlRef.current = pdfUrl;
+    iframeLoadedRef.current = false;
+    setIframeLoading(true);
+
+    // 第一阶段：卸载 iframe，强制浏览器取消所有正在进行的请求
+    setIframeReady(false);
+
+    // 第二阶段：等待 200ms 后重新挂载新 iframe，确保旧请求完全取消
+    const timerId = setTimeout(() => {
+      setIframeKey(k => k + 1);
+      setIframeReady(true);
+    }, 200);
+
+    return () => {
+      clearTimeout(timerId);
+    };
+  }, [pdfUrl]);
+
   useEffect(() => {
     if (!nodeId) {
       setQuestionIds([]);
@@ -107,7 +280,6 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA, onSubjectCha
     return () => { cancelled = true; };
   }, [nodeId]);
 
-  // 阅读计时器：每 5s 累加 + 写进度
   useEffect(() => {
     if (!nodeId || !currentUser) return;
     readTimerRef.current = setInterval(() => {
@@ -118,7 +290,6 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA, onSubjectCha
     };
   }, [nodeId, currentUser, subject, markAsReading]);
 
-  // 离开页面时尝试标记完成
   useEffect(() => {
     return () => {
       if (!nodeId || !currentUser) return;
@@ -135,7 +306,6 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA, onSubjectCha
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nodeId]);
 
-  // 上/下章导航（基于当前科目的章节列表）
   const chapters = getChapters(subject);
   const currentIndex = nodeId ? chapters.findIndex((c) => c.id === nodeId) : -1;
   const prevNode = currentIndex > 0 ? chapters[currentIndex - 1] : null;
@@ -144,35 +314,18 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA, onSubjectCha
     : null;
 
   const currentChapter = nodeId ? findChapterById(subject, nodeId) : null;
-  // 章节路径：「第N章 章名 / N.M 节名」
   const chapterPath = currentChapter
     ? `${getChapterTitle(subject, currentChapter.chapterNum)} / ${currentChapter.section} ${currentChapter.sectionName}`
     : '';
 
-  // 空状态：未选章节
   if (!nodeId) {
     return (
       <div
-        className="flex-1 flex flex-col items-center justify-center gap-3"
+        className="flex-1 relative flex flex-col items-center justify-center gap-3"
         style={{ color: 'var(--color-stone)' }}
       >
         <BookOpen size={48} style={{ opacity: 0.4 }} />
-        <p className="text-body-md">请从左侧大纲选择章节开始学习</p>
-        <button
-          onClick={() => setOutlineOpen(true)}
-          className="mt-1 pixel-btn pixel-btn-primary"
-          style={{ fontSize: 12, padding: '6px 14px' }}
-        >
-          <List size={13} /> 打开章节目录
-        </button>
-        {outlineOpen && (
-          <ChapterOutlineDrawer
-            subject={subject}
-            activeNodeId={null}
-            onClose={() => setOutlineOpen(false)}
-            onSubjectChange={onSubjectChange}
-          />
-        )}
+        <p className="text-body-md">暂无章节可学习</p>
       </div>
     );
   }
@@ -180,62 +333,11 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA, onSubjectCha
   return (
     <main
       ref={containerRef}
-      onMouseMove={handleMouseMove}
-      className="flex-1 relative overflow-hidden"
+      onMouseMove={handleMouseMoveWithTs}
+      className="flex-1 min-h-0 flex flex-col overflow-hidden"
     >
-      {/* PDF 查看器：占满整个容器，最大化阅读区域 */}
-      <iframe
-        src={viewerSrc}
-        className="absolute inset-0 w-full h-full border-0"
-        title="教材阅读器"
-        allow="fullscreen"
-      />
-
-      {/* 左侧边缘 hover 触发区：宽 12px，默认极淡竖线，hover 时主色高亮唤出大纲 */}
-      {!outlineOpen && (
-        <div
-          onMouseEnter={handleTriggerEnter}
-          onMouseLeave={handleTriggerLeave}
-          className="absolute top-0 bottom-0 left-0 z-20 flex items-center justify-center cursor-pointer group"
-          style={{ width: 12 }}
-        >
-          <div
-            className="absolute inset-y-0 left-0 w-[2px] transition-all group-hover:w-[3px]"
-            style={{ backgroundColor: 'var(--color-hairline-soft)' }}
-          />
-          <div
-            className="absolute inset-y-0 left-0 w-[3px] opacity-0 group-hover:opacity-100 transition-opacity"
-            style={{ backgroundColor: 'var(--color-primary)' }}
-          />
-          <PanelLeft
-            size={11}
-            className="opacity-0 group-hover:opacity-70 transition-opacity"
-            style={{ color: 'var(--color-primary)' }}
-          />
-        </div>
-      )}
-
-      {/* 章节大纲滑出面板 */}
-      {outlineOpen && (
-        <div onMouseEnter={handleOutlineEnter} onMouseLeave={handleOutlineLeave}>
-          <ChapterOutlineDrawer
-            subject={subject}
-            activeNodeId={nodeId}
-            onClose={() => {
-              clearOutlineCloseTimer();
-              setOutlineOpen(false);
-            }}
-            onSubjectChange={onSubjectChange}
-          />
-        </div>
-      )}
-
-      {/* 浮动顶部条：默认滑出视口，鼠标移到顶部 80px 内或悬停时滑入 */}
       <header
-        onMouseEnter={() => setUiHover('top')}
-        className={`absolute top-0 left-0 right-0 z-30 transition-transform duration-200 flex items-center justify-between px-4 py-2 border-b backdrop-blur-md shadow-sm ${
-          uiHover === 'top' ? 'translate-y-0' : '-translate-y-full'
-        }`}
+        className="flex-shrink-0 z-30 flex items-center justify-between px-4 py-2 border-b backdrop-blur-md shadow-sm"
         style={{
           borderColor: 'var(--color-hairline)',
           backgroundColor: 'var(--color-canvas)',
@@ -243,36 +345,80 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA, onSubjectCha
       >
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <button
-            onClick={toggleOutline}
-            aria-label="切换章节目录"
-            title="章节目录"
-            className="flex items-center gap-1 px-2 py-1 rounded-sm transition-colors hover:bg-[var(--color-surface)]"
-            style={{
-              backgroundColor: outlineOpen ? 'var(--color-primary-light)' : 'transparent',
-              color: outlineOpen ? 'var(--color-primary)' : 'var(--color-steel)',
-            }}
+            onClick={() => setOutlineOpen(prev => !prev)}
+            aria-label={outlineOpen ? '关闭目录' : '打开目录'}
+            title={outlineOpen ? '关闭目录' : '打开目录'}
+            className="flex items-center gap-1 px-2 py-1 rounded-md text-caption-bold transition-colors hover:bg-[var(--color-surface)]"
+            style={{ color: outlineOpen ? 'var(--color-primary)' : 'var(--color-steel)' }}
           >
-            <List size={15} />
+            <List size={14} />
+            目录
           </button>
+
+          <span style={{ color: 'var(--color-stone)' }} className="text-caption flex-shrink-0">|</span>
+
+          <div ref={subjectMenuRef} className="relative flex-shrink-0">
+            <button
+              onClick={() => setSubjectMenuOpen(prev => !prev)}
+              className="flex items-center gap-1 px-2 py-1 rounded-md text-caption-bold transition-colors hover:bg-[var(--color-surface)]"
+              style={{ color: 'var(--color-primary)' }}
+              title="切换科目"
+            >
+              {toSubjectName(subject)}
+              <ChevronDown
+                size={12}
+                style={{
+                  transition: 'transform 0.15s',
+                  transform: subjectMenuOpen ? 'rotate(180deg)' : 'none',
+                }}
+              />
+            </button>
+            {subjectMenuOpen && (
+              <div
+                className="absolute top-full left-0 mt-1 py-1 rounded-md min-w-[120px] animate-fade-in"
+                style={{
+                  backgroundColor: 'var(--color-canvas)',
+                  border: '1px solid var(--color-hairline)',
+                  boxShadow: 'var(--shadow-sm)',
+                  zIndex: 60,
+                }}
+              >
+                {SUBJECTS.map(s => {
+                  const active = s.id === subject;
+                  return (
+                    <button
+                      key={s.id}
+                      onClick={() => handleSubjectSwitch(s.id)}
+                      className="w-full text-left px-3 py-1.5 text-caption transition-colors hover:bg-[var(--color-surface)]"
+                      style={{
+                        color: active ? 'var(--color-primary)' : 'var(--color-charcoal)',
+                        fontWeight: active ? 600 : 400,
+                      }}
+                    >
+                      {s.name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <span style={{ color: 'var(--color-stone)' }} className="text-caption flex-shrink-0">/</span>
           <button
-            onClick={() => prevNode && useTextbookStore.getState().setActiveNodeId(prevNode.id)}
+            onClick={() => prevNode && onNodeChange(prevNode.id)}
             disabled={!prevNode}
             aria-label="上一节"
             title="上一节"
-            className="flex items-center gap-0.5 text-caption transition-opacity hover:opacity-80 disabled:opacity-30"
+            className="flex items-center gap-0.5 text-caption transition-opacity hover:opacity-80 disabled:opacity-30 flex-shrink-0"
             style={{ color: 'var(--color-steel)' }}
           >
             <ChevronLeft size={15} />
           </button>
           <span
-            className="text-caption truncate flex-1"
+            className="text-caption truncate flex-1 min-w-0"
             style={{ color: 'var(--color-ink)' }}
             title={chapterPath}
           >
-            <span style={{ color: 'var(--color-primary)', fontWeight: 600 }}>
-              {toSubjectName(subject)}
-            </span>
-            <span style={{ color: 'var(--color-stone)', margin: '0 4px' }}>/</span>
             <span style={{ color: 'var(--color-primary)', fontWeight: 600 }}>
               第{currentChapter?.chapterNum}章
             </span>
@@ -280,11 +426,11 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA, onSubjectCha
             {currentChapter?.section} {currentChapter?.sectionName}
           </span>
           <button
-            onClick={() => nextNode && useTextbookStore.getState().setActiveNodeId(nextNode.id)}
+            onClick={() => nextNode && onNodeChange(nextNode.id)}
             disabled={!nextNode}
             aria-label="下一节"
             title="下一节"
-            className="flex items-center gap-0.5 text-caption transition-opacity hover:opacity-80 disabled:opacity-30"
+            className="flex items-center gap-0.5 text-caption transition-opacity hover:opacity-80 disabled:opacity-30 flex-shrink-0"
             style={{ color: 'var(--color-steel)' }}
           >
             <ChevronRight size={15} />
@@ -292,48 +438,102 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA, onSubjectCha
         </div>
       </header>
 
-      {/* 浮动底部条：默认滑出视口，鼠标移到底部 80px 内或悬停时滑入 */}
-      <footer
-        onMouseEnter={() => setUiHover('bottom')}
-        className={`absolute bottom-0 left-0 right-0 z-20 transition-transform duration-200 flex items-center justify-between px-6 py-2.5 border-t backdrop-blur-md shadow-sm ${
-          uiHover === 'bottom' ? 'translate-y-0' : 'translate-y-full'
-        }`}
-        style={{
-          borderColor: 'var(--color-hairline)',
-          backgroundColor: 'var(--color-canvas)',
-        }}
-      >
-        <span className="text-caption" style={{ color: 'var(--color-steel)' }}>
-          {questionIds.length > 0
-            ? `本章关联 ${questionIds.length} 道题目`
-            : '本章暂无关联练习题'}
-        </span>
-        <div className="flex gap-2">
-          <button onClick={onQA} className="btn-secondary text-caption-bold">
-            本节问答
-          </button>
-          <button
-            onClick={() => setMaterialsOpen(true)}
-            className="btn-secondary text-caption-bold"
+      <div ref={pdfAreaCallbackRef} className="flex-1 min-h-0 relative">
+        {iframeLoading && (
+          <div
+            className="absolute flex items-center justify-center z-10"
+            style={{
+              top: 0,
+              left: outlineOpen ? 288 : 0,
+              width: outlineOpen ? 'calc(100% - 288px)' : '100%',
+              height: '100%',
+              backgroundColor: 'var(--color-surface)',
+            }}
           >
-            <BookOpen size={14} /> 本节资料
-          </button>
-          <button
-            onClick={() => onPractice(nodeId, questionIds)}
-            disabled={questionIds.length === 0}
-            className="btn-primary text-caption-bold disabled:opacity-50"
-          >
-            <Play size={14} /> 练习本章题目
-          </button>
-        </div>
-      </footer>
-      {materialsOpen && (
-        <ChapterMaterialsDrawer
-          subject={subject}
-          nodeId={nodeId}
-          onClose={() => setMaterialsOpen(false)}
-        />
-      )}
+            <span className="text-caption" style={{ color: 'var(--color-stone)' }}>正在加载教材…</span>
+          </div>
+        )}
+        {iframeReady && (
+          <iframe
+            key={iframeKey}
+            ref={iframeCallbackRef}
+            src={viewerSrc}
+            className="border-0"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: outlineOpen ? 288 : 0,
+              width: outlineOpen ? 'calc(100% - 288px)' : '100%',
+              height: '100%',
+              display: 'block',
+            }}
+            title="教材阅读器"
+            allow="fullscreen"
+            onLoad={handleIframeLoad}
+          />
+        )}
+
+        {outlineOpen && (
+          <ChapterOutlineDrawer
+            subject={subject}
+            activeNodeId={nodeId}
+            onClose={() => setOutlineOpen(false)}
+            onNodeSelect={onNodeChange}
+          />
+        )}
+
+        <footer
+          onMouseEnter={handleFooterEnter}
+          onMouseLeave={handleFooterLeave}
+          className={`absolute z-20 transition-transform duration-200 flex items-center justify-between px-6 py-2.5 border-t backdrop-blur-md shadow-sm ${
+            uiHover === 'bottom' ? 'translate-y-0' : 'translate-y-full'
+          }`}
+          style={{
+            bottom: 0,
+            left: outlineOpen ? 288 : 0,
+            width: outlineOpen ? 'calc(100% - 288px)' : '100%',
+            borderColor: 'var(--color-hairline)',
+            backgroundColor: 'var(--color-canvas)',
+          }}
+        >
+          <span className="text-caption" style={{ color: 'var(--color-steel)' }}>
+            {questionIds.length > 0
+              ? `本章关联 ${questionIds.length} 道题目`
+              : '本章暂无关联练习题'}
+          </span>
+          <div className="flex gap-2">
+            <button
+              onClick={() => {
+                setMaterialsOpen(false);
+                onQA();
+              }}
+              className="btn-secondary text-caption-bold"
+            >
+              本节问答
+            </button>
+            <button
+              onClick={openMaterials}
+              className="btn-secondary text-caption-bold"
+            >
+              <BookOpen size={14} /> 本节资料
+            </button>
+            <button
+              onClick={() => onPractice(nodeId, questionIds)}
+              disabled={questionIds.length === 0}
+              className="btn-primary text-caption-bold disabled:opacity-50"
+            >
+              <Play size={14} /> 练习本章题目
+            </button>
+          </div>
+        </footer>
+
+        {materialsOpen && (
+          <ChapterMaterialsDrawer
+            nodeId={nodeId}
+            onClose={() => setMaterialsOpen(false)}
+          />
+        )}
+      </div>
     </main>
   );
 }
