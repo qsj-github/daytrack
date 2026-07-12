@@ -77,10 +77,10 @@ function buildChaptersByNumber(chapters: ChapterNode[]): Map<number, ChapterNode
   return map;
 }
 
-// 四科章节标题表
+// 四科章节标题表（兜底用，优先使用 pageMap.chapterPageMap 中的 title）
 const DS_CHAPTER_TITLES: Record<number, string> = {
-  1: '第1章 绪论', 2: '第2章 线性表', 3: '第3章 栈、队列和数组', 4: '第4章 串',
-  5: '第5章 树与二叉树', 6: '第6章 图', 7: '第7章 查找', 8: '第8章 排序',
+  1: '第1章 绪论', 2: '第2章 线性表', 3: '第3章 栈、队列和数组', 4: '第4章 树与二叉树',
+  5: '第5章 图', 6: '第6章 查找', 7: '第7章 排序', 8: '第8章 外部排序',
 };
 const OS_CHAPTER_TITLES: Record<number, string> = {
   1: '第1章 计算机系统概述', 2: '第2章 进程与线程', 3: '第3章 内存管理',
@@ -143,9 +143,13 @@ export function getChaptersByNumber(subject: string): Map<number, ChapterNode[]>
   return getSubjectConfig(subject).chaptersByNumber;
 }
 
-/** 获取章节标题 */
+/** 获取章节标题（优先使用 pageMap 中的 title，兜底使用硬编码标题表） */
 export function getChapterTitle(subject: string, chapterNum: number): string {
   const config = getSubjectConfig(subject);
+  const pageMapEntry = config.pageMap.chapterPageMap[String(chapterNum)];
+  if (pageMapEntry?.title) {
+    return `第${chapterNum}章 ${pageMapEntry.title}`;
+  }
   return config.chapterTitles[chapterNum] || `第${chapterNum}章`;
 }
 

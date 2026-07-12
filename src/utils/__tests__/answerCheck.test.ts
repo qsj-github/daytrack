@@ -6,6 +6,8 @@ import {
   normalizeAnswer,
   checkSingleChoice,
   checkMultiChoice,
+  checkFillBlank,
+  normalizeFillBlankAnswer,
 } from '@/utils/answerCheck';
 import type { PracticeQuestion } from '@/types';
 
@@ -139,5 +141,85 @@ describe('isMultiChoice', () => {
 
   it('type=choice 且 answer 单字符判 false', () => {
     expect(isMultiChoice({ ...baseQ, type: 'choice', answer: 'A' })).toBe(false);
+  });
+});
+
+// ═══════════════════════════════════════════════
+// 填空题智能判分
+// ═══════════════════════════════════════════════
+
+describe('normalizeFillBlankAnswer', () => {
+  it('去除 LaTeX 公式分隔符 $', () => {
+    expect(normalizeFillBlankAnswer('$4e^2$')).toBe('4e^2');
+    expect(normalizeFillBlankAnswer('$$4e^2$$')).toBe('4e^2');
+  });
+
+  it('统一空白字符（去空格/Tab/换行）', () => {
+    expect(normalizeFillBlankAnswer(' 4 e ^ 2 ')).toBe('4e^2');
+    expect(normalizeFillBlankAnswer('O(n\\log n)')).toBe('o(nlogn)');
+  });
+
+  it('英文统一为小写', () => {
+    expect(normalizeFillBlankAnswer('O(NLogN)')).toBe('o(nlogn)');
+  });
+
+  it('归一化 LaTeX 常见命令：\\mathrm{e} → e，\\, → 空', () => {
+    expect(normalizeFillBlankAnswer('$4\\mathrm{e}^2$')).toBe('4e^2');
+    expect(normalizeFillBlankAnswer('$a\\,b$')).toBe('ab');
+  });
+
+  it('纯数字答案保留为字符串', () => {
+    expect(normalizeFillBlankAnswer('42')).toBe('42');
+    expect(normalizeFillBlankAnswer('3.14')).toBe('3.14');
+  });
+});
+
+describe('checkFillBlank', () => {
+  it('精确文本匹配（归一化后）', () => {
+    expect(checkFillBlank('O(nlogn)', 'O(nlogn)')).toBe(true);
+    expect(checkFillBlank('栈', '栈')).toBe(true);
+    expect(checkFillBlank('队列', '栈')).toBe(false);
+  });
+
+  it('空格、大小写、LaTeX分隔符不影响判对', () => {
+    expect(checkFillBlank('4e^2', '$4\\mathrm{e}^2$')).toBe(true);
+    expect(checkFillBlank('  O(N)  ', 'O(n)')).toBe(true);
+    expect(checkFillBlank('$O(n)$', 'O(n)')).toBe(true);
+  });
+
+  it('支持多答案用 | 分隔（任一匹配即判对）', () => {
+    expect(checkFillBlank('快速排序', '快速排序|快排')).toBe(true);
+    expect(checkFillBlank('快排', '快速排序|快排')).toBe(true);
+    expect(checkFillBlank('冒泡', '快速排序|快排')).toBe(false);
+  });
+
+  it('纯数字答案允许 ±1% 容差', () => {
+    expect(checkFillBlank('3.14', '3.14159')).toBe(true);
+    expect(checkFillBlank('3.1416', '3.14159')).toBe(true);
+    expect(checkFillBlank('3.0', '3.14159')).toBe(false);
+    expect(checkFillBlank('42', '42')).toBe(true);
+  });
+
+  it('中文答案精确匹配但忽略首尾空白', () => {
+    expect(checkFillBlank(' 队列 ', '队列')).toBe(true);
+    expect(checkFillBlank('栈', '队列')).toBe(false);
+  });
+
+  it('答案为空时判错', () => {
+    expect(checkFillBlank('', '栈')).toBe(false);
+    expect(checkFillBlank('  ', '栈')).toBe(false);
+  });
+});
+
+describe('checkAnswer - 填空题路由', () => {
+  const fillBlankQ: PracticeQuestion = {
+    id: 'q-fill', type: 'fill-blank', question: '填空',
+    answer: 'O(nlogn)', source: 'exam', subject: '408', difficulty: 'medium',
+  };
+
+  it('fill-blank 题使用智能判分而非简单字符串比较', () => {
+    expect(checkAnswer('$O(n\\log n)$', fillBlankQ)).toBe(true);
+    expect(checkAnswer('O(NlogN)', fillBlankQ)).toBe(true);
+    expect(checkAnswer('O(n^2)', fillBlankQ)).toBe(false);
   });
 });

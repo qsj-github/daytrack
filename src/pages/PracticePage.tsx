@@ -392,8 +392,8 @@ export function PracticePage() {
     }
   }, [store.currentQuestion, hintLevel]);
 
-  const handleSubmitAnswer = async (questionId: string, answer: string) => {
-    await store.submitAnswer(questionId, answer);
+  const handleSubmitAnswer = async (questionId: string, answer: string, signals?: import('@/types').AnswerBehaviorSignals) => {
+    await store.submitAnswer(questionId, answer, signals);
   };
 
   // 点击卡片跳过等待直接下一题
@@ -405,6 +405,12 @@ export function PracticePage() {
     } else {
       store.finishPractice();
     }
+  }, [store]);
+
+  const handlePracticeSimilar = useCallback(async (similarQ: PracticeQuestion) => {
+    const subjectId = similarQ.subject || '408';
+    await store.startKnowledgePointPractice(subjectId, [similarQ.id]);
+    toast.success('已开始练习同类题');
   }, [store]);
 
   // 键盘快捷键
@@ -459,7 +465,7 @@ export function PracticePage() {
     }, 600);
     return () => { if (autoAdvanceRef.current) { clearTimeout(autoAdvanceRef.current); autoAdvanceRef.current = null; } };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [store.flowPhase]);
+  }, [store.flowPhase, isExamMode]);
 
   useEffect(() => {
     const q = store.currentQuestion;
@@ -763,6 +769,7 @@ export function PracticePage() {
                     isExamMode={isExamMode}
                     recurrenceGenes={recurrenceGenes}
                     onRefreshExplanation={handleRefreshExplanation}
+                    onPracticeSimilar={handlePracticeSimilar}
                   />
 
                   {/* 解析面板 - 独立展示 */}
@@ -865,6 +872,7 @@ export function PracticePage() {
                   isExamMode={isExamMode}
                   recurrenceGenes={recurrenceGenes}
                   onRefreshExplanation={handleRefreshExplanation}
+                  onPracticeSimilar={handlePracticeSimilar}
                 />
 
                 {/* 解析面板 - 独立展示 */}

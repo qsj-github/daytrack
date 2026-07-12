@@ -50,27 +50,59 @@ export function KnowledgeGraphPage() {
 
   const tree = useMemo(() => KNOWLEDGE_TREES[activeSubject] || [], [activeSubject]);
 
-  // filter tree by search + mastery
+  const nodeById = useMemo(() => new Map(tree.map((n) => [n.id, n])), [tree]);
+
   const filteredTree = useMemo(() => {
-    let filtered = tree;
+    let matchedIds: Set<string> | null = null;
+
     if (searchQuery.trim()) {
       const q = searchQuery.trim().toLowerCase();
-      filtered = filtered.filter((n) => n.label.toLowerCase().includes(q));
-    }
-    if (masteryFilter !== 'all') {
-      const progressMap = new Map(progress.map((p) => [p.nodeId, p.mastery]));
-      filtered = filtered.filter((n) => {
-        const m = progressMap.get(n.id);
-        switch (masteryFilter) {
-          case 'unpracticed': return m === undefined;
-          case 'weak': return m !== undefined && m < 40;
-          case 'medium': return m !== undefined && m >= 40 && m < 80;
-          case 'strong': return m !== undefined && m >= 80;
+      matchedIds = new Set<string>();
+      tree.forEach((n) => {
+        if (n.label.toLowerCase().includes(q)) {
+          matchedIds!.add(n.id);
+          let cur: typeof n | undefined = n;
+          while (cur?.parentId && nodeById.has(cur.parentId)) {
+            matchedIds!.add(cur.parentId);
+            cur = nodeById.get(cur.parentId);
+          }
         }
       });
     }
+
+    let filtered = matchedIds ? tree.filter((n) => matchedIds!.has(n.id)) : tree;
+
+    if (masteryFilter !== 'all') {
+      const progressMap = new Map(progress.map((p) => [p.nodeId, p.mastery]));
+      const masteryMatched = new Set<string>();
+      filtered.filter((n) => {
+        const m = progressMap.get(n.id);
+        const match = (() => {
+          switch (masteryFilter) {
+            case 'unpracticed': return m === undefined;
+            case 'weak': return m !== undefined && m < 40;
+            case 'medium': return m !== undefined && m >= 40 && m < 80;
+            case 'strong': return m !== undefined && m >= 80;
+            default: return true;
+          }
+        })();
+        if (match) masteryMatched.add(n.id);
+        return match;
+      });
+      const withAncestors = new Set<string>();
+      masteryMatched.forEach((id) => {
+        withAncestors.add(id);
+        let cur = nodeById.get(id);
+        while (cur?.parentId && nodeById.has(cur.parentId)) {
+          withAncestors.add(cur.parentId);
+          cur = nodeById.get(cur.parentId);
+        }
+      });
+      filtered = filtered.filter((n) => withAncestors.has(n.id));
+    }
+
     return filtered;
-  }, [tree, searchQuery, masteryFilter, progress]);
+  }, [tree, searchQuery, masteryFilter, progress, nodeById]);
   const selectedNode = useMemo(
     () => tree.find((n) => n.id === selectedNodeId) || null,
     [tree, selectedNodeId],

@@ -78,7 +78,7 @@ export function AiQuestionGenPage() {
     }
   }
 
-  const handleAnswer = (_qid: string, answer: string | string[]) => {
+  const handleAnswer = (_qid: string, answer: string | string[], _signals?: import('@/types').AnswerBehaviorSignals) => {
     const normalized = Array.isArray(answer) ? answer.join(',') : answer
     setUserAnswers(prev => ({ ...prev, [currentIndex]: normalized }))
   }

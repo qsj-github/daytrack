@@ -1,7 +1,25 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { PracticeRecord, WeaknessPlan, MasteryLevel, ErrorGeneTag } from '../../types';
 import { deriveMasteryLevel, useWrongNoteStore } from '../useWrongNoteStore';
 import { db } from '../../lib/db';
+import { useSettingsStore } from '../useSettingsStore';
+import type { AdaptiveReviewResult } from '../../services/adaptiveReviewService';
+
+vi.mock('../../services/errorGeneService', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../services/errorGeneService')>();
+  return {
+    ...actual,
+    analyzeErrorGenes: vi.fn(),
+  };
+});
+
+vi.mock('../../services/adaptiveReviewService', () => ({
+  computeAdaptiveReviewForQuestion: vi.fn(),
+  getCurrentExamDday: vi.fn().mockReturnValue(-1),
+}));
+
+const { analyzeErrorGenes } = await import('../../services/errorGeneService');
+const { computeAdaptiveReviewForQuestion } = await import('../../services/adaptiveReviewService');
 
 // ── helpers ──
 
@@ -517,5 +535,193 @@ describe('deleteRecord', () => {
     expect(state.plans).toHaveLength(1);
     expect(state.plans[0].id).toBe('p1');
     expect(state.plans[0].recordIds.sort()).toEqual(['r1', 'r2']);
+  });
+});
+
+// ═══════════════════════════════════════════════
+// processWrongAnswer — 错题基因回写
+// ═══════════════════════════════════════════════
+
+describe('processWrongAnswer — 错题基因回写', () => {
+  function makeMockAdaptiveResult(): AdaptiveReviewResult {
+    const now = Date.now();
+    return {
+      sm2: {
+        questionId: 'q-1',
+        efFactor: 2.3,
+        interval: 1,
+        repetitions: 0,
+        nextReviewAt: now + 24 * 60 * 60 * 1000,
+        lastReviewAt: now,
+        lastQuality: 2 as const,
+      },
+      qFinal: 2,
+      qBreakdown: { base: 2, speedBonus: 0, stabilityBonus: 0, confidenceBonus: 0, errorPenalty: 0, dDayBonus: 0, qBeforeClamp: 2 },
+      intervalResult: { baseInterval: 1, finalIntervalDays: 1, urgencyMultiplier: 1, errorCompression: 1 },
+      recordFields: {
+        sm2EfFactor: 2.3,
+        sm2Interval: 1,
+        sm2Repetitions: 0,
+        sm2LastQuality: 2 as const,
+        nextReviewAt: now + 24 * 60 * 60 * 1000,
+        qFactorBreakdown: { base: 2, speed: 0, stability: 0, confidence: 0, errorPenalty: 0, dDayBonus: 0, qFinal: 2 },
+        intervalBase: 1,
+        intervalFinal: 1,
+        urgencyMultiplier: 1,
+        errorCompression: 1,
+      },
+    };
+  }
+
+  beforeEach(async () => {
+    await db.practiceRecords.clear();
+    await db.errorGenes.clear();
+    await db.weakPlans.clear();
+    useWrongNoteStore.setState({
+      records: [],
+      genes: [],
+      plans: [],
+      deletedStack: [],
+    });
+    useSettingsStore.setState({
+      settings: { id: 'main' },
+      isLoading: false,
+    });
+    vi.clearAllMocks();
+  });
+
+  it('成功后回写 errorGene 和 SM-2 字段', async () => {
+    const now = Date.now();
+    const record = makeRecord({
+      id: 'rec-wrong',
+      questionId: 'q-1',
+      isCorrect: false,
+      subject: '数据结构',
+      sm2EfFactor: undefined,
+      errorGene: undefined,
+      answeredAt: now,
+    });
+    await db.practiceRecords.add(record);
+
+    vi.mocked(analyzeErrorGenes).mockResolvedValue({
+      genes: [{
+        category: 'concept-misunderstood',
+        knowledgePoint: '二叉树',
+        reason: '概念混淆',
+        confidence: 0.85,
+        suggestion: '复习二叉树定义',
+      }],
+      weakPlan: {
+        learningMaterial: '复习材料',
+        practiceStrategy: '多练习',
+      },
+    });
+
+    const mockAdaptive = makeMockAdaptiveResult();
+    vi.mocked(computeAdaptiveReviewForQuestion).mockResolvedValue(mockAdaptive);
+
+    const result = await useWrongNoteStore.getState().processWrongAnswer(record);
+    expect(result).toBe(true);
+
+    const updatedRecord = await db.practiceRecords.get('rec-wrong');
+    expect(updatedRecord).toBeDefined();
+    expect(updatedRecord!.errorGene).toBe('concept-misunderstood');
+    expect(updatedRecord!.errorGeneConfidence).toBe(0.85);
+    expect(updatedRecord!.sm2EfFactor).toBe(2.3);
+    expect(updatedRecord!.sm2Interval).toBe(1);
+    expect(updatedRecord!.sm2Repetitions).toBe(0);
+    expect(updatedRecord!.sm2LastQuality).toBe(2);
+    expect(updatedRecord!.nextReviewAt).toBe(mockAdaptive.sm2.nextReviewAt);
+    expect(updatedRecord!.qFactorBreakdown).toBeDefined();
+    expect(updatedRecord!.intervalBase).toBe(1);
+    expect(updatedRecord!.intervalFinal).toBe(1);
+
+    const genes = await db.errorGenes.where('recordId').equals('rec-wrong').toArray();
+    expect(genes).toHaveLength(1);
+    expect(genes[0].category).toBe('concept-misunderstood');
+
+    const plans = await db.weakPlans.toArray();
+    expect(plans.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('analyzeErrorGenes 返回 null 时不修改 record', async () => {
+    const now = Date.now();
+    const record = makeRecord({
+      id: 'rec-no-gene',
+      questionId: 'q-2',
+      isCorrect: false,
+      subject: '数据结构',
+      sm2EfFactor: undefined,
+      errorGene: undefined,
+      answeredAt: now,
+    });
+    await db.practiceRecords.add(record);
+
+    vi.mocked(analyzeErrorGenes).mockResolvedValue(null);
+
+    const updateSpy = vi.spyOn(db.practiceRecords, 'update');
+
+    const result = await useWrongNoteStore.getState().processWrongAnswer(record);
+    expect(result).toBe(false);
+
+    const calls = updateSpy.mock.calls.filter(
+      ([id]) => id === 'rec-no-gene'
+    );
+    expect(calls.length).toBe(0);
+
+    const updatedRecord = await db.practiceRecords.get('rec-no-gene');
+    expect(updatedRecord!.errorGene).toBeUndefined();
+    expect(updatedRecord!.sm2EfFactor).toBeUndefined();
+
+    const genes = await db.errorGenes.where('recordId').equals('rec-no-gene').toArray();
+    expect(genes).toHaveLength(0);
+
+    updateSpy.mockRestore();
+  });
+
+  it('computeAdaptiveReviewForQuestion 抛出异常时不阻断流程，weakPlans 和 errorGenes 仍被写入', async () => {
+    const now = Date.now();
+    const record = makeRecord({
+      id: 'rec-catch-error',
+      questionId: 'q-3',
+      isCorrect: false,
+      subject: '数据结构',
+      sm2EfFactor: undefined,
+      errorGene: undefined,
+      answeredAt: now,
+    });
+    await db.practiceRecords.add(record);
+
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    vi.mocked(analyzeErrorGenes).mockResolvedValue({
+      genes: [{
+        category: 'concept-misunderstood',
+        knowledgePoint: '二叉树',
+        reason: '概念混淆',
+        confidence: 0.9,
+        suggestion: '复习二叉树',
+      }],
+      weakPlan: {
+        learningMaterial: '材料',
+        practiceStrategy: '策略',
+      },
+    });
+
+    vi.mocked(computeAdaptiveReviewForQuestion).mockRejectedValue(new Error('SM-2 calculation failed'));
+
+    const result = await useWrongNoteStore.getState().processWrongAnswer(record);
+    expect(result).toBe(true);
+
+    const genes = await db.errorGenes.where('recordId').equals('rec-catch-error').toArray();
+    expect(genes).toHaveLength(1);
+    expect(genes[0].category).toBe('concept-misunderstood');
+
+    const plans = await db.weakPlans.toArray();
+    expect(plans.length).toBeGreaterThanOrEqual(1);
+
+    expect(consoleErrorSpy).toHaveBeenCalled();
+
+    consoleErrorSpy.mockRestore();
   });
 });

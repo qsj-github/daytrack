@@ -4,6 +4,8 @@ import { useAuthStore } from './useAuthStore';
 import { useSettingsStore } from './useSettingsStore';
 import { analyzeErrorGenes, createErrorGeneTags, createWeaknessPlan } from '../services/errorGeneService';
 import { calculateNextReview, mapToQuality, type SM2Quality } from '../services/sm2Service';
+import { computeAdaptiveReviewForQuestion, getCurrentExamDday } from '../services/adaptiveReviewService';
+import { adjustInterval } from '../services/intervalService';
 import toast from 'react-hot-toast';
 import { getQuestionById } from '../data/questions';
 import type { PracticeRecord, WeaknessPlan, ErrorGeneTag, PracticeSession, RepairPhase, ErrorGeneCategory, MasteryLevel } from '../types';
@@ -135,7 +137,6 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     if (!record) return;
     const now = Date.now();
 
-    // SM-2: 构建当前进度
     const currentProgress = record.sm2EfFactor != null
       ? {
           questionId: record.questionId,
@@ -148,7 +149,6 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
         }
       : null;
 
-    // 如果没有传 quality，根据是否正确自动推断
     const q: SM2Quality = quality ?? mapToQuality(
       record.isCorrect,
       record.userAnswer,
@@ -157,14 +157,29 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
 
     const sm2 = calculateNextReview(currentProgress, record.questionId, q);
 
+    const examDday = getCurrentExamDday();
+    const isCorrectReview = q >= 3;
+    const intervalResult = adjustInterval({
+      sm2IntervalDays: sm2.interval,
+      isCorrect: isCorrectReview,
+      examDday,
+      errorGene: isCorrectReview ? undefined : record.errorGene,
+      isColdStart: false,
+    });
+    const finalNextReviewAt = now + intervalResult.finalIntervalDays * 24 * 60 * 60 * 1000;
+
     await db.practiceRecords.update(recordId, {
       reviewedCount: record.reviewedCount + 1,
       lastReviewedAt: now,
-      nextReviewAt: sm2.nextReviewAt,
+      nextReviewAt: finalNextReviewAt,
       sm2EfFactor: sm2.efFactor,
-      sm2Interval: sm2.interval,
+      sm2Interval: intervalResult.finalIntervalDays,
       sm2Repetitions: sm2.repetitions,
       sm2LastQuality: sm2.lastQuality,
+      intervalBase: intervalResult.baseInterval,
+      intervalFinal: intervalResult.finalIntervalDays,
+      urgencyMultiplier: intervalResult.urgencyMultiplier,
+      errorCompression: intervalResult.errorCompression,
     });
     await get().fetchRecords(get().selectedSubject || undefined);
   },
@@ -322,6 +337,39 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     const result = await analyzeErrorGenes(record, question);
     if (!result) return false;
 
+    const primaryGene = result.genes[0];
+    if (primaryGene) {
+      try {
+        const adaptive = await computeAdaptiveReviewForQuestion({
+          userId: getUserId(),
+          questionId: record.questionId,
+          isCorrect: false,
+          userAnswer: record.userAnswer,
+          correctAnswer: record.correctAnswer,
+          nodeId: record.nodeId,
+          subject: record.subject,
+          errorGene: primaryGene.category,
+          excludeRecordId: record.id,
+        });
+        await db.practiceRecords.update(record.id, {
+          errorGene: primaryGene.category,
+          errorGeneConfidence: primaryGene.confidence,
+          sm2EfFactor: adaptive.sm2.efFactor,
+          sm2Interval: adaptive.sm2.interval,
+          sm2Repetitions: adaptive.sm2.repetitions,
+          sm2LastQuality: adaptive.sm2.lastQuality,
+          nextReviewAt: adaptive.sm2.nextReviewAt,
+          qFactorBreakdown: adaptive.recordFields.qFactorBreakdown,
+          intervalBase: adaptive.recordFields.intervalBase,
+          intervalFinal: adaptive.recordFields.intervalFinal,
+          urgencyMultiplier: adaptive.recordFields.urgencyMultiplier,
+          errorCompression: adaptive.recordFields.errorCompression,
+        });
+      } catch (e) {
+        console.error('[processWrongAnswer] failed to backfill error gene:', e);
+      }
+    }
+
     const tags = createErrorGeneTags(result, record.id);
     const plans = createWeaknessPlan(result, record, getUserId());
 
@@ -355,6 +403,7 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     }
 
     await get().fetchPlans();
+    await get().fetchRecords();
     return true;
   },
 

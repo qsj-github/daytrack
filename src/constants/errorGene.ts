@@ -78,6 +78,20 @@ export const ERROR_GENE_META: Record<ErrorGeneCategory, {
     bgColor: 'bg-violet-50 dark:bg-violet-900/20',
     shortSuggestion: '分步骤推导，写出完整推理链',
   },
+  'knowledge-gap': {
+    label: '知识缺口',
+    icon: '📚',
+    color: 'text-cyan-600',
+    bgColor: 'bg-cyan-50 dark:bg-cyan-900/20',
+    shortSuggestion: '回溯前置知识点，补齐基础',
+  },
+  unknown: {
+    label: '未明确',
+    icon: '❓',
+    color: 'text-gray-500',
+    bgColor: 'bg-gray-50 dark:bg-gray-900/20',
+    shortSuggestion: '结合解析反思错因，必要时求助AI',
+  },
 };
 
 /** 修复阶段元信息 */

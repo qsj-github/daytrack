@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { useScoringStore, computeCacheId } from '@/store/useScoringStore';
 import { db } from '@/lib/db';
-import type { PracticeQuestion } from '@/types';
+import type { PracticeQuestion, AppSettings } from '@/types';
 
 vi.mock('@/services/api', () => ({
   api: {
@@ -135,5 +135,49 @@ describe('useScoringStore', () => {
     const record = await db.practiceRecords.get('record-low');
     expect(record?.scoreRate).toBeLessThan(0.6);
     expect(record?.isCorrect).toBe(false);
+  });
+
+  it('MockExam 冷启动主观题（sm2EfFactor=undefined）评分判错后触发 processWrongAnswer 回写', async () => {
+    vi.mocked(api.scoreEssay).mockResolvedValue({
+      score: 3,
+      maxScore: 10,
+      subScores: [{ subId: '1', label: '整题', maxScore: 10, score: 3 }],
+    });
+
+    const { useWrongNoteStore } = await import('@/store/useWrongNoteStore');
+    const { useSettingsStore } = await import('@/store/useSettingsStore');
+    useSettingsStore.setState({ settings: { id: 'main' } as AppSettings, isLoading: false });
+
+    const processWrongAnswerSpy = vi.spyOn(useWrongNoteStore.getState(), 'processWrongAnswer').mockResolvedValue(true);
+
+    await db.practiceRecords.put({
+      id: 'record-mock-subj',
+      questionId: mockQuestion.id,
+      userId: 'u1',
+      userAnswer: '很差的答案',
+      correctAnswer: '参考答案',
+      isCorrect: false,
+      subject: '408',
+      source: 'exam' as const,
+      answeredAt: Date.now(),
+      reviewedCount: 0,
+      sm2EfFactor: undefined,
+      sm2Interval: undefined,
+      sm2Repetitions: 0,
+      sm2LastQuality: undefined,
+      nextReviewAt: undefined,
+    });
+
+    await useScoringStore.getState().scoreEssay(mockQuestion, '很差的答案', 'record-mock-subj');
+
+    const record = await db.practiceRecords.get('record-mock-subj');
+    expect(record?.isCorrect).toBe(false);
+    expect(record?.sm2EfFactor).toBeDefined();
+    expect(record?.sm2Interval).toBeDefined();
+    expect(record?.nextReviewAt).toBeDefined();
+    expect(record?.scoreRate).toBeCloseTo(0.3, 1);
+
+    expect(processWrongAnswerSpy).toHaveBeenCalled();
+    processWrongAnswerSpy.mockRestore();
   });
 });

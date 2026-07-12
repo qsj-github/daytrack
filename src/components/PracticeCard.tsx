@@ -1,9 +1,9 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle, XCircle, Sparkles, BookOpen, ExternalLink, AlertTriangle, RefreshCw } from 'lucide-react';
+import { CheckCircle, XCircle, Sparkles, BookOpen, ExternalLink, AlertTriangle, RefreshCw, Target } from 'lucide-react';
 import 'katex/dist/katex.min.css';
 import { BlockMath } from 'react-katex';
-import type { PracticeQuestion, AiExplanation, ContentBlock, ErrorGeneTag } from '../types';
+import type { PracticeQuestion, AiExplanation, ContentBlock, ErrorGeneTag, AnswerBehaviorSignals } from '../types';
 import { useQuestionNoteStore } from '../store/useQuestionNoteStore';
 import { useAuthStore } from '../store/useAuthStore';
 import { QuestionNoteEditor } from './QuestionNoteEditor';
@@ -12,10 +12,11 @@ import { renderMathHtml } from '@/utils/mathHtml';
 import { ScoreDisplay } from './ScoreDisplay';
 import { useScoringStore } from '@/store/useScoringStore';
 import { usePracticeStore } from '@/store/usePracticeStore';
+import { getSimilarQuestions } from '@/services/similarQuestionService';
 
 interface PracticeCardProps {
   question: PracticeQuestion;
-  onAnswer: (questionId: string, answer: string) => void;
+  onAnswer: (questionId: string, answer: string, signals?: AnswerBehaviorSignals) => void;
   isAnswered?: boolean;
   userAnswer?: string;
   hidePassage?: boolean;
@@ -33,6 +34,8 @@ interface PracticeCardProps {
   isExamMode?: boolean;
   /** 错题重做模式下，该题的历史错因基因（复发预警用） */
   recurrenceGenes?: ErrorGeneTag[];
+  /** 点击练习同类题回调 */
+  onPracticeSimilar?: (q: PracticeQuestion) => void;
 }
 
 const TYPE_LABEL: Record<string, string> = {
@@ -122,10 +125,14 @@ function BlockRenderer({ block, imageDir, onImageClick }: { block: ContentBlock;
   }
 }
 
-export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hidePassage, aiExplanation, isExplanationLoading, onRequestExplanation, onRefreshExplanation, flowPhase, lastSubmitCorrect, onAdvanceToReviewing, isExamMode, recurrenceGenes }: PracticeCardProps) {
+export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hidePassage, aiExplanation, isExplanationLoading, onRequestExplanation, onRefreshExplanation, flowPhase, lastSubmitCorrect, onAdvanceToReviewing, isExamMode, recurrenceGenes, onPracticeSimilar }: PracticeCardProps) {
+  const [similarQuestions, setSimilarQuestions] = useState<PracticeQuestion[]>([]);
+  const [similarLoading, setSimilarLoading] = useState(false);
   const [selected, setSelected] = useState<string>(userAnswer || '');
   const [pendingOption, setPendingOption] = useState<string | null>(null);
   const pendingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingLetterRef = useRef<string | null>(null);
+  const pendingQidRef = useRef<string | null>(null);
   const [multiSelected, setMultiSelected] = useState<Set<string>>(
     new Set(userAnswer ? userAnswer.split(',').map(s => s.trim()) : [])
   );
@@ -141,7 +148,113 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
   const scoreResult = useScoringStore(s => s.scoreResults[question.id]);
   const scoreEssay = useScoringStore(s => s.scoreEssay);
   const recordId = usePracticeStore(s => s.results[question.id]?.recordId);
+  const isCorrectResult = usePracticeStore(s => s.results[question.id]?.isCorrect);
   const isShortAnswer = ['essay', 'short-answer', 'translation', 'writing'].includes(question.type);
+
+  const questionStartRef = useRef<number>(Date.now());
+  const firstActionRef = useRef<number | null>(null);
+  const firstOptionRef = useRef<string | null>(null);
+  const optionChangeCountRef = useRef<number>(0);
+  const signalsCollectedRef = useRef<boolean>(false);
+  const onAnswerRef = useRef(onAnswer);
+  onAnswerRef.current = onAnswer;
+
+  const collectSignals = useCallback((): AnswerBehaviorSignals => {
+    const now = Date.now();
+    const responseTimeMs = now - questionStartRef.current;
+    const hesitationTimeMs = firstActionRef.current
+      ? firstActionRef.current - questionStartRef.current
+      : responseTimeMs;
+    return {
+      responseTimeMs,
+      optionChangeCount: optionChangeCountRef.current,
+      hesitationTimeMs,
+      firstOption: firstOptionRef.current || undefined,
+    };
+  }, []);
+
+  const flushPending = useCallback(() => {
+    if (pendingTimer.current) {
+      clearTimeout(pendingTimer.current);
+      pendingTimer.current = null;
+    }
+    const letter = pendingLetterRef.current;
+    const qid = pendingQidRef.current;
+    if (letter && qid && !signalsCollectedRef.current) {
+      signalsCollectedRef.current = true;
+      setPendingOption(null);
+      pendingLetterRef.current = null;
+      pendingQidRef.current = null;
+      onAnswerRef.current(qid, letter, collectSignals());
+    } else {
+      pendingLetterRef.current = null;
+      pendingQidRef.current = null;
+      setPendingOption(null);
+    }
+  }, [collectSignals]);
+
+  useEffect(() => {
+    flushPending();
+    questionStartRef.current = Date.now();
+    firstActionRef.current = null;
+    firstOptionRef.current = null;
+    optionChangeCountRef.current = 0;
+    signalsCollectedRef.current = false;
+    setSelected(userAnswer || '');
+    setMultiSelected(new Set(userAnswer ? userAnswer.split(',').map(s => s.trim()) : []));
+    setTextAnswer(userAnswer || '');
+  }, [question.id, userAnswer, flushPending]);
+
+  const submitWithSignals = useCallback((answer: string) => {
+    if (signalsCollectedRef.current) return;
+    signalsCollectedRef.current = true;
+    if (pendingTimer.current) {
+      clearTimeout(pendingTimer.current);
+      pendingTimer.current = null;
+    }
+    pendingLetterRef.current = null;
+    pendingQidRef.current = null;
+    setPendingOption(null);
+    onAnswerRef.current(question.id, answer, collectSignals());
+  }, [question.id, collectSignals]);
+
+  const recordOptionAction = useCallback((letter: string) => {
+    if (firstActionRef.current === null) {
+      firstActionRef.current = Date.now();
+      firstOptionRef.current = letter;
+    } else {
+      optionChangeCountRef.current += 1;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isAnswered || isExamMode) {
+      setSimilarQuestions([]);
+      return;
+    }
+    if (isCorrectResult === true) {
+      setSimilarQuestions([]);
+      return;
+    }
+    if (isShortAnswer && !scoreResult) {
+      setSimilarQuestions([]);
+      return;
+    }
+
+    let cancelled = false;
+    setSimilarLoading(true);
+    getSimilarQuestions(question, { limit: 3, excludeAnswered: false })
+      .then(qs => {
+        if (!cancelled) {
+          setSimilarQuestions(qs.slice(0, 3));
+          setSimilarLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setSimilarLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [question, isAnswered, isExamMode, isCorrectResult, isShortAnswer, scoreResult]);
 
   useEffect(() => {
     loadNote(question.id);
@@ -150,37 +263,37 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
   const multi = isMultiChoice(question);
 
   const handleSingleSelect = (option: string) => {
-    if (isAnswered) return;
+    if (isAnswered || signalsCollectedRef.current) return;
     const letter = option.charAt(0);
+    recordOptionAction(letter);
 
-    // 考试模式：立即锁定，无 pending 窗口
     if (isExamMode) {
       setSelected(letter);
-      onAnswer(question.id, letter);
+      submitWithSignals(letter);
       return;
     }
 
-    // 练习模式：300ms 可撤销窗口
     if (pendingTimer.current) clearTimeout(pendingTimer.current);
+    setSelected(letter);
     setPendingOption(letter);
+    pendingLetterRef.current = letter;
+    pendingQidRef.current = question.id;
     pendingTimer.current = setTimeout(() => {
-      setSelected(letter);
-      onAnswer(question.id, letter);
-      setPendingOption(null);
       pendingTimer.current = null;
+      submitWithSignals(letter);
     }, 300);
   };
 
-  // 卸载时清理 timer
   useEffect(() => {
     return () => {
-      if (pendingTimer.current) clearTimeout(pendingTimer.current);
+      flushPending();
     };
-  }, []);
+  }, [flushPending]);
 
   const handleMultiSelect = (option: string) => {
     if (isAnswered) return;
     const letter = option.charAt(0);
+    recordOptionAction(letter);
     const next = new Set(multiSelected);
     if (next.has(letter)) {
       next.delete(letter);
@@ -193,7 +306,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
   const handleMultiSubmit = () => {
     if (isAnswered || multiSelected.size === 0) return;
     const answer = [...multiSelected].sort().join(',');
-    onAnswer(question.id, answer);
+    submitWithSignals(answer);
   };
 
   const isCorrect = isAnswered && (multi
@@ -496,11 +609,67 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
         </button>
       )}
 
+      {question.type === 'fill-blank' && !isAnswered && (
+        <div className="mt-4">
+          <input
+            type="text"
+            value={textAnswer}
+            onChange={(e) => {
+              if (firstActionRef.current === null) {
+                firstActionRef.current = Date.now();
+              }
+              setTextAnswer(e.target.value);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && textAnswer.trim()) {
+                e.preventDefault();
+                submitWithSignals(textAnswer.trim());
+              }
+            }}
+            onFocus={() => {
+              if (firstActionRef.current === null) {
+                firstActionRef.current = Date.now();
+              }
+            }}
+            placeholder="请输入答案（支持数学公式，如 4e^2、O(nlogn)）…"
+            className="w-full rounded-md border px-3 py-2.5 text-body-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+            style={{
+              borderColor: 'var(--color-hairline-soft)',
+              backgroundColor: 'var(--color-bg)',
+              color: 'var(--color-ink)',
+              fontFamily: 'inherit',
+            }}
+            autoFocus
+          />
+          <button
+            onClick={() => {
+              if (textAnswer.trim()) {
+                submitWithSignals(textAnswer.trim());
+              }
+            }}
+            disabled={!textAnswer.trim()}
+            className="btn-primary w-full mt-3"
+          >
+            提交答案
+          </button>
+        </div>
+      )}
+
       {(question.type === 'essay' || question.type === 'short-answer' || question.type === 'translation' || question.type === 'writing') && !isAnswered && (
         <div className="mt-4">
           <textarea
             value={textAnswer}
-            onChange={(e) => setTextAnswer(e.target.value)}
+            onChange={(e) => {
+              if (firstActionRef.current === null) {
+                firstActionRef.current = Date.now();
+              }
+              setTextAnswer(e.target.value);
+            }}
+            onFocus={() => {
+              if (firstActionRef.current === null) {
+                firstActionRef.current = Date.now();
+              }
+            }}
             placeholder="请输入你的答案…"
             className="w-full min-h-[120px] rounded-md border p-3 text-body-sm resize-y focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
             style={{
@@ -513,7 +682,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
           <button
             onClick={() => {
               if (textAnswer.trim()) {
-                onAnswer(question.id, textAnswer.trim());
+                submitWithSignals(textAnswer.trim());
               }
             }}
             disabled={!textAnswer.trim()}
@@ -526,14 +695,24 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
 
       {isAnswered && flowPhase !== 'submitted' && (
         <>
-          {isExamMode && question.answer && (
+          {isExamMode && question.answer && question.type !== 'fill-blank' && (
             <div className="mt-4 p-3 rounded-md" style={{ backgroundColor: 'var(--card-tint-mint)', border: '1px solid var(--card-tint-mint)' }}>
               <p className="text-caption-bold mb-1" style={{ color: 'var(--color-success)' }}>正确答案</p>
               <div className="text-body-sm leading-relaxed" style={{ color: 'var(--color-ink)' }} dangerouslySetInnerHTML={{ __html: renderMathHtml(question.answer) }} />
             </div>
           )}
+          {question.type === 'fill-blank' && question.answer && (
+            <div className="mt-4 p-3 rounded-md" style={{ backgroundColor: isCorrect === false ? 'var(--card-tint-rose)' : 'var(--card-tint-mint)', border: `1px solid ${isCorrect === false ? 'var(--color-error)' : 'var(--color-success)'}` }}>
+              <p className="text-caption-bold mb-1" style={{ color: isCorrect === false ? 'var(--color-error)' : 'var(--color-success)' }}>
+                {isCorrect === false ? '正确答案' : '回答正确 ✓'}
+              </p>
+              {isCorrect === false && (
+                <div className="text-body-sm leading-relaxed" style={{ color: 'var(--color-ink)' }} dangerouslySetInnerHTML={{ __html: renderMathHtml(question.answer) }} />
+              )}
+            </div>
+          )}
 
-          {(question.type === 'essay' || question.type === 'short-answer' || question.type === 'translation' || question.type === 'writing') && userAnswer && (
+          {(question.type === 'fill-blank' || question.type === 'essay' || question.type === 'short-answer' || question.type === 'translation' || question.type === 'writing') && userAnswer && (
             <div className="mt-4 p-4 rounded-md" style={{ backgroundColor: 'var(--color-hairline-soft)', border: '1px solid var(--color-hairline)' }}>
               <p className="text-caption-bold mb-1" style={{ color: 'var(--color-steel)' }}>我的答案</p>
               <div className="text-body-sm leading-relaxed whitespace-pre-wrap" style={{ color: 'var(--color-ink)' }}>
@@ -804,6 +983,53 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
           ) : null}
         </div>
       )}
+
+      {/* 同类题推荐（答错题时展示） */}
+      {isAnswered && flowPhase === 'reviewing' && !isExamMode && (similarLoading || similarQuestions.length > 0) && (() => {
+        const isGradedWrong = isCorrectResult === false;
+        const isUngradedShortAnswer = isShortAnswer && !scoreResult;
+        const shouldShow = isGradedWrong && !isUngradedShortAnswer;
+        if (!shouldShow) return null;
+        return (
+          <div className="mt-4 p-4 rounded-lg" style={{ backgroundColor: 'var(--card-tint-lavender)', border: '1px solid var(--card-tint-lavender)' }}>
+            <div className="flex items-center gap-2 mb-3">
+              <Target size={15} style={{ color: 'var(--color-primary)' }} />
+              <p className="text-caption-bold" style={{ color: 'var(--color-primary)' }}>同类题推荐</p>
+              <span className="text-micro" style={{ color: 'var(--color-steel)' }}>巩固薄弱知识点</span>
+            </div>
+            {similarLoading ? (
+              <div className="space-y-2 animate-pulse">
+                <div className="h-10 rounded" style={{ backgroundColor: 'var(--color-hairline-soft)' }} />
+                <div className="h-10 rounded" style={{ backgroundColor: 'var(--color-hairline-soft)' }} />
+                <div className="h-10 rounded" style={{ backgroundColor: 'var(--color-hairline-soft)' }} />
+              </div>
+            ) : similarQuestions.length > 0 ? (
+              <div className="space-y-2">
+                {similarQuestions.map((sq, i) => (
+                  <button
+                    key={sq.id}
+                    onClick={() => onPracticeSimilar?.(sq)}
+                    className="w-full text-left p-2.5 rounded-md transition-all hover:scale-[1.01] flex items-start gap-2 group"
+                    style={{ backgroundColor: 'var(--color-bg)', border: '1px solid var(--color-hairline-soft)' }}
+                  >
+                    <span className="shrink-0 w-5 h-5 rounded-sm flex items-center justify-center text-micro-bold mt-0.5" style={{ backgroundColor: 'var(--color-primary)', color: 'var(--color-on-dark)' }}>
+                      {i + 1}
+                    </span>
+                    <span className="flex-1 text-body-sm line-clamp-2 leading-snug" style={{ color: 'var(--color-ink)' }}
+                      dangerouslySetInnerHTML={{ __html: renderMathHtml(sq.question.substring(0, 120) + (sq.question.length > 120 ? '...' : '')) }}
+                    />
+                    <span className="text-micro shrink-0 mt-0.5 px-1.5 py-0.5 rounded" style={{ backgroundColor: 'var(--color-hairline-soft)', color: 'var(--color-steel)' }}>
+                      {TYPE_LABEL[sq.type] || sq.type}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="text-micro" style={{ color: 'var(--color-steel)' }}>暂无同类题推荐</p>
+            )}
+          </div>
+        );
+      })()}
 
       {/* PDF 教材溯源链接（考试模式下隐藏） */}
       {isAnswered && flowPhase !== 'submitted' && !isExamMode && question.pdfMaterialId && question.pdfPage && (

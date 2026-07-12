@@ -8,7 +8,7 @@ import { useQuestionMarkStore } from './useQuestionMarkStore';
 import type { PracticeQuestion, PracticeRecord, LastSessionSnapshot } from '../types';
 import { getTextbookQuestions, getQuestionById, loadExamQuestionsById } from '../data/questions';
 import { checkAnswer, isChoiceLike } from '@/utils/answerCheck';
-import { mapToQuality, calculateNextReview } from '@/services/sm2Service';
+import { computeAdaptiveReviewForQuestion } from '@/services/adaptiveReviewService';
 
 type PracticeMode = 'chapter' | 'exam' | 'wrong-questions' | 'weak-spot' | null;
 
@@ -70,7 +70,7 @@ interface PracticeState {
   startBookmarkedPractice: (subject?: string) => Promise<void>;
   restoreLastSession: () => Promise<void>;
   clearLastSession: () => void;
-  submitAnswer: (questionId: string, userAnswer: string) => Promise<void>;
+  submitAnswer: (questionId: string, userAnswer: string, signals?: import('@/types').AnswerBehaviorSignals) => Promise<void>;
   advanceToReviewing: () => void;
   nextQuestion: () => void;
   prevQuestion: () => void;
@@ -514,51 +514,56 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     set({ lastSession: null });
   },
 
-  submitAnswer: async (questionId, userAnswer) => {
+  submitAnswer: async (questionId, userAnswer, signals) => {
     if (get().results[questionId]) return;
     const { questions, currentIndex } = get();
     const question = questions[currentIndex];
     if (!question) return;
     const isCorrect = checkAnswer(userAnswer, question);
-    const result: PracticeResult = { question, userAnswer, isCorrect, answeredAt: Date.now() };
+    const isSubjective = ['essay', 'short-answer', 'translation', 'writing'].includes(question.type);
+    const result: PracticeResult = { question, userAnswer, isCorrect: isSubjective ? false : isCorrect, answeredAt: Date.now() };
 
-    useWrongNoteStore.getState().recordSessionAnswer(questionId, isCorrect);
+    useWrongNoteStore.getState().recordSessionAnswer(questionId, isSubjective ? false : isCorrect);
 
-    // SM-2: 查找该题已有进度，计算下次复习
     const userId = getUserId();
-    const existingSM2 = await db.practiceRecords
-      .where('questionId').equals(question.id)
-      .and(r => r.userId === userId && r.sm2EfFactor != null)
-      .last();
-    const currentSM2 = existingSM2?.sm2EfFactor != null
-      ? {
-          questionId: question.id,
-          efFactor: existingSM2.sm2EfFactor!,
-          interval: existingSM2.sm2Interval ?? 1,
-          repetitions: existingSM2.sm2Repetitions ?? 0,
-          nextReviewAt: existingSM2.nextReviewAt ?? Date.now(),
-          lastReviewAt: existingSM2.lastReviewedAt ?? existingSM2.answeredAt,
-          lastQuality: (existingSM2.sm2LastQuality ?? 3) as import('@/types').SM2Quality,
-        }
-      : null;
-    const quality = mapToQuality(isCorrect, userAnswer, question.answer);
-    const sm2 = calculateNextReview(currentSM2, question.id, quality);
+    const now = Date.now();
+    let adaptive = null as null | import('@/services/adaptiveReviewService').AdaptiveReviewResult;
+    if (!isSubjective) {
+      adaptive = await computeAdaptiveReviewForQuestion({
+        userId,
+        questionId: question.id,
+        isCorrect,
+        userAnswer,
+        correctAnswer: question.answer,
+        nodeId: question.nodeId,
+        subject: question.subject,
+        signals,
+        now,
+      });
+    }
 
-    // 始终入库——正确和错误答案都保存，确保完整学习历史和 SM-2 调度
     const record: PracticeRecord = {
       id: crypto.randomUUID(), questionId: question.id, userId, userAnswer,
-      correctAnswer: question.answer, isCorrect, subject: question.subject, chapter: question.chapter,
+      correctAnswer: question.answer, isCorrect: isSubjective ? false : isCorrect, subject: question.subject, chapter: question.chapter,
       nodeId: question.nodeId, source: question.source, sourceLabel: question.sourceLabel,
-      answeredAt: Date.now(), reviewedCount: 0,
-      sm2EfFactor: sm2.efFactor, sm2Interval: sm2.interval,
-      sm2Repetitions: sm2.repetitions, sm2LastQuality: sm2.lastQuality,
-      nextReviewAt: sm2.nextReviewAt,
+      answeredAt: now, reviewedCount: 0, lastReviewedAt: now,
+      sm2EfFactor: adaptive?.sm2.efFactor, sm2Interval: adaptive?.sm2.interval,
+      sm2Repetitions: adaptive?.sm2.repetitions, sm2LastQuality: adaptive?.sm2.lastQuality,
+      nextReviewAt: adaptive?.sm2.nextReviewAt,
+      qFactorBreakdown: adaptive?.recordFields.qFactorBreakdown,
+      intervalBase: adaptive?.recordFields.intervalBase,
+      intervalFinal: adaptive?.recordFields.intervalFinal,
+      urgencyMultiplier: adaptive?.recordFields.urgencyMultiplier,
+      errorCompression: adaptive?.recordFields.errorCompression,
+      responseTimeMs: signals?.responseTimeMs,
+      optionChangeCount: signals?.optionChangeCount,
+      hesitationTimeMs: signals?.hesitationTimeMs,
+      firstOption: signals?.firstOption,
     };
     result.recordId = record.id;
     await db.practiceRecords.add(record);
 
-    if (isCorrect) {
-      // 查找该题曾经的错题记录，关联补弱计划并推进阶段
+    if (!isSubjective && isCorrect) {
       const priorWrongRecords = await db.practiceRecords
         .where('questionId').equals(question.id)
         .and(r => r.userId === getUserId() && !r.isCorrect && r.id !== record.id)
@@ -572,9 +577,10 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
           );
         }
       }
-    } else if (isChoiceLike(question)) {
-      // 选择/判断/填空类：isCorrect=false 是真错，立即入库错题本
-      useWrongNoteStore.getState().processWrongAnswer(record);
+    } else if (!isSubjective && isChoiceLike(question)) {
+      useWrongNoteStore.getState().processWrongAnswer(record).catch(err => {
+        console.error('[processWrongAnswer] async diagnosis failed:', err);
+      });
     }
     // 简答题（essay/translation/writing 等）：isCorrect=false 仅表示"未评分"，
     // 不立即入错题本，等 useScoringStore.scoreEssay 评分后根据得分率决定
@@ -585,11 +591,16 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     }
 
     const isExamMode = get().mode === 'exam';
-    set((state) => ({
-      results: { ...state.results, [questionId]: result },
-      flowPhase: 'submitted',
-      lastSubmitCorrect: isExamMode ? null : isCorrect,
-    }));
+    set((state) => {
+      if (state.currentQuestion?.id !== questionId) {
+        return { results: { ...state.results, [questionId]: result } };
+      }
+      return {
+        results: { ...state.results, [questionId]: result },
+        flowPhase: (isSubjective && !isExamMode) ? 'reviewing' : 'submitted',
+        lastSubmitCorrect: isExamMode ? null : (isSubjective ? null : isCorrect),
+      };
+    });
   },
 
   advanceToReviewing: () => {
@@ -667,43 +678,54 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     const { results, questions } = get();
     const userId = getUserId();
     const newRecords: PracticeRecord[] = [];
+    const ts = Date.now();
 
     for (let i = 0; i < questions.length; i++) {
       const q = questions[i];
       if (!results[q.id]) {
         const isCorrect = false;
-        const result: PracticeResult = { question: q, userAnswer: '(未作答)', isCorrect, answeredAt: Date.now() };
+        const result: PracticeResult = { question: q, userAnswer: '(未作答)', isCorrect, answeredAt: ts };
         set((state) => ({ results: { ...state.results, [q.id]: result } }));
 
-        // SM-2: 未答题 = quality 1
-        const existingSM2 = await db.practiceRecords
-          .where('questionId').equals(q.id)
-          .and(r => r.userId === userId && r.sm2EfFactor != null)
-          .last();
-        const currentSM2 = existingSM2?.sm2EfFactor != null
-          ? {
-              questionId: q.id,
-              efFactor: existingSM2.sm2EfFactor!,
-              interval: existingSM2.sm2Interval ?? 1,
-              repetitions: existingSM2.sm2Repetitions ?? 0,
-              nextReviewAt: existingSM2.nextReviewAt ?? Date.now(),
-              lastReviewAt: existingSM2.lastReviewedAt ?? existingSM2.answeredAt,
-              lastQuality: (existingSM2.sm2LastQuality ?? 3) as import('@/types').SM2Quality,
-            }
-          : null;
-        const sm2 = calculateNextReview(currentSM2, q.id, 1);
-
-        const record: PracticeRecord = {
-          id: crypto.randomUUID(), questionId: q.id, userId, userAnswer: '(未作答)',
-          correctAnswer: q.answer, isCorrect, subject: q.subject, chapter: q.chapter,
-          nodeId: q.nodeId, source: q.source, sourceLabel: q.sourceLabel,
-          answeredAt: Date.now(), reviewedCount: 0,
-          sm2EfFactor: sm2.efFactor, sm2Interval: sm2.interval,
-          sm2Repetitions: sm2.repetitions, sm2LastQuality: sm2.lastQuality,
-          nextReviewAt: sm2.nextReviewAt,
-        };
-        newRecords.push(record);
-        useWrongNoteStore.getState().processWrongAnswer(record);
+        const isSubjective = ['essay', 'short-answer', 'translation', 'writing'].includes(q.type);
+        if (!isSubjective) {
+          const adaptive = await computeAdaptiveReviewForQuestion({
+            userId,
+            questionId: q.id,
+            isCorrect: false,
+            userAnswer: '(未作答)',
+            correctAnswer: q.answer,
+            nodeId: q.nodeId,
+            subject: q.subject,
+            now: ts,
+          });
+          const record: PracticeRecord = {
+            id: crypto.randomUUID(), questionId: q.id, userId, userAnswer: '(未作答)',
+            correctAnswer: q.answer, isCorrect, subject: q.subject, chapter: q.chapter,
+            nodeId: q.nodeId, source: q.source, sourceLabel: q.sourceLabel,
+            answeredAt: ts, reviewedCount: 0, lastReviewedAt: ts,
+            sm2EfFactor: adaptive.sm2.efFactor, sm2Interval: adaptive.sm2.interval,
+            sm2Repetitions: adaptive.sm2.repetitions, sm2LastQuality: adaptive.sm2.lastQuality,
+            nextReviewAt: adaptive.sm2.nextReviewAt,
+            qFactorBreakdown: adaptive.recordFields.qFactorBreakdown,
+            intervalBase: adaptive.recordFields.intervalBase,
+            intervalFinal: adaptive.recordFields.intervalFinal,
+            urgencyMultiplier: adaptive.recordFields.urgencyMultiplier,
+            errorCompression: adaptive.recordFields.errorCompression,
+          };
+          newRecords.push(record);
+          useWrongNoteStore.getState().processWrongAnswer(record).catch(err => {
+            console.error('[processWrongAnswer] async diagnosis failed:', err);
+          });
+        } else {
+          const record: PracticeRecord = {
+            id: crypto.randomUUID(), questionId: q.id, userId, userAnswer: '(未作答)',
+            correctAnswer: q.answer, isCorrect, subject: q.subject, chapter: q.chapter,
+            nodeId: q.nodeId, source: q.source, sourceLabel: q.sourceLabel,
+            answeredAt: ts, reviewedCount: 0, lastReviewedAt: ts,
+          };
+          newRecords.push(record);
+        }
       }
     }
 

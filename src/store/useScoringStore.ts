@@ -5,6 +5,17 @@ import { api, type ScoringRequest, type ScoringResponse } from '@/services/api';
 import type { PracticeQuestion, ScoredSubQuestion, EssayScoreCache } from '@/types';
 import { usePracticeStore } from '@/store/usePracticeStore';
 import { useWrongNoteStore } from '@/store/useWrongNoteStore';
+import { calculateNextReview } from '@/services/sm2Service';
+import { getCurrentExamDday } from '@/services/adaptiveReviewService';
+import { adjustInterval } from '@/services/intervalService';
+
+function getUserId(): string {
+  const auth = localStorage.getItem('daytrack-auth');
+  if (auth) {
+    try { const { userId } = JSON.parse(auth); if (userId) return userId; } catch { /* ignore */ }
+  }
+  return 'local-user';
+}
 
 /** 得分率阈值：≥ 此值视为 isCorrect=true */
 const SCORE_PASS_THRESHOLD = 0.6;
@@ -94,12 +105,59 @@ export const useScoringStore = create<ScoringState>((set, get) => ({
       // 4. 更新 PracticeRecord
       const scoreRate = result.maxScore > 0 ? result.score / result.maxScore : 0;
       const isCorrect = scoreRate >= SCORE_PASS_THRESHOLD;
+
+      const scoreQuality = scoreRate >= 0.85 ? 5
+        : scoreRate >= 0.7 ? 4
+        : scoreRate >= 0.5 ? 3
+        : scoreRate >= 0.3 ? 2
+        : 1;
+
+      const userId = getUserId();
+      const priorSM2List = await db.practiceRecords
+        .where('questionId').equals(questionId)
+        .and(r => r.userId === userId && r.sm2EfFactor != null && r.id !== recordId)
+        .toArray();
+      priorSM2List.sort((a, b) => (a.answeredAt ?? 0) - (b.answeredAt ?? 0));
+      const priorSM2 = priorSM2List.length > 0 ? priorSM2List[priorSM2List.length - 1] : undefined;
+      const currentSM2 = priorSM2?.sm2EfFactor != null
+        ? {
+            questionId,
+            efFactor: priorSM2.sm2EfFactor!,
+            interval: priorSM2.sm2Interval ?? 1,
+            repetitions: priorSM2.sm2Repetitions ?? 0,
+            nextReviewAt: priorSM2.nextReviewAt ?? Date.now(),
+            lastReviewAt: priorSM2.lastReviewedAt ?? priorSM2.answeredAt,
+            lastQuality: (priorSM2.sm2LastQuality ?? 3) as import('@/types').SM2Quality,
+          }
+        : null;
+      const quality = scoreQuality as import('@/types').SM2Quality;
+      const sm2 = calculateNextReview(currentSM2, questionId, quality);
+
+      const now = Date.now();
+      const examDday = getCurrentExamDday();
+      const intervalResult = adjustInterval({
+        sm2IntervalDays: sm2.interval,
+        isCorrect,
+        examDday,
+        isColdStart: !currentSM2,
+      });
+      const finalNextReviewAt = now + intervalResult.finalIntervalDays * 24 * 60 * 60 * 1000;
+
       await db.practiceRecords.update(recordId, {
         score: result.score,
         maxScore: result.maxScore,
         scoreRate,
         subScores: result.subScores,
         isCorrect,
+        sm2EfFactor: sm2.efFactor,
+        sm2Interval: intervalResult.finalIntervalDays,
+        sm2Repetitions: sm2.repetitions,
+        sm2LastQuality: sm2.lastQuality,
+        nextReviewAt: finalNextReviewAt,
+        intervalBase: intervalResult.baseInterval,
+        intervalFinal: intervalResult.finalIntervalDays,
+        urgencyMultiplier: intervalResult.urgencyMultiplier,
+        errorCompression: intervalResult.errorCompression,
       });
 
       // 4.5 评分完成后同步错题本/补弱计划

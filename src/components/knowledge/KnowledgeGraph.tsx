@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useMemo } from 'react';
 import { Graph, type NodeData, type EdgeData } from '@antv/g6';
 import type { KnowledgeNode, KnowledgeProgress } from '@/types';
 import { cn } from '@/utils/cn';
@@ -11,17 +11,15 @@ interface Props {
   className?: string;
 }
 
-/** 掌握度 → 节点填充色 (6 级渐变，高饱和度) */
 function masteryFill(mastery: number, practiced: boolean): string {
-  if (!practiced) return '#94a3b8';           // 灰色 — 未练习
-  if (mastery < 20) return '#dc2626';         // 红色 — 几乎不会 (更饱和)
-  if (mastery < 40) return '#ea580c';         // 橙色 — 薄弱 (更饱和)
-  if (mastery < 60) return '#ca8a04';         // 金色 — 初步掌握 (更鲜明)
-  if (mastery < 80) return '#16a34a';         // 绿色 — 较好 (更饱和)
-  return '#059669';                            // 深翠绿 — 熟练 (更鲜明)
+  if (!practiced) return '#94a3b8';
+  if (mastery < 20) return '#dc2626';
+  if (mastery < 40) return '#ea580c';
+  if (mastery < 60) return '#ca8a04';
+  if (mastery < 80) return '#16a34a';
+  return '#059669';
 }
 
-/** 掌握度 → 节点描边色 (更深更明显) */
 function masteryStroke(mastery: number, practiced: boolean): string {
   if (!practiced) return '#475569';
   if (mastery < 20) return '#991b1b';
@@ -31,12 +29,89 @@ function masteryStroke(mastery: number, practiced: boolean): string {
   return '#065f46';
 }
 
-/** 根据层级和关联题目数计算节点大小 (加大尺寸) */
 function nodeSize(level: number, relatedCount: number): number {
-  const baseByLevel = [56, 42, 34]; // 根 → 章 → 节 (加大)
+  const baseByLevel = [56, 42, 34];
   const base = baseByLevel[level] ?? 34;
   const bonus = Math.min(relatedCount * 2, 16);
   return base + bonus;
+}
+
+function buildGraphData(tree: KnowledgeNode[], pMap: Map<string, KnowledgeProgress>) {
+  const nodes: NodeData[] = tree.map((n): NodeData => {
+    const prog = pMap.get(n.id);
+    const practiced = !!prog && prog.practiceCount > 0;
+    const mastery = prog?.mastery ?? 0;
+    const fill = masteryFill(mastery, practiced);
+    const stroke = masteryStroke(mastery, practiced);
+    const relatedCount = Array.isArray(n.relatedQuestions) ? n.relatedQuestions.length : 0;
+    const size = nodeSize(n.level, relatedCount);
+    const label = (n.label || '').length > 12 ? n.label.slice(0, 11) + '..' : (n.label || '');
+
+    return {
+      id: n.id,
+      data: { ...n, mastery, practiced },
+      style: {
+        fill,
+        stroke,
+        lineWidth: 3,
+        size,
+        labelText: label,
+        labelFontSize: n.level === 0 ? 15 : n.level === 1 ? 13 : 12,
+        labelFontWeight: n.level === 0 ? 'bold' : n.level === 1 ? '700' : '600',
+        labelFill: '#0f172a',
+        labelPlacement: 'bottom' as const,
+        labelOffsetY: 10,
+        labelBackground: true,
+        labelBackgroundFill: '#ffffff',
+        labelBackgroundOpacity: 0.95,
+        labelBackgroundRadius: 6,
+        labelPadding: [3, 8],
+        cursor: 'pointer',
+      } as Record<string, unknown>,
+    };
+  });
+
+  const edges: EdgeData[] = [];
+  const nodeSet = new Set(tree.map((n) => n.id));
+
+  tree.forEach((n) => {
+    if (n.parentId && nodeSet.has(n.parentId)) {
+      edges.push({
+        id: `pc-${n.parentId}-${n.id}`,
+        source: n.parentId,
+        target: n.id,
+        style: {
+          stroke: '#cbd5e1',
+          lineWidth: 2,
+          endArrow: false,
+          type: 'cubic-vertical' as const,
+        } as Record<string, unknown>,
+      });
+    }
+
+    (n.prerequisites || []).forEach((preId) => {
+      if (nodeSet.has(preId)) {
+        edges.push({
+          id: `pre-${preId}-${n.id}`,
+          source: preId,
+          target: n.id,
+          style: {
+            stroke: '#f59e0b',
+            lineWidth: 1.5,
+            lineDash: [6, 4],
+            endArrow: {
+              type: 'vee',
+              size: 8,
+              fill: '#f59e0b',
+            },
+            type: 'cubic-vertical' as const,
+          } as Record<string, unknown>,
+        });
+      }
+    });
+  });
+
+  return { nodes, edges, nodeSet };
 }
 
 export function KnowledgeGraph({
@@ -52,8 +127,9 @@ export function KnowledgeGraph({
   const onSelectRef = useRef(onSelectNode);
   onSelectRef.current = onSelectNode;
 
-  // progress map for quick lookup
-  const progressMap = useCallback(() => {
+  const treeDataRef = useRef<{ nodes: NodeData[]; edges: EdgeData[]; nodeSet: Set<string> } | null>(null);
+
+  const pMap = useMemo(() => {
     const m = new Map<string, KnowledgeProgress>();
     progress.forEach((p) => m.set(p.nodeId, p));
     return m;
@@ -66,85 +142,17 @@ export function KnowledgeGraph({
     const { clientWidth: width, clientHeight: height } = container;
     if (width === 0 || height === 0) return;
 
-    const pMap = progressMap();
+    let destroyed = false;
+    let rafId = 0;
+    let resizeTimer: ReturnType<typeof setTimeout> | null = null;
 
-    // Build node data
-    const nodes: NodeData[] = tree.map((n): NodeData => {
-      const prog = pMap.get(n.id);
-      const practiced = !!prog && prog.practiceCount > 0;
-      const mastery = prog?.mastery ?? 0;
-      const fill = masteryFill(mastery, practiced);
-      const stroke = masteryStroke(mastery, practiced);
-      const size = nodeSize(n.level, n.relatedQuestions.length);
-      const label = n.label.length > 12 ? n.label.slice(0, 11) + '..' : n.label;
+    const { nodes, edges, nodeSet } = buildGraphData(tree, pMap);
+    treeDataRef.current = { nodes, edges, nodeSet };
 
-      return {
-        id: n.id,
-        data: { ...n, mastery, practiced },
-        style: {
-          fill,
-          stroke,
-          lineWidth: 3,
-          size,
-          labelText: label,
-          labelFontSize: n.level === 0 ? 15 : n.level === 1 ? 13 : 12,
-          labelFontWeight: n.level === 0 ? 'bold' : n.level === 1 ? '700' : '600',
-          labelFill: '#0f172a',
-          labelPlacement: 'bottom' as const,
-          labelOffsetY: 10,
-          labelBackground: true,
-          labelBackgroundFill: '#ffffff',
-          labelBackgroundOpacity: 0.95,
-          labelBackgroundRadius: 6,
-          labelPadding: [3, 8],
-          cursor: 'pointer',
-        } as Record<string, unknown>,
-      };
-    });
+    const preEdgeIds = edges
+      .filter((e) => typeof e.id === 'string' && e.id.startsWith('pre-'))
+      .map((e) => e.id as string);
 
-    // Build edge data: parent-child (solid) + prerequisite (dashed arrow)
-    const edges: EdgeData[] = [];
-    const nodeSet = new Set(tree.map((n) => n.id));
-
-    tree.forEach((n) => {
-      // Parent-child edges
-      if (n.parentId && nodeSet.has(n.parentId)) {
-        edges.push({
-          id: `pc-${n.parentId}-${n.id}`,
-          source: n.parentId,
-          target: n.id,
-          style: {
-            stroke: '#cbd5e1',
-            lineWidth: 2,
-            endArrow: false,
-            type: 'cubic-vertical' as const,
-          } as Record<string, unknown>,
-        });
-      }
-      // Prerequisite edges
-      n.prerequisites.forEach((preId) => {
-        if (nodeSet.has(preId)) {
-          edges.push({
-            id: `pre-${preId}-${n.id}`,
-            source: preId,
-            target: n.id,
-            style: {
-              stroke: '#f59e0b',
-              lineWidth: 1.5,
-              lineDash: [6, 4],
-              endArrow: {
-                type: 'vee',
-                size: 8,
-                fill: '#f59e0b',
-              },
-              type: 'cubic-vertical' as const,
-            } as Record<string, unknown>,
-          });
-        }
-      });
-    });
-
-    // Create graph with dagre hierarchical layout
     const graph = new Graph({
       container,
       width,
@@ -198,18 +206,23 @@ export function KnowledgeGraph({
     graph.render();
     graphRef.current = graph;
 
-    /** 将 focus+context 状态应用到所有节点/边 */
+    const safeGraph = (): Graph | null => {
+      if (destroyed || graph.destroyed) return null;
+      return graph;
+    };
+
     const applyFocusContext = (focusNodeId: string | null) => {
+      const g = safeGraph();
+      if (!g) return;
+
       if (!focusNodeId) {
-        // Clear all states
-        edges.forEach((e) => { if (e.id) graph.setElementState(e.id as string, []); });
+        edges.forEach((e) => { if (e.id) g.setElementState(e.id as string, []); });
         nodes.forEach((n) => {
-          if (n.id !== selectedRef.current) graph.setElementState(n.id as string, []);
+          if (n.id !== selectedRef.current) g.setElementState(n.id as string, []);
         });
         return;
       }
 
-      // Find connected edges and neighbor nodes
       const connectedEdgeIds = new Set<string>();
       const neighborIds = new Set<string>();
 
@@ -221,50 +234,44 @@ export function KnowledgeGraph({
         }
       });
 
-      // Apply states
       edges.forEach((e) => {
         if (!e.id) return;
-        graph.setElementState(e.id as string, connectedEdgeIds.has(e.id as string) ? 'highlight' : 'dim');
+        g.setElementState(e.id as string, connectedEdgeIds.has(e.id as string) ? 'highlight' : 'dim');
       });
       nodes.forEach((n) => {
         if (!n.id) return;
         if (n.id === focusNodeId) {
-          graph.setElementState(n.id as string, 'hover');
+          g.setElementState(n.id as string, 'hover');
         } else if (neighborIds.has(n.id as string)) {
-          // neighbor — keep visible
-          graph.setElementState(n.id as string, []);
+          g.setElementState(n.id as string, []);
         } else if (n.id === selectedRef.current) {
-          graph.setElementState(n.id as string, 'selected');
+          g.setElementState(n.id as string, 'selected');
         } else {
-          graph.setElementState(n.id as string, 'dim');
+          g.setElementState(n.id as string, 'dim');
         }
       });
     };
 
-    // Hover node → focus+context
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     graph.on('node:pointerenter', (evt: any) => {
+      if (destroyed) return;
       const nodeId = evt.target?.id;
       if (!nodeId) return;
       applyFocusContext(nodeId);
     });
 
-    // Leave node → restore
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    graph.on('node:pointerleave', (evt: any) => {
-      const nodeId = evt.target?.id;
-      if (!nodeId) return;
-      // If there's a selected node, restore focus to it; otherwise clear
+    graph.on('node:pointerleave', (_evt: any) => {
+      if (destroyed) return;
       applyFocusContext(selectedRef.current);
     });
 
-    // Click node → select + focus
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     graph.on('node:click', (evt: any) => {
+      if (destroyed) return;
       const nodeId = evt.target?.id;
       if (!nodeId) return;
 
-      // Clear previous selection
       if (selectedRef.current && selectedRef.current !== nodeId) {
         graph.setElementState(selectedRef.current, []);
       }
@@ -274,8 +281,8 @@ export function KnowledgeGraph({
       onSelectRef.current?.(nodeId);
     });
 
-    // Click canvas → deselect
     graph.on('canvas:click', () => {
+      if (destroyed) return;
       if (selectedRef.current) {
         graph.setElementState(selectedRef.current, []);
         selectedRef.current = null;
@@ -284,26 +291,23 @@ export function KnowledgeGraph({
       }
     });
 
-    // Restore selectedNodeId from props
     if (selectedNodeId && nodeSet.has(selectedNodeId)) {
       selectedRef.current = selectedNodeId;
       graph.setElementState(selectedNodeId, 'selected');
       applyFocusContext(selectedNodeId);
     }
 
-    // Ant-line animation for prerequisite edges
     let offset = 0;
-    let rafId: number;
-    const preEdgeIds = edges
-      .filter((e) => typeof e.id === 'string' && e.id.startsWith('pre-'))
-      .map((e) => e.id as string);
 
     const animate = () => {
+      if (destroyed || graph.destroyed) return;
       offset = (offset + 1) % 12;
-      if (!graph.destroyed) {
+      try {
         graph.updateEdgeData(
           preEdgeIds.map((id) => ({ id, style: { lineDashOffset: -offset } })),
         );
+      } catch {
+        return;
       }
       rafId = requestAnimationFrame(animate);
     };
@@ -311,37 +315,95 @@ export function KnowledgeGraph({
       rafId = requestAnimationFrame(animate);
     }
 
-    // Resize observer
     const handleResize = () => {
-      if (!containerRef.current || graph.destroyed) return;
-      const { clientWidth, clientHeight } = containerRef.current;
-      graph.setSize(clientWidth, clientHeight);
-      graph.fitView();
+      if (destroyed || !containerRef.current || graph.destroyed) return;
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (destroyed || !containerRef.current || graph.destroyed) return;
+        const { clientWidth: cw, clientHeight: ch } = containerRef.current;
+        if (cw === 0 || ch === 0) return;
+        try {
+          graph.setSize(cw, ch);
+          graph.fitView();
+        } catch {
+          // ignore errors on destroyed graph
+        }
+      }, 100);
     };
     window.addEventListener('resize', handleResize);
 
+    const resizeObserver = new ResizeObserver(() => {
+      handleResize();
+    });
+    resizeObserver.observe(container);
+
     return () => {
+      destroyed = true;
       window.removeEventListener('resize', handleResize);
-      if (preEdgeIds.length > 0) cancelAnimationFrame(rafId);
-      graph.destroy();
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeObserver.disconnect();
+      if (preEdgeIds.length > 0 && rafId) {
+        cancelAnimationFrame(rafId);
+      }
+      treeDataRef.current = null;
+      try {
+        graph.destroy();
+      } catch {
+        // already destroyed
+      }
       graphRef.current = null;
       selectedRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tree, progress]);
+  }, [tree]);
 
-  // Sync external selectedNodeId
   useEffect(() => {
     const graph = graphRef.current;
     if (!graph || graph.destroyed) return;
-    const nodeSet = new Set(tree.map((n) => n.id));
+    const data = treeDataRef.current;
+    if (!data) return;
+
+    const updates: NodeData[] = tree.map((n) => {
+      const prog = pMap.get(n.id);
+      const practiced = !!prog && prog.practiceCount > 0;
+      const mastery = prog?.mastery ?? 0;
+      return {
+        id: n.id,
+        style: {
+          fill: masteryFill(mastery, practiced),
+          stroke: masteryStroke(mastery, practiced),
+        },
+      };
+    });
+
+    try {
+      graph.updateNodeData(updates);
+    } catch {
+      // ignore
+    }
+  }, [pMap, tree]);
+
+  useEffect(() => {
+    const graph = graphRef.current;
+    if (!graph || graph.destroyed) return;
+    const data = treeDataRef.current;
+    if (!data) return;
+    const nodeSet = data.nodeSet;
 
     if (selectedRef.current && selectedRef.current !== selectedNodeId) {
-      graph.setElementState(selectedRef.current, []);
+      try {
+        graph.setElementState(selectedRef.current, []);
+      } catch {
+        // ignore
+      }
     }
     if (selectedNodeId && nodeSet.has(selectedNodeId)) {
       selectedRef.current = selectedNodeId;
-      graph.setElementState(selectedNodeId, 'selected');
+      try {
+        graph.setElementState(selectedNodeId, 'selected');
+      } catch {
+        // ignore
+      }
     } else {
       selectedRef.current = null;
     }
@@ -362,10 +424,8 @@ export function KnowledgeGraph({
 
   return (
     <div className={cn('relative w-full h-full rounded-xl overflow-hidden', className)}>
-      {/* G6 canvas */}
       <div ref={containerRef} className="w-full h-full" />
 
-      {/* Legend */}
       <div
         className="absolute top-3 right-3 rounded-lg px-3 py-2 text-xs space-y-1 z-10
                     bg-white/90 dark:bg-gray-800/90 border border-gray-100 dark:border-gray-700"
@@ -411,7 +471,6 @@ export function KnowledgeGraph({
         </div>
       </div>
 
-      {/* Interaction hint */}
       <div className="absolute bottom-3 left-3 text-xs text-gray-400 z-10">
         悬停节点高亮关联 · 点击节点查看详情 · 滚轮缩放 · 拖拽平移
       </div>

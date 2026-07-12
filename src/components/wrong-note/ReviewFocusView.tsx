@@ -213,7 +213,7 @@ export default function ReviewFocusView({
   };
 
   // 选择题答题
-  const handleAnswer = (questionId: string, answer: string) => {
+  const handleAnswer = (questionId: string, answer: string, _signals?: import('@/types').AnswerBehaviorSignals) => {
     if (!currentRecord) return;
     setUserAnswers((prev) => ({ ...prev, [currentRecord.id]: answer }));
     setAnsweredIds((prev) => new Set(prev).add(currentRecord.id));

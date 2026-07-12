@@ -198,6 +198,39 @@ export interface PracticeRecord {
   maxScore?: number;               // 题目满分
   scoreRate?: number;              // 得分率 0-1（score/maxScore）
   subScores?: ScoredSubQuestion[]; // 按小问分步（无小问结构时 undefined）
+
+  // —— 答题行为埋点（阶段二新增）——
+  responseTimeMs?: number;         // 答题总耗时(ms)
+  optionChangeCount?: number;      // 修改答案次数(0=一次选定)
+  hesitationTimeMs?: number;       // 首次选择前的犹豫时间(ms)
+  firstOption?: string;            // 首次选择的选项
+
+  // —— 自适应算法过程字段（阶段二新增，用于调试/分析）——
+  errorGene?: ErrorGeneCategory;   // 诊断出的错误基因
+  errorGeneConfidence?: number;    // 错误基因置信度 0-1
+  rootCauseNodeId?: string;        // 溯源到的根因知识点ID
+  rootCauseConfidence?: number;    // 根因溯源置信度
+  qFactorBreakdown?: {             // q值各因子分项得分
+    base: number;
+    speed: number;
+    stability: number;
+    confidence: number;
+    errorPenalty: number;
+    dDayBonus: number;
+    qFinal: number;
+  };
+  intervalBase?: number;           // 修正前间隔(天)
+  intervalFinal?: number;          // 修正后间隔(天)
+  urgencyMultiplier?: number;      // 考期紧迫系数
+  errorCompression?: number;       // 错因压缩系数
+  difficultyAtAnswer?: 'easy' | 'medium' | 'hard'; // 答题时难度
+}
+
+export interface AnswerBehaviorSignals {
+  responseTimeMs: number;
+  optionChangeCount: number;
+  hesitationTimeMs: number;
+  firstOption?: string;
 }
 
 export type MasteryLevel = 'new' | 'failing' | 'struggling' | 'learning' | 'mastered';
@@ -346,7 +379,9 @@ export type ErrorGeneCategory =
   | 'calculation'            // 计算失误：过程正确但算错
   | 'method'                 // 方法不当：解题方向不对
   | 'time-pressure'          // 时间压力：时间不够
-  | 'logic-gap';             // 逻辑跳跃：推理链不完整
+  | 'logic-gap'              // 逻辑跳跃：推理链不完整
+  | 'knowledge-gap'          // 知识缺口：前置知识点缺失
+  | 'unknown';               // 未知/兜底：无法明确判定
 
 /** 错误基因标签——记录"为什么会错"的根本原因 */
 export interface ErrorGeneTag {
@@ -563,6 +598,76 @@ export interface FeedbackListResponse {
 }
 
 export type FeedbackTimeRange = 'today' | '7d' | '30d' | 'all';
+
+// ==================== 阶段二：自适应学习算法类型 ====================
+
+/** 考期上下文 */
+export interface ExamContext {
+  examDate?: number;   // 用户设置的考试日期时间戳(ms)，undefined表示未设置
+  dDay: number;        // 距考试天数（自动计算，未设置时为Infinity）
+}
+
+/** 错误诊断结果 */
+export interface ErrorDiagnosisResult {
+  category: ErrorGeneCategory;
+  confidence: number;       // 0-1
+  needsLLM: boolean;        // 是否需要LLM兜底诊断
+  reason: string;           // 判定原因（可展示给用户）
+}
+
+/** 根因溯源结果 */
+export interface RootCauseResult {
+  rootCauseNodeId: string;
+  confidence: number;
+  propagationPath: string[];  // 从根因到当前错题点的传播链
+  depthReached: number;
+}
+
+/** 算法诊断完整结果（B模块输出） */
+export interface AdaptiveDiagnosis {
+  errorGene: ErrorGeneCategory;
+  errorGeneConfidence: number;
+  needsLLM: boolean;
+  rootCauseNodeId: string;
+  rootCauseConfidence: number;
+  propagationPath: string[];
+}
+
+/** q值计算分项 */
+export interface QFactorBreakdown {
+  base: number;
+  speed: number;
+  stability: number;
+  confidence: number;
+  errorPenalty: number;
+  dDayBonus: number;
+  qFinal: number;
+}
+
+/** 间隔修正结果 */
+export interface IntervalAdjustment {
+  intervalBase: number;       // SM-2原始间隔(天)
+  intervalFinal: number;      // 修正后间隔(天)
+  urgencyMultiplier: number;  // 考期紧迫系数
+  errorCompression: number;   // 错因压缩系数
+}
+
+/** 难度匹配结果 */
+export interface DifficultySelection {
+  userAbility: number;          // 用户当前能力估计 0-2
+  targetDifficulty: number;     // 目标难度数值 0-2
+  targetDifficultyLabel: 'easy' | 'medium' | 'hard';
+  reason: string;               // 选题原因（可展示）
+}
+
+/** 每日推题队列项 */
+export interface DailyQueueItem {
+  type: 'due-review' | 'weak-new' | 'warmup';
+  nodeId: string;
+  questionId?: string;
+  priority: number;
+  reason: string;
+}
 
 // ==================== 教材阅读 ====================
 

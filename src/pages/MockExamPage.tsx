@@ -20,9 +20,11 @@ import { generateExamPaper, analyzeExamResult, type ExamConfig, type ExamResult 
 import { getExplanation, getCachedExplanationLegacy } from '@/services/aiExplanationService';
 import { db } from '@/lib/db';
 import { checkAnswer, isChoiceLike } from '@/utils/answerCheck';
-import { mapToQuality, calculateNextReview } from '@/services/sm2Service';
+import { computeAdaptiveReviewForQuestion } from '@/services/adaptiveReviewService';
+import { useScoringStore } from '@/store/useScoringStore';
+import { ScoreDisplay } from '@/components/ScoreDisplay';
 import { api } from '@/services/api';
-import type { PracticeQuestion, AiExplanation, PracticeRecord, SM2Quality } from '@/types';
+import type { PracticeQuestion, AiExplanation, PracticeRecord } from '@/types';
 
 type Phase = 'config' | 'exam' | 'result';
 
@@ -41,6 +43,7 @@ export const MockExamPage: React.FC = () => {
   const navigate = useNavigate();
   const { currentUser } = useAuthStore();
   const { settings } = useSettingsStore();
+  const { scoreEssay, scoring, scoreResults } = useScoringStore();
 
   const [phase, setPhase] = useState<Phase>('config');
   const [config, setConfig] = useState<ExamConfig>(DEFAULT_CONFIG);
@@ -55,6 +58,7 @@ export const MockExamPage: React.FC = () => {
   const [startTime, setStartTime] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval>>();
   const handleSubmitRef = useRef<() => void>(() => {});
+  const recordsRef = useRef<PracticeRecord[]>([]);
 
   // AI 解析状态
   const [expandedQuestions, setExpandedQuestions] = useState<Set<string>>(new Set());
@@ -76,26 +80,21 @@ export const MockExamPage: React.FC = () => {
       const records: PracticeRecord[] = [];
       for (const q of questions) {
         const userAnswer = userAnswers[q.id] || '(未作答)';
-        const isCorrect = userAnswer === '(未作答)' ? false : checkAnswer(userAnswer, q);
+        const isSubjective = ['essay', 'short-answer', 'translation', 'writing'].includes(q.type);
+        const isCorrect = userAnswer === '(未作答)' ? false : (isSubjective ? false : checkAnswer(userAnswer, q));
 
-        // SM-2: 查已有进度，计算调度
-        const existingSM2 = await db.practiceRecords
-          .where('questionId').equals(q.id)
-          .and(r => r.userId === userId && r.sm2EfFactor != null)
-          .last();
-        const currentSM2 = existingSM2?.sm2EfFactor != null
-          ? {
-              questionId: q.id,
-              efFactor: existingSM2.sm2EfFactor!,
-              interval: existingSM2.sm2Interval ?? 1,
-              repetitions: existingSM2.sm2Repetitions ?? 0,
-              nextReviewAt: existingSM2.nextReviewAt ?? Date.now(),
-              lastReviewAt: existingSM2.lastReviewedAt ?? existingSM2.answeredAt,
-              lastQuality: (existingSM2.sm2LastQuality ?? 3) as SM2Quality,
-            }
-          : null;
-        const quality = mapToQuality(isCorrect, userAnswer, q.answer);
-        const sm2 = calculateNextReview(currentSM2, q.id, quality);
+        let adaptiveResult = null;
+        if (!isSubjective) {
+          adaptiveResult = await computeAdaptiveReviewForQuestion({
+            userId,
+            questionId: q.id,
+            isCorrect,
+            userAnswer,
+            correctAnswer: q.answer,
+            nodeId: q.nodeId,
+            subject: q.subject,
+          });
+        }
 
         records.push({
           id: crypto.randomUUID(),
@@ -111,12 +110,21 @@ export const MockExamPage: React.FC = () => {
           sourceLabel: q.sourceLabel,
           answeredAt: Date.now(),
           reviewedCount: 0,
-          sm2EfFactor: sm2.efFactor, sm2Interval: sm2.interval,
-          sm2Repetitions: sm2.repetitions, sm2LastQuality: sm2.lastQuality,
-          nextReviewAt: sm2.nextReviewAt,
+          lastReviewedAt: Date.now(),
+          sm2EfFactor: adaptiveResult?.sm2.efFactor,
+          sm2Interval: adaptiveResult?.sm2.interval,
+          sm2Repetitions: adaptiveResult?.sm2.repetitions ?? 0,
+          sm2LastQuality: adaptiveResult?.sm2.lastQuality,
+          nextReviewAt: adaptiveResult?.sm2.nextReviewAt,
+          qFactorBreakdown: adaptiveResult?.recordFields.qFactorBreakdown,
+          intervalBase: adaptiveResult?.recordFields.intervalBase,
+          intervalFinal: adaptiveResult?.recordFields.intervalFinal,
+          urgencyMultiplier: adaptiveResult?.recordFields.urgencyMultiplier,
+          errorCompression: adaptiveResult?.recordFields.errorCompression,
         });
       }
       await db.practiceRecords.bulkAdd(records);
+      recordsRef.current = records;
 
       // 同步到服务器（fire-and-forget）
       api.post('/api/sync/practice', { records }).catch(() => {});
@@ -134,8 +142,8 @@ export const MockExamPage: React.FC = () => {
       const questionById = new Map(questions.map(q => [q.id, q]));
       for (const record of records) {
         const q = questionById.get(record.questionId);
-        if (record.isCorrect) {
-          // 查找该题曾经的错题记录，关联补弱计划并推进阶段
+        const isSubj = q ? ['essay', 'short-answer', 'translation', 'writing'].includes(q.type) : false;
+        if (!isSubj && record.isCorrect) {
           const priorWrong = await db.practiceRecords
             .where('questionId').equals(record.questionId)
             .and(r => r.userId === userId && !r.isCorrect && r.id !== record.id)
@@ -146,12 +154,9 @@ export const MockExamPage: React.FC = () => {
               wrongStore.processCorrectAnswer(plan.subject, plan.knowledgePoint, plan.errorCategory);
             }
           }
-        } else if (q && isChoiceLike(q)) {
-          // 选择/判断/填空类：立即入错题本
+        } else if (!isSubj && q && isChoiceLike(q)) {
           await wrongStore.processWrongAnswer(record);
         }
-        // 简答题：交卷时未评分，不入错题本（避免污染）
-        // 简答题 AI 评分入口在结果阶段缺失，是已知限制（见报告）
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : '分析失败');
@@ -221,7 +226,7 @@ export const MockExamPage: React.FC = () => {
     return () => { cancelled = true; };
   }, [phase, questions]);
 
-  const handleAnswer = useCallback((questionId: string, answer: string) => {
+  const handleAnswer = useCallback((questionId: string, answer: string, _signals?: import('@/types').AnswerBehaviorSignals) => {
     setUserAnswers((prev) => ({ ...prev, [questionId]: answer }));
   }, []);
 
@@ -275,6 +280,7 @@ export const MockExamPage: React.FC = () => {
     setExplanations(new Map());
     setLoadingExplanations(new Set());
     setExplanationErrors(new Set());
+    recordsRef.current = [];
   }, []);
 
   const answeredCount = Object.keys(userAnswers).length;
@@ -606,8 +612,11 @@ export const MockExamPage: React.FC = () => {
             <div className="space-y-2">
               {questions.map((q, idx) => {
                 const userAns = userAnswers[q.id] || '';
-                // 与交卷时持久化逻辑（L79）保持一致，避免 multi-choice 等带空格/顺序差异的误判
-                const isCorrect = userAns && checkAnswer(userAns, q);
+                const isSubj = ['essay', 'short-answer', 'translation', 'writing'].includes(q.type);
+                const scored = isSubj ? scoreResults[q.id] : null;
+                const isCorrect = isSubj
+                  ? (scored ? scored.score / scored.maxScore >= 0.6 : false)
+                  : !!(userAns && checkAnswer(userAns, q));
                 const isExpanded = expandedQuestions.has(q.id);
                 const exp = explanations.get(q.id);
                 const isLoadingExp = loadingExplanations.has(q.id);
@@ -661,6 +670,29 @@ export const MockExamPage: React.FC = () => {
                             <span className="font-bold text-green-600 ml-1">{q.answer}</span>
                           </span>
                         </div>
+
+                        {['essay', 'short-answer', 'translation', 'writing'].includes(q.type) && userAns && (
+                          <div className="border-t pt-3" style={{ borderColor: 'var(--color-hairline-soft)' }}>
+                            {scoreResults[q.id] ? (
+                              <ScoreDisplay
+                                score={scoreResults[q.id]!.score}
+                                maxScore={scoreResults[q.id]!.maxScore}
+                                subScores={scoreResults[q.id]!.subScores}
+                              />
+                            ) : (
+                              <button
+                                onClick={() => {
+                                  const rec = recordsRef.current?.find(r => r.questionId === q.id);
+                                  if (rec) scoreEssay(q, userAns, rec.id);
+                                }}
+                                disabled={scoring[q.id]}
+                                className="w-full py-2 text-xs font-bold bg-gradient-to-r from-purple-500 to-indigo-500 text-white rounded-lg hover:from-purple-600 hover:to-indigo-600 disabled:opacity-40 transition-all"
+                              >
+                                {scoring[q.id] ? '评分中...' : 'AI 评分'}
+                              </button>
+                            )}
+                          </div>
+                        )}
 
                         {/* AI 解析区域 */}
                         {exp ? (

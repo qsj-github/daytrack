@@ -11,7 +11,7 @@ export function TextbookPage() {
   const { subjectId, nodeId: urlNodeId } = useParams();
   const navigate = useNavigate();
   const currentUser = useAuthStore((s) => s.currentUser);
-  const { activeNodeId, setActiveNodeId, loadProgress } = useTextbookStore();
+  const { setActiveNodeId, loadProgress } = useTextbookStore();
   const startKnowledgePointPractice = usePracticeStore((s) => s.startKnowledgePointPractice);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -30,19 +30,15 @@ export function TextbookPage() {
     const isValidUrlNode = urlNodeId && currentChapters.some(c => c.id === urlNodeId);
 
     if (isValidUrlNode) {
-      // URL nodeId 有效：同步到 store（如果不同）
-      if (urlNodeId !== activeNodeId) {
-        setActiveNodeId(urlNodeId);
-      }
+      setActiveNodeId(urlNodeId);
     } else {
-      // URL nodeId 无效：重定向到首节点
       if (currentChapters.length > 0) {
         const firstId = currentChapters[0].id;
         setActiveNodeId(firstId);
         navigate(`/textbook/${subject}/${firstId}`, { replace: true });
       }
     }
-  }, [subject, urlNodeId]);
+  }, [subject, urlNodeId, navigate, setActiveNodeId]);
 
   // 加载阅读进度
   useEffect(() => {

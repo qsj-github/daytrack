@@ -18,7 +18,7 @@ const baseQuestion: PracticeQuestion = {
 
 const renderCard = (props: Partial<Parameters<typeof PracticeCard>[0]> = {}) => {
   const { onAnswer: onAnswerProp, ...rest } = props;
-  const onAnswer = onAnswerProp ?? vi.fn();
+  const onAnswer = (onAnswerProp ?? vi.fn()) as ReturnType<typeof vi.fn>;
   render(
     <MemoryRouter>
       <PracticeCard
@@ -36,7 +36,7 @@ describe('PracticeCard single-choice pending', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  it('does not call onAnswer immediately on click', () => {
+  it('does not call onAnswer immediately on click (300ms grace period)', () => {
     const onAnswer = renderCard();
     fireEvent.click(screen.getByText(/opt1/));
     expect(onAnswer).not.toHaveBeenCalled();
@@ -46,7 +46,15 @@ describe('PracticeCard single-choice pending', () => {
     const onAnswer = renderCard();
     fireEvent.click(screen.getByText(/opt1/));
     act(() => { vi.advanceTimersByTime(300); });
-    expect(onAnswer).toHaveBeenCalledWith('q1', 'A');
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    const [callQid, callAns, signals] = onAnswer.mock.calls[0];
+    expect(callQid).toBe('q1');
+    expect(callAns).toBe('A');
+    expect(signals).toMatchObject({
+      firstOption: 'A',
+      optionChangeCount: 0,
+    });
+    expect(typeof signals!.responseTimeMs).toBe('number');
   });
 
   it('switches selection if another option clicked within 300ms', () => {
@@ -55,13 +63,44 @@ describe('PracticeCard single-choice pending', () => {
     act(() => { vi.advanceTimersByTime(150); });
     fireEvent.click(screen.getByText(/opt2/));
     act(() => { vi.advanceTimersByTime(300); });
-    expect(onAnswer).toHaveBeenCalledWith('q1', 'B');
-    expect(onAnswer).not.toHaveBeenCalledWith('q1', 'A');
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    const [callQid, callAns, signals] = onAnswer.mock.calls[0];
+    expect(callQid).toBe('q1');
+    expect(callAns).toBe('B');
+    expect(signals).toMatchObject({ firstOption: 'A', optionChangeCount: 1 });
+  });
+
+  it('flushes pending submission immediately when question changes (data loss prevention)', () => {
+    const onAnswer = vi.fn();
+    const { rerender } = render(
+      <MemoryRouter>
+        <PracticeCard question={baseQuestion} onAnswer={onAnswer} flowPhase="idle" />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByText(/opt1/));
+    expect(onAnswer).not.toHaveBeenCalled();
+
+    const q2: PracticeQuestion = { ...baseQuestion, id: 'q2', question: 'Q2' };
+    act(() => {
+      rerender(
+        <MemoryRouter>
+          <PracticeCard question={q2} onAnswer={onAnswer} flowPhase="idle" />
+        </MemoryRouter>,
+      );
+    });
+
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    const [callQid, callAns] = onAnswer.mock.calls[0];
+    expect(callQid).toBe('q1');
+    expect(callAns).toBe('A');
   });
 
   it('submits immediately in exam mode (no pending)', () => {
     const onAnswer = renderCard({ isExamMode: true });
     fireEvent.click(screen.getByText(/opt1/));
-    expect(onAnswer).toHaveBeenCalledWith('q1', 'A');
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    const [callQid, callAns] = onAnswer.mock.calls[0];
+    expect(callQid).toBe('q1');
+    expect(callAns).toBe('A');
   });
 });

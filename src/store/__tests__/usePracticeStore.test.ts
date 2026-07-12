@@ -76,7 +76,7 @@ vi.mock('@/store/useWrongNoteStore', () => ({
       startSession: vi.fn().mockResolvedValue(undefined),
       endSession: vi.fn(),
       recordSessionAnswer: vi.fn(),
-      processWrongAnswer: vi.fn(),
+      processWrongAnswer: vi.fn().mockResolvedValue(true),
       processCorrectAnswer: vi.fn(),
       plans: [],
     }),

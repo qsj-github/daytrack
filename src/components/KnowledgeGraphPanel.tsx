@@ -31,6 +31,8 @@ const ERROR_LABELS: Record<ErrorGeneCategory, string> = {
   method: '方法不当',
   'time-pressure': '时间压力',
   'logic-gap': '逻辑跳跃',
+  'knowledge-gap': '知识缺口',
+  unknown: '未明确',
 };
 
 type SortKey = 'mastery-asc' | 'errors-desc';
