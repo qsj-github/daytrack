@@ -232,35 +232,121 @@ function resolveRelativeImgPaths(html: string | undefined, imageDir: string): st
 }
 
 /**
- * 当 relatedImages 已包含某图片 URL 时，移除题干文本中对应的 <img> 标签，
- * 避免 contentBlocks 和 relatedImages 重复渲染同一张图片。
+ * 从文本中提取所有 <img> 标签的 src 属性值
  */
-function stripDuplicateImgTags(text: string, relatedImages: string[] | undefined): string {
-  if (!relatedImages || relatedImages.length === 0) return text;
-  const imgSrcPattern = /<img[^>]+src=["']([^"']+)["'][^>]*\/?>/gi;
-  let result = text;
-  let match: RegExpExecArray | null;
-  while ((match = imgSrcPattern.exec(text)) !== null) {
-    const src = match[1];
-    if (relatedImages.some(ri => src === ri || src.endsWith(ri) || ri.endsWith(src))) {
-      // 移除整个 <img> 标签及其包裹的 <div>（如果有）
-      const imgTag = match[0];
-      // 尝试移除包裹的 <div style="text-align: center;">...</div>
-      const wrappedDivPattern = new RegExp(
-        `<div[^>]*>\\s*${escapeRegExp(imgTag)}\\s*</div>`, 'gi'
-      );
-      if (wrappedDivPattern.test(result)) {
-        result = result.replace(wrappedDivPattern, '');
-      } else {
-        result = result.replace(imgTag, '');
-      }
-    }
-  }
-  return result.trim();
+function extractImgSrcsFromText(text: string): string[] {
+  const result: string[] = [];
+  const re = /<img\s+[^>]*src=["']([^"']+)["'][^>]*>/gi;
+  let match;
+  while ((match = re.exec(text)) !== null) result.push(match[1]);
+  return result;
 }
 
-function escapeRegExp(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/**
+ * 检查两个图片 URL 是否指向同一张图片（处理相对/绝对路径、文件名匹配）
+ */
+function isSameImage(src1: string, src2: string): boolean {
+  if (src1 === src2) return true;
+  const name1 = src1.split('/').pop()?.split('?')[0] || '';
+  const name2 = src2.split('/').pop()?.split('?')[0] || '';
+  return name1 === name2 && name1.length > 0;
+}
+
+/**
+ * 智能图片插入：当题干有 relatedImages 但文本中没有 <img> 标签时，
+ * 根据 "如下图"、"题X图" 等引用标记将图片插入到合适位置。
+ * 采用全局收集+排序策略：按文档顺序收集所有引用点，逐个分配图片。
+ * 返回插入了 <img> 标签的新文本。
+ */
+function smartPlaceImages(text: string, images: string[]): string {
+  if (!images || images.length === 0) return text;
+  if (/<img\s/i.test(text)) return text;
+
+  const allRefPatterns = [
+    /如下图所示[，,。.、]?/g,
+    /如图所示[，,。.、]?/g,
+    /拓扑如图[所示]*[，,。.、]?/g,
+    /过程如下图[所示]*[，,。.、]?/g,
+    /如下图[，,。.、]?/g,
+    /如图[所示0-9]*[，,。.、]?/g,
+    /题\s*\d+[（(]\s*[a-zA-Z]\s*[)）]?\s*图所示[的]?[，,。.、]?/g,
+    /题\s*\d+\s*图所示的?[，,。.、]?/g,
+    /题\s*\d+\s*图[，,。.、]?/g,
+    /右图所示[，,。.、]?/g,
+    /左图所示[，,。.、]?/g,
+    /图\s*\d+[（(]\s*[a-zA-Z]+\s*[)）]?\s*图?\s*所示[，,。.、]?/g,
+    /如下.*图所示[，,。.、]?/g,
+  ];
+
+  interface RefPoint { index: number; endIndex: number; matched: string; }
+  const refPoints: RefPoint[] = [];
+
+  for (const pattern of allRefPatterns) {
+    pattern.lastIndex = 0;
+    let m: RegExpExecArray | null;
+    while ((m = pattern.exec(text)) !== null) {
+      const endIndex = m.index + m[0].length;
+      refPoints.push({ index: m.index, endIndex, matched: m[0] });
+    }
+  }
+
+  refPoints.sort((a, b) => a.index - b.index);
+
+  const deduped: RefPoint[] = [];
+  for (const rp of refPoints) {
+    const overlaps = deduped.some(d => rp.index < d.endIndex && rp.endIndex > d.index);
+    if (!overlaps) deduped.push(rp);
+  }
+
+  const validRefs: RefPoint[] = [];
+  for (const rp of deduped) {
+    const after = text.slice(rp.endIndex, rp.endIndex + 300);
+    if (/^\s*<details[\s>]/.test(after) || /^\s*<table[\s>]/.test(after)) {
+      continue;
+    }
+    validRefs.push(rp);
+  }
+
+  let result = text;
+  let imgIdx = 0;
+
+  for (let i = validRefs.length - 1; i >= 0; i--) {
+    if (imgIdx >= images.length) break;
+    const insertPos = validRefs[i].endIndex;
+    const img = images[images.length - 1 - (imgIdx)];
+    imgIdx++;
+    const imgTag = `\n<img src="${img}" alt="题目配图" />\n`;
+    result = result.slice(0, insertPos) + imgTag + result.slice(insertPos);
+  }
+
+  const remaining = images.slice(imgIdx);
+
+  if (remaining.length > 0) {
+    const optionMatch = result.match(/\n\s*[A-D]\s*[.．]/);
+    if (optionMatch && optionMatch.index !== undefined) {
+      const beforeOpts = result.slice(0, optionMatch.index);
+      const afterOpts = result.slice(optionMatch.index);
+      const imgTags = remaining.map(src => `\n<img src="${src}" alt="题目配图" />\n`).join('');
+      result = beforeOpts + imgTags + afterOpts;
+    } else {
+      const imgTags = remaining.map(src => `\n<img src="${src}" alt="题目配图" />\n`).join('');
+      result = result + imgTags;
+    }
+  }
+
+  return result;
+}
+
+/**
+ * 过滤 relatedImages：移除已经在 contentBlocks 中作为 image block 存在的图片，避免重复渲染。
+ */
+function filterRelatedImages(relatedImages: string[] | undefined, contentBlocks: ContentBlock[] | undefined): string[] | undefined {
+  if (!relatedImages || relatedImages.length === 0) return relatedImages;
+  if (!contentBlocks) return relatedImages;
+  const blockSrcs = new Set(
+    contentBlocks.filter(b => b.type === 'image' && b.src).map(b => (b as { src: string }).src)
+  );
+  return relatedImages.filter(ri => !Array.from(blockSrcs).some(bs => isSameImage(bs, ri)));
 }
 
 /**
@@ -342,21 +428,13 @@ export function enrichQuestion(raw: Record<string, unknown>, source: QuestionSou
   if (relatedImages && relatedImages.length > 0) {
     const explanationText = typeof raw.explanation === 'string' ? raw.explanation : '';
     const rawQ = typeof raw.question === 'string' ? raw.question : '';
-    // 提取文本中的 <img> src
-    const extractImgSrcs = (text: string): string[] => {
-      const result: string[] = [];
-      const re = /<img\s+[^>]*src=["']([^"']+)["'][^>]*>/gi;
-      let match;
-      while ((match = re.exec(text)) !== null) result.push(match[1]);
-      return result;
-    };
-    const questionSrcs = extractImgSrcs(rawQ);
-    const explanationSrcs = extractImgSrcs(explanationText);
+    const questionSrcs = extractImgSrcsFromText(rawQ);
+    const explanationSrcs = extractImgSrcsFromText(explanationText);
     // 若图片仅在解析中有 <img> 标签而题干没有，从 relatedImages 中移除
     // （解析 <img> 标签会被 renderMathHtml 保留，无需通过 relatedImages 展示）
     if (questionSrcs.length === 0 && explanationSrcs.length > 0) {
       const filtered = relatedImages.filter(ri =>
-        !explanationSrcs.some(es => es === ri || es.endsWith(ri) || ri.endsWith(es))
+        !explanationSrcs.some(es => isSameImage(es, ri))
       );
       // 若题干通过文字引用图片（如"题4图"），图片仍需通过 relatedImages 展示，保留原值
       if (!questionReferencesImage(rawQ)) {
@@ -380,8 +458,8 @@ export function enrichQuestion(raw: Record<string, unknown>, source: QuestionSou
     }
   }
 
-  // 去重：移除题干中与 relatedImages 重复的 <img> 标签，避免 contentBlocks 和 relatedImages 双重渲染
-  questionText = stripDuplicateImgTags(questionText, relatedImages);
+  // 注意：保留题干中的 <img> 标签（不剥离），以便 parseRawContentBlocks 提取为 image block 保持位置信息。
+  // 重复图片将通过 filterRelatedImages 在构建 contentBlocks 后从 relatedImages 中移除。
 
   // 去重：检测并移除整段重复的题干文本（OCR 扫描问题）
   questionText = deduplicateRepeatedText(questionText);
@@ -406,6 +484,8 @@ export function enrichQuestion(raw: Record<string, unknown>, source: QuestionSou
   const rawContentBlocks = Array.isArray(raw.contentBlocks) ? raw.contentBlocks as ContentBlock[] : undefined;
   const parsedBlocks = rawContentBlocks ?? parseRawContentBlocks(questionText);
   const contentBlocks = parsedBlocks ?? undefined;
+  // 过滤 relatedImages：移除已在 contentBlocks 中存在的图片，避免重复渲染
+  relatedImages = filterRelatedImages(relatedImages, contentBlocks);
   const imageDir = typeof raw.imageDir === 'string' ? raw.imageDir : undefined;
 
   return {
@@ -471,6 +551,66 @@ function ensureInit(): void {
   }
 }
 
+/**
+ * 处理单份真题原始数据：enrich + 路径解析 + 智能图片定位。
+ * 供 loadExamQuestionsById 和 ensureExamsLoaded 共用。
+ */
+async function processExamEntry(entry: typeof EXAM_SUBJECTS[number]): Promise<PracticeQuestion[]> {
+  const examId = entry.id;
+  if (examCache.has(examId)) return examCache.get(examId)!;
+  const module = await entry.file();
+  const rawQuestions = module.default as unknown as Record<string, unknown>[];
+  const defaultImageDir = `/data/exams/${examId}`;
+  const questions: PracticeQuestion[] = [];
+  for (const q of rawQuestions) {
+    try {
+      const eq = enrichQuestion(q, 'exam', entry.name, entry.year);
+      if (!eq.imageDir && eq.contentBlocks?.some(b => b.type === 'image')) {
+        eq.imageDir = defaultImageDir;
+      }
+      if (eq.relatedImages && eq.relatedImages.length > 0) {
+        const imgsDir = `${defaultImageDir}/imgs`;
+        eq.relatedImages = eq.relatedImages.map(src => {
+          if (src.startsWith('http') || src.startsWith('/')) return src;
+          const filename = src.replace(/^(images|imgs)\//, '');
+          return `${imgsDir}/${filename}`;
+        });
+        if (!eq.imageDir) eq.imageDir = imgsDir;
+      }
+      if (eq.explanation) eq.explanation = resolveRelativeImgPaths(eq.explanation, defaultImageDir) ?? eq.explanation;
+      if (eq.answer) eq.answer = resolveRelativeImgPaths(eq.answer, defaultImageDir) ?? eq.answer;
+      if (eq.question) eq.question = resolveRelativeImgPaths(eq.question, defaultImageDir) ?? eq.question;
+
+      if (eq.relatedImages && eq.relatedImages.length > 0) {
+        const hasInlineImg = /<img\s/i.test(eq.question);
+        if (!hasInlineImg) {
+          eq.question = smartPlaceImages(eq.question, eq.relatedImages);
+          const newBlocks = parseRawContentBlocks(eq.question);
+          if (newBlocks) {
+            eq.contentBlocks = newBlocks;
+            eq.relatedImages = filterRelatedImages(eq.relatedImages, eq.contentBlocks);
+          }
+        }
+      }
+      questions.push(eq);
+    } catch (e) {
+      console.error(`[processExamEntry] enrich failed: ${examId}`, e);
+    }
+  }
+  const reviewCount = questions.filter(q => q.status === 'needs_review').length;
+  if (reviewCount > 0) {
+    console.warn(`[题库] ${entry.name}: ${reviewCount}/${questions.length} 道题标记为 needs_review（缺答案或选项）`);
+  }
+  const examChapters = new Set<string>();
+  for (const q of questions) {
+    if (q.chapter) examChapters.add(q.chapter);
+  }
+  chapterCache.set(examId, examChapters);
+  examCache.set(examId, questions);
+  console.log(`[题库] ${examId} 加载完成: ${questions.length} 题`);
+  return questions;
+}
+
 /** 只加载真题数据，不阻塞教材加载 */
 function ensureExamsLoaded(): void {
   if (examPromise === null) {
@@ -478,30 +618,7 @@ function ensureExamsLoaded(): void {
       for (const exam of EXAM_SUBJECTS) {
         if (examCache.has(exam.id)) continue;
         try {
-          console.log(`[题库] 加载真题: ${exam.id} (${exam.name})`);
-          const module = await exam.file();
-          const rawQuestions = module.default as unknown as Record<string, unknown>[];
-          const questions: PracticeQuestion[] = [];
-          for (const q of rawQuestions) {
-            try {
-              questions.push(enrichQuestion(q, 'exam', exam.name, exam.year));
-            } catch (e) {
-              console.error(`[题库] ${exam.name} 单题 enrichment 失败:`, (q as Record<string, unknown>).id, e);
-            }
-          }
-          examCache.set(exam.id, questions);
-          console.log(`[题库] ${exam.id} 加载完成: ${questions.length} 题`);
-
-          const reviewCount = questions.filter(q => q.status === 'needs_review').length;
-          if (reviewCount > 0) {
-            console.warn(`[题库] ${exam.name}: ${reviewCount}/${questions.length} 道题标记为 needs_review（缺答案或选项）`);
-          }
-
-          const examChapters = new Set<string>();
-          for (const q of questions) {
-            if (q.chapter) examChapters.add(q.chapter);
-          }
-          chapterCache.set(exam.id, examChapters);
+          await processExamEntry(exam);
         } catch (e) {
           console.error(`[题库] ${exam.name} 整体加载失败:`, e);
         }
@@ -560,27 +677,7 @@ export async function loadExamQuestionsById(examId: string): Promise<PracticeQue
   if (examCache.has(examId)) return examCache.get(examId)!;
   const entry = EXAM_SUBJECTS.find(e => e.id === examId);
   if (!entry) return [];
-  const module = await entry.file();
-  const rawQuestions = module.default as unknown as Record<string, unknown>[];
-  const defaultImageDir = `/data/exams/${examId}`;
-  const questions: PracticeQuestion[] = [];
-  for (const q of rawQuestions) {
-    try {
-      const eq = enrichQuestion(q, 'exam', entry.name, entry.year);
-      // 若解析出图片但无 imageDir，设置默认真题图片目录
-      if (!eq.imageDir && eq.contentBlocks?.some(b => b.type === 'image')) {
-        eq.imageDir = defaultImageDir;
-      }
-      // 解析/答案中的相对图片路径（imgs/...）→ 绝对路径
-      if (eq.explanation) eq.explanation = resolveRelativeImgPaths(eq.explanation, defaultImageDir) ?? eq.explanation;
-      if (eq.answer) eq.answer = resolveRelativeImgPaths(eq.answer, defaultImageDir) ?? eq.answer;
-      questions.push(eq);
-    } catch (e) {
-      console.error(`[loadExamQuestionsById] enrich failed: ${examId}`, e);
-    }
-  }
-  examCache.set(examId, questions);
-  return questions;
+  return processExamEntry(entry);
 }
 
 /** 预加载指定真题的题目数量（异步，不阻塞渲染） */

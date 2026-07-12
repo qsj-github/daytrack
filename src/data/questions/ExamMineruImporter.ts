@@ -350,8 +350,9 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
             continue;
           }
 
-          // 图片块
+          // 图片块 — 内联插入 <img> 标签保持位置，同时添加到 relatedImages 备用
           if (next.type === 'image' && next.img_path) {
+            questionText += `\n<img src="${next.img_path}" alt="题目配图" />\n`;
             relatedImages.push(next.img_path);
             j++;
             continue;
@@ -597,8 +598,9 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
               continue;
             }
 
-            // 图片块
+            // 图片块 — 内联插入 <img> 标签保持位置
             if (next.type === 'image' && next.img_path) {
+              questionText += `\n<img src="${next.img_path}" alt="题目配图" />\n`;
               relatedImages.push(next.img_path);
               j++;
               continue;

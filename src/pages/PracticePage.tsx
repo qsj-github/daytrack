@@ -451,9 +451,10 @@ export function PracticePage() {
     showHelp: () => setShowShortcutHelp(true),
   }, !store.isFinished);
 
-  // submitted 状态短暂展示结果后自动下一题
+  // submitted 状态短暂展示结果后自动下一题（考试模式无延时立即跳转）
   useEffect(() => {
     if (store.flowPhase !== 'submitted') return;
+    const delay = isExamMode ? 0 : 600;
     autoAdvanceRef.current = setTimeout(() => {
       autoAdvanceRef.current = null;
       const { currentIndex, questions } = usePracticeStore.getState();
@@ -462,7 +463,7 @@ export function PracticePage() {
       } else {
         store.finishPractice();
       }
-    }, 600);
+    }, delay);
     return () => { if (autoAdvanceRef.current) { clearTimeout(autoAdvanceRef.current); autoAdvanceRef.current = null; } };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store.flowPhase, isExamMode]);

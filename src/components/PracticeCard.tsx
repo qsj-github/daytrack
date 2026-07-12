@@ -506,16 +506,14 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
             let textColor = 'var(--color-ink)';
 
             if (isExamMode) {
-              if (!isAnswered) {
-                if (multi && isMultiSelected) {
-                  borderColor = 'var(--color-primary)';
-                  bgColor = 'var(--card-tint-lavender)';
-                  textColor = 'var(--color-ink)';
-                } else if (!multi && letter === selected) {
-                  borderColor = 'var(--color-primary)';
-                  bgColor = 'var(--card-tint-lavender)';
-                  textColor = 'var(--color-ink)';
-                }
+              if (multi && isMultiSelected) {
+                borderColor = 'var(--color-primary)';
+                bgColor = 'var(--card-tint-lavender)';
+                textColor = 'var(--color-ink)';
+              } else if (!multi && letter === selected) {
+                borderColor = 'var(--color-primary)';
+                bgColor = 'var(--card-tint-lavender)';
+                textColor = 'var(--color-ink)';
               }
             } else if (isAnswered) {
               if (multi) {
@@ -557,13 +555,13 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
               <button
                 key={letter}
                 data-option-letter={letter}
-                onClick={() => multi ? handleMultiSelect(opt) : handleSingleSelect(opt)}
+                onClick={() => isExamMode && isAnswered ? null : (multi ? handleMultiSelect(opt) : handleSingleSelect(opt))}
                 className={`w-full flex items-center gap-3 p-3 rounded-md border transition-all text-left ${!multi && pendingOption === letter ? 'option-pending' : ''}`}
                 style={{
                   borderColor,
                   backgroundColor: bgColor,
                   color: textColor,
-                  cursor: isAnswered ? 'default' : 'pointer',
+                  cursor: (isExamMode && isAnswered) ? 'default' : (isAnswered ? 'default' : 'pointer'),
                 }}
               >
                 <span className="w-6 h-6 rounded-sm flex items-center justify-center text-caption-bold shrink-0"
@@ -693,9 +691,9 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
         </div>
       )}
 
-      {isAnswered && flowPhase !== 'submitted' && (
+      {isAnswered && flowPhase !== 'submitted' && !isExamMode && (
         <>
-          {isExamMode && question.answer && question.type !== 'fill-blank' && (
+          {question.answer && question.type !== 'fill-blank' && (
             <div className="mt-4 p-3 rounded-md" style={{ backgroundColor: 'var(--card-tint-mint)', border: '1px solid var(--card-tint-mint)' }}>
               <p className="text-caption-bold mb-1" style={{ color: 'var(--color-success)' }}>正确答案</p>
               <div className="text-body-sm leading-relaxed" style={{ color: 'var(--color-ink)' }} dangerouslySetInnerHTML={{ __html: renderMathHtml(question.answer) }} />
@@ -721,7 +719,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
             </div>
           )}
 
-          {/* AI 评分：简答题提交后展示评分按钮，评分完成展示分数（考试模式也允许，AI 评分不泄露正确答案） */}
+          {/* AI 评分：简答题提交后展示评分按钮，评分完成展示分数 */}
           {isShortAnswer && (
             <div className="mt-4 border-t pt-4" style={{ borderColor: 'var(--color-hairline-soft)' }}>
               {!scoreResult ? (
@@ -790,7 +788,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
           )}
 
           {/* 错因复发预警：错题重做又答错时，展示历史错因基因 */}
-          {!isCorrect && !isExamMode && recurrenceGenes && recurrenceGenes.length > 0 && (
+          {!isCorrect && recurrenceGenes && recurrenceGenes.length > 0 && (
             <div
               className="mt-3 p-3 rounded-lg border animate-slide-down"
               style={{
