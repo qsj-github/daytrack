@@ -46,7 +46,8 @@ class PracticeRecord(Base):
     __tablename__ = "practice_records"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(String, index=True, nullable=False)
+    # 【M-5】user_id 统一为 Integer，作为 users.id 的外键引用；与 Feedback/LLMUsage 保持一致
+    user_id = Column(Integer, index=True, nullable=False)
     question_id = Column(String, nullable=False)
     subject = Column(String, nullable=False)
     is_correct = Column(Boolean, nullable=False)
@@ -58,8 +59,9 @@ class LLMUsage(Base):
     __tablename__ = "llm_usage"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(String, index=True, nullable=False)  # 关联 users.id
-    endpoint = Column(String, nullable=False)  # "chat" / "explain" / "questions"
+    # 【M-5】user_id 统一为 Integer，关联 users.id
+    user_id = Column(Integer, index=True, nullable=False)
+    endpoint = Column(String, nullable=False)  # "chat" / "explain" / "questions" / "scoring"
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
 
 
@@ -78,6 +80,8 @@ ENDPOINT_COST = {
 def init_db():
     Base.metadata.create_all(bind=engine)
     _migrate_user_columns()
+    # 【M-5】启动时执行 user_id 字段类型统一与历史数据迁移（幂等）
+    _migrate_user_id_columns()
 
 
 def _migrate_user_columns():
@@ -91,6 +95,192 @@ def _migrate_user_columns():
         if "paid_until" not in columns:
             conn.execute(text("ALTER TABLE users ADD COLUMN paid_until DATETIME"))
         conn.commit()
+
+
+def _column_type_name(table: str, column: str) -> str | None:
+    """返回指定表指定列的声明类型名（大写），列不存在返回 None。"""
+    from sqlalchemy import inspect
+    inspector = inspect(engine)
+    for c in inspector.get_columns(table):
+        if c["name"] == column:
+            t = c["type"]
+            return type(t).__name__.upper()
+    return None
+
+
+def _migrate_user_id_columns():
+    """【M-5】统一 practice_records / llm_usage 表的 user_id 字段为 Integer。
+
+    迁移目标：
+      1. practice_records.user_id: String -> Integer，历史用户名值通过 users 表映射为 users.id
+      2. llm_usage.user_id: String -> Integer（存量值均为 str(int)，直接 CAST）
+      3. 幂等：已为 INTEGER 或无数据时跳过
+
+    兼容过渡策略：
+      - SQLite 不支持 ALTER COLUMN TYPE，采用「新建表 → 迁移数据 → 删旧表 → 改名」标准流程
+      - 全程在事务内执行，失败自动回滚
+      - 孤立脏数据（无法映射到 users 的 username、或非数字字符串）直接删除，避免配额串号与数据错乱
+      - 迁移期间写请求被 SQLite 写锁短暂阻塞（毫秒级），不影响线上可用性
+      - 索引一并重建
+    """
+    import logging
+    logger = logging.getLogger("daytrack.migrate")
+
+    from sqlalchemy import text, inspect
+
+    def _table_columns_ddl(table: str, user_id_int: bool) -> tuple[str, list[str]]:
+        """生成 CREATE TABLE 语句片段和列名列表。"""
+        inspector = inspect(engine)
+        cols = inspector.get_columns(table)
+        pk_def = inspector.get_pk_constraint(table) or {}
+        pk_cols = set(pk_def.get("constrained_columns") or [])
+        inds = inspector.get_indexes(table)
+
+        col_defs: list[str] = []
+        col_names: list[str] = []
+        for c in cols:
+            name = c["name"]
+            col_names.append(name)
+            if name == "user_id" and user_id_int:
+                col_defs.append('"user_id" INTEGER NOT NULL')
+                continue
+            t = c["type"]
+            tname = type(t).__name__.upper()
+            type_str = {
+                "INTEGER": "INTEGER", "SMALLINT": "INTEGER", "BIGINT": "INTEGER",
+                "VARCHAR": "TEXT", "STRING": "TEXT", "TEXT": "TEXT",
+                "BOOLEAN": "INTEGER",  # SQLite 用 INTEGER 存 bool
+                "DATETIME": "DATETIME",
+                "JSON": "JSON",
+                "FLOAT": "REAL", "NUMERIC": "NUMERIC",
+            }.get(tname, "TEXT")
+            parts = [f'"{name}"', type_str]
+            if name in pk_cols and len(pk_cols) == 1:
+                parts.append("PRIMARY KEY")
+            default = c.get("default")
+            if default is not None:
+                # 将 SQLAlchemy 的默认值转成字面量
+                if hasattr(default, "arg"):
+                    arg = default.arg
+                    if callable(arg):
+                        arg = None
+                else:
+                    arg = default
+                if arg is not None:
+                    parts.append(f"DEFAULT {arg}")
+            nullable = c.get("nullable", True)
+            if name not in pk_cols and not nullable and default is None:
+                parts.append("NOT NULL")
+            col_defs.append(" ".join(parts))
+
+        pk_clause = ""
+        if len(pk_cols) > 1:
+            pk_clause = f', PRIMARY KEY ({", ".join(f'"{c}"' for c in pk_cols)})'
+
+        idx_sqls: list[str] = []
+        for idx in inds:
+            if idx.get("primary"):
+                continue
+            unique = "UNIQUE " if idx.get("unique") else ""
+            cols_sql = ", ".join(f'"{c}"' for c in idx.get("column_names", []))
+            idx_sqls.append(
+                f'CREATE {unique}INDEX "{idx["name"]}" ON "{table}" ({cols_sql});'
+            )
+
+        create_sql = f'CREATE TABLE "{table}_new" ({", ".join(col_defs)}{pk_clause});'
+        return create_sql, col_names, idx_sqls  # type: ignore[return-value]
+
+    def _migrate_table(table: str, value_resolver):
+        """通用迁移：新建临时表 → Python 端清洗数据 → 批量插入 → 替换原表。
+
+        value_resolver(old_value) -> int | None：输入旧 user_id 值，返回新 int id，None 表示删除该行。
+        """
+        inspector = inspect(engine)
+        old_cols = [c["name"] for c in inspector.get_columns(table)]
+        create_sql, new_cols, idx_sqls = _table_columns_ddl(table, user_id_int=True)
+
+        with engine.begin() as conn:
+            # 读旧数据（短事务外？不，SQLite 单写者，在同一事务内完成）
+            rows = conn.execute(text(f'SELECT * FROM "{table}"')).mappings().all()
+            logger.info("Loaded %d rows from %s for user_id migration", len(rows), table)
+
+            conn.execute(text(f'DROP TABLE IF EXISTS "{table}_new"'))
+            conn.execute(text(create_sql))
+
+            placeholders = ", ".join(f":{c}" for c in new_cols)
+            col_list_sql = ", ".join(f'"{c}"' for c in new_cols)
+            insert_sql = f'INSERT INTO "{table}_new" ({col_list_sql}) VALUES ({placeholders})'
+
+            migrated = 0
+            skipped = 0
+            batch: list[dict] = []
+            for row in rows:
+                d = dict(row)
+                old_uid = d.get("user_id")
+                new_uid = value_resolver(old_uid, conn)
+                if new_uid is None:
+                    skipped += 1
+                    continue
+                d["user_id"] = int(new_uid)
+                # 过滤掉新表中不存在的列（理论上一致，防御性处理）
+                d = {k: v for k, v in d.items() if k in new_cols}
+                batch.append(d)
+                migrated += 1
+                if len(batch) >= 500:
+                    conn.execute(text(insert_sql), batch)
+                    batch = []
+            if batch:
+                conn.execute(text(insert_sql), batch)
+
+            conn.execute(text(f'DROP TABLE "{table}"'))
+            conn.execute(text(f'ALTER TABLE "{table}_new" RENAME TO "{table}"'))
+            for idx_sql in idx_sqls:
+                conn.execute(text(idx_sql))
+            logger.info("Migrated %s: kept=%d, skipped(orphaned)=%d", table, migrated, skipped)
+
+    def _resolve_practice(old_val, conn) -> int | None:
+        # 已经是数字：验证用户存在
+        if isinstance(old_val, int):
+            exists = conn.execute(
+                text("SELECT 1 FROM users WHERE id = :i"), {"i": old_val}
+            ).scalar()
+            return int(old_val) if exists else None
+        s = str(old_val).strip() if old_val is not None else ""
+        if s.isdigit():
+            uid = int(s)
+            exists = conn.execute(
+                text("SELECT 1 FROM users WHERE id = :i"), {"i": uid}
+            ).scalar()
+            if exists:
+                return uid
+        # 尝试按 username 映射（历史数据）
+        if s:
+            uid = conn.execute(
+                text("SELECT id FROM users WHERE username = :u LIMIT 1"), {"u": s}
+            ).scalar()
+            if uid is not None:
+                return int(uid)
+        return None
+
+    def _resolve_llm(old_val, conn) -> int | None:
+        if isinstance(old_val, int):
+            return int(old_val)
+        s = str(old_val).strip() if old_val is not None else ""
+        if s.isdigit():
+            return int(s)
+        return None
+
+    # ---- practice_records ----
+    pr_type = _column_type_name("practice_records", "user_id")
+    if pr_type is not None and pr_type != "INTEGER":
+        logger.info("Migrating practice_records.user_id %s -> INTEGER", pr_type)
+        _migrate_table("practice_records", _resolve_practice)
+
+    # ---- llm_usage ----
+    lu_type = _column_type_name("llm_usage", "user_id")
+    if lu_type is not None and lu_type != "INTEGER":
+        logger.info("Migrating llm_usage.user_id %s -> INTEGER", lu_type)
+        _migrate_table("llm_usage", _resolve_llm)
 
 
 def get_db():
@@ -118,7 +308,7 @@ def _beijing_tomorrow_start() -> datetime:
     return (now_bj + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
 
 
-def get_usage_stats(db: Session, user_id: str) -> dict:
+def get_usage_stats(db: Session, user_id: int) -> dict:
     """查询用户今日用量统计。
 
     返回 {"chat": int, "explain": int, "questions": int, "total": int}
@@ -129,7 +319,7 @@ def get_usage_stats(db: Session, user_id: str) -> dict:
         LLMUsage.user_id == user_id,
         LLMUsage.created_at >= today_start,
     ).all()
-    counts = {"chat": 0, "explain": 0, "questions": 0}
+    counts = {"chat": 0, "explain": 0, "questions": 0, "scoring": 0}
     for r in rows:
         if r.endpoint in counts:
             counts[r.endpoint] += 1
@@ -137,7 +327,7 @@ def get_usage_stats(db: Session, user_id: str) -> dict:
     return {**counts, "total": total}
 
 
-def check_rate_limit(db: Session, user_id: str, endpoint: str, is_paid: bool) -> Tuple[bool, str, dict]:
+def check_rate_limit(db: Session, user_id: int, endpoint: str, is_paid: bool) -> Tuple[bool, str, dict]:
     """检查速率限制和每日额度。
 
     返回 (allowed, error_message, usage_info)
@@ -182,7 +372,7 @@ def check_rate_limit(db: Session, user_id: str, endpoint: str, is_paid: bool) ->
     return True, "", {"used": used, "limit": daily_limit, "reset_at": reset_at}
 
 
-def record_usage(db: Session, user_id: str, endpoint: str) -> None:
+def record_usage(db: Session, user_id: int, endpoint: str) -> None:
     """记录一次 LLM 调用。"""
     db.add(LLMUsage(user_id=user_id, endpoint=endpoint))
     db.commit()

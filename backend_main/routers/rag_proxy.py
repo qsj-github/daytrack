@@ -41,6 +41,29 @@ def _parse_stream_flag(body: bytes) -> bool:
         return False
 
 
+# 【M-2】_check_quota 仅做速率限制/配额检查（只读），不扣减；成功后由 _consume_quota 扣减
+def _check_quota(endpoint: str, user, db: Session):
+    """统一的额度检查（L1 速率限制 + L2 每日额度），仅检查不扣减。
+
+    返回 (allowed, error_response_or_None)。若 allowed 为 False，
+    error_response 为可直接返回的 JSONResponse(429)。
+    """
+    allowed, msg, info = check_rate_limit(
+        db, user.id, endpoint, _is_paid_user(user)
+    )
+    if not allowed:
+        return False, JSONResponse(
+            status_code=429,
+            content={"error": msg, "detail": info},
+        )
+    return True, None
+
+
+# 【M-2】RAG 调用成功后才扣减配额，失败时不扣减避免用户无过错消耗
+def _consume_quota(endpoint: str, user_id: int, db: Session) -> None:
+    record_usage(db, user_id, endpoint)
+
+
 @router.post("/search")
 async def rag_search(request: Request, user=Depends(get_current_user), db: Session = Depends(get_db)):
     """代理 RAG 搜索请求。"""
@@ -59,6 +82,8 @@ async def rag_search(request: Request, user=Depends(get_current_user), db: Sessi
         raise HTTPException(status_code=503, detail=f"RAG 后端不可用: {type(e).__name__}")
     if resp.status_code != 200:
         raise HTTPException(status_code=resp.status_code, detail=resp.text)
+    # 【M-2】RAG 调用成功后才扣减配额
+    _consume_quota("search", user.id, db)
     return resp.json()
 
 
@@ -80,33 +105,15 @@ async def rag_batch_search(request: Request, user=Depends(get_current_user), db:
         raise HTTPException(status_code=503, detail=f"RAG 后端不可用: {type(e).__name__}")
     if resp.status_code != 200:
         raise HTTPException(status_code=resp.status_code, detail=resp.text)
+    # 【M-2】RAG 调用成功后才扣减配额
+    _consume_quota("search", user.id, db)
     return resp.json()
 
 
-def _check_quota(endpoint: str, user, db: Session):
-    """统一的额度检查（L1 速率限制 + L2 每日额度）。
-
-    采用预扣模式：检查通过后立即记录用量并提交，避免并发竞态。
-    返回 (allowed, error_response_or_None)。若 allowed 为 False，
-    error_response 为可直接返回的 JSONResponse(429)。
-    """
-    allowed, msg, info = check_rate_limit(
-        db, str(user.id), endpoint, _is_paid_user(user)
-    )
-    if not allowed:
-        return False, JSONResponse(
-            status_code=429,
-            content={"error": msg, "detail": info},
-        )
-    # 预扣：立即记录用量，避免并发请求绕过限流
-    record_usage(db, str(user.id), endpoint)
-    return True, None
-
-
-async def _proxy_non_stream(endpoint: str, body: bytes, user, db: Session):
+async def _proxy_non_stream(endpoint: str, body: bytes, user_id: int, db: Session):
     """非流式透传：转发请求到 RAG 后端并返回 JSON。
 
-    用量已在 _check_quota 中预扣，此处不再记录。
+    【M-2】仅在 RAG 调用成功返回后扣减配额，异常时不扣减。
     网络异常（超时、连接失败）转为 503 错误，避免暴露内部堆栈。
     """
     try:
@@ -122,16 +129,19 @@ async def _proxy_non_stream(endpoint: str, body: bytes, user, db: Session):
     if resp.status_code != 200:
         raise HTTPException(status_code=resp.status_code, detail=resp.text)
 
+    # 【M-2】成功响应后才扣减配额
+    _consume_quota(endpoint, user_id, db)
+
     try:
         return resp.json()
     except (json.JSONDecodeError, ValueError):
         raise HTTPException(status_code=502, detail="RAG 后端返回无效响应")
 
 
-async def _proxy_stream(endpoint: str, body: bytes, user):
+async def _proxy_stream(endpoint: str, body: bytes, user_id: int, db: Session):
     """SSE 流式透传：转发请求到 RAG 后端并透传 SSE 事件。
 
-    用量已在 _check_quota 中预扣，此处不再记录。
+    【M-2】在流式连接建立成功（HTTP 200）后扣减配额；连接失败/超时时不扣减。
     网络异常通过 SSE error 事件通知前端，避免连接中断。
     """
     async def generate():
@@ -146,6 +156,8 @@ async def _proxy_stream(endpoint: str, body: bytes, user):
                     if resp.status_code != 200:
                         yield f"data: {json.dumps({'type': 'error', 'message': 'RAG backend error'})}\n\n"
                         return
+                    # 【M-2】流式连接建立成功，扣减配额
+                    _consume_quota(endpoint, user_id, db)
                     async for line in resp.aiter_lines():
                         if line.startswith("data: "):
                             yield line + "\n\n"
@@ -166,9 +178,10 @@ async def rag_chat(request: Request, user=Depends(get_current_user), db: Session
     if not allowed:
         return err_resp
 
+    user_id = user.id
     if is_stream:
-        return await _proxy_stream("chat", body, user)
-    return await _proxy_non_stream("chat", body, user, db)
+        return await _proxy_stream("chat", body, user_id, db)
+    return await _proxy_non_stream("chat", body, user_id, db)
 
 
 @router.post("/explain")
@@ -181,9 +194,10 @@ async def rag_explain(request: Request, user=Depends(get_current_user), db: Sess
     if not allowed:
         return err_resp
 
+    user_id = user.id
     if is_stream:
-        return await _proxy_stream("explain", body, user)
-    return await _proxy_non_stream("explain", body, user, db)
+        return await _proxy_stream("explain", body, user_id, db)
+    return await _proxy_non_stream("explain", body, user_id, db)
 
 
 @router.post("/questions")
@@ -196,9 +210,10 @@ async def rag_questions(request: Request, user=Depends(get_current_user), db: Se
     if not allowed:
         return err_resp
 
+    user_id = user.id
     if is_stream:
-        return await _proxy_stream("questions", body, user)
-    return await _proxy_non_stream("questions", body, user, db)
+        return await _proxy_stream("questions", body, user_id, db)
+    return await _proxy_non_stream("questions", body, user_id, db)
 
 
 @router.post("/textbook/by-node")

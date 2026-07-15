@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func
 from pydantic import BaseModel
 from typing import Optional
-from models import User, KnowledgeNode, PracticeRecord, get_db
+from models import User, KnowledgeNode, get_db
 from auth import require_admin
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])

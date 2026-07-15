@@ -61,7 +61,7 @@ async def score_essay(
     db: Session = Depends(get_db),
 ):
     # 1. 限流（独立 scoring 端点，复用 check_rate_limit）
-    allowed, err_msg, _usage = check_rate_limit(db, str(user.id), "scoring", _is_paid(user))
+    allowed, err_msg, _usage = check_rate_limit(db, user.id, "scoring", _is_paid(user))
     if not allowed:
         raise HTTPException(status_code=429, detail=err_msg)
 
@@ -87,7 +87,7 @@ async def score_essay(
         try:
             result: ScoringResult = await scorer.score(req)
             # 成功才记 usage
-            record_usage(db, str(user.id), "scoring")
+            record_usage(db, user.id, "scoring")
             return ScoringResponse(
                 score=result.score,
                 maxScore=result.maxScore,

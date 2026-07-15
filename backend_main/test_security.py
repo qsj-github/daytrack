@@ -134,7 +134,7 @@ def test_check_quota_pre_deducts_usage():
 
         # 调用前应无用量记录
         from models import get_usage_stats
-        stats_before = get_usage_stats(db, str(user.id))
+        stats_before = get_usage_stats(db, user.id)
         assert stats_before["total"] == 0
 
         # 检查通过
@@ -143,7 +143,7 @@ def test_check_quota_pre_deducts_usage():
         assert err is None
 
         # 预扣后应立即有用量记录
-        stats_after = get_usage_stats(db, str(user.id))
+        stats_after = get_usage_stats(db, user.id)
         assert stats_after["chat"] == 1
         assert stats_after["total"] == 1
 
@@ -172,7 +172,7 @@ def test_check_quota_rejects_when_daily_limit_exceeded():
 
         # 预先用完每日额度（免费 30 次）
         for _ in range(FREE_DAILY_LIMIT):
-            record_usage(db, str(user.id), "chat")
+            record_usage(db, user.id, "chat")
 
         # 再次调用应被拒绝
         allowed, err = _check_quota("chat", user, db)

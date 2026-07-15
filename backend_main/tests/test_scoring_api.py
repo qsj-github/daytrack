@@ -54,7 +54,7 @@ def _clean_usage():
     try:
         user = db.query(User).filter(User.username == _TEST_USERNAME).first()
         if user:
-            db.query(LLMUsage).filter(LLMUsage.user_id == str(user.id)).delete()
+            db.query(LLMUsage).filter(LLMUsage.user_id == user.id).delete()
             db.commit()
     finally:
         db.close()
