@@ -97,11 +97,13 @@ sudo systemctl restart systemd-journald
 
 ### 8. 配置数据库备份
 
+详见下方「数据库自动备份」章节。部署完成后执行：
 ```bash
-chmod +x /opt/daytrack/deploy/scripts/backup_db.sh
+chmod +x /opt/daytrack/deploy/backup.sh
+bash /opt/daytrack/deploy/backup.sh  # 手动测试一次
 # 添加定时任务（每天 3:00 备份）
 sudo crontab -e
-# 添加：0 3 * * * /opt/daytrack/deploy/scripts/backup_db.sh
+# 添加：0 3 * * * /opt/daytrack/deploy/backup.sh >> /var/log/daytrack-backup.log 2>&1
 ```
 
 ### 9. 验证
@@ -153,3 +155,78 @@ cd /opt/daytrack && git pull
 # 重启服务
 sudo systemctl restart daytrack-main daytrack-rag
 ```
+
+## 数据库自动备份
+
+### 部署步骤
+
+1. 复制备份脚本：
+   ```bash
+   sudo cp deploy/backup.sh /opt/daytrack/deploy/backup.sh
+   sudo chmod +x /opt/daytrack/deploy/backup.sh
+   ```
+
+2. 配置 cron 定时任务（每天凌晨3点执行）：
+   ```bash
+   sudo crontab -e
+   # 添加以下行：
+   0 3 * * * /opt/daytrack/deploy/backup.sh >> /var/log/daytrack-backup.log 2>&1
+   ```
+
+3. 手动测试备份：
+   ```bash
+   bash /opt/daytrack/deploy/backup.sh
+   ```
+
+4. 异地备份（可选）：将备份文件定期同步到对象存储或其他服务器
+
+### 备份保留策略
+- 默认保留最近 7 天的备份
+- 可通过修改 `backup.sh` 中的 `RETENTION_DAYS` 调整
+
+## 监控告警配置
+
+### 1. 服务可用性监控
+- 监控端点：`https://api.yourdomain.com/health`
+- 预期响应：`{"status": "healthy"}`
+- 告警条件：HTTP状态码非200 或响应时间>5s
+- 推荐工具：UptimeRobot（免费）、Uptime Kuma（自建）
+
+### 2. 服务器资源监控
+- 监控指标：CPU使用率、内存使用率、磁盘使用率、网络带宽
+- 告警阈值：CPU>80%、内存>80%、磁盘>90%
+- 推荐工具：云服务商自带监控 + 告警短信/邮件
+
+### 3. 服务状态检查
+```bash
+# 检查服务状态
+systemctl status daytrack-main
+systemctl status daytrack-rag
+
+# 查看最近日志
+journalctl -u daytrack-main --since "1 hour ago"
+journalctl -u daytrack-rag --since "1 hour ago"
+
+# 检查磁盘空间
+df -h
+
+# 检查数据库大小
+ls -lh /opt/daytrack/backend_main/daytrack.db
+```
+
+### 4. 应急回滚
+1. 前端：CDN（BytePlus Edge Pages）保留历史版本，可一键回滚
+2. 后端：
+   ```bash
+   systemctl stop daytrack-main
+   # 回滚代码到上一版本
+   cd /opt/daytrack/backend_main
+   git checkout <previous-commit>
+   systemctl start daytrack-main
+   ```
+3. 数据库恢复：
+   ```bash
+   systemctl stop daytrack-main
+   sqlite3 /opt/daytrack/backend_main/daytrack.db "RESTORE FROM /opt/daytrack/backups/daytrack_main_YYYYMMDD_HHMMSS.db"
+   systemctl start daytrack-main
+   ```

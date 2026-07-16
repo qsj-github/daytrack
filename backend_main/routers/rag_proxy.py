@@ -2,6 +2,7 @@
 
 import json
 import os
+import logging
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -9,16 +10,27 @@ from sqlalchemy.orm import Session
 from auth import get_current_user, _is_paid_active
 from models import get_db, check_rate_limit, record_usage
 
+logger = logging.getLogger("daytrack.rag")
+
 router = APIRouter(prefix="/api/rag", tags=["rag"])
 
 RAG_BACKEND_URL = os.getenv("RAG_BACKEND_URL", "http://localhost:8000")
 RAG_API_KEY = os.getenv("RAG_API_KEY", "")
+_IS_PRODUCTION = os.getenv("ENV") == "production"
+
+
+def _rag_error_message(e: Exception, fallback: str = "RAG 服务暂时不可用") -> str:
+    """生产环境返回通用错误信息，开发环境暴露详细异常类型用于调试。"""
+    if _IS_PRODUCTION:
+        logger.error("RAG backend error: %s", type(e).__name__)
+        return fallback
+    return f"{fallback}: {type(e).__name__}"
 
 
 def _rag_headers() -> dict:
     """构造转发到 RAG 后端的认证头。"""
     if not RAG_API_KEY:
-        raise HTTPException(status_code=503, detail="RAG_API_KEY not configured")
+        raise HTTPException(status_code=503, detail="RAG 服务未配置")
     return {"Authorization": f"Bearer {RAG_API_KEY}", "Content-Type": "application/json"}
 
 
@@ -41,9 +53,9 @@ def _parse_stream_flag(body: bytes) -> bool:
         return False
 
 
-# 【M-2】_check_quota 仅做速率限制/配额检查（只读），不扣减；成功后由 _consume_quota 扣减
+# _check_quota 做速率限制/配额检查并在通过后立即预扣配额（防止并发超发）
 def _check_quota(endpoint: str, user, db: Session):
-    """统一的额度检查（L1 速率限制 + L2 每日额度），仅检查不扣减。
+    """统一的额度检查（L1 速率限制 + L2 每日额度），检查通过后立即预扣配额。
 
     返回 (allowed, error_response_or_None)。若 allowed 为 False，
     error_response 为可直接返回的 JSONResponse(429)。
@@ -56,21 +68,16 @@ def _check_quota(endpoint: str, user, db: Session):
             status_code=429,
             content={"error": msg, "detail": info},
         )
+    # 预扣：检查通过立即记录用量，防止并发请求超额
+    record_usage(db, user.id, endpoint)
     return True, None
-
-
-# 【M-2】RAG 调用成功后才扣减配额，失败时不扣减避免用户无过错消耗
-def _consume_quota(endpoint: str, user_id: int, db: Session) -> None:
-    record_usage(db, user_id, endpoint)
 
 
 @router.post("/search")
 async def rag_search(request: Request, user=Depends(get_current_user), db: Session = Depends(get_db)):
-    """代理 RAG 搜索请求。"""
+    """代理 RAG 向量搜索请求。仅做向量检索，不调用 LLM，不消耗 LLM 配额。"""
     body = await request.body()
-    allowed, err_resp = _check_quota("search", user, db)
-    if not allowed:
-        return err_resp
+    # search 是纯向量检索，不消耗 LLM 配额，不做 LLM 限流检查
     try:
         async with httpx.AsyncClient(timeout=30.0) as client:
             resp = await client.post(
@@ -79,21 +86,17 @@ async def rag_search(request: Request, user=Depends(get_current_user), db: Sessi
                 headers=_rag_headers(),
             )
     except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPError) as e:
-        raise HTTPException(status_code=503, detail=f"RAG 后端不可用: {type(e).__name__}")
+        raise HTTPException(status_code=503, detail=_rag_error_message(e, "检索服务暂时不可用"))
     if resp.status_code != 200:
-        raise HTTPException(status_code=resp.status_code, detail=resp.text)
-    # 【M-2】RAG 调用成功后才扣减配额
-    _consume_quota("search", user.id, db)
+        raise HTTPException(status_code=resp.status_code, detail=resp.text if not _IS_PRODUCTION else "检索服务错误")
     return resp.json()
 
 
 @router.post("/batch-search")
 async def rag_batch_search(request: Request, user=Depends(get_current_user), db: Session = Depends(get_db)):
-    """代理 RAG 批量搜索请求。"""
+    """代理 RAG 批量向量搜索请求。仅做向量检索，不调用 LLM，不消耗 LLM 配额。"""
     body = await request.body()
-    allowed, err_resp = _check_quota("search", user, db)
-    if not allowed:
-        return err_resp
+    # batch-search 是纯向量检索，不消耗 LLM 配额
     try:
         async with httpx.AsyncClient(timeout=60.0) as client:
             resp = await client.post(
@@ -102,19 +105,17 @@ async def rag_batch_search(request: Request, user=Depends(get_current_user), db:
                 headers=_rag_headers(),
             )
     except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPError) as e:
-        raise HTTPException(status_code=503, detail=f"RAG 后端不可用: {type(e).__name__}")
+        raise HTTPException(status_code=503, detail=_rag_error_message(e, "检索服务暂时不可用"))
     if resp.status_code != 200:
-        raise HTTPException(status_code=resp.status_code, detail=resp.text)
-    # 【M-2】RAG 调用成功后才扣减配额
-    _consume_quota("search", user.id, db)
+        raise HTTPException(status_code=resp.status_code, detail=resp.text if not _IS_PRODUCTION else "检索服务错误")
     return resp.json()
 
 
 async def _proxy_non_stream(endpoint: str, body: bytes, user_id: int, db: Session):
     """非流式透传：转发请求到 RAG 后端并返回 JSON。
 
-    【M-2】仅在 RAG 调用成功返回后扣减配额，异常时不扣减。
     网络异常（超时、连接失败）转为 503 错误，避免暴露内部堆栈。
+    配额已在 _check_quota 中预扣。
     """
     try:
         async with httpx.AsyncClient(timeout=60.0) as client:
@@ -124,25 +125,22 @@ async def _proxy_non_stream(endpoint: str, body: bytes, user_id: int, db: Sessio
                 headers=_rag_headers(),
             )
     except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPError) as e:
-        raise HTTPException(status_code=503, detail=f"RAG 后端不可用: {type(e).__name__}")
+        raise HTTPException(status_code=503, detail=_rag_error_message(e, "AI 服务暂时不可用"))
 
     if resp.status_code != 200:
-        raise HTTPException(status_code=resp.status_code, detail=resp.text)
-
-    # 【M-2】成功响应后才扣减配额
-    _consume_quota(endpoint, user_id, db)
+        raise HTTPException(status_code=resp.status_code, detail=resp.text if not _IS_PRODUCTION else "AI 服务错误")
 
     try:
         return resp.json()
     except (json.JSONDecodeError, ValueError):
-        raise HTTPException(status_code=502, detail="RAG 后端返回无效响应")
+        raise HTTPException(status_code=502, detail="AI 服务返回无效响应")
 
 
 async def _proxy_stream(endpoint: str, body: bytes, user_id: int, db: Session):
     """SSE 流式透传：转发请求到 RAG 后端并透传 SSE 事件。
 
-    【M-2】在流式连接建立成功（HTTP 200）后扣减配额；连接失败/超时时不扣减。
     网络异常通过 SSE error 事件通知前端，避免连接中断。
+    配额已在 _check_quota 中预扣。
     """
     async def generate():
         try:
@@ -154,15 +152,13 @@ async def _proxy_stream(endpoint: str, body: bytes, user_id: int, db: Session):
                     headers=_rag_headers(),
                 ) as resp:
                     if resp.status_code != 200:
-                        yield f"data: {json.dumps({'type': 'error', 'message': 'RAG backend error'})}\n\n"
+                        yield f"data: {json.dumps({'type': 'error', 'message': 'AI 服务暂时不可用'})}\n\n"
                         return
-                    # 【M-2】流式连接建立成功，扣减配额
-                    _consume_quota(endpoint, user_id, db)
                     async for line in resp.aiter_lines():
                         if line.startswith("data: "):
                             yield line + "\n\n"
         except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPError):
-            err = json.dumps({"type": "error", "message": "RAG 后端连接超时，请稍后重试"})
+            err = json.dumps({"type": "error", "message": "AI 服务连接超时，请稍后重试"})
             yield f"data: {err}\n\n"
 
     return StreamingResponse(generate(), media_type="text/event-stream")
@@ -170,7 +166,7 @@ async def _proxy_stream(endpoint: str, body: bytes, user_id: int, db: Session):
 
 @router.post("/chat")
 async def rag_chat(request: Request, user=Depends(get_current_user), db: Session = Depends(get_db)):
-    """代理 RAG 对话请求，支持 SSE 流式透传。"""
+    """代理 RAG 对话请求，支持 SSE 流式透传。消耗 LLM 配额。"""
     body = await request.body()
     is_stream = _parse_stream_flag(body)
 
@@ -186,7 +182,7 @@ async def rag_chat(request: Request, user=Depends(get_current_user), db: Session
 
 @router.post("/explain")
 async def rag_explain(request: Request, user=Depends(get_current_user), db: Session = Depends(get_db)):
-    """代理 RAG 解析请求，支持 SSE 流式透传。"""
+    """代理 RAG 解析请求，支持 SSE 流式透传。消耗 LLM 配额。"""
     body = await request.body()
     is_stream = _parse_stream_flag(body)
 
@@ -234,12 +230,12 @@ async def textbook_by_node(
                 headers=_rag_headers(),
             )
     except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPError) as e:
-        raise HTTPException(status_code=503, detail=f"RAG 后端不可用: {type(e).__name__}")
+        raise HTTPException(status_code=503, detail=_rag_error_message(e, "教材服务暂时不可用"))
 
     if resp.status_code != 200:
-        raise HTTPException(status_code=resp.status_code, detail=resp.text)
+        raise HTTPException(status_code=resp.status_code, detail=resp.text if not _IS_PRODUCTION else "教材服务错误")
 
     try:
         return resp.json()
     except (json.JSONDecodeError, ValueError):
-        raise HTTPException(status_code=502, detail="RAG 后端返回无效响应")
+        raise HTTPException(status_code=502, detail="教材服务返回无效响应")

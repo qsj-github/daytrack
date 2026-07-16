@@ -29,10 +29,10 @@ def client(monkeypatch):
     finally:
         db.close()
 
-    # 重置登录失败计数（避免其他测试模块留下的状态触发 10 分钟锁）
+    # 重置登录失败与 IP 限流计数（避免其他测试模块留下的状态触发锁）
     import routers.auth as auth_mod
-    auth_mod._login_failures.clear()
-    auth_mod._rate_limits.clear()
+    auth_mod._login_fail_limiter.reset()
+    auth_mod._rate_limiter.reset()
 
     from main import app
     with TestClient(app) as c:

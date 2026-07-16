@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { enrichQuestion } from '@/data/questions';
+import { enrichQuestion, smartPlaceImages } from '@/data/questions';
 import type { QuestionSource } from '@/types';
 
 // 构造 raw 题目数据，部分字段用 as unknown as 绕过严格类型检查
@@ -123,5 +123,45 @@ describe('enrichQuestion - maxScore', () => {
     // choice 答案 ABC 会被升级为 multi-choice，但仍不属于 SHORT_ANSWER_TYPES
     expect(result.type).toBe('multi-choice');
     expect(result.maxScore).toBeUndefined();
+  });
+});
+
+describe('smartPlaceImages', () => {
+  it('图片数多于引用点时不重复渲染已放置图片', () => {
+    // 题干只有 1 个 "如下图所示" 引用，但有 2 张图片
+    const text = '某网络拓扑如下图所示，请回答问题。\nA. 选项一\nB. 选项二';
+    const images = ['/data/img_a.png', '/data/img_b.png'];
+    const result = smartPlaceImages(text, images);
+
+    // 两张图片都应被插入，且都不重复
+    const countA = (result.match(/img_a\.png/g) || []).length;
+    const countB = (result.match(/img_b\.png/g) || []).length;
+    expect(countA).toBe(1); // 未放置图片应出现一次（在 remaining 区）
+    expect(countB).toBe(1); // 已放置图片应只出现一次（在引用点）
+  });
+
+  it('图片数等于引用点时全部放置在引用点', () => {
+    const text = '图一如下图所示，图二如下图所示。\nA. 选项一';
+    const images = ['/data/img_a.png', '/data/img_b.png'];
+    const result = smartPlaceImages(text, images);
+
+    expect((result.match(/img_a\.png/g) || []).length).toBe(1);
+    expect((result.match(/img_b\.png/g) || []).length).toBe(1);
+  });
+
+  it('无引用点时所有图片放入 remaining 区', () => {
+    const text = '这是一道没有图片引用的题目。\nA. 选项一';
+    const images = ['/data/img_a.png', '/data/img_b.png'];
+    const result = smartPlaceImages(text, images);
+
+    expect((result.match(/img_a\.png/g) || []).length).toBe(1);
+    expect((result.match(/img_b\.png/g) || []).length).toBe(1);
+  });
+
+  it('已有 img 标签时不插入', () => {
+    const text = '题目文本\n<img src="/data/exist.png" />\nA. 选项一';
+    const images = ['/data/img_a.png'];
+    const result = smartPlaceImages(text, images);
+    expect(result).toBe(text); // 原样返回
   });
 });

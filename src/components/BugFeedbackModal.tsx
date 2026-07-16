@@ -11,7 +11,7 @@ interface BugFeedbackModalProps {
 }
 
 const MIN_LENGTH = 5;
-const MAX_LENGTH = 30;
+const MAX_LENGTH = 500;
 
 export function BugFeedbackModal({ isOpen, onClose }: BugFeedbackModalProps) {
   const [content, setContent] = useState('');
@@ -21,6 +21,7 @@ export function BugFeedbackModal({ isOpen, onClose }: BugFeedbackModalProps) {
 
   const trimmedLength = content.trim().length;
   const isValid = trimmedLength >= MIN_LENGTH && trimmedLength <= MAX_LENGTH;
+  const isOverLimit = trimmedLength > MAX_LENGTH;
 
   const handleSubmit = async () => {
     if (!isValid || submitting) return;
@@ -87,10 +88,10 @@ export function BugFeedbackModal({ isOpen, onClose }: BugFeedbackModalProps) {
           <textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            maxLength={MAX_LENGTH}
-            rows={4}
+            maxLength={MAX_LENGTH + 50}
+            rows={6}
             className="w-full px-3 py-2 rounded-md resize-none outline-none"
-            placeholder="简述 bug 现象（5-30 字）..."
+            placeholder="请详细描述你遇到的问题（5-500字），包括：在哪个页面、做了什么操作、期望的结果..."
             style={{
               backgroundColor: 'var(--color-canvas)',
               border: '2px solid var(--color-hairline)',
@@ -102,15 +103,15 @@ export function BugFeedbackModal({ isOpen, onClose }: BugFeedbackModalProps) {
             <span
               className="inline-block text-caption font-mono px-2 py-0.5 rounded"
               style={{
-                backgroundColor: trimmedLength < MIN_LENGTH ? 'var(--color-error-soft)' : 'var(--color-success-soft)',
-                border: `1px solid ${trimmedLength < MIN_LENGTH ? 'var(--color-error)' : 'var(--color-success)'}`,
-                color: trimmedLength < MIN_LENGTH ? 'var(--color-error)' : 'var(--color-success)',
+                backgroundColor: isOverLimit ? 'var(--color-error-soft)' : trimmedLength < MIN_LENGTH ? 'var(--color-warning-soft)' : 'var(--color-success-soft)',
+                border: `1px solid ${isOverLimit ? 'var(--color-error)' : trimmedLength < MIN_LENGTH ? 'var(--color-warning)' : 'var(--color-success)'}`,
+                color: isOverLimit ? 'var(--color-error)' : trimmedLength < MIN_LENGTH ? '#8A5A1A' : 'var(--color-success)',
               }}
             >
-              {trimmedLength < MIN_LENGTH ? `至少还需 ${MIN_LENGTH - trimmedLength} 字` : '字数合适'}
+              {isOverLimit ? `超出 ${trimmedLength - MAX_LENGTH} 字` : trimmedLength < MIN_LENGTH ? `至少还需 ${MIN_LENGTH - trimmedLength} 字` : '字数合适'}
             </span>
-            <span className="text-caption" style={{ color: 'var(--color-stone)' }}>
-              {content.length} / {MAX_LENGTH}
+            <span className="text-caption font-mono" style={{ color: isOverLimit ? 'var(--color-error)' : 'var(--color-stone)' }}>
+              {trimmedLength} / {MAX_LENGTH}
             </span>
           </div>
           <div

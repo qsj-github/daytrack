@@ -48,17 +48,6 @@
     "section": "2.1",
     "sectionName": "数制与编码"
   },
-  "co-2.2-alu": {
-    "id": "co-2.2-alu",
-    "label": "基本运算部件",
-    "keywords": [
-      "ALU",
-      "加法器",
-      "算术逻辑部件"
-    ],
-    "section": "2.2",
-    "sectionName": "运算方法和运算电路"
-  },
   "co-2.2-addsub": {
     "id": "co-2.2-addsub",
     "label": "加/减运算",
@@ -66,6 +55,17 @@
       "补码加减",
       "溢出",
       "标志位"
+    ],
+    "section": "2.2",
+    "sectionName": "运算方法和运算电路"
+  },
+  "co-2.2-alu": {
+    "id": "co-2.2-alu",
+    "label": "基本运算部件",
+    "keywords": [
+      "ALU",
+      "加法器",
+      "算术逻辑部件"
     ],
     "section": "2.2",
     "sectionName": "运算方法和运算电路"
@@ -90,8 +90,24 @@
       "带符号",
       "补码运算"
     ],
+    "section": "2.2",
+    "sectionName": "运算方法和运算电路"
+  },
+  "co-2.3-float": {
+    "id": "co-2.3-float",
+    "label": "浮点数的表示与运算",
+    "keywords": [
+      "浮点数",
+      "IEEE754",
+      "单精度",
+      "双精度",
+      "阶码",
+      "尾数",
+      "浮点运算",
+      "规格化"
+    ],
     "section": "2.3",
-    "sectionName": "整数的表示和运算"
+    "sectionName": "浮点数的表示与运算"
   },
   "co-3.1-concept": {
     "id": "co-3.1-concept",
@@ -117,6 +133,28 @@
     "section": "3.2",
     "sectionName": "主存储器"
   },
+  "co-3.6-system": {
+    "id": "co-3.6-system",
+    "label": "存储系统",
+    "keywords": [
+      "存储层次",
+      "局部性",
+      "一致性"
+    ],
+    "section": "3.3",
+    "sectionName": "主存储器与CPU的连接"
+  },
+  "co-3.5-disk": {
+    "id": "co-3.5-disk",
+    "label": "辅助存储器",
+    "keywords": [
+      "磁盘",
+      "SSD",
+      "RAID"
+    ],
+    "section": "3.4",
+    "sectionName": "外部存储器"
+  },
   "co-3.3-cache": {
     "id": "co-3.3-cache",
     "label": "Cache",
@@ -127,8 +165,8 @@
       "替换算法",
       "写策略"
     ],
-    "section": "3.3",
-    "sectionName": "高速缓冲存储器"
+    "section": "3.5",
+    "sectionName": "高速缓冲存储器（Cache）"
   },
   "co-3.4-virtual": {
     "id": "co-3.4-virtual",
@@ -139,30 +177,8 @@
       "段式",
       "TLB"
     ],
-    "section": "3.4",
-    "sectionName": "虚拟存储器"
-  },
-  "co-3.5-disk": {
-    "id": "co-3.5-disk",
-    "label": "辅助存储器",
-    "keywords": [
-      "磁盘",
-      "SSD",
-      "RAID"
-    ],
-    "section": "3.5",
-    "sectionName": "辅助存储器"
-  },
-  "co-3.6-system": {
-    "id": "co-3.6-system",
-    "label": "存储系统",
-    "keywords": [
-      "存储层次",
-      "局部性",
-      "一致性"
-    ],
     "section": "3.6",
-    "sectionName": "存储系统"
+    "sectionName": "虚拟存储器"
   },
   "co-4.1-inst": {
     "id": "co-4.1-inst",
@@ -186,7 +202,7 @@
       "变长"
     ],
     "section": "4.2",
-    "sectionName": "指令格式"
+    "sectionName": "指令的寻址方式"
   },
   "co-4.3-addr": {
     "id": "co-4.3-addr",
@@ -199,8 +215,36 @@
       "基址",
       "变址"
     ],
+    "section": "4.2",
+    "sectionName": "指令的寻址方式"
+  },
+  "co-4.3-machine": {
+    "id": "co-4.3-machine",
+    "label": "程序的机器级代码表示",
+    "keywords": [
+      "机器代码",
+      "汇编",
+      "x86",
+      "AT&T",
+      "Intel",
+      "栈帧",
+      "调用约定"
+    ],
     "section": "4.3",
-    "sectionName": "寻址方式"
+    "sectionName": "程序的机器级代码表示"
+  },
+  "co-4.4-ciscrisc": {
+    "id": "co-4.4-ciscrisc",
+    "label": "CISC和RISC",
+    "keywords": [
+      "CISC",
+      "RISC",
+      "复杂指令集",
+      "精简指令集",
+      "LOAD/STORE"
+    ],
+    "section": "4.4",
+    "sectionName": "CISC和RISC的基本概念"
   },
   "co-5.1-cpu": {
     "id": "co-5.1-cpu",
@@ -214,6 +258,21 @@
     "section": "5.1",
     "sectionName": "CPU的功能和基本结构"
   },
+  "co-5.2-exec": {
+    "id": "co-5.2-exec",
+    "label": "指令执行过程",
+    "keywords": [
+      "指令周期",
+      "取指",
+      "译码",
+      "执行",
+      "中断周期",
+      "指令流",
+      "数据流"
+    ],
+    "section": "5.2",
+    "sectionName": "指令执行过程"
+  },
   "co-5.2-datapath": {
     "id": "co-5.2-datapath",
     "label": "数据通路",
@@ -222,7 +281,7 @@
       "总线",
       "ALU"
     ],
-    "section": "5.2",
+    "section": "5.3",
     "sectionName": "数据通路的功能和基本结构"
   },
   "co-5.3-ctrl": {
@@ -233,7 +292,7 @@
       "微程序",
       "微指令"
     ],
-    "section": "5.3",
+    "section": "5.4",
     "sectionName": "控制器的功能和工作原理"
   },
   "co-5.4-interrupt": {
@@ -245,7 +304,7 @@
       "中断响应",
       "中断处理"
     ],
-    "section": "5.4",
+    "section": "5.5",
     "sectionName": "异常和中断机制"
   },
   "co-5.5-pipeline": {
@@ -257,7 +316,7 @@
       "数据冒险",
       "控制冒险"
     ],
-    "section": "5.5",
+    "section": "5.6",
     "sectionName": "指令流水线"
   },
   "co-5.6-multi": {
@@ -270,8 +329,8 @@
       "多核",
       "SMP"
     ],
-    "section": "5.6",
-    "sectionName": "多处理器基本概念"
+    "section": "5.7",
+    "sectionName": "多处理器的基本概念"
   },
   "co-6.1-bus": {
     "id": "co-6.1-bus",
@@ -294,7 +353,7 @@
       "分布"
     ],
     "section": "6.2",
-    "sectionName": "总线仲裁"
+    "sectionName": "总线事务和定时"
   },
   "co-7.1-io": {
     "id": "co-7.1-io",
@@ -318,12 +377,12 @@
     "section": "7.2",
     "sectionName": "I/O接口"
   },
-  "co-7.3-polling": {
-    "id": "co-7.3-polling",
-    "label": "程序查询方式",
+  "co-7.3-dma": {
+    "id": "co-7.3-dma",
+    "label": "DMA方式",
     "keywords": [
-      "轮询",
-      "查询"
+      "DMA",
+      "DMA控制器"
     ],
     "section": "7.3",
     "sectionName": "I/O方式"
@@ -338,12 +397,12 @@
     "section": "7.3",
     "sectionName": "I/O方式"
   },
-  "co-7.3-dma": {
-    "id": "co-7.3-dma",
-    "label": "DMA方式",
+  "co-7.3-polling": {
+    "id": "co-7.3-polling",
+    "label": "程序查询方式",
     "keywords": [
-      "DMA",
-      "DMA控制器"
+      "轮询",
+      "查询"
     ],
     "section": "7.3",
     "sectionName": "I/O方式"

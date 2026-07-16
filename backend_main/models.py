@@ -385,5 +385,17 @@ class Feedback(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, nullable=False, index=True)  # 关联 users.id
     username = Column(String, nullable=False)  # 提交时快照
-    content = Column(Text, nullable=False)  # 30~500 字，存储前已 HTML 转义
+    content = Column(Text, nullable=False)  # 5~500 字，存储前已校验
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+
+class RefreshToken(Base):
+    """Refresh Token 存储 - 支持token轮换和吊销。"""
+    __tablename__ = "refresh_tokens"
+
+    id = Column(Integer, primary_key=True, index=True)
+    token = Column(String(128), unique=True, index=True, nullable=False)
+    user_id = Column(Integer, index=True, nullable=False)
+    expires_at = Column(DateTime, nullable=False, index=True)
+    revoked = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=datetime.utcnow)

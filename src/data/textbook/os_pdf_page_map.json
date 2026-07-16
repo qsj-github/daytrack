@@ -32,7 +32,7 @@
     "5": {
       "pdfIndex": 0,
       "page": 306,
-      "title": "输入输出（I/O）管理"
+      "title": "输入/输出（I/O）管理"
     }
   },
   "sectionPageMap": {
@@ -50,6 +50,16 @@
       "pdfIndex": 0,
       "page": 15,
       "title": "操作系统的运行环境"
+    },
+    "1.4": {
+      "pdfIndex": 0,
+      "page": 26,
+      "title": "操作系统结构"
+    },
+    "1.5": {
+      "pdfIndex": 0,
+      "page": 29,
+      "title": "操作系统引导"
     },
     "1.6": {
       "pdfIndex": 0,
@@ -109,7 +119,7 @@
     "5.2": {
       "pdfIndex": 0,
       "page": 319,
-      "title": "设备管理"
+      "title": "设备独立性软件"
     },
     "5.3": {
       "pdfIndex": 0,
@@ -117,8 +127,8 @@
       "title": "磁盘和固态硬盘"
     }
   },
-  "generatedBy": "build_pdf_page_map.py (based on MinerU content_list.json + knowledge_tags.json, merged 2 parts)",
-  "note": "仅包含 knowledge_tags.json 定义的 section；MinerU 未匹配的小节用相邻小节插值，标题取自 knowledge_tags",
+  "generatedBy": "fix_os.py (corrected based on MinerU OCR ground truth)",
+  "note": "All sections verified against MinerU OCR; added missing 1.4/1.5; corrected 5.2 title",
   "mineruCoverage": "第1-359页",
   "totalPages": 359
 }

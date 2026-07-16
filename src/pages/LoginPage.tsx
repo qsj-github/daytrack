@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { GraduationCap, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
+import { validatePassword } from '@/services/api';
 
 export function LoginPage() {
   const { login, register, seedAdmin, isAuthenticated, isLoading } = useAuthStore();
@@ -24,15 +25,15 @@ export function LoginPage() {
     }
   }, [isAuthenticated, navigate]);
 
+  const pwdError = isRegisterMode && password ? validatePassword(password) : null;
+  const confirmError = isRegisterMode && confirmPassword && password !== confirmPassword ? '两次密码不一致' : null;
+  const canSubmit = username.trim() && password.trim() && (!isRegisterMode || (!pwdError && password === confirmPassword));
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!username.trim() || !password.trim()) return;
+    if (!canSubmit) return;
 
     if (isRegisterMode) {
-      if (password !== confirmPassword) {
-        return;
-      }
       await register(username.trim(), password, nickname.trim() || undefined);
     } else {
       await login(username.trim(), password);
@@ -89,16 +90,17 @@ export function LoginPage() {
 
             <div>
               <label className="block text-micro-upper mb-1.5" style={{ color: 'var(--color-steel)' }}>
-                密码
+                密码{isRegisterMode ? '（至少8位，包含字母和数字）' : ''}
               </label>
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="输入密码"
+                  placeholder={isRegisterMode ? '设置密码' : '输入密码'}
                   className="input-field w-full pr-10"
                   autoComplete={isRegisterMode ? 'new-password' : 'current-password'}
+                  minLength={isRegisterMode ? 8 : undefined}
                   required
                 />
                 <button
@@ -110,6 +112,9 @@ export function LoginPage() {
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
+              {pwdError && (
+                <p className="text-caption mt-1" style={{ color: 'var(--color-error)' }}>{pwdError}</p>
+              )}
             </div>
 
             {isRegisterMode && (
@@ -124,20 +129,20 @@ export function LoginPage() {
                   placeholder="再次输入密码"
                   className="input-field w-full"
                   style={{
-                    borderColor: confirmPassword && confirmPassword !== password ? 'var(--color-error)' : undefined,
+                    borderColor: confirmError ? 'var(--color-error)' : undefined,
                   }}
                   autoComplete="new-password"
                   required
                 />
-                {confirmPassword && confirmPassword !== password && (
-                  <p className="text-caption mt-1" style={{ color: 'var(--color-error)' }}>两次密码不一致</p>
+                {confirmError && (
+                  <p className="text-caption mt-1" style={{ color: 'var(--color-error)' }}>{confirmError}</p>
                 )}
               </div>
             )}
 
             <button
               type="submit"
-              disabled={isLoading || !username.trim() || !password.trim() || (isRegisterMode && password !== confirmPassword)}
+              disabled={isLoading || !canSubmit}
               className="btn-primary w-full !justify-center"
             >
               {isLoading ? (

@@ -258,7 +258,7 @@ function isSameImage(src1: string, src2: string): boolean {
  * 采用全局收集+排序策略：按文档顺序收集所有引用点，逐个分配图片。
  * 返回插入了 <img> 标签的新文本。
  */
-function smartPlaceImages(text: string, images: string[]): string {
+export function smartPlaceImages(text: string, images: string[]): string {
   if (!images || images.length === 0) return text;
   if (/<img\s/i.test(text)) return text;
 
@@ -319,7 +319,9 @@ function smartPlaceImages(text: string, images: string[]): string {
     result = result.slice(0, insertPos) + imgTag + result.slice(insertPos);
   }
 
-  const remaining = images.slice(imgIdx);
+  // 已放置的图片取自 images 末尾（images.length-1, images.length-2, ...），
+  // 共放置 imgIdx 张，因此未放置的是前 (images.length - imgIdx) 张。
+  const remaining = images.slice(0, images.length - imgIdx);
 
   if (remaining.length > 0) {
     const optionMatch = result.match(/\n\s*[A-D]\s*[.．]/);

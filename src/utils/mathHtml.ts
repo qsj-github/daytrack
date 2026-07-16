@@ -1,4 +1,89 @@
 import katex from 'katex';
+// 【H-1】使用 DOMPurify（业界标准 HTML 净化库）替代自研正则，杜绝正则绕过风险
+// isomorphic-dompurify 同时兼容浏览器和 Node.js/jsdom 测试环境
+import DOMPurify from 'isomorphic-dompurify';
+
+// 【H-1】白名单标签：仅保留业务渲染必需的结构化标签，其他标签一律移除
+const _MATH_ALLOWED_TAGS = [
+  'pre', 'code', 'img', 'br', 'hr',
+  'table', 'thead', 'tbody', 'tr', 'th', 'td', 'caption', 'colgroup', 'col',
+  'div', 'span', 'p',
+  'details', 'summary',
+  'strong', 'b', 'em', 'i', 'u', 'sub', 'sup',
+  'ul', 'ol', 'li',
+];
+
+// 【H-1】白名单属性：仅保留安全的展示/样式属性，禁止所有 on* 事件属性（DOMPurify 默认禁止）
+const _MATH_ALLOWED_ATTRS = [
+  'src', 'alt', 'title', 'class', 'id', 'style',
+  'colspan', 'rowspan', 'data-language',
+  'width', 'height',
+];
+
+// 【H-1】DOMPurify 初始化时统一配置，避免每次调用重复创建 hooks
+let _purifyConfigured = false;
+function _ensurePurifyConfigured() {
+  if (_purifyConfigured) return;
+  _purifyConfigured = true;
+  // 【H-1】纵深防御钩子：强制校验 src/href 等 URI 属性的协议白名单
+  // DOMPurify 默认已阻止 javascript:，此处额外显式校验，防御未来版本配置回退
+  DOMPurify.addHook('afterSanitizeAttributes', (node: Element) => {
+    const el = node as HTMLElement;
+    // src 属性：仅允许 http:/https:/data:image（内嵌图片）/ 相对路径
+    if (el.hasAttribute && el.hasAttribute('src')) {
+      const src = el.getAttribute('src') || '';
+      if (!/^(https?:|data:image\/|\/)/i.test(src)) {
+        el.removeAttribute('src');
+      }
+    }
+    // href 属性：仅允许 http:/https:/mailto:/ 相对路径（白名单内一般无 a 标签，作为兜底）
+    if (el.hasAttribute && el.hasAttribute('href')) {
+      const href = el.getAttribute('href') || '';
+      if (!/^(https?:|mailto:|#|\/)/i.test(href)) {
+        el.removeAttribute('href');
+      }
+    }
+  });
+}
+
+/**
+ * 【H-1】使用 DOMPurify 净化 HTML 片段，防止 XSS 绕过。
+ * 覆盖范围：
+ * 1. 移除所有非白名单标签（script/svg/iframe/object/embed/form/style/math 等危险标签）
+ * 2. 移除所有 on* 事件处理器属性
+ * 3. 阻止 javascript:/vbscript:/data:text/html 等危险伪协议
+ * 4. 防御大小写变形、HTML 注释混淆、标签嵌套等正则无法覆盖的绕过手法
+ *
+ * @param html         要净化的 HTML 片段
+ * @param contextTag   可选的父标签上下文（如 'table'），用于 tr/td 等需要特定父元素才能被 DOM 解析器正确保留的标签
+ */
+function _sanitizeHtml(html: string, contextTag?: string): string {
+  _ensurePurifyConfigured();
+  // 为需要特定父元素上下文的标签（如 tr/td 需要 table）包裹父标签，避免 DOM 解析器丢弃
+  let wrapped = html;
+  let unwrap: ((s: string) => string) | null = null;
+  if (contextTag === 'table') {
+    wrapped = `<table><tbody>${html}</tbody></table>`;
+    unwrap = (s: string) => {
+      const m = s.match(/<tbody[^>]*>([\s\S]*)<\/tbody>/i);
+      return m ? m[1] : s.replace(/^<table[^>]*>|<\/table>$/gi, '');
+    };
+  }
+  const sanitized = DOMPurify.sanitize(wrapped, {
+    ALLOWED_TAGS: _MATH_ALLOWED_TAGS,
+    ALLOWED_ATTR: _MATH_ALLOWED_ATTRS,
+    // 禁止所有非白名单协议（DOMPurify 默认阻止 javascript:，此处显式声明确保不被配置覆盖）
+    ALLOW_UNKNOWN_PROTOCOLS: false,
+    FORBID_TAGS: ['script', 'style', 'svg', 'math', 'iframe', 'object', 'embed', 'form',
+                  'input', 'button', 'textarea', 'select', 'canvas', 'video', 'audio',
+                  'source', 'frame', 'frameset', 'applet', 'param', 'link', 'meta', 'base',
+                  'template', 'slot'],
+    WHOLE_DOCUMENT: false,
+    RETURN_DOM: false,
+    RETURN_DOM_FRAGMENT: false,
+  });
+  return unwrap ? unwrap(sanitized) : sanitized;
+}
 
 /**
  * 将含 $..$ / $$..$$ 的文本渲染为 HTML（行内/块级公式用 KaTeX）。
@@ -27,6 +112,10 @@ export function renderMathHtml(text: string): string {
   const ESCAPED_DOLLAR_PH = '\x01EDOLLAR\x01';
   html = html.replace(/\\\$/g, ESCAPED_DOLLAR_PH);
 
+  // 【H-1】提前剥离 HTML 注释，防止注释混淆（如 o<!-- -->nerror）绕过正则标签匹配
+  // 注释必须在所有标签正则匹配前移除，否则 <!--> 中的 > 会打断 [^>]* 匹配
+  html = html.replace(/<!--[\s\S]*?-->/g, '');
+
   // ── Step 0: 标准化 img 标签 ──
   html = html.replace(/<img\s+[^>]*src=["']([^"']+)["'][^>]*\/?>/gi, (_, src) => {
     return `<img src="${src}" style="max-width:100%;border-radius:8px;margin:8px 0" class="img-zoomable" />`;
@@ -50,31 +139,43 @@ export function renderMathHtml(text: string): string {
   };
 
   html = html.replace(/<pre[^>]*>([\s\S]*?)<\/pre>/gi, (fullMatch, inner) => {
+    // 【H-1】使用 DOMPurify 净化 pre 内部内容，移除危险标签和事件属性
+    const safeInner = _sanitizeHtml(inner);
     const langM = fullMatch.match(/data-language=["'](\w*)["']/);
     const lang = langM ? langM[1] : '';
     const langLabel = lang
       ? `<div class="px-3 py-1 bg-gray-100 dark:bg-gray-800 text-[10px] font-mono text-gray-500 uppercase tracking-wider border-b border-gray-200 dark:border-gray-800">${lang}</div>`
       : '';
-    return preserve(`${langLabel}<pre class="p-3 overflow-x-auto text-sm font-mono rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200">${inner}</pre>`);
+    return preserve(`${langLabel}<pre class="p-3 overflow-x-auto text-sm font-mono rounded-lg border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200">${safeInner}</pre>`);
   });
-  html = html.replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, (_, inner) =>
-    preserve(`<code class="px-1.5 py-0.5 rounded text-sm font-mono bg-gray-100 dark:bg-gray-800 text-pink-600 dark:text-pink-400">${inner}</code>`)
-  );
-  html = html.replace(/<img\s+[^>]*\/?>/gi, (match) => preserve(match));
+  html = html.replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, (_, inner) => {
+    // 【H-1】使用 DOMPurify 净化 code 内部内容
+    const safeInner = _sanitizeHtml(inner);
+    return preserve(`<code class="px-1.5 py-0.5 rounded text-sm font-mono bg-gray-100 dark:bg-gray-800 text-pink-600 dark:text-pink-400">${safeInner}</code>`);
+  });
+  // 【H-1】img 自闭合标签通过 DOMPurify 净化，剥离 onerror 等事件属性，过滤伪协议 src
+  html = html.replace(/<img\s+[^>]*\/?>/gi, (match) => preserve(_sanitizeHtml(match)));
   html = html.replace(/<table[^>]*>([\s\S]*?)<\/table>/gi, (_, inner) => {
-    const rowCount = (inner.match(/<tr[\s>]/gi) || []).length;
+    // 【H-1】使用 DOMPurify 净化 table 内部内容，传入 table 上下文确保 tr/td 不被 DOM 解析器丢弃
+    const safeInner = _sanitizeHtml(inner, 'table');
+    const rowCount = (safeInner.match(/<tr[\s>]/gi) || []).length;
     if (rowCount <= 1) {
-      return preserve(`<table class="inline-table text-sm border-collapse" style="margin:4px 0;vertical-align:middle">${inner.replace(/<td/g, '<td style="border:1px solid var(--color-hairline,#d1d5db);padding:2px 8px"')}</table>`);
+      return preserve(`<table class="inline-table text-sm border-collapse" style="margin:4px 0;vertical-align:middle">${safeInner.replace(/<td/g, '<td style="border:1px solid var(--color-hairline,#d1d5db);padding:2px 8px"')}</table>`);
     }
-    return preserve(`<div class="my-4 overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800"><table class="w-full text-left border-collapse text-sm">${inner}</table></div>`);
+    return preserve(`<div class="my-4 overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800"><table class="w-full text-left border-collapse text-sm">${safeInner}</table></div>`);
   });
-  html = html.replace(/<div[^>]*style=["'][^"']*text-align\s*:\s*center[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi, (_, content) =>
-    preserve(`<div style="text-align:center">${content.trim()}</div>`)
-  );
+  html = html.replace(/<div[^>]*style=["'][^"']*text-align\s*:\s*center[^"']*["'][^>]*>([\s\S]*?)<\/div>/gi, (_, content) => {
+    // 【H-1】使用 DOMPurify 净化居中 div 内部内容
+    const safeContent = _sanitizeHtml(content.trim());
+    return preserve(`<div style="text-align:center">${safeContent}</div>`);
+  });
   html = html.replace(/<details[^>]*>([\s\S]*?)<\/details>/gi, (full) => {
     const summaryMatch = full.match(/<summary[^>]*>([\s\S]*?)<\/summary>/i);
-    const summary = summaryMatch ? summaryMatch[1].trim() : '详情';
-    const inner = full.replace(/<\/?summary[^>]*>/gi, '').replace(/<\/?details[^>]*>/gi, '');
+    // 【H-1】使用 DOMPurify 净化 summary 和 details 内部内容
+    const rawSummary = summaryMatch ? summaryMatch[1].trim() : '详情';
+    const summary = _sanitizeHtml(rawSummary);
+    const rawInner = full.replace(/<\/?summary[^>]*>/gi, '').replace(/<\/?details[^>]*>/gi, '');
+    const inner = _sanitizeHtml(rawInner);
     return preserve(`<details style="margin:8px 0;padding:4px 8px;border:1px solid var(--color-hairline-soft,#e5e7eb);border-radius:6px;background:var(--color-surface,#f9fafb)"><summary style="cursor:pointer;font-size:12px;color:var(--color-steel,#6b7280)">${summary}</summary>${inner}</details>`);
   });
 

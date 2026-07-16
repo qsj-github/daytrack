@@ -65,13 +65,12 @@
     ],
     "answer": "C",
     "explanation": "C",
-    "relatedImages": [
-      "/data/exams/exam-math2-2015/imgs/53b726f13d8a24d5e70197d923a7d7656eceeac515286a3be024d1b7438fa79e.jpg"
-    ],
+    "relatedImages": [],
     "subject": "考研数学",
     "chapter": "2015年真题",
     "difficulty": "medium",
-    "imageStatus": "has_image"
+    "imageStatus": "has_image",
+    "status": "needs_review"
   },
   {
     "id": "exam-2015年考研数学（二）真题-005",

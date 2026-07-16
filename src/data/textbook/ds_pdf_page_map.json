@@ -9,49 +9,210 @@
     }
   ],
   "chapterPageMap": {
-    "1": { "pdfIndex": 0, "page": 1, "title": "绪论" },
-    "2": { "pdfIndex": 0, "page": 12, "title": "线性表" },
-    "3": { "pdfIndex": 0, "page": 62, "title": "栈、队列和数组" },
-    "4": { "pdfIndex": 0, "page": 109, "title": "树与二叉树" },
-    "5": { "pdfIndex": 0, "page": 124, "title": "图" },
-    "6": { "pdfIndex": 0, "page": 198, "title": "查找" },
-    "7": { "pdfIndex": 0, "page": 270, "title": "排序" },
-    "8": { "pdfIndex": 0, "page": 338, "title": "外部排序" }
+    "1": {
+      "pdfIndex": 0,
+      "page": 1,
+      "title": "绪论"
+    },
+    "2": {
+      "pdfIndex": 0,
+      "page": 12,
+      "title": "线性表"
+    },
+    "3": {
+      "pdfIndex": 0,
+      "page": 62,
+      "title": "栈、队列和数组"
+    },
+    "4": {
+      "pdfIndex": 0,
+      "page": 109,
+      "title": "串"
+    },
+    "5": {
+      "pdfIndex": 0,
+      "page": 124,
+      "title": "树与二叉树"
+    },
+    "6": {
+      "pdfIndex": 0,
+      "page": 198,
+      "title": "图"
+    },
+    "7": {
+      "pdfIndex": 0,
+      "page": 270,
+      "title": "查找"
+    },
+    "8": {
+      "pdfIndex": 0,
+      "page": 338,
+      "title": "排序"
+    }
   },
   "sectionPageMap": {
-    "1.1": { "pdfIndex": 0, "page": 1, "title": "数据结构的基本概念" },
-    "1.2": { "pdfIndex": 0, "page": 4, "title": "算法" },
-    "2.1": { "pdfIndex": 0, "page": 12, "title": "线性表的定义" },
-    "2.2": { "pdfIndex": 0, "page": 14, "title": "线性表的实现" },
-    "2.3": { "pdfIndex": 0, "page": 29, "title": "线性表的应用" },
-    "3.1": { "pdfIndex": 0, "page": 62, "title": "栈和队列" },
-    "3.2": { "pdfIndex": 0, "page": 75, "title": "顺序存储" },
-    "3.3": { "pdfIndex": 0, "page": 89, "title": "链式存储" },
-    "3.4": { "pdfIndex": 0, "page": 100, "title": "数组" },
-    "4.1": { "pdfIndex": 0, "page": 109, "title": "树" },
-    "4.2": { "pdfIndex": 0, "page": 111, "title": "二叉树" },
-    "5.1": { "pdfIndex": 0, "page": 124, "title": "图的基本概念" },
-    "5.2": { "pdfIndex": 0, "page": 130, "title": "图的存储" },
-    "5.3": { "pdfIndex": 0, "page": 140, "title": "图的遍历" },
-    "5.4": { "pdfIndex": 0, "page": 171, "title": "图的应用" },
-    "5.5": { "pdfIndex": 0, "page": 183, "title": "图的连通性" },
-    "6.1": { "pdfIndex": 0, "page": 198, "title": "查找" },
-    "6.2": { "pdfIndex": 0, "page": 206, "title": "顺序和折半查找" },
-    "6.3": { "pdfIndex": 0, "page": 219, "title": "B树" },
-    "6.4": { "pdfIndex": 0, "page": 231, "title": "散列表" },
-    "7.2": { "pdfIndex": 0, "page": 270, "title": "插入排序" },
-    "7.3": { "pdfIndex": 0, "page": 283, "title": "交换排序" },
-    "7.4": { "pdfIndex": 0, "page": 310, "title": "选择排序" },
-    "7.5": { "pdfIndex": 0, "page": 323, "title": "归并和基数" },
-    "8.1": { "pdfIndex": 0, "page": 338, "title": "外部排序" },
-    "8.2": { "pdfIndex": 0, "page": 339, "title": "外部排序方法" },
-    "8.3": { "pdfIndex": 0, "page": 346, "title": "多路平衡归并" },
-    "8.4": { "pdfIndex": 0, "page": 357, "title": "置换-选择排序" },
-    "8.5": { "pdfIndex": 0, "page": 370, "title": "最佳归并树" },
-    "8.6": { "pdfIndex": 0, "page": 380, "title": "败者树" },
-    "8.7": { "pdfIndex": 0, "page": 387, "title": "外部排序总结" }
+    "1.1": {
+      "pdfIndex": 0,
+      "page": 1,
+      "title": "数据结构的基本概念"
+    },
+    "1.2": {
+      "pdfIndex": 0,
+      "page": 4,
+      "title": "算法和算法评价"
+    },
+    "2.1": {
+      "pdfIndex": 0,
+      "page": 12,
+      "title": "线性表的定义和基本操作"
+    },
+    "2.2": {
+      "pdfIndex": 0,
+      "page": 14,
+      "title": "线性表的顺序表示"
+    },
+    "2.3": {
+      "pdfIndex": 0,
+      "page": 29,
+      "title": "线性表的链式表示"
+    },
+    "3.1": {
+      "pdfIndex": 0,
+      "page": 62,
+      "title": "栈"
+    },
+    "3.2": {
+      "pdfIndex": 0,
+      "page": 75,
+      "title": "队列"
+    },
+    "3.3": {
+      "pdfIndex": 0,
+      "page": 89,
+      "title": "栈和队列的应用"
+    },
+    "3.4": {
+      "pdfIndex": 0,
+      "page": 100,
+      "title": "数组和特殊矩阵"
+    },
+    "4.1": {
+      "pdfIndex": 0,
+      "page": 109,
+      "title": "串的定义和实现"
+    },
+    "4.2": {
+      "pdfIndex": 0,
+      "page": 111,
+      "title": "串的模式匹配"
+    },
+    "5.1": {
+      "pdfIndex": 0,
+      "page": 124,
+      "title": "树的基本概念"
+    },
+    "5.2": {
+      "pdfIndex": 0,
+      "page": 130,
+      "title": "二叉树的概念"
+    },
+    "5.3": {
+      "pdfIndex": 0,
+      "page": 140,
+      "title": "二叉树的遍历和线索二叉树"
+    },
+    "5.4": {
+      "pdfIndex": 0,
+      "page": 167,
+      "title": "树、森林"
+    },
+    "5.5": {
+      "pdfIndex": 0,
+      "page": 180,
+      "title": "树与二叉树的应用"
+    },
+    "6.1": {
+      "pdfIndex": 0,
+      "page": 198,
+      "title": "图的基本概念"
+    },
+    "6.2": {
+      "pdfIndex": 0,
+      "page": 206,
+      "title": "图的存储及基本操作"
+    },
+    "6.3": {
+      "pdfIndex": 0,
+      "page": 219,
+      "title": "图的遍历"
+    },
+    "6.4": {
+      "pdfIndex": 0,
+      "page": 231,
+      "title": "图的应用"
+    },
+    "7.1": {
+      "pdfIndex": 0,
+      "page": 270,
+      "title": "查找的基本概念"
+    },
+    "7.2": {
+      "pdfIndex": 0,
+      "page": 283,
+      "title": "顺序查找和折半查找"
+    },
+    "7.3": {
+      "pdfIndex": 0,
+      "page": 297,
+      "title": "树形查找"
+    },
+    "7.4": {
+      "pdfIndex": 0,
+      "page": 310,
+      "title": "B树和B+树"
+    },
+    "7.5": {
+      "pdfIndex": 0,
+      "page": 323,
+      "title": "散列（Hash）表"
+    },
+    "8.1": {
+      "pdfIndex": 0,
+      "page": 338,
+      "title": "排序的基本概念"
+    },
+    "8.2": {
+      "pdfIndex": 0,
+      "page": 339,
+      "title": "插入排序"
+    },
+    "8.3": {
+      "pdfIndex": 0,
+      "page": 346,
+      "title": "交换排序"
+    },
+    "8.4": {
+      "pdfIndex": 0,
+      "page": 357,
+      "title": "选择排序"
+    },
+    "8.5": {
+      "pdfIndex": 0,
+      "page": 365,
+      "title": "归并排序、基数排序和计数排序"
+    },
+    "8.6": {
+      "pdfIndex": 0,
+      "page": 375,
+      "title": "各种内部排序算法的比较及应用"
+    },
+    "8.7": {
+      "pdfIndex": 0,
+      "page": 387,
+      "title": "外部排序"
+    }
   },
-  "note": "页码依据PDF子节书签（children bookmarks）验证修正（2026-07-12）。DS PDF从第4章起章级书签标题文字偏移一章（第4章书签标题为'串'但实际内容是'树与二叉树'，依此类推），但子节书签的编号、名称、页码均正确。所有sectionPageMap页码取自PDF子节书签的dest页码，chapterPageMap页码取自对应章第一个子节的页码。",
+  "note": "页码依据MinerU OCR权威目录修正（2026-07-13）。共8章32个小节，X.Y编号与PDF完全对齐，移除虚假章节6.5/8.8-8.12，补充缺失小节5.3-5.5/7.3/7.5。",
   "mineruCoverage": "第1-399页",
   "totalPages": 399
 }

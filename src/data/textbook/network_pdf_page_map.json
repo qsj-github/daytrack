@@ -182,8 +182,8 @@
       "title": "WWW"
     }
   },
-  "generatedBy": "build_pdf_page_map.py (based on MinerU content_list.json + knowledge_tags.json, merged 2 parts)",
-  "note": "仅包含 knowledge_tags.json 定义的 section；MinerU 未匹配的小节用相邻小节插值，标题取自 knowledge_tags",
+  "generatedBy": "fix_cn.py (corrected based on MinerU OCR ground truth)",
+  "note": "Fixed misplaced SDN tag (removed duplicate cn-4.1-sdn, kept cn-4.5-sdn); verified all section titles and pages",
   "mineruCoverage": "第1-299页",
   "totalPages": 299
 }

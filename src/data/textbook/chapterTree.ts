@@ -32,6 +32,7 @@ interface KnowledgeTagEntry {
 /** 科目配置：subjectId → knowledge_tags + page_map + 章节标题表 */
 interface SubjectConfig {
   chapters: ChapterNode[];
+  sectionNodes: ChapterNode[];
   pageMap: PdfPageMap;
   chapterTitles: Record<number, string>;
   chaptersByNumber: Map<number, ChapterNode[]>;
@@ -67,6 +68,19 @@ function buildChapterTree(tags: Record<string, KnowledgeTagEntry>): ChapterNode[
   });
 }
 
+/**
+ * 按section去重，每个X.Y小节保留第一个节点作为导航代表。
+ * 用于目录渲染和上/下一节导航，避免同一节重复显示。
+ */
+function buildSectionNodes(chapters: ChapterNode[]): ChapterNode[] {
+  const seen = new Set<string>();
+  return chapters.filter(node => {
+    if (!node.section || seen.has(node.section)) return false;
+    seen.add(node.section);
+    return true;
+  });
+}
+
 /** 按主章号分组的章节 */
 function buildChaptersByNumber(chapters: ChapterNode[]): Map<number, ChapterNode[]> {
   const map = new Map<number, ChapterNode[]>();
@@ -79,16 +93,16 @@ function buildChaptersByNumber(chapters: ChapterNode[]): Map<number, ChapterNode
 
 // 四科章节标题表（兜底用，优先使用 pageMap.chapterPageMap 中的 title）
 const DS_CHAPTER_TITLES: Record<number, string> = {
-  1: '第1章 绪论', 2: '第2章 线性表', 3: '第3章 栈、队列和数组', 4: '第4章 树与二叉树',
-  5: '第5章 图', 6: '第6章 查找', 7: '第7章 排序', 8: '第8章 外部排序',
+  1: '第1章 绪论', 2: '第2章 线性表', 3: '第3章 栈、队列和数组', 4: '第4章 串',
+  5: '第5章 树与二叉树', 6: '第6章 图', 7: '第7章 查找', 8: '第8章 排序',
 };
 const OS_CHAPTER_TITLES: Record<number, string> = {
   1: '第1章 计算机系统概述', 2: '第2章 进程与线程', 3: '第3章 内存管理',
-  4: '第4章 文件管理', 5: '第5章 输入输出（I/O）管理',
+  4: '第4章 文件管理', 5: '第5章 输入/输出（I/O）管理',
 };
 const CO_CHAPTER_TITLES: Record<number, string> = {
   1: '第1章 计算机系统概述', 2: '第2章 数据的表示和运算', 3: '第3章 存储器层次结构',
-  4: '第4章 指令系统', 5: '第5章 中央处理器（CPU）', 6: '第6章 总线', 7: '第7章 输入输出系统',
+  4: '第4章 指令系统', 5: '第5章 中央处理器（CPU）', 6: '第6章 总线', 7: '第7章 输入/输出系统',
 };
 const NETWORK_CHAPTER_TITLES: Record<number, string> = {
   1: '第1章 计算机网络体系结构', 2: '第2章 物理层', 3: '第3章 数据链路层',
@@ -101,30 +115,39 @@ const osChapters = buildChapterTree(osKnowledgeTags);
 const coChapters = buildChapterTree(coKnowledgeTags);
 const networkChapters = buildChapterTree(networkKnowledgeTags);
 
+const dsSectionNodes = buildSectionNodes(dsChapters);
+const osSectionNodes = buildSectionNodes(osChapters);
+const coSectionNodes = buildSectionNodes(coChapters);
+const networkSectionNodes = buildSectionNodes(networkChapters);
+
 const SUBJECT_CONFIGS: Record<string, SubjectConfig> = {
   'wangdao-structures': {
     chapters: dsChapters,
+    sectionNodes: dsSectionNodes,
     pageMap: dsPdfPageMap as PdfPageMap,
     chapterTitles: DS_CHAPTER_TITLES,
-    chaptersByNumber: buildChaptersByNumber(dsChapters),
+    chaptersByNumber: buildChaptersByNumber(dsSectionNodes),
   },
   'wangdao-os': {
     chapters: osChapters,
+    sectionNodes: osSectionNodes,
     pageMap: osPdfPageMap as PdfPageMap,
     chapterTitles: OS_CHAPTER_TITLES,
-    chaptersByNumber: buildChaptersByNumber(osChapters),
+    chaptersByNumber: buildChaptersByNumber(osSectionNodes),
   },
   'wangdao-organization': {
     chapters: coChapters,
+    sectionNodes: coSectionNodes,
     pageMap: coPdfPageMap as PdfPageMap,
     chapterTitles: CO_CHAPTER_TITLES,
-    chaptersByNumber: buildChaptersByNumber(coChapters),
+    chaptersByNumber: buildChaptersByNumber(coSectionNodes),
   },
   'wangdao-network': {
     chapters: networkChapters,
+    sectionNodes: networkSectionNodes,
     pageMap: networkPdfPageMap as PdfPageMap,
     chapterTitles: NETWORK_CHAPTER_TITLES,
-    chaptersByNumber: buildChaptersByNumber(networkChapters),
+    chaptersByNumber: buildChaptersByNumber(networkSectionNodes),
   },
 };
 
@@ -133,12 +156,17 @@ function getSubjectConfig(subject: string): SubjectConfig {
   return SUBJECT_CONFIGS[subject] || SUBJECT_CONFIGS['wangdao-structures'];
 }
 
-/** 获取科目的章节列表 */
+/** 获取科目的章节列表（含所有知识点标签） */
 export function getChapters(subject: string): ChapterNode[] {
   return getSubjectConfig(subject).chapters;
 }
 
-/** 获取科目按主章号分组的章节 */
+/** 获取科目的去重小节列表（每个X.Y一个节点，用于导航和目录） */
+export function getSectionNodes(subject: string): ChapterNode[] {
+  return getSubjectConfig(subject).sectionNodes;
+}
+
+/** 获取科目按主章号分组的去重小节 */
 export function getChaptersByNumber(subject: string): Map<number, ChapterNode[]> {
   return getSubjectConfig(subject).chaptersByNumber;
 }

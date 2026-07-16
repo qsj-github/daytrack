@@ -2,7 +2,7 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { Play, ChevronLeft, ChevronRight, BookOpen, ChevronDown, List } from 'lucide-react';
 import { useTextbookStore } from '@/store/useTextbookStore';
 import { useAuthStore } from '@/store/useAuthStore';
-import { getChapters, getChapterTitle, findChapterById, getNodePdfLocation, getPdfUrl } from '@/data/textbook/chapterTree';
+import { getSectionNodes, getChapterTitle, findChapterById, getNodePdfLocation, getPdfUrl } from '@/data/textbook/chapterTree';
 import { toSubjectName } from '@/services/subjectConstants';
 import { ChapterMaterialsDrawer } from './ChapterMaterialsDrawer';
 import { ChapterOutlineDrawer } from './ChapterOutlineDrawer';
@@ -306,14 +306,17 @@ export function TextbookReader({ subject, nodeId, onPractice, onQA, onSubjectCha
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nodeId]);
 
-  const chapters = getChapters(subject);
-  const currentIndex = nodeId ? chapters.findIndex((c) => c.id === nodeId) : -1;
-  const prevNode = currentIndex > 0 ? chapters[currentIndex - 1] : null;
-  const nextNode = currentIndex >= 0 && currentIndex < chapters.length - 1
-    ? chapters[currentIndex + 1]
+  const sectionNodes = getSectionNodes(subject);
+  const currentChapter = nodeId ? findChapterById(subject, nodeId) : null;
+  const currentSection = currentChapter?.section ?? '';
+  const currentSectionIndex = currentSection
+    ? sectionNodes.findIndex((n) => n.section === currentSection)
+    : -1;
+  const prevNode = currentSectionIndex > 0 ? sectionNodes[currentSectionIndex - 1] : null;
+  const nextNode = currentSectionIndex >= 0 && currentSectionIndex < sectionNodes.length - 1
+    ? sectionNodes[currentSectionIndex + 1]
     : null;
 
-  const currentChapter = nodeId ? findChapterById(subject, nodeId) : null;
   const chapterPath = currentChapter
     ? `${getChapterTitle(subject, currentChapter.chapterNum)} / ${currentChapter.section} ${currentChapter.sectionName}`
     : '';

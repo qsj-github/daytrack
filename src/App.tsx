@@ -7,6 +7,7 @@ import { Toaster } from 'react-hot-toast';
 
 import { Sidebar } from './components/Sidebar';
 import { LoginPage } from './pages/LoginPage';
+import { PrivacyPage } from './pages/PrivacyPage';
 import { PracticePage } from './pages/PracticePage';
 import { HomePage } from './pages/HomePage';
 import { TasksPage } from './pages/TasksPage';
@@ -161,6 +162,7 @@ export default function App() {
       <Toaster position="top-center" />
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/" element={<AuthGuard><MasterLayout /></AuthGuard>}>
           <Route index element={<Navigate to="/home" replace />} />
           <Route path="home" element={<HomePage />} />

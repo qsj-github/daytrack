@@ -22,8 +22,8 @@ class FeedbackCreate(BaseModel):
         v = v.strip()
         if len(v) < 5:
             raise ValueError("反馈内容至少 5 字")
-        if len(v) > 30:
-            raise ValueError("反馈内容不能超过 30 字")
+        if len(v) > 500:
+            raise ValueError("反馈内容不能超过 500 字")
         return v
 
 

@@ -22,6 +22,18 @@
     "section": "1.1",
     "sectionName": "计算机网络概述"
   },
+  "cn-1.1-performance": {
+    "id": "cn-1.1-performance",
+    "label": "计算机网络的性能指标",
+    "keywords": [
+      "带宽",
+      "时延",
+      "吞吐量",
+      "利用率"
+    ],
+    "section": "1.1",
+    "sectionName": "计算机网络概述"
+  },
   "cn-1.1-structure": {
     "id": "cn-1.1-structure",
     "label": "计算机网络的组成与分类",
@@ -35,26 +47,13 @@
     "section": "1.1",
     "sectionName": "计算机网络概述"
   },
-  "cn-1.1-performance": {
-    "id": "cn-1.1-performance",
-    "label": "计算机网络的性能指标",
+  "cn-1.2-compare": {
+    "id": "cn-1.2-compare",
+    "label": "OSI与TCP/IP比较",
     "keywords": [
-      "带宽",
-      "时延",
-      "吞吐量",
-      "利用率"
-    ],
-    "section": "1.1",
-    "sectionName": "计算机网络概述"
-  },
-  "cn-1.2-layer": {
-    "id": "cn-1.2-layer",
-    "label": "分层结构",
-    "keywords": [
-      "分层",
-      "协议",
-      "接口",
-      "服务"
+      "比较",
+      "区别",
+      "对应"
     ],
     "section": "1.2",
     "sectionName": "计算机网络体系结构与参考模型"
@@ -76,6 +75,18 @@
     "section": "1.2",
     "sectionName": "计算机网络体系结构与参考模型"
   },
+  "cn-1.2-layer": {
+    "id": "cn-1.2-layer",
+    "label": "分层结构",
+    "keywords": [
+      "分层",
+      "协议",
+      "接口",
+      "服务"
+    ],
+    "section": "1.2",
+    "sectionName": "计算机网络体系结构与参考模型"
+  },
   "cn-1.2-tcpip": {
     "id": "cn-1.2-tcpip",
     "label": "TCP/IP模型",
@@ -86,17 +97,6 @@
       "网际层",
       "传输层",
       "应用层"
-    ],
-    "section": "1.2",
-    "sectionName": "计算机网络体系结构与参考模型"
-  },
-  "cn-1.2-compare": {
-    "id": "cn-1.2-compare",
-    "label": "OSI与TCP/IP比较",
-    "keywords": [
-      "比较",
-      "区别",
-      "对应"
     ],
     "section": "1.2",
     "sectionName": "计算机网络体系结构与参考模型"
@@ -127,6 +127,17 @@
     "section": "2.1",
     "sectionName": "通信基础"
   },
+  "cn-2.1-switch": {
+    "id": "cn-2.1-switch",
+    "label": "交换方式",
+    "keywords": [
+      "电路交换",
+      "报文交换",
+      "分组交换"
+    ],
+    "section": "2.1",
+    "sectionName": "通信基础"
+  },
   "cn-2.1-theorem": {
     "id": "cn-2.1-theorem",
     "label": "奈奎斯特与香农定理",
@@ -135,17 +146,6 @@
       "香农",
       "信道容量",
       "信噪比"
-    ],
-    "section": "2.1",
-    "sectionName": "通信基础"
-  },
-  "cn-2.1-switch": {
-    "id": "cn-2.1-switch",
-    "label": "交换方式",
-    "keywords": [
-      "电路交换",
-      "报文交换",
-      "分组交换"
     ],
     "section": "2.1",
     "sectionName": "通信基础"
@@ -173,16 +173,6 @@
     "section": "2.2",
     "sectionName": "传输介质"
   },
-  "cn-2.3-repeater": {
-    "id": "cn-2.3-repeater",
-    "label": "中继器",
-    "keywords": [
-      "中继器",
-      "再生"
-    ],
-    "section": "2.3",
-    "sectionName": "物理层设备"
-  },
   "cn-2.3-hub": {
     "id": "cn-2.3-hub",
     "label": "集线器",
@@ -190,6 +180,16 @@
       "集线器",
       "Hub",
       "共享"
+    ],
+    "section": "2.3",
+    "sectionName": "物理层设备"
+  },
+  "cn-2.3-repeater": {
+    "id": "cn-2.3-repeater",
+    "label": "中继器",
+    "keywords": [
+      "中继器",
+      "再生"
     ],
     "section": "2.3",
     "sectionName": "物理层设备"
@@ -240,16 +240,6 @@
     "section": "3.4",
     "sectionName": "流量控制与可靠传输机制"
   },
-  "cn-3.4-stopwait": {
-    "id": "cn-3.4-stopwait",
-    "label": "停止-等待协议",
-    "keywords": [
-      "停止等待",
-      "SW"
-    ],
-    "section": "3.4",
-    "sectionName": "流量控制与可靠传输机制"
-  },
   "cn-3.4-gbn": {
     "id": "cn-3.4-gbn",
     "label": "后退N帧协议",
@@ -272,6 +262,16 @@
     "section": "3.4",
     "sectionName": "流量控制与可靠传输机制"
   },
+  "cn-3.4-stopwait": {
+    "id": "cn-3.4-stopwait",
+    "label": "停止-等待协议",
+    "keywords": [
+      "停止等待",
+      "SW"
+    ],
+    "section": "3.4",
+    "sectionName": "流量控制与可靠传输机制"
+  },
   "cn-3.5-channel": {
     "id": "cn-3.5-channel",
     "label": "信道划分",
@@ -283,6 +283,16 @@
       "频分",
       "时分",
       "码分"
+    ],
+    "section": "3.5",
+    "sectionName": "介质访问控制"
+  },
+  "cn-3.5-polling": {
+    "id": "cn-3.5-polling",
+    "label": "轮询访问",
+    "keywords": [
+      "令牌",
+      "令牌传递"
     ],
     "section": "3.5",
     "sectionName": "介质访问控制"
@@ -299,15 +309,16 @@
     "section": "3.5",
     "sectionName": "介质访问控制"
   },
-  "cn-3.5-polling": {
-    "id": "cn-3.5-polling",
-    "label": "轮询访问",
+  "cn-3.6-ethernet": {
+    "id": "cn-3.6-ethernet",
+    "label": "以太网",
     "keywords": [
-      "令牌",
-      "令牌传递"
+      "以太网",
+      "Ethernet",
+      "IEEE 802.3"
     ],
-    "section": "3.5",
-    "sectionName": "介质访问控制"
+    "section": "3.6",
+    "sectionName": "局域网"
   },
   "cn-3.6-lan": {
     "id": "cn-3.6-lan",
@@ -316,17 +327,6 @@
       "局域网",
       "LAN",
       "IEEE 802"
-    ],
-    "section": "3.6",
-    "sectionName": "局域网"
-  },
-  "cn-3.6-ethernet": {
-    "id": "cn-3.6-ethernet",
-    "label": "以太网",
-    "keywords": [
-      "以太网",
-      "Ethernet",
-      "IEEE 802.3"
     ],
     "section": "3.6",
     "sectionName": "局域网"
@@ -352,21 +352,21 @@
     "section": "3.6",
     "sectionName": "局域网"
   },
+  "cn-3.7-hdlc": {
+    "id": "cn-3.7-hdlc",
+    "label": "HDLC协议",
+    "keywords": [
+      "HDLC"
+    ],
+    "section": "3.7",
+    "sectionName": "广域网"
+  },
   "cn-3.7-ppp": {
     "id": "cn-3.7-ppp",
     "label": "PPP协议",
     "keywords": [
       "PPP",
       "点对点"
-    ],
-    "section": "3.7",
-    "sectionName": "广域网"
-  },
-  "cn-3.7-hdlc": {
-    "id": "cn-3.7-hdlc",
-    "label": "HDLC协议",
-    "keywords": [
-      "HDLC"
     ],
     "section": "3.7",
     "sectionName": "广域网"
@@ -402,29 +402,6 @@
     "section": "4.1",
     "sectionName": "网络层的功能"
   },
-  "cn-4.1-sdn": {
-    "id": "cn-4.1-sdn",
-    "label": "SDN基本概念",
-    "keywords": [
-      "SDN",
-      "软件定义网络",
-      "OpenFlow"
-    ],
-    "section": "4.1",
-    "sectionName": "网络层的功能"
-  },
-  "cn-4.2-packet": {
-    "id": "cn-4.2-packet",
-    "label": "IPv4分组",
-    "keywords": [
-      "IPv4",
-      "IP分组",
-      "首部",
-      "TTL"
-    ],
-    "section": "4.2",
-    "sectionName": "IPv4"
-  },
   "cn-4.2-address": {
     "id": "cn-4.2-address",
     "label": "IPv4地址",
@@ -435,18 +412,6 @@
       "C类",
       "D类",
       "E类"
-    ],
-    "section": "4.2",
-    "sectionName": "IPv4"
-  },
-  "cn-4.2-subnet": {
-    "id": "cn-4.2-subnet",
-    "label": "子网划分",
-    "keywords": [
-      "子网",
-      "子网掩码",
-      "CIDR",
-      "路由聚合"
     ],
     "section": "4.2",
     "sectionName": "IPv4"
@@ -483,6 +448,30 @@
     "section": "4.2",
     "sectionName": "IPv4"
   },
+  "cn-4.2-packet": {
+    "id": "cn-4.2-packet",
+    "label": "IPv4分组",
+    "keywords": [
+      "IPv4",
+      "IP分组",
+      "首部",
+      "TTL"
+    ],
+    "section": "4.2",
+    "sectionName": "IPv4"
+  },
+  "cn-4.2-subnet": {
+    "id": "cn-4.2-subnet",
+    "label": "子网划分",
+    "keywords": [
+      "子网",
+      "子网掩码",
+      "CIDR",
+      "路由聚合"
+    ],
+    "section": "4.2",
+    "sectionName": "IPv4"
+  },
   "cn-4.3-ipv6": {
     "id": "cn-4.3-ipv6",
     "label": "IPv6",
@@ -494,22 +483,13 @@
     "section": "4.3",
     "sectionName": "IPv6"
   },
-  "cn-4.4-static": {
-    "id": "cn-4.4-static",
-    "label": "静态路由",
+  "cn-4.4-bgp": {
+    "id": "cn-4.4-bgp",
+    "label": "BGP协议",
     "keywords": [
-      "静态路由"
-    ],
-    "section": "4.4",
-    "sectionName": "路由算法与路由协议"
-  },
-  "cn-4.4-rip": {
-    "id": "cn-4.4-rip",
-    "label": "RIP协议",
-    "keywords": [
-      "RIP",
-      "距离向量",
-      "跳数"
+      "BGP",
+      "边界网关",
+      "自治系统"
     ],
     "section": "4.4",
     "sectionName": "路由算法与路由协议"
@@ -525,13 +505,22 @@
     "section": "4.4",
     "sectionName": "路由算法与路由协议"
   },
-  "cn-4.4-bgp": {
-    "id": "cn-4.4-bgp",
-    "label": "BGP协议",
+  "cn-4.4-rip": {
+    "id": "cn-4.4-rip",
+    "label": "RIP协议",
     "keywords": [
-      "BGP",
-      "边界网关",
-      "自治系统"
+      "RIP",
+      "距离向量",
+      "跳数"
+    ],
+    "section": "4.4",
+    "sectionName": "路由算法与路由协议"
+  },
+  "cn-4.4-static": {
+    "id": "cn-4.4-static",
+    "label": "静态路由",
+    "keywords": [
+      "静态路由"
     ],
     "section": "4.4",
     "sectionName": "路由算法与路由协议"
@@ -603,13 +592,15 @@
     "section": "5.2",
     "sectionName": "UDP协议"
   },
-  "cn-5.3-segment": {
-    "id": "cn-5.3-segment",
-    "label": "TCP报文段",
+  "cn-5.3-congestion": {
+    "id": "cn-5.3-congestion",
+    "label": "TCP拥塞控制",
     "keywords": [
-      "TCP",
-      "报文段",
-      "首部"
+      "拥塞控制",
+      "慢开始",
+      "拥塞避免",
+      "快重传",
+      "快恢复"
     ],
     "section": "5.3",
     "sectionName": "TCP协议"
@@ -626,6 +617,17 @@
     "section": "5.3",
     "sectionName": "TCP协议"
   },
+  "cn-5.3-flow": {
+    "id": "cn-5.3-flow",
+    "label": "TCP流量控制",
+    "keywords": [
+      "流量控制",
+      "滑动窗口",
+      "rwnd"
+    ],
+    "section": "5.3",
+    "sectionName": "TCP协议"
+  },
   "cn-5.3-reliable": {
     "id": "cn-5.3-reliable",
     "label": "TCP可靠传输",
@@ -638,26 +640,13 @@
     "section": "5.3",
     "sectionName": "TCP协议"
   },
-  "cn-5.3-flow": {
-    "id": "cn-5.3-flow",
-    "label": "TCP流量控制",
+  "cn-5.3-segment": {
+    "id": "cn-5.3-segment",
+    "label": "TCP报文段",
     "keywords": [
-      "流量控制",
-      "滑动窗口",
-      "rwnd"
-    ],
-    "section": "5.3",
-    "sectionName": "TCP协议"
-  },
-  "cn-5.3-congestion": {
-    "id": "cn-5.3-congestion",
-    "label": "TCP拥塞控制",
-    "keywords": [
-      "拥塞控制",
-      "慢开始",
-      "拥塞避免",
-      "快重传",
-      "快恢复"
+      "TCP",
+      "报文段",
+      "首部"
     ],
     "section": "5.3",
     "sectionName": "TCP协议"

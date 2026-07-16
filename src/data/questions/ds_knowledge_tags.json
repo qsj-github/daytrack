@@ -19,7 +19,7 @@
       "O(n)"
     ],
     "section": "1.2",
-    "sectionName": "算法"
+    "sectionName": "算法和算法评价"
   },
   "ds-2.1-concept": {
     "id": "ds-2.1-concept",
@@ -28,7 +28,7 @@
       "线性表"
     ],
     "section": "2.1",
-    "sectionName": "线性表的定义"
+    "sectionName": "线性表的定义和基本操作"
   },
   "ds-2.2-seq": {
     "id": "ds-2.2-seq",
@@ -37,7 +37,7 @@
       "顺序表"
     ],
     "section": "2.2",
-    "sectionName": "线性表的实现"
+    "sectionName": "线性表的顺序表示"
   },
   "ds-2.2-link": {
     "id": "ds-2.2-link",
@@ -47,18 +47,8 @@
       "单链表",
       "双链表"
     ],
-    "section": "2.2",
-    "sectionName": "线性表的实现"
-  },
-  "ds-2.3-apply": {
-    "id": "ds-2.3-apply",
-    "label": "线性表应用",
-    "keywords": [
-      "合并",
-      "逆置"
-    ],
     "section": "2.3",
-    "sectionName": "线性表的应用"
+    "sectionName": "线性表的链式表示"
   },
   "ds-3.1-stack": {
     "id": "ds-3.1-stack",
@@ -68,7 +58,7 @@
       "后进先出"
     ],
     "section": "3.1",
-    "sectionName": "栈和队列"
+    "sectionName": "栈"
   },
   "ds-3.1-queue": {
     "id": "ds-3.1-queue",
@@ -77,8 +67,8 @@
       "队列",
       "先进先出"
     ],
-    "section": "3.1",
-    "sectionName": "栈和队列"
+    "section": "3.2",
+    "sectionName": "队列"
   },
   "ds-3.2-seq": {
     "id": "ds-3.2-seq",
@@ -87,8 +77,8 @@
       "顺序栈",
       "循环队列"
     ],
-    "section": "3.2",
-    "sectionName": "顺序存储"
+    "section": "3.3",
+    "sectionName": "栈和队列的应用"
   },
   "ds-3.3-link": {
     "id": "ds-3.3-link",
@@ -98,7 +88,7 @@
       "链队列"
     ],
     "section": "3.3",
-    "sectionName": "链式存储"
+    "sectionName": "栈和队列的应用"
   },
   "ds-3.4-array": {
     "id": "ds-3.4-array",
@@ -108,7 +98,7 @@
       "矩阵"
     ],
     "section": "3.4",
-    "sectionName": "数组"
+    "sectionName": "数组和特殊矩阵"
   },
   "ds-3.4-matrix": {
     "id": "ds-3.4-matrix",
@@ -119,7 +109,31 @@
       "稀疏"
     ],
     "section": "3.4",
-    "sectionName": "数组"
+    "sectionName": "数组和特殊矩阵"
+  },
+  "ds-4.1-string-concept": {
+    "id": "ds-4.1-string-concept",
+    "label": "串的定义和实现",
+    "keywords": [
+      "串",
+      "字符串",
+      "定长顺序串",
+      "堆分配串"
+    ],
+    "section": "4.1",
+    "sectionName": "串的定义和实现"
+  },
+  "ds-4.2-pattern": {
+    "id": "ds-4.2-pattern",
+    "label": "串的模式匹配",
+    "keywords": [
+      "KMP",
+      "模式匹配",
+      "BF算法",
+      "next数组"
+    ],
+    "section": "4.2",
+    "sectionName": "串的模式匹配"
   },
   "ds-4.1-tree": {
     "id": "ds-4.1-tree",
@@ -128,8 +142,8 @@
       "树",
       "二叉树"
     ],
-    "section": "4.1",
-    "sectionName": "树"
+    "section": "5.1",
+    "sectionName": "树的基本概念"
   },
   "ds-4.2-traverse": {
     "id": "ds-4.2-traverse",
@@ -140,8 +154,8 @@
       "后序",
       "层序"
     ],
-    "section": "4.2",
-    "sectionName": "二叉树"
+    "section": "5.3",
+    "sectionName": "二叉树的遍历和线索二叉树"
   },
   "ds-4.2-thread": {
     "id": "ds-4.2-thread",
@@ -149,8 +163,8 @@
     "keywords": [
       "线索"
     ],
-    "section": "4.2",
-    "sectionName": "二叉树"
+    "section": "5.3",
+    "sectionName": "二叉树的遍历和线索二叉树"
   },
   "ds-4.2-huffman": {
     "id": "ds-4.2-huffman",
@@ -159,8 +173,8 @@
       "哈夫曼",
       "Huffman"
     ],
-    "section": "4.2",
-    "sectionName": "二叉树"
+    "section": "5.5",
+    "sectionName": "树与二叉树的应用"
   },
   "ds-5.1-concept": {
     "id": "ds-5.1-concept",
@@ -170,7 +184,7 @@
       "有向",
       "无向"
     ],
-    "section": "5.1",
+    "section": "6.1",
     "sectionName": "图的基本概念"
   },
   "ds-5.2-matrix": {
@@ -179,8 +193,8 @@
     "keywords": [
       "邻接矩阵"
     ],
-    "section": "5.2",
-    "sectionName": "图的存储"
+    "section": "6.2",
+    "sectionName": "图的存储及基本操作"
   },
   "ds-5.2-list": {
     "id": "ds-5.2-list",
@@ -188,8 +202,8 @@
     "keywords": [
       "邻接表"
     ],
-    "section": "5.2",
-    "sectionName": "图的存储"
+    "section": "6.2",
+    "sectionName": "图的存储及基本操作"
   },
   "ds-5.3-dfs": {
     "id": "ds-5.3-dfs",
@@ -198,7 +212,7 @@
       "DFS",
       "深度优先"
     ],
-    "section": "5.3",
+    "section": "6.3",
     "sectionName": "图的遍历"
   },
   "ds-5.3-bfs": {
@@ -208,7 +222,7 @@
       "BFS",
       "广度优先"
     ],
-    "section": "5.3",
+    "section": "6.3",
     "sectionName": "图的遍历"
   },
   "ds-5.4-mst": {
@@ -218,7 +232,7 @@
       "Prim",
       "Kruskal"
     ],
-    "section": "5.4",
+    "section": "6.4",
     "sectionName": "图的应用"
   },
   "ds-5.4-shortest": {
@@ -228,7 +242,7 @@
       "Dijkstra",
       "Floyd"
     ],
-    "section": "5.4",
+    "section": "6.4",
     "sectionName": "图的应用"
   },
   "ds-5.4-topo": {
@@ -237,7 +251,7 @@
     "keywords": [
       "拓扑"
     ],
-    "section": "5.4",
+    "section": "6.4",
     "sectionName": "图的应用"
   },
   "ds-5.4-critical": {
@@ -246,7 +260,7 @@
     "keywords": [
       "关键路径"
     ],
-    "section": "5.4",
+    "section": "6.4",
     "sectionName": "图的应用"
   },
   "ds-5.5-connect": {
@@ -256,8 +270,8 @@
       "连通",
       "强连通"
     ],
-    "section": "5.5",
-    "sectionName": "图的连通性"
+    "section": "6.4",
+    "sectionName": "图的应用"
   },
   "ds-6.1-search": {
     "id": "ds-6.1-search",
@@ -266,8 +280,8 @@
       "查找",
       "ASL"
     ],
-    "section": "6.1",
-    "sectionName": "查找"
+    "section": "7.1",
+    "sectionName": "查找的基本概念"
   },
   "ds-6.2-seq": {
     "id": "ds-6.2-seq",
@@ -275,8 +289,8 @@
     "keywords": [
       "顺序查找"
     ],
-    "section": "6.2",
-    "sectionName": "顺序和折半查找"
+    "section": "7.2",
+    "sectionName": "顺序查找和折半查找"
   },
   "ds-6.2-binary": {
     "id": "ds-6.2-binary",
@@ -285,8 +299,8 @@
       "折半",
       "二分"
     ],
-    "section": "6.2",
-    "sectionName": "顺序和折半查找"
+    "section": "7.2",
+    "sectionName": "顺序查找和折半查找"
   },
   "ds-6.3-btree": {
     "id": "ds-6.3-btree",
@@ -295,8 +309,8 @@
       "B树",
       "B+树"
     ],
-    "section": "6.3",
-    "sectionName": "B树"
+    "section": "7.4",
+    "sectionName": "B树和B+树"
   },
   "ds-6.4-hash": {
     "id": "ds-6.4-hash",
@@ -306,8 +320,20 @@
       "哈希",
       "冲突"
     ],
-    "section": "6.4",
-    "sectionName": "散列表"
+    "section": "7.5",
+    "sectionName": "散列（Hash）表"
+  },
+  "ds-8.1-basic": {
+    "id": "ds-8.1-basic",
+    "label": "排序的基本概念",
+    "keywords": [
+      "排序",
+      "稳定性",
+      "内部排序",
+      "外部排序"
+    ],
+    "section": "8.1",
+    "sectionName": "排序的基本概念"
   },
   "ds-7.2-insert": {
     "id": "ds-7.2-insert",
@@ -316,7 +342,7 @@
       "直接插入",
       "希尔"
     ],
-    "section": "7.2",
+    "section": "8.2",
     "sectionName": "插入排序"
   },
   "ds-7.3-bubble": {
@@ -325,7 +351,7 @@
     "keywords": [
       "冒泡"
     ],
-    "section": "7.3",
+    "section": "8.3",
     "sectionName": "交换排序"
   },
   "ds-7.3-quick": {
@@ -335,7 +361,7 @@
       "快速排序",
       "快排"
     ],
-    "section": "7.3",
+    "section": "8.3",
     "sectionName": "交换排序"
   },
   "ds-7.4-select": {
@@ -344,7 +370,7 @@
     "keywords": [
       "选择排序"
     ],
-    "section": "7.4",
+    "section": "8.4",
     "sectionName": "选择排序"
   },
   "ds-7.4-heap": {
@@ -355,7 +381,7 @@
       "大顶堆",
       "小顶堆"
     ],
-    "section": "7.4",
+    "section": "8.4",
     "sectionName": "选择排序"
   },
   "ds-7.5-merge": {
@@ -364,8 +390,8 @@
     "keywords": [
       "归并"
     ],
-    "section": "7.5",
-    "sectionName": "归并和基数"
+    "section": "8.5",
+    "sectionName": "归并排序、基数排序和计数排序"
   },
   "ds-7.5-radix": {
     "id": "ds-7.5-radix",
@@ -373,8 +399,8 @@
     "keywords": [
       "基数"
     ],
-    "section": "7.5",
-    "sectionName": "归并和基数"
+    "section": "8.5",
+    "sectionName": "归并排序、基数排序和计数排序"
   },
   "ds-8.1-ext": {
     "id": "ds-8.1-ext",
@@ -382,7 +408,7 @@
     "keywords": [
       "外部排序"
     ],
-    "section": "8.1",
+    "section": "8.7",
     "sectionName": "外部排序"
   },
   "ds-8.2-method": {
@@ -391,44 +417,8 @@
     "keywords": [
       "多路归并"
     ],
-    "section": "8.2",
-    "sectionName": "外部排序方法"
-  },
-  "ds-8.3-balance": {
-    "id": "ds-8.3-balance",
-    "label": "平衡归并",
-    "keywords": [
-      "平衡归并"
-    ],
-    "section": "8.3",
-    "sectionName": "多路平衡归并"
-  },
-  "ds-8.4-replace": {
-    "id": "ds-8.4-replace",
-    "label": "置换选择",
-    "keywords": [
-      "置换选择"
-    ],
-    "section": "8.4",
-    "sectionName": "置换-选择排序"
-  },
-  "ds-8.5-optimal": {
-    "id": "ds-8.5-optimal",
-    "label": "最佳归并树",
-    "keywords": [
-      "最佳归并"
-    ],
-    "section": "8.5",
-    "sectionName": "最佳归并树"
-  },
-  "ds-8.6-loser": {
-    "id": "ds-8.6-loser",
-    "label": "败者树",
-    "keywords": [
-      "败者树"
-    ],
-    "section": "8.6",
-    "sectionName": "败者树"
+    "section": "8.7",
+    "sectionName": "外部排序"
   },
   "ds-8.7-summary": {
     "id": "ds-8.7-summary",
@@ -436,7 +426,79 @@
     "keywords": [
       "外部排序"
     ],
-    "section": "8.7",
-    "sectionName": "外部排序总结"
+    "section": "8.6",
+    "sectionName": "各种内部排序算法的比较及应用"
+  },
+  "ds-5.2-binary-concept": {
+    "id": "ds-5.2-binary-concept",
+    "label": "二叉树的性质",
+    "keywords": [
+      "二叉树",
+      "满二叉树",
+      "完全二叉树"
+    ],
+    "section": "5.2",
+    "sectionName": "二叉树的概念"
+  },
+  "ds-5.2-binary-storage": {
+    "id": "ds-5.2-binary-storage",
+    "label": "二叉树的存储结构",
+    "keywords": [
+      "顺序存储",
+      "链式存储"
+    ],
+    "section": "5.2",
+    "sectionName": "二叉树的概念"
+  },
+  "ds-5.4-tree-forest": {
+    "id": "ds-5.4-tree-forest",
+    "label": "树和森林",
+    "keywords": [
+      "树的存储",
+      "森林",
+      "树的遍历"
+    ],
+    "section": "5.4",
+    "sectionName": "树、森林"
+  },
+  "ds-5.4-convert": {
+    "id": "ds-5.4-convert",
+    "label": "树与二叉树的转换",
+    "keywords": [
+      "转换",
+      "对应关系"
+    ],
+    "section": "5.4",
+    "sectionName": "树、森林"
+  },
+  "ds-7.3-bst": {
+    "id": "ds-7.3-bst",
+    "label": "二叉排序树",
+    "keywords": [
+      "BST",
+      "二叉查找树"
+    ],
+    "section": "7.3",
+    "sectionName": "树形查找"
+  },
+  "ds-7.3-avl": {
+    "id": "ds-7.3-avl",
+    "label": "平衡二叉树",
+    "keywords": [
+      "AVL",
+      "平衡因子",
+      "旋转"
+    ],
+    "section": "7.3",
+    "sectionName": "树形查找"
+  },
+  "ds-8.5-count": {
+    "id": "ds-8.5-count",
+    "label": "计数排序",
+    "keywords": [
+      "计数"
+    ],
+    "section": "8.5",
+    "sectionName": "归并排序、基数排序和计数排序"
   }
 }

@@ -152,6 +152,17 @@ export function MaterialDetailPage() {
     updateMaterial(material.id, { status });
   };
 
+  // 安全校验：只允许 http/https 协议，防止 javascript: 等 XSS
+  const safeHref = (() => {
+    if (!material.url) return null;
+    try {
+      const parsed = new URL(material.url);
+      return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? material.url : null;
+    } catch {
+      return null;
+    }
+  })();
+
   return (
     <div className="max-w-4xl mx-auto p-8 space-y-6">
       {/* ========== 顶部导航栏 ========== */}
@@ -231,7 +242,7 @@ export function MaterialDetailPage() {
           {/* 原文链接（仅文章类型有） */}
           {material.url && (
             <a
-              href={material.url}
+              href={safeHref || '#'}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1 text-primary-600 hover:underline"
@@ -277,9 +288,9 @@ export function MaterialDetailPage() {
         <div className="flex">
           <div className={showAnnotationSidebar && material.type === 'pdf' ? 'flex-1' : 'w-full'}>
             <div className="h-[600px]">
-              {material.type === 'article' && material.url ? (
+              {material.type === 'article' && safeHref ? (
                 <iframe
-                  src={material.url}
+                  src={safeHref}
                   className="w-full h-full border-0"
                   title={material.title}
                   sandbox="allow-same-origin"

@@ -91,6 +91,10 @@ export default defineConfig({
       "@": fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  esbuild: {
+    pure: process.env.NODE_ENV === 'production' ? ['console.log', 'console.debug'] : [],
+    drop: process.env.NODE_ENV === 'production' ? ['debugger'] : [],
+  },
   build: {
     target: 'es2022',
     sourcemap: false, // 安全：生产构建显式关闭 sourcemap，避免源码泄露
@@ -103,6 +107,7 @@ export default defineConfig({
           'vendor-pdfjs': ['pdfjs-dist'],
           'vendor-recharts': ['recharts'],
           'vendor-motion': ['framer-motion'],
+          'vendor-mermaid': ['mermaid'],
         },
       },
     },

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { db } from '../lib/db';
 import { type User, type UserRole, type UserProfile } from '../types';
-import { api, type LoginResult } from '../services/api';
+import { api, type LoginResult, type PaymentStatus } from '../services/api';
 import { useQuestionNoteStore } from './useQuestionNoteStore';
 import toast from 'react-hot-toast';
 
@@ -20,6 +20,7 @@ interface AuthState {
   isAuthenticated: boolean;
   isLoading: boolean;
   token: string | null;
+  refreshToken: string | null;
   isPaid: boolean;
   paidUntil: string | null;
 
@@ -40,11 +41,11 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
       isLoading: false,
       token: null,
+      refreshToken: null,
       isPaid: false,
       paidUntil: null,
 
       seedAdmin: async () => {
-        // 安全：生产环境禁止本地 seedAdmin，避免 admin/admin123 默认凭证被滥用
         if (import.meta.env.PROD) {
           console.warn('[DayTrack] 生产环境已禁用本地 seedAdmin，请使用后端登录');
           return;
@@ -71,18 +72,16 @@ export const useAuthStore = create<AuthState>()(
       login: async (username, password) => {
         set({ isLoading: true });
         try {
-          // 优先尝试后端在线登录 —— 成功则拿到 JWT token，AI 功能（RAG 问答）可用。
-          // 失败则 fallback 到本地 IndexedDB 登录，保证离线场景下基础功能可用。
           try {
             const data = await api.post<LoginResult>('/api/auth/login', { username, password });
-            // 同步后端用户到本地 IndexedDB（便于离线时仍可读取用户信息）
+            const avatars = ['🧙', '🧑‍💻', '📚', '🎯', '💡', '🔬', '🚀', '🎨'];
             const localUser: User = {
               id: String(data.user.id),
               username: data.user.username,
               passwordHash: '',
               role: (data.user.role as UserRole) || 'user',
               nickname: data.user.username,
-              avatar: '📚',
+              avatar: avatars[Math.floor(Math.random() * avatars.length)],
               createdAt: Date.now(),
             };
             await db.users.put(localUser);
@@ -90,16 +89,15 @@ export const useAuthStore = create<AuthState>()(
               currentUser: localUser,
               isAuthenticated: true,
               token: data.token,
+              refreshToken: data.refresh_token,
               isPaid: data.user.is_paid,
             });
             toast.success(`欢迎回来，${localUser.nickname}！`);
             return true;
           } catch (onlineErr) {
             console.warn('[login] 后端登录失败, fallback 到本地:', onlineErr instanceof Error ? onlineErr.message : onlineErr);
-            // 后端不可用，继续走本地登录 fallback
           }
 
-          // 本地 IndexedDB 登录 fallback
           const user = await db.users.where('username').equals(username).first();
           if (!user) {
             toast.error('用户不存在');
@@ -112,7 +110,7 @@ export const useAuthStore = create<AuthState>()(
             return false;
           }
 
-          set({ currentUser: user, isAuthenticated: true, token: null });
+          set({ currentUser: user, isAuthenticated: true, token: null, refreshToken: null });
           toast.success(`欢迎回来，${user.nickname}！`);
           return true;
         } catch (err) {
@@ -126,6 +124,41 @@ export const useAuthStore = create<AuthState>()(
       register: async (username, password, nickname) => {
         set({ isLoading: true });
         try {
+          try {
+            const data = await api.post<LoginResult>('/api/auth/register', { username, password });
+            const avatars = ['🧙', '🧑‍💻', '📚', '🎯', '💡', '🔬', '🚀', '🎨'];
+            const localUser: User = {
+              id: String(data.user.id),
+              username: data.user.username,
+              passwordHash: '',
+              role: (data.user.role as UserRole) || 'user',
+              nickname: nickname || data.user.username,
+              avatar: avatars[Math.floor(Math.random() * avatars.length)],
+              createdAt: Date.now(),
+            };
+            await db.users.put(localUser);
+            set({
+              currentUser: localUser,
+              isAuthenticated: true,
+              token: data.token,
+              refreshToken: data.refresh_token,
+              isPaid: data.user.is_paid,
+            });
+            toast.success(`注册成功，欢迎你，${localUser.nickname}！`);
+            return true;
+          } catch (onlineErr) {
+            const errorMsg = onlineErr instanceof Error ? onlineErr.message : String(onlineErr);
+            if (errorMsg.includes('已存在') || errorMsg.includes('用户名') || errorMsg.includes('密码') || errorMsg.includes('长度') || errorMsg.includes('包含')) {
+              toast.error(errorMsg);
+              return false;
+            }
+            if (import.meta.env.PROD) {
+              toast.error('注册服务暂时不可用，请稍后重试');
+              return false;
+            }
+            console.warn('[register] 后端注册失败, 开发环境 fallback 到本地:', errorMsg);
+          }
+
           const existing = await db.users.where('username').equals(username).first();
           if (existing) {
             toast.error('用户名已存在');
@@ -146,8 +179,8 @@ export const useAuthStore = create<AuthState>()(
           };
 
           await db.users.add(user);
-          set({ currentUser: user, isAuthenticated: true });
-          toast.success('注册成功！');
+          set({ currentUser: user, isAuthenticated: true, token: null, refreshToken: null });
+          toast.success(`注册成功（离线模式），欢迎你，${user.nickname}！`);
           return true;
         } catch (err) {
           toast.error('注册失败');
@@ -158,17 +191,28 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: () => {
-        set({ currentUser: null, isAuthenticated: false, token: null, isPaid: false, paidUntil: null });
+        const { refreshToken } = get();
+        if (refreshToken) {
+          api.logout(refreshToken).catch(() => {});
+        }
+        set({
+          currentUser: null,
+          isAuthenticated: false,
+          token: null,
+          refreshToken: null,
+          isPaid: false,
+          paidUntil: null,
+        });
         useQuestionNoteStore.getState().clearNotes();
         toast.success('已退出登录');
       },
 
       checkPaymentStatus: async () => {
         try {
-          const data = await api.get<{ is_paid: boolean; paid_until: string | null }>('/api/payment/status');
+          const data = await api.get<PaymentStatus>('/api/payment/status');
           set({ isPaid: data.is_paid, paidUntil: data.paid_until });
         } catch {
-          // 后端不可用时保持离线状态
+          // 后端不可用时保持离线状态，token刷新失败时不重置登录态
         }
       },
 
@@ -176,19 +220,21 @@ export const useAuthStore = create<AuthState>()(
         set({ isLoading: true });
         try {
           const data = await api.post<LoginResult>('/api/auth/login', { username, password });
+          const avatars = ['🧙', '🧑‍💻', '📚', '🎯', '💡', '🔬', '🚀', '🎨'];
           const localUser: User = {
-            id: data.user.id,
+            id: String(data.user.id),
             username: data.user.username,
             passwordHash: '',
             role: (data.user.role as UserRole) || 'user',
             nickname: data.user.username,
-            avatar: '📚',
+            avatar: avatars[Math.floor(Math.random() * avatars.length)],
             createdAt: Date.now(),
           };
           set({
             currentUser: localUser,
             isAuthenticated: true,
             token: data.token,
+            refreshToken: data.refresh_token,
             isPaid: data.user.is_paid,
           });
           toast.success('登录成功！');
@@ -205,19 +251,21 @@ export const useAuthStore = create<AuthState>()(
         set({ isLoading: true });
         try {
           const data = await api.post<LoginResult>('/api/auth/register', { username, password });
+          const avatars = ['🧙', '🧑‍💻', '📚', '🎯', '💡', '🔬', '🚀', '🎨'];
           const localUser: User = {
-            id: data.user.id,
+            id: String(data.user.id),
             username: data.user.username,
             passwordHash: '',
             role: (data.user.role as UserRole) || 'user',
             nickname: data.user.username,
-            avatar: '📚',
+            avatar: avatars[Math.floor(Math.random() * avatars.length)],
             createdAt: Date.now(),
           };
           set({
             currentUser: localUser,
             isAuthenticated: true,
             token: data.token,
+            refreshToken: data.refresh_token,
             isPaid: data.user.is_paid,
           });
           toast.success('注册成功！');
@@ -237,9 +285,7 @@ export const useAuthStore = create<AuthState>()(
           ...currentUser,
           profile: { ...currentUser.profile, ...profile },
         };
-        // 更新 IndexedDB
         await db.users.update(currentUser.id, { profile: updated.profile });
-        // 更新 store
         set({ currentUser: updated });
       },
     }),
@@ -252,6 +298,7 @@ export const useAuthStore = create<AuthState>()(
         } : null,
         isAuthenticated: state.isAuthenticated,
         token: state.token,
+        refreshToken: state.refreshToken,
         isPaid: state.isPaid,
         paidUntil: state.paidUntil,
       }),

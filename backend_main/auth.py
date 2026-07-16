@@ -5,8 +5,9 @@ from passlib.context import CryptContext
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
-from models import User, get_db
-from config import SECRET_KEY, ALGORITHM
+from models import User, RefreshToken, get_db
+from config import SECRET_KEY, ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES, REFRESH_TOKEN_EXPIRE_DAYS
+import secrets
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 security = HTTPBearer(auto_error=False)
@@ -25,9 +26,51 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     # python-jose 新版要求 sub 必须是 string（旧版允许 int）
     if "sub" in to_encode and not isinstance(to_encode["sub"], str):
         to_encode["sub"] = str(to_encode["sub"])
-    expire = datetime.utcnow() + (expires_delta or timedelta(hours=24))
-    to_encode.update({"exp": expire})
+    expire = datetime.utcnow() + (expires_delta or timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES))
+    to_encode.update({"exp": expire, "type": "access"})
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+
+def create_refresh_token(db: Session, user_id: int) -> str:
+    """Create a refresh token and store it in DB for rotation/revocation."""
+    token = secrets.token_urlsafe(48)
+    expires_at = datetime.utcnow() + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
+    db_token = RefreshToken(
+        token=token,
+        user_id=user_id,
+        expires_at=expires_at,
+        revoked=False,
+    )
+    db.add(db_token)
+    db.commit()
+    return token
+
+
+def verify_refresh_token(db: Session, token: str) -> Optional[User]:
+    """Verify refresh token and return associated user. Token rotation supported."""
+    db_token = db.query(RefreshToken).filter(
+        RefreshToken.token == token,
+        RefreshToken.revoked == False,
+    ).first()
+    if not db_token:
+        return None
+    if db_token.expires_at < datetime.utcnow():
+        # Cleanup expired token
+        db.delete(db_token)
+        db.commit()
+        return None
+    user = db.query(User).filter(User.id == db_token.user_id, User.is_active == True).first()
+    return user
+
+
+def revoke_refresh_token(db: Session, token: str) -> bool:
+    """Revoke a refresh token (for logout)."""
+    db_token = db.query(RefreshToken).filter(RefreshToken.token == token).first()
+    if db_token:
+        db_token.revoked = True
+        db.commit()
+        return True
+    return False
 
 
 def _is_paid_active(user: User) -> bool:

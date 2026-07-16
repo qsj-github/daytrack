@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { X, ChevronDown, ChevronRight, List } from 'lucide-react';
-import { getChaptersByNumber, getChapterTitle } from '@/data/textbook/chapterTree';
+import { getChaptersByNumber, getChapterTitle, findChapterById } from '@/data/textbook/chapterTree';
 
 interface Props {
   subject: string;
@@ -28,14 +28,21 @@ function sortBySection(a: { section: string }, b: { section: string }): number {
 export function ChapterOutlineDrawer({ subject, activeNodeId, onClose, onNodeSelect }: Props) {
   const chaptersByNumber = useMemo(() => getChaptersByNumber(subject), [subject]);
 
-  // 当前激活节点所在主章号
+  // 当前激活节点所在主章号和section（activeNodeId可能是知识点tag）
   const activeChapterNum = useMemo(() => {
     if (!activeNodeId) return null;
     for (const [chNum, nodes] of chaptersByNumber) {
       if (nodes.some(n => n.id === activeNodeId)) return chNum;
     }
-    return null;
-  }, [activeNodeId, chaptersByNumber]);
+    const node = findChapterById(subject, activeNodeId);
+    return node?.chapterNum ?? null;
+  }, [activeNodeId, chaptersByNumber, subject]);
+
+  const activeSection = useMemo(() => {
+    if (!activeNodeId) return null;
+    const node = findChapterById(subject, activeNodeId);
+    return node?.section ?? null;
+  }, [activeNodeId, subject]);
 
   // 展开的主章集合：默认展开当前章
   const [expanded, setExpanded] = useState<Set<number>>(
@@ -131,7 +138,7 @@ export function ChapterOutlineDrawer({ subject, activeNodeId, onClose, onNodeSel
                   {isExpanded && (
                     <div className="pb-1">
                       {[...nodes].sort(sortBySection).map(node => {
-                        const isActive = node.id === activeNodeId;
+                        const isActive = node.section === activeSection;
                         return (
                           <button
                             key={node.id}

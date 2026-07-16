@@ -1,50 +1,72 @@
 import re
-import time
-from collections import defaultdict
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from models import User, get_db
-from auth import hash_password, verify_password, create_access_token, _is_paid_active
+from auth import (
+    hash_password, verify_password, create_access_token, create_refresh_token,
+    verify_refresh_token, revoke_refresh_token, _is_paid_active, get_current_user
+)
+# 【M-1】使用公共限流器（集中清理 + 节流 + 后台定时任务），消除重复实现
+from rate_limit import RateLimiter
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
-# Simple in-memory rate limiter
-_rate_limits: dict[str, list[float]] = defaultdict(list)
-RATE_LIMIT_WINDOW = 60  # seconds
-RATE_LIMIT_MAX = 5  # requests per window
+# 通用 IP 限流：每分钟 5 次
+_rate_limiter = RateLimiter(window_seconds=60, max_requests=5, name="auth:ip")
 
-# 账户级登录失败限流：同一用户名失败 5 次后锁定 10 分钟
-_login_failures: dict[str, list[float]] = defaultdict(list)
-LOGIN_FAIL_WINDOW = 600  # 10 minutes
-LOGIN_FAIL_MAX = 5
+# 账户级登录失败限流：同一用户名 10 分钟内失败 5 次后锁定
+_login_fail_limiter = RateLimiter(window_seconds=600, max_requests=5, name="auth:login_fail")
+
+# 密码校验正则：至少8位，包含字母和数字
+_PASSWORD_PATTERN = re.compile(r'^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&_]{8,}$')
+
+
+def _validate_password_strength(password: str) -> str | None:
+    """校验密码强度。返回错误信息，None表示通过。"""
+    if len(password) < 8:
+        return "密码长度至少8位"
+    if len(password) > 128:
+        return "密码长度不能超过128位"
+    if not re.search(r'[A-Za-z]', password):
+        return "密码必须包含至少一个字母"
+    if not re.search(r'\d', password):
+        return "密码必须包含至少一个数字"
+    return None
 
 
 def _check_rate_limit(key: str) -> None:
-    now = time.time()
-    _rate_limits[key] = [t for t in _rate_limits[key] if now - t < RATE_LIMIT_WINDOW]
-    if len(_rate_limits[key]) >= RATE_LIMIT_MAX:
-        raise HTTPException(status_code=429, detail="Too many requests, try again later")
-    _rate_limits[key].append(now)
+    _rate_limiter.check(
+        key,
+        raise_exc=lambda: HTTPException(status_code=429, detail="请求过于频繁，请稍后再试"),
+    )
 
 
 def _check_login_fail_limit(username: str) -> None:
-    """检查账户级登录失败次数，超出则锁定。"""
-    now = time.time()
-    _login_failures[username] = [t for t in _login_failures[username] if now - t < LOGIN_FAIL_WINDOW]
-    if len(_login_failures[username]) >= LOGIN_FAIL_MAX:
-        raise HTTPException(status_code=429, detail="Too many failed login attempts. Try again later.")
+    """检查账户级登录失败次数，超出则锁定。锁定窗口结束后由 RateLimiter 自动释放。"""
+    _login_fail_limiter.check(
+        username,
+        raise_exc=lambda: HTTPException(status_code=429, detail="登录失败次数过多，请10分钟后再试"),
+    )
 
 
 def _record_login_failure(username: str) -> None:
-    """记录一次登录失败。"""
-    _login_failures[username].append(time.time())
+    """记录一次登录失败（登录成功前的失败计数，锁定窗口内累计）。"""
+    _login_fail_limiter.record_hit(username)
 
 
 class RegisterRequest(BaseModel):
     username: str = Field(..., min_length=3, max_length=32, pattern=r'^[a-zA-Z0-9_]+$')
-    password: str = Field(..., min_length=6, max_length=128)
+    password: str = Field(..., min_length=8, max_length=128)
     nickname: str = Field("", max_length=64)
+
+    @field_validator('password')
+    @classmethod
+    def validate_password(cls, v: str) -> str:
+        err = _validate_password_strength(v)
+        if err:
+            raise ValueError(err)
+        return v
 
 
 class LoginRequest(BaseModel):
@@ -52,9 +74,19 @@ class LoginRequest(BaseModel):
     password: str = Field(..., min_length=1, max_length=128)
 
 
+class RefreshRequest(BaseModel):
+    refresh_token: str = Field(..., min_length=32, max_length=256)
+
+
+class LogoutRequest(BaseModel):
+    refresh_token: str | None = None
+
+
 class AuthResponse(BaseModel):
     token: str
+    refresh_token: str
     user: dict
+    expires_in: int = 24 * 60 * 60  # 24 hours in seconds
 
 
 @router.post("/register", response_model=AuthResponse)
@@ -62,9 +94,14 @@ def register(req: RegisterRequest, request: Request, db: Session = Depends(get_d
     client_ip = request.client.host if request.client else "unknown"
     _check_rate_limit(f"register:{client_ip}")
 
+    # 密码强度校验（Pydantic已校验，这里防御性重复检查）
+    pwd_err = _validate_password_strength(req.password)
+    if pwd_err:
+        raise HTTPException(status_code=400, detail=pwd_err)
+
     existing = db.query(User).filter(User.username == req.username).first()
     if existing:
-        raise HTTPException(status_code=400, detail="Username already exists")
+        raise HTTPException(status_code=400, detail="用户名已存在")
 
     user = User(
         username=req.username,
@@ -75,9 +112,11 @@ def register(req: RegisterRequest, request: Request, db: Session = Depends(get_d
     db.commit()
     db.refresh(user)
 
-    token = create_access_token({"sub": user.id})
+    access_token = create_access_token({"sub": user.id})
+    refresh_token = create_refresh_token(db, user.id)
     return AuthResponse(
-        token=token,
+        token=access_token,
+        refresh_token=refresh_token,
         user={"id": user.id, "username": user.username, "is_paid": _is_paid_active(user), "role": "user"},
     )
 
@@ -91,13 +130,54 @@ def login(req: LoginRequest, request: Request, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.username == req.username).first()
     if not user or not verify_password(req.password, user.password_hash):
         _record_login_failure(req.username)
-        raise HTTPException(status_code=401, detail="Invalid credentials")
+        raise HTTPException(status_code=401, detail="用户名或密码错误")
 
     if not user.is_active:
-        raise HTTPException(status_code=403, detail="Account disabled")
+        raise HTTPException(status_code=403, detail="账户已被禁用")
 
-    token = create_access_token({"sub": user.id})
+    access_token = create_access_token({"sub": user.id})
+    refresh_token = create_refresh_token(db, user.id)
     return AuthResponse(
-        token=token,
+        token=access_token,
+        refresh_token=refresh_token,
         user={"id": user.id, "username": user.username, "is_paid": _is_paid_active(user), "role": "admin" if user.is_admin else "user"},
     )
+
+
+@router.post("/refresh", response_model=AuthResponse)
+def refresh_token(req: RefreshRequest, db: Session = Depends(get_db)):
+    """使用 refresh token 获取新的 access token。"""
+    user = verify_refresh_token(db, req.refresh_token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Refresh token 无效或已过期")
+
+    # 轮换：吊销旧 refresh token，签发新的
+    revoke_refresh_token(db, req.refresh_token)
+    new_access = create_access_token({"sub": user.id})
+    new_refresh = create_refresh_token(db, user.id)
+    return AuthResponse(
+        token=new_access,
+        refresh_token=new_refresh,
+        user={"id": user.id, "username": user.username, "is_paid": _is_paid_active(user), "role": "admin" if user.is_admin else "user"},
+    )
+
+
+@router.post("/logout")
+def logout(req: LogoutRequest, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """用户登出，吊销提供的 refresh token。"""
+    if req.refresh_token:
+        revoke_refresh_token(db, req.refresh_token)
+    return {"success": True}
+
+
+@router.get("/me")
+def get_me(current_user: User = Depends(get_current_user)):
+    """获取当前用户信息。"""
+    return {
+        "id": current_user.id,
+        "username": current_user.username,
+        "nickname": current_user.nickname,
+        "is_paid": _is_paid_active(current_user),
+        "is_admin": current_user.is_admin,
+        "role": "admin" if current_user.is_admin else "user",
+    }

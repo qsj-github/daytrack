@@ -68,9 +68,9 @@ def inject_bookmarks(pdf_path: Path, page_map: dict) -> int:
         )
         bookmark_count += 1
 
-        # 添加该章下的小节
+        # 添加该章下的小节（按数字排序，避免 "8.10" < "8.2" 的字符串排序问题）
         chapter_num = int(chapter_num_str)
-        for section_key in sorted(section_map.keys()):
+        for section_key in sorted(section_map.keys(), key=lambda x: tuple(map(int, x.split('.')))):
             parts = section_key.split(".")
             if len(parts) < 2 or int(parts[0]) != chapter_num:
                 continue

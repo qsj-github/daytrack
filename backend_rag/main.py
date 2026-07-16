@@ -64,11 +64,15 @@ async def lifespan(app: FastAPI):
     logger.info("Shutting down RAG backend service...")
 
 
+_is_production = os.getenv("ENV") == "production"
 app = FastAPI(
     title="DayTrack RAG Backend",
     description="RAG backend service with embedding and vector search",
     version="1.0.0",
-    lifespan=lifespan
+    lifespan=lifespan,
+    docs_url=None if _is_production else "/docs",
+    redoc_url=None if _is_production else "/redoc",
+    openapi_url=None if _is_production else "/openapi.json",
 )
 
 security = HTTPBearer(auto_error=False)
@@ -133,7 +137,7 @@ async def verify_api_key(
         raise HTTPException(status_code=401, detail="Invalid or missing API key")
 
 
-ALLOWED_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:3000").split(",")
+ALLOWED_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:3000").split(",")]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
@@ -141,6 +145,13 @@ app.add_middleware(
     allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Content-Type", "Authorization"],
 )
+
+# 生产环境CORS安全校验
+if _is_production:
+    for origin in ALLOWED_ORIGINS:
+        if "localhost" in origin or "127.0.0.1" in origin:
+            import warnings
+            warnings.warn(f"生产环境CORS包含localhost地址: {origin}，请确认是否为调试遗留")
 
 
 def _sanitize_metadata_value(value):
