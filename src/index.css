@@ -795,3 +795,194 @@ body {
     margin: 0.5rem 0;
   }
 }
+
+/* ==================== 教材 HTML 阅读器样式 ==================== */
+
+.textbook-content {
+  max-width: 800px;
+  margin: 20px auto;
+  padding: 40px 56px;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+  min-height: 100%;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #1a1a1a;
+  font-family: 'Songti SC', 'SimSun', 'Times New Roman', serif;
+}
+
+.textbook-content .textbook-block {
+  margin-bottom: 6px;
+}
+
+.textbook-content .textbook-p {
+  margin: 0.4em 0;
+  text-align: justify;
+}
+
+.textbook-content .textbook-indent {
+  text-indent: 2em;
+  margin: 0.4em 0;
+  text-align: justify;
+}
+
+.textbook-content .textbook-answer {
+  font-weight: 700;
+  margin: 8px 0 4px 0;
+  color: #222;
+}
+
+.textbook-content .textbook-note {
+  font-size: 13px;
+  color: #666;
+  padding: 8px 12px;
+  background: #f8f9fa;
+  border-left: 3px solid #6c757d;
+  margin: 8px 0;
+}
+
+.textbook-content .textbook-chapter {
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+  margin: 32px 0 16px 0;
+  color: #111;
+  page-break-before: auto;
+  border-bottom: 2px solid #333;
+  padding-bottom: 8px;
+  font-family: 'Heiti SC', 'SimHei', 'Microsoft YaHei', sans-serif;
+}
+
+.textbook-content .textbook-h2 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 20px 0 10px 0;
+  color: #222;
+  font-family: 'Heiti SC', 'SimHei', 'Microsoft YaHei', sans-serif;
+}
+
+.textbook-content .textbook-h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 16px 0 8px 0;
+  color: #333;
+  font-family: 'Heiti SC', 'SimHei', 'Microsoft YaHei', sans-serif;
+}
+
+.textbook-content .textbook-h4 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 12px 0 6px 0;
+  color: #444;
+}
+
+.textbook-content .textbook-h5 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 10px 0 4px 0;
+  color: #555;
+}
+
+.textbook-content .textbook-body {
+  text-indent: 2em;
+  margin: 0.4em 0;
+}
+
+.textbook-content .textbook-list {
+  margin: 8px 0;
+  padding-left: 2.5em;
+}
+
+.textbook-content .textbook-list li {
+  margin: 4px 0;
+  line-height: 1.7;
+}
+
+.textbook-content .textbook-list ul,
+.textbook-content .textbook-list ol {
+  margin: 4px 0;
+}
+
+.textbook-content .textbook-equation {
+  margin: 12px 0;
+  text-align: center;
+  overflow-x: auto;
+}
+
+.textbook-content .textbook-equation .katex-display {
+  margin: 0;
+}
+
+.textbook-content .textbook-code {
+  background: #f6f8fa;
+  border: 1px solid #e1e4e8;
+  border-radius: 4px;
+  padding: 12px 16px;
+  margin: 10px 0;
+  overflow-x: auto;
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.textbook-content .textbook-table-wrapper {
+  margin: 12px 0;
+  overflow-x: auto;
+}
+
+.textbook-content .textbook-table-wrapper table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0 auto;
+  font-size: 13px;
+}
+
+.textbook-content .textbook-table-wrapper th,
+.textbook-content .textbook-table-wrapper td {
+  border: 1px solid #999;
+  padding: 6px 10px;
+  text-align: center;
+}
+
+.textbook-content .textbook-table-wrapper th {
+  background: #f0f0f0;
+  font-weight: 700;
+}
+
+.textbook-content .textbook-image {
+  margin: 12px 0;
+  text-align: center;
+}
+
+.textbook-content .textbook-image-placeholder {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 24px 40px;
+  background: #f9f9f9;
+  border: 1px dashed #ccc;
+  border-radius: 4px;
+  color: #999;
+  font-size: 13px;
+}
+
+.textbook-content .textbook-image-caption {
+  font-size: 12px;
+  color: #666;
+  margin-top: 4px;
+}
+
+.textbook-content .textbook-footnote {
+  font-size: 12px;
+  color: #666;
+  border-top: 1px solid #ddd;
+  padding-top: 4px;
+  margin-top: 8px;
+}
+
+.textbook-content .katex { font-size: 1.05em; }
+.textbook-content img {
+  max-width: 100%;
+  height: auto;
+}

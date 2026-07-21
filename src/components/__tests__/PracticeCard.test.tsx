@@ -104,3 +104,72 @@ describe('PracticeCard single-choice pending', () => {
     expect(callAns).toBe('A');
   });
 });
+
+describe('PracticeCard AI explanation sources', () => {
+  it('renders clickable source links when aiExplanation contains rawSources with chapter metadata', () => {
+    const mockNavigate = vi.fn();
+    const questionWithChapter = { ...baseQuestion, subject: 'ds', chapter: '线性表' };
+    render(
+      <MemoryRouter>
+        <PracticeCard
+          question={questionWithChapter}
+          onAnswer={vi.fn()}
+          isAnswered={true}
+          userAnswer="A"
+          flowPhase="reviewing"
+          aiExplanation={{
+            id: 'exp-1',
+            questionId: 'q1',
+            explanation: '解析内容',
+            knowledgePoint: '',
+            rawSources: [
+              { text: '来源一', score: 0.9, collection: 'textbook', metadata: { source: 'textbook', chapter: '线性表' } },
+              { text: '来源二', score: 0.8, collection: 'knowledge', metadata: { source: 'knowledge' } },
+            ],
+            createdAt: Date.now(),
+            expiresAt: Date.now() + 100000,
+          }}
+          onNavigateToTextbook={mockNavigate}
+        />
+      </MemoryRouter>,
+    );
+
+    const linkedSource = screen.getByRole('button', { name: /来源一/ });
+    expect(linkedSource).toBeInTheDocument();
+    fireEvent.click(linkedSource);
+    expect(mockNavigate).toHaveBeenCalledWith('ds', '线性表');
+
+    const plainSource = screen.getByText(/来源二/);
+    expect(plainSource).toBeInTheDocument();
+  });
+
+  it('renders clickable knowledge tag when question has chapter', () => {
+    const mockNavigate = vi.fn();
+    const questionWithChapter = { ...baseQuestion, subject: 'ds', chapter: '线性表' };
+    render(
+      <MemoryRouter>
+        <PracticeCard
+          question={questionWithChapter}
+          onAnswer={vi.fn()}
+          isAnswered={true}
+          userAnswer="A"
+          flowPhase="reviewing"
+          aiExplanation={{
+            id: 'exp-1',
+            questionId: 'q1',
+            explanation: '解析内容',
+            knowledgePoint: '',
+            createdAt: Date.now(),
+            expiresAt: Date.now() + 100000,
+          }}
+          onNavigateToTextbook={mockNavigate}
+        />
+      </MemoryRouter>,
+    );
+
+    const tag = screen.getByRole('button', { name: /本题知识点：线性表/ });
+    expect(tag).toBeInTheDocument();
+    fireEvent.click(tag);
+    expect(mockNavigate).toHaveBeenCalledWith('ds', '线性表');
+  });
+});

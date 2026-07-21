@@ -344,6 +344,9 @@ export interface AiExplanation {
   explanation: string;
   knowledgePoint: string;
   sources?: string[];        // RAG 引用来源
+  rawSources?: import('@/services/rag/streamService').RAGSource[]; // 原始来源（含 metadata，用于跳转）
+  fromCache?: boolean;
+  failed?: boolean;
   createdAt: number;
   expiresAt: number;         // TTL 过期时间戳
 }

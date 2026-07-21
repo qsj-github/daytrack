@@ -198,18 +198,11 @@ async def rag_explain(request: Request, user=Depends(get_current_user), db: Sess
 
 @router.post("/questions")
 async def rag_questions(request: Request, user=Depends(get_current_user), db: Session = Depends(get_db)):
-    """代理 RAG 出题请求，支持 SSE 流式透传。出题消耗 2 次额度。"""
-    body = await request.body()
-    is_stream = _parse_stream_flag(body)
-
-    allowed, err_resp = _check_quota("questions", user, db)
-    if not allowed:
-        return err_resp
-
-    user_id = user.id
-    if is_stream:
-        return await _proxy_stream("questions", body, user_id, db)
-    return await _proxy_non_stream("questions", body, user_id, db)
+    """AI 出题功能已暂时下线。"""
+    return JSONResponse(
+        status_code=503,
+        content={"error": "AI 出题功能已暂时下线", "detail": "该功能正在优化中，敬请期待"},
+    )
 
 
 @router.post("/textbook/by-node")

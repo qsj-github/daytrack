@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle, XCircle, Sparkles, BookOpen, ExternalLink, AlertTriangle, RefreshCw, Target } from 'lucide-react';
+import { CheckCircle, XCircle, Sparkles, BookOpen, ExternalLink, AlertTriangle, RefreshCw } from 'lucide-react';
 import 'katex/dist/katex.min.css';
 import { BlockMath } from 'react-katex';
 import type { PracticeQuestion, AiExplanation, ContentBlock, ErrorGeneTag, AnswerBehaviorSignals } from '../types';
@@ -12,7 +12,6 @@ import { renderMathHtml } from '@/utils/mathHtml';
 import { ScoreDisplay } from './ScoreDisplay';
 import { useScoringStore } from '@/store/useScoringStore';
 import { usePracticeStore } from '@/store/usePracticeStore';
-import { getSimilarQuestions } from '@/services/similarQuestionService';
 
 interface PracticeCardProps {
   question: PracticeQuestion;
@@ -34,8 +33,8 @@ interface PracticeCardProps {
   isExamMode?: boolean;
   /** 错题重做模式下，该题的历史错因基因（复发预警用） */
   recurrenceGenes?: ErrorGeneTag[];
-  /** 点击练习同类题回调 */
-  onPracticeSimilar?: (q: PracticeQuestion) => void;
+  /** 点击解析中的知识点/来源，跳转到教材 */
+  onNavigateToTextbook?: (subjectId?: string, chapter?: string) => void;
 }
 
 const TYPE_LABEL: Record<string, string> = {
@@ -125,9 +124,7 @@ function BlockRenderer({ block, imageDir, onImageClick }: { block: ContentBlock;
   }
 }
 
-export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hidePassage, aiExplanation, isExplanationLoading, onRequestExplanation, onRefreshExplanation, flowPhase, lastSubmitCorrect, onAdvanceToReviewing, isExamMode, recurrenceGenes, onPracticeSimilar }: PracticeCardProps) {
-  const [similarQuestions, setSimilarQuestions] = useState<PracticeQuestion[]>([]);
-  const [similarLoading, setSimilarLoading] = useState(false);
+export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hidePassage, aiExplanation, isExplanationLoading, onRequestExplanation, onRefreshExplanation, flowPhase, lastSubmitCorrect, onAdvanceToReviewing, isExamMode, recurrenceGenes, onNavigateToTextbook }: PracticeCardProps) {
   const [selected, setSelected] = useState<string>(userAnswer || '');
   const [pendingOption, setPendingOption] = useState<string | null>(null);
   const pendingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -148,7 +145,6 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
   const scoreResult = useScoringStore(s => s.scoreResults[question.id]);
   const scoreEssay = useScoringStore(s => s.scoreEssay);
   const recordId = usePracticeStore(s => s.results[question.id]?.recordId);
-  const isCorrectResult = usePracticeStore(s => s.results[question.id]?.isCorrect);
   const isShortAnswer = ['essay', 'short-answer', 'translation', 'writing'].includes(question.type);
 
   const questionStartRef = useRef<number>(Date.now());
@@ -226,35 +222,6 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
       optionChangeCountRef.current += 1;
     }
   }, []);
-
-  useEffect(() => {
-    if (!isAnswered || isExamMode) {
-      setSimilarQuestions([]);
-      return;
-    }
-    if (isCorrectResult === true) {
-      setSimilarQuestions([]);
-      return;
-    }
-    if (isShortAnswer && !scoreResult) {
-      setSimilarQuestions([]);
-      return;
-    }
-
-    let cancelled = false;
-    setSimilarLoading(true);
-    getSimilarQuestions(question, { limit: 3, excludeAnswered: false })
-      .then(qs => {
-        if (!cancelled) {
-          setSimilarQuestions(qs.slice(0, 3));
-          setSimilarLoading(false);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setSimilarLoading(false);
-      });
-    return () => { cancelled = true; };
-  }, [question, isAnswered, isExamMode, isCorrectResult, isShortAnswer, scoreResult]);
 
   useEffect(() => {
     loadNote(question.id);
@@ -341,6 +308,55 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
 
   const handleCloseZoom = () => {
     setZoomedImage(null);
+  };
+
+  const renderKnowledgeTag = () => {
+    if (!question.chapter) return null;
+    return (
+      <button
+        onClick={() => onNavigateToTextbook?.(question.subject, question.chapter)}
+        className="inline-flex items-center gap-1 text-micro px-2 py-0.5 rounded-full transition-colors hover:opacity-80 mb-2"
+        style={{ backgroundColor: 'var(--card-tint-sky)', color: 'var(--color-link-blue)' }}
+        title={`跳转教材：${question.chapter}`}
+      >
+        <BookOpen size={11} />
+        <span>本题知识点：{question.chapter}</span>
+      </button>
+    );
+  };
+
+  const renderSources = (compact?: boolean) => {
+    const sources = aiExplanation?.rawSources && aiExplanation.rawSources.length > 0 ? aiExplanation.rawSources : null;
+    if (!sources) return null;
+    return (
+      <div className={`${compact ? 'mt-2 pt-2' : 'mt-3 pt-3'} border-t`} style={{ borderColor: 'var(--color-hairline-soft)' }}>
+        <div className="flex items-center gap-1 mb-1">
+          <BookOpen size={11} style={{ color: 'var(--color-steel)' }} />
+          <p className="text-micro" style={{ color: 'var(--color-steel)' }}>来源引用</p>
+        </div>
+        <ul className="space-y-0.5">
+          {sources.map((src, i) => {
+            const chapter = typeof src.metadata?.chapter === 'string' ? src.metadata.chapter : undefined;
+            return (
+              <li key={i} className="text-micro pl-3" style={{ color: 'var(--color-steel)' }}>
+                {chapter ? (
+                  <button
+                    onClick={() => onNavigateToTextbook?.(question.subject, chapter)}
+                    className="text-left hover:underline"
+                    style={{ color: 'var(--color-link-blue)' }}
+                    title={`跳转教材：${chapter}`}
+                  >
+                    • {src.text}
+                  </button>
+                ) : (
+                  <span>• {src.text}</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    );
   };
 
   return (
@@ -859,19 +875,8 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
                     style={{ color: 'var(--color-ink)' }}
                     dangerouslySetInnerHTML={{ __html: renderMathHtml(aiExplanation.explanation) }}
                   />
-                  {aiExplanation.sources && aiExplanation.sources.length > 0 && (
-                    <div className="mt-3 pt-3 border-t" style={{ borderColor: 'var(--color-hairline-soft)' }}>
-                      <div className="flex items-center gap-1 mb-1">
-                        <BookOpen size={11} style={{ color: 'var(--color-steel)' }} />
-                        <p className="text-micro" style={{ color: 'var(--color-steel)' }}>来源引用</p>
-                      </div>
-                      <ul className="space-y-0.5">
-                        {aiExplanation.sources.map((src, i) => (
-                          <li key={i} className="text-micro pl-3" style={{ color: 'var(--color-steel)' }}>• {src}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+                  {renderKnowledgeTag()}
+                  {renderSources()}
                 </div>
               ) : (
                 <button
@@ -955,19 +960,8 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
                 style={{ color: 'var(--color-ink)' }}
                 dangerouslySetInnerHTML={{ __html: renderMathHtml(aiExplanation.explanation) }}
               />
-              {aiExplanation.sources && aiExplanation.sources.length > 0 && (
-                <div className="mt-2 pt-2 border-t" style={{ borderColor: 'var(--color-hairline-soft)' }}>
-                  <div className="flex items-center gap-1 mb-1">
-                    <BookOpen size={11} style={{ color: 'var(--color-steel)' }} />
-                    <p className="text-micro" style={{ color: 'var(--color-steel)' }}>来源引用</p>
-                  </div>
-                  <ul className="space-y-0.5">
-                    {aiExplanation.sources.map((src, i) => (
-                      <li key={i} className="text-micro pl-3" style={{ color: 'var(--color-steel)' }}>• {src}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              {renderKnowledgeTag()}
+              {renderSources(true)}
             </div>
           ) : !question.explanation && onRequestExplanation ? (
             <button
@@ -981,53 +975,6 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
           ) : null}
         </div>
       )}
-
-      {/* 同类题推荐（答错题时展示） */}
-      {isAnswered && flowPhase === 'reviewing' && !isExamMode && (similarLoading || similarQuestions.length > 0) && (() => {
-        const isGradedWrong = isCorrectResult === false;
-        const isUngradedShortAnswer = isShortAnswer && !scoreResult;
-        const shouldShow = isGradedWrong && !isUngradedShortAnswer;
-        if (!shouldShow) return null;
-        return (
-          <div className="mt-4 p-4 rounded-lg" style={{ backgroundColor: 'var(--card-tint-lavender)', border: '1px solid var(--card-tint-lavender)' }}>
-            <div className="flex items-center gap-2 mb-3">
-              <Target size={15} style={{ color: 'var(--color-primary)' }} />
-              <p className="text-caption-bold" style={{ color: 'var(--color-primary)' }}>同类题推荐</p>
-              <span className="text-micro" style={{ color: 'var(--color-steel)' }}>巩固薄弱知识点</span>
-            </div>
-            {similarLoading ? (
-              <div className="space-y-2 animate-pulse">
-                <div className="h-10 rounded" style={{ backgroundColor: 'var(--color-hairline-soft)' }} />
-                <div className="h-10 rounded" style={{ backgroundColor: 'var(--color-hairline-soft)' }} />
-                <div className="h-10 rounded" style={{ backgroundColor: 'var(--color-hairline-soft)' }} />
-              </div>
-            ) : similarQuestions.length > 0 ? (
-              <div className="space-y-2">
-                {similarQuestions.map((sq, i) => (
-                  <button
-                    key={sq.id}
-                    onClick={() => onPracticeSimilar?.(sq)}
-                    className="w-full text-left p-2.5 rounded-md transition-all hover:scale-[1.01] flex items-start gap-2 group"
-                    style={{ backgroundColor: 'var(--color-bg)', border: '1px solid var(--color-hairline-soft)' }}
-                  >
-                    <span className="shrink-0 w-5 h-5 rounded-sm flex items-center justify-center text-micro-bold mt-0.5" style={{ backgroundColor: 'var(--color-primary)', color: 'var(--color-on-dark)' }}>
-                      {i + 1}
-                    </span>
-                    <span className="flex-1 text-body-sm line-clamp-2 leading-snug" style={{ color: 'var(--color-ink)' }}
-                      dangerouslySetInnerHTML={{ __html: renderMathHtml(sq.question.substring(0, 120) + (sq.question.length > 120 ? '...' : '')) }}
-                    />
-                    <span className="text-micro shrink-0 mt-0.5 px-1.5 py-0.5 rounded" style={{ backgroundColor: 'var(--color-hairline-soft)', color: 'var(--color-steel)' }}>
-                      {TYPE_LABEL[sq.type] || sq.type}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p className="text-micro" style={{ color: 'var(--color-steel)' }}>暂无同类题推荐</p>
-            )}
-          </div>
-        );
-      })()}
 
       {/* PDF 教材溯源链接（考试模式下隐藏） */}
       {isAnswered && flowPhase !== 'submitted' && !isExamMode && question.pdfMaterialId && question.pdfPage && (

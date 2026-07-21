@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Sparkles, Loader2, User, LogIn, LogOut, Crown, Gift } from 'lucide-react';
+import { Sparkles, Loader2, User, LogIn, LogOut, Crown, Gift, ArrowLeft } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/useAuthStore';
 import { api } from '@/services/api';
 
 export function SettingsPage() {
+  const navigate = useNavigate();
   const { currentUser, isAuthenticated, isPaid, token, isLoading: authLoading, syncLogin, syncRegister, logout, checkPaymentStatus } = useAuthStore();
 
   // Auth form state
@@ -15,6 +17,16 @@ export function SettingsPage() {
 
   return (
     <div className="max-w-2xl mx-auto p-8 space-y-6">
+      {/* 返回按钮 */}
+      <button
+        onClick={() => navigate(-1)}
+        className="flex items-center gap-1.5 text-caption-bold transition-colors hover:opacity-70"
+        style={{ color: 'var(--color-steel)' }}
+      >
+        <ArrowLeft size={16} />
+        返回
+      </button>
+
       {/* 页面标题 */}
       <div className="mb-8">
         <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">设置</h2>

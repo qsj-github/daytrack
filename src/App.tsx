@@ -1,10 +1,11 @@
-import { useEffect, Suspense, lazy, Component, type ReactNode, type ErrorInfo } from 'react';
-import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation } from 'react-router-dom';
-import { Calendar, LogOut, Shield } from 'lucide-react';
+import { useEffect, Suspense, lazy, Component, useState, useRef, type ReactNode, type ErrorInfo } from 'react';
+import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Calendar, LogOut, Shield, Settings, LayoutDashboard } from 'lucide-react';
 import { format } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
 import { Toaster } from 'react-hot-toast';
 
+import { ROUTES } from '@/constants/routes';
 import { Sidebar } from './components/Sidebar';
 import { LoginPage } from './pages/LoginPage';
 import { PrivacyPage } from './pages/PrivacyPage';
@@ -12,7 +13,6 @@ import { PracticePage } from './pages/PracticePage';
 import { HomePage } from './pages/HomePage';
 import { TasksPage } from './pages/TasksPage';
 import { SettingsPage } from './pages/SettingsPage';
-import { AiQuestionGenPage } from './pages/AiQuestionGenPage';
 import { MockExamPage } from './pages/MockExamPage';
 import { BreakthroughPage } from './pages/BreakthroughPage';
 import FlashcardPage from './pages/FlashcardPage';
@@ -34,6 +34,7 @@ const WrongNoteSummaryPage = lazy(() => import('./pages/WrongNoteSummaryPage').t
 const WrongQuestionAnalysis = lazy(() => import('./pages/WrongQuestionAnalysis'));
 const KnowledgeGraphPage = lazy(() => import('./pages/KnowledgeGraphPage').then(m => ({ default: m.KnowledgeGraphPage })));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const LearningHubPage = lazy(() => import('./pages/LearningHubPage').then(m => ({ default: m.LearningHubPage })));
 const AdminDashboard = lazy(() => import('@/pages/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
 
 // ──────────────────── Error Boundary ────────────────────
@@ -80,9 +81,12 @@ class ErrorBoundary extends Component<
 function MasterLayout() {
   const { currentUser, logout } = useAuthStore();
   const location = useLocation();
+  const navigate = useNavigate();
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
   // 教材学习页使用 iframe 内嵌 PDF.js viewer，需要占满剩余高度且不允许外层滚动
   // （否则 iframe h-full 无法正确获取高度，PDF 只显示一小块）
-  const isTextbookPage = location.pathname.startsWith('/textbook');
+  const isTextbookPage = location.pathname.startsWith(ROUTES.TEXTBOOK);
 
   // 启动时检查复习提醒
   useEffect(() => {
@@ -91,6 +95,26 @@ function MasterLayout() {
       checkAndNotify(currentUser.id);
     });
   }, [currentUser]);
+
+  useEffect(() => {
+    if (!userMenuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setUserMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setUserMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [userMenuOpen]);
 
   return (
     <div className="flex h-screen w-screen overflow-hidden font-sans transition-colors duration-300" style={{ backgroundColor: 'var(--color-surface)', color: 'var(--color-ink)' }}>
@@ -111,22 +135,61 @@ function MasterLayout() {
                 Admin
               </span>
             )}
-            <div className="flex items-center gap-2 pl-3" style={{ borderLeft: '1px solid var(--color-hairline)' }}>
-              <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold text-white" style={{ backgroundColor: 'var(--color-primary)' }}>
-                {currentUser?.avatar || '🧙'}
-              </div>
-              <span className="hidden sm:block text-body-sm-medium" style={{ color: 'var(--color-ink)' }}>
-                {currentUser?.nickname || '用户'}
-              </span>
+            <div className="relative" ref={userMenuRef}>
+              <button
+                onClick={() => setUserMenuOpen(prev => !prev)}
+                aria-haspopup="menu"
+                aria-expanded={userMenuOpen}
+                aria-label="用户菜单"
+                className="flex items-center gap-2 pl-3"
+                style={{ borderLeft: '1px solid var(--color-hairline)' }}
+              >
+                <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold text-white" style={{ backgroundColor: 'var(--color-primary)' }}>
+                  {currentUser?.avatar || '🧙'}
+                </div>
+                <span className="hidden sm:block text-body-sm-medium" style={{ color: 'var(--color-ink)' }}>
+                  {currentUser?.nickname || '用户'}
+                </span>
+              </button>
+
+              {userMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="用户操作菜单"
+                  className="absolute right-0 top-full mt-2 w-44 rounded-lg py-1 shadow-lg border"
+                  style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-hairline)' }}
+                >
+                  <button
+                    role="menuitem"
+                    onClick={() => { navigate(ROUTES.DASHBOARD); setUserMenuOpen(false); }}
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-body-sm transition-colors hover:bg-[var(--color-surface-soft)]"
+                    style={{ color: 'var(--color-ink)' }}
+                  >
+                    <LayoutDashboard size={14} style={{ color: 'var(--color-steel)' }} />
+                    我的数据
+                  </button>
+                  <button
+                    role="menuitem"
+                    onClick={() => { navigate(ROUTES.SETTINGS); setUserMenuOpen(false); }}
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-body-sm transition-colors hover:bg-[var(--color-surface-soft)]"
+                    style={{ color: 'var(--color-ink)' }}
+                  >
+                    <Settings size={14} style={{ color: 'var(--color-steel)' }} />
+                    设置
+                  </button>
+                  <div className="my-1" style={{ borderTop: '1px solid var(--color-hairline)' }} />
+                  <button
+                    role="menuitem"
+                    onClick={() => { logout(); setUserMenuOpen(false); }}
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-body-sm transition-colors hover:bg-[var(--color-surface-soft)]"
+                    style={{ color: 'var(--color-ink)' }}
+                  >
+                    <LogOut size={14} style={{ color: 'var(--color-steel)' }} />
+                    退出登录
+                  </button>
+                </div>
+              )}
             </div>
-            <button
-              onClick={logout}
-              className="p-1.5 rounded-md transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
-              style={{ color: 'var(--color-steel)' }}
-              title="退出登录"
-            >
-              <LogOut size={14} />
-            </button>
           </div>
         </header>
 
@@ -161,36 +224,37 @@ export default function App() {
     <BrowserRouter>
       <Toaster position="top-center" />
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path={ROUTES.LOGIN} element={<LoginPage />} />
+        <Route path={ROUTES.PRIVACY} element={<PrivacyPage />} />
         <Route path="/" element={<AuthGuard><MasterLayout /></AuthGuard>}>
-          <Route index element={<Navigate to="/home" replace />} />
-          <Route path="home" element={<HomePage />} />
-          <Route path="dashboard" element={<DashboardPage />} />
-          <Route path="flashcard" element={<FlashcardPage />} />
-          <Route path="materials" element={<MaterialsPage />} />
-          <Route path="material/:id" element={<MaterialDetailPage />} />
-          <Route path="stats" element={<StatsPage />} />
-          <Route path="tasks" element={<TasksPage />} />
-          <Route path="doc/:id" element={<DocPage />} />
-          <Route path="settings" element={<SettingsPage />} />
-          <Route path="practice" element={<PracticePage />} />
-          <Route path="wrong-notes" element={<Navigate to="/wrong-note-summary" replace />} />
-          <Route path="wrong-note-summary" element={<WrongNoteSummaryPage />} />
-          <Route path="wrong-analysis" element={<WrongQuestionAnalysis />} />
-          <Route path="weakness" element={<Navigate to="/wrong-note-summary" replace />} />
-          <Route path="knowledge" element={<KnowledgeGraphPage />} />
-          <Route path="knowledge/:subjectId" element={<KnowledgeGraphPage />} />
-          <Route path="textbook" element={<TextbookPage />} />
-          <Route path="textbook/:subjectId" element={<TextbookPage />} />
-          <Route path="textbook/:subjectId/:nodeId" element={<TextbookPage />} />
-          <Route path="knowledge-qa" element={<KnowledgeQAPage />} />
-          <Route path="breakthrough" element={<BreakthroughPage />} />
-          <Route path="ai-gen" element={<AiQuestionGenPage />} />
-          <Route path="mock-exam" element={<MockExamPage />} />
-          <Route path="practice-result" element={<PracticeResultPage />} />
-          <Route path="profile" element={<ProfilePage />} />
-          <Route path="admin" element={<AdminDashboard />} />
+          <Route index element={<Navigate to={ROUTES.HOME} replace />} />
+          <Route path={ROUTES.HOME.slice(1)} element={<HomePage />} />
+          <Route path={ROUTES.DASHBOARD.slice(1)} element={<DashboardPage />} />
+          <Route path={ROUTES.FLASHCARD.slice(1)} element={<FlashcardPage />} />
+          <Route path={ROUTES.MATERIALS.slice(1)} element={<MaterialsPage />} />
+          <Route path={`${ROUTES.MATERIAL_DETAIL.slice(1)}/:id`} element={<MaterialDetailPage />} />
+          <Route path={ROUTES.STATS.slice(1)} element={<StatsPage />} />
+          <Route path={ROUTES.TASKS.slice(1)} element={<TasksPage />} />
+          <Route path={`${ROUTES.DOC.slice(1)}/:id`} element={<DocPage />} />
+          <Route path={ROUTES.SETTINGS.slice(1)} element={<SettingsPage />} />
+          <Route path={ROUTES.PRACTICE.slice(1)} element={<PracticePage />} />
+          <Route path={ROUTES.WRONG_NOTES.slice(1)} element={<Navigate to={ROUTES.WRONG_NOTE_SUMMARY} replace />} />
+          <Route path={ROUTES.WRONG_NOTE_SUMMARY.slice(1)} element={<WrongNoteSummaryPage />} />
+          <Route path={ROUTES.WRONG_ANALYSIS.slice(1)} element={<WrongQuestionAnalysis />} />
+          <Route path={ROUTES.WEAKNESS.slice(1)} element={<Navigate to={ROUTES.WRONG_NOTE_SUMMARY} replace />} />
+          <Route path={ROUTES.KNOWLEDGE.slice(1)} element={<KnowledgeGraphPage />} />
+          <Route path={`${ROUTES.KNOWLEDGE.slice(1)}/:subjectId`} element={<KnowledgeGraphPage />} />
+          <Route path={ROUTES.TEXTBOOK.slice(1)} element={<TextbookPage />} />
+          <Route path={`${ROUTES.TEXTBOOK.slice(1)}/:subjectId`} element={<TextbookPage />} />
+          <Route path={`${ROUTES.TEXTBOOK.slice(1)}/:subjectId/:nodeId`} element={<TextbookPage />} />
+          <Route path={ROUTES.KNOWLEDGE_QA.slice(1)} element={<KnowledgeQAPage />} />
+          <Route path={ROUTES.LEARNING_HUB.slice(1)} element={<LearningHubPage />} />
+          <Route path={ROUTES.BREAKTHROUGH.slice(1)} element={<BreakthroughPage />} />
+          <Route path={ROUTES.AI_GEN.slice(1)} element={<Navigate to="/" replace />} />
+          <Route path={ROUTES.MOCK_EXAM.slice(1)} element={<MockExamPage />} />
+          <Route path={ROUTES.PRACTICE_RESULT.slice(1)} element={<PracticeResultPage />} />
+          <Route path={ROUTES.PROFILE.slice(1)} element={<ProfilePage />} />
+          <Route path={ROUTES.ADMIN.slice(1)} element={<AdminDashboard />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

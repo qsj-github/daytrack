@@ -4,6 +4,7 @@ import { db } from '../lib/db';
 import { type User, type UserRole, type UserProfile } from '../types';
 import { api, type LoginResult, type PaymentStatus } from '../services/api';
 import { useQuestionNoteStore } from './useQuestionNoteStore';
+import { usePracticeStore } from './usePracticeStore';
 import toast from 'react-hot-toast';
 
 async function hashPassword(password: string): Promise<string> {
@@ -203,6 +204,7 @@ export const useAuthStore = create<AuthState>()(
           isPaid: false,
           paidUntil: null,
         });
+        usePracticeStore.getState().reset();
         useQuestionNoteStore.getState().clearNotes();
         toast.success('已退出登录');
       },

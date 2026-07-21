@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Plus, GraduationCap, FileText } from 'lucide-react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { Plus, GraduationCap, FileText, ArrowLeft } from 'lucide-react';
 import { PageCover } from '@/components/PageCover';
 import { useMaterialStore } from '@/store/useMaterialStore';
 import { useTaskStore } from '@/store/useTaskStore';
 import { MaterialCard } from '@/components/MaterialCard';
 import { MaterialFilter } from '@/components/MaterialFilter';
 import { MaterialFormModal } from '@/components/MaterialFormModal';
+import { ROUTES } from '@/constants/routes';
 import { type StudyMaterial } from '@/types';
 
 export function MaterialsPage() {
+  const navigate = useNavigate();
   const { fetchMaterials, getFilteredMaterials, isLoading, activePathId, learningPaths, fetchLearningPaths } = useMaterialStore();
   const { fetchTags } = useTaskStore();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -41,6 +43,16 @@ export function MaterialsPage() {
 
   return (
     <div className="max-w-4xl mx-auto p-8 space-y-6">
+      {/* 返回按钮 */}
+      <button
+        onClick={() => navigate(ROUTES.LEARNING_HUB)}
+        className="flex items-center gap-1.5 text-caption-bold transition-colors hover:opacity-70"
+        style={{ color: 'var(--color-steel)' }}
+      >
+        <ArrowLeft size={16} />
+        返回学习资源
+      </button>
+
       <PageCover pageKey="materials" title="知识库" subtitle={activePathId ? `路径: ${learningPaths.find(p => p.id === activePathId)?.title ?? ''}` : `${filteredMaterials.length} 份资料`} />
 
       <div className="flex items-center justify-end">

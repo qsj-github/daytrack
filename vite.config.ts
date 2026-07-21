@@ -97,8 +97,12 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
-    sourcemap: false, // 安全：生产构建显式关闭 sourcemap，避免源码泄露
+    sourcemap: false,
     rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        'pdfjs-viewer/web/viewer': fileURLToPath(new URL('./pdfjs-viewer/web/viewer.html', import.meta.url)),
+      },
       output: {
         manualChunks: {
           'vendor-react': ['react', 'react-dom', 'react-router-dom'],

@@ -1,6 +1,8 @@
 import React, { useState, useCallback } from 'react';
-import { MessageCircle, BookOpen, Search, Loader2, ArrowRight, Sparkles } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { MessageCircle, BookOpen, Search, Loader2, ArrowRight, Sparkles, ArrowLeft } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { ROUTES } from '@/constants/routes';
 import { useSettingsStore } from '@/store/useSettingsStore';
 
 interface QARecord {
@@ -19,6 +21,7 @@ const KNOWLEDGE_TOPICS = [
 ];
 
 export const KnowledgeQAPage: React.FC = () => {
+  const navigate = useNavigate();
   const [question, setQuestion] = useState('');
   const [selectedSubject, setSelectedSubject] = useState<string>();
   const [loading, setLoading] = useState(false);
@@ -56,6 +59,14 @@ export const KnowledgeQAPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className="max-w-4xl mx-auto px-4 py-8">
+        <button
+          onClick={() => navigate(ROUTES.LEARNING_HUB)}
+          className="flex items-center gap-1.5 text-caption-bold transition-colors hover:opacity-70 mb-4"
+          style={{ color: 'var(--color-steel)' }}
+        >
+          <ArrowLeft size={16} />
+          返回学习资源
+        </button>
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-2 mb-4">
             <Sparkles className="w-8 h-8 text-blue-500" />

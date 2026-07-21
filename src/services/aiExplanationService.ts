@@ -12,6 +12,7 @@ export type { ExplainQuestion };
 export interface ExplanationResult {
   explanation: string;
   sources: string[];
+  rawSources: RAGSource[];
   fromCache: boolean;
   failed?: boolean;
 }
@@ -84,7 +85,7 @@ async function getCachedExplanation(
 /** 获取解析：优先缓存，未命中走 RAG 流式生成 */
 export async function getExplanation(question: ExplainQuestion): Promise<ExplanationResult> {
   if (!question.questionId) {
-    return { explanation: '', sources: [], fromCache: false, failed: true };
+    return { explanation: '', sources: [], rawSources: [], fromCache: false, failed: true };
   }
   // 1. 查缓存
   const cached = await getCachedExplanation(question.questionId, question.userAnswer);
@@ -92,6 +93,7 @@ export async function getExplanation(question: ExplainQuestion): Promise<Explana
     return {
       explanation: cached.explanation,
       sources: cached.sources || [],
+      rawSources: cached.rawSources || [],
       fromCache: true,
     };
   }
@@ -107,6 +109,7 @@ export async function getExplanation(question: ExplainQuestion): Promise<Explana
     return {
       explanation,
       sources: sourceTexts,
+      rawSources: sources,
       fromCache: false,
     };
   } catch (err) {
@@ -116,6 +119,7 @@ export async function getExplanation(question: ExplainQuestion): Promise<Explana
     return {
       explanation: '',
       sources: [],
+      rawSources: [],
       fromCache: false,
       failed: true,
     };
@@ -125,7 +129,7 @@ export async function getExplanation(question: ExplainQuestion): Promise<Explana
 /** 强制刷新：删除缓存后重新生成 */
 export async function refreshExplanation(question: ExplainQuestion): Promise<ExplanationResult> {
   if (!question.questionId) {
-    return { explanation: '', sources: [], fromCache: false, failed: true };
+    return { explanation: '', sources: [], rawSources: [], fromCache: false, failed: true };
   }
   await db.aiExplanations
     .where('questionId').equals(question.questionId)
@@ -138,11 +142,11 @@ export async function refreshExplanation(question: ExplainQuestion): Promise<Exp
 
     await writeCacheSafely(question, explanation, sourceTexts);
 
-    return { explanation, sources: sourceTexts, fromCache: false };
+    return { explanation, sources: sourceTexts, rawSources: sources, fromCache: false };
   } catch (err) {
     if (err instanceof QuotaError) throw err;
     console.error('[aiExplanation] 刷新失败:', err);
-    return { explanation: '', sources: [], fromCache: false, failed: true };
+    return { explanation: '', sources: [], rawSources: [], fromCache: false, failed: true };
   }
 }
 
@@ -176,6 +180,7 @@ export async function getOrGenerateExplanationCompat(
     explanation: result.explanation,
     knowledgePoint: '',
     sources: result.sources,
+    rawSources: result.rawSources,
     createdAt: now,
     expiresAt: now + TTL_MS,
   };

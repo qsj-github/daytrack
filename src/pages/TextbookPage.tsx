@@ -13,7 +13,7 @@ export function TextbookPage() {
   const currentUser = useAuthStore((s) => s.currentUser);
   const { setActiveNodeId, loadProgress } = useTextbookStore();
   const startKnowledgePointPractice = usePracticeStore((s) => s.startKnowledgePointPractice);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [qaExpanded, setQaExpanded] = useState(false);
 
   const subject = subjectId || 'wangdao-structures';
   const chapters = getChapters(subject);
@@ -73,20 +73,20 @@ export function TextbookPage() {
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col relative">
+    <div className="flex-1 min-h-0 flex flex-row overflow-hidden">
       <TextbookReader
         subject={subject}
         nodeId={nodeId}
         onPractice={handlePractice}
-        onQA={() => setDrawerOpen(true)}
         onSubjectChange={handleSubjectChange}
         onNodeChange={handleNodeChange}
       />
-      {drawerOpen && nodeId && (
+      {nodeId && (
         <ChapterQADrawer
           subject={subject}
           nodeId={nodeId}
-          onClose={() => setDrawerOpen(false)}
+          collapsed={!qaExpanded}
+          onToggleCollapse={() => setQaExpanded(v => !v)}
         />
       )}
     </div>

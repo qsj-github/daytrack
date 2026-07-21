@@ -28,6 +28,15 @@ vi.mock('../useQuestionNoteStore', () => ({
   },
 }));
 
+// Mock usePracticeStore.logout 时会调用 reset
+vi.mock('../usePracticeStore', () => ({
+  usePracticeStore: {
+    getState: () => ({
+      reset: vi.fn(),
+    }),
+  },
+}));
+
 import { useAuthStore } from '../useAuthStore';
 import { api } from '../../services/api';
 import toast from 'react-hot-toast';
