@@ -11,6 +11,7 @@ import { db } from '@/lib/db';
 import { getAllNodeMastery } from '@/services/knowledgeGraphService';
 import type { NodeMastery } from '@/services/knowledgeGraphService';
 import type { KnowledgeProgress } from '@/types';
+import { ROUTES } from '@/constants/routes';
 import { cn } from '@/utils/cn';
 
 const SUBJECTS = Object.entries(SUBJECT_LABELS);
@@ -153,8 +154,10 @@ export function KnowledgeGraphPage() {
         <div className="max-w-[1600px] mx-auto px-6 py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <button
-              onClick={() => navigate(-1)}
+              onClick={() => navigate(ROUTES.LEARNING_HUB)}
               className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500"
+              aria-label="返回学习资源"
+              title="返回学习资源"
             >
               <ArrowLeft size={18} />
             </button>

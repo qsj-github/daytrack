@@ -6,7 +6,6 @@ import logging
 import os
 import re
 import time
-from collections import defaultdict
 from contextlib import asynccontextmanager
 from typing import Literal
 from fastapi import FastAPI, HTTPException, Request, Depends, Security
@@ -23,18 +22,6 @@ from embedding_service import EmbeddingService
 from chroma_service import ChromaService
 from llm_service import LLMService
 from reranker_service import RerankerService
-
-# Simple in-memory rate limiter for endpoints
-# 注意：基于 IP 的限流在主后端转发场景下会失效（request.client.host 永远是代理 IP，
-# 所有用户共享同一个限流桶）。真正的限流由主后端按 user_id 统一管理，
-# RAG 后端只做 API Key 鉴权。以下限流函数与状态保留以便未来需要时启用，
-# 当前各端点不再调用。
-_search_rate_limits: dict[str, list[float]] = defaultdict(list)
-_upload_rate_limits: dict[str, list[float]] = defaultdict(list)
-SEARCH_RATE_LIMIT_WINDOW = 60  # seconds
-SEARCH_RATE_LIMIT_MAX = 30  # requests per window per IP
-UPLOAD_RATE_LIMIT_WINDOW = 60  # seconds
-UPLOAD_RATE_LIMIT_MAX = 10  # uploads per window per IP
 
 # questions collection（历年真题）单条文本截断长度，避免 LLM context 超长
 QUESTION_TEXT_MAX_CHARS = 500
@@ -78,56 +65,6 @@ app = FastAPI(
 security = HTTPBearer(auto_error=False)
 
 
-def _prune_rate_limit_keys(limits: dict[str, list[float]], window: float, now: float) -> None:
-    """清理过期的限流 key，避免内存无限增长。"""
-    expired = [
-        key for key, timestamps in limits.items()
-        if not any(now - t < window for t in timestamps)
-    ]
-    for key in expired:
-        del limits[key]
-
-
-def _check_rate_limit(
-    request: Request,
-    limits: dict[str, list[float]],
-    window: float,
-    max_requests: int,
-    prefix: str,
-    detail: str,
-) -> None:
-    client_ip = request.client.host if request.client else "unknown"
-    now = time.time()
-    key = f"{prefix}:{client_ip}"
-    _prune_rate_limit_keys(limits, window, now)
-    limits[key] = [t for t in limits[key] if now - t < window]
-    if len(limits[key]) >= max_requests:
-        raise HTTPException(status_code=429, detail=detail)
-    limits[key].append(now)
-
-
-def _check_search_rate_limit(request: Request) -> None:
-    _check_rate_limit(
-        request,
-        _search_rate_limits,
-        SEARCH_RATE_LIMIT_WINDOW,
-        SEARCH_RATE_LIMIT_MAX,
-        "search",
-        "Too many search requests, try again later",
-    )
-
-
-def _check_upload_rate_limit(request: Request) -> None:
-    _check_rate_limit(
-        request,
-        _upload_rate_limits,
-        UPLOAD_RATE_LIMIT_WINDOW,
-        UPLOAD_RATE_LIMIT_MAX,
-        "upload",
-        "Too many upload requests, try again later",
-    )
-
-
 async def verify_api_key(
     credentials: HTTPAuthorizationCredentials = Security(security),
 ):
@@ -137,7 +74,10 @@ async def verify_api_key(
         raise HTTPException(status_code=401, detail="Invalid or missing API key")
 
 
-ALLOWED_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:3000").split(",")]
+# 生产环境默认不允许任何跨域来源，必须显式配置 CORS_ORIGINS；
+# 开发环境默认放行本地前端调试地址。
+_default_origins = "" if _is_production else "http://localhost:5173,http://localhost:3000"
+ALLOWED_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", _default_origins).split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
@@ -148,6 +88,9 @@ app.add_middleware(
 
 # 生产环境CORS安全校验
 if _is_production:
+    if not ALLOWED_ORIGINS:
+        import warnings
+        warnings.warn("生产环境未配置 CORS_ORIGINS，所有跨域请求将被拒绝，请尽快配置前端域名")
     for origin in ALLOWED_ORIGINS:
         if "localhost" in origin or "127.0.0.1" in origin:
             import warnings
@@ -861,7 +804,9 @@ class TextbookByNodeRequest(BaseModel):
     @field_validator('subject')
     @classmethod
     def validate_subject(cls, v: str) -> str:
-        allowed = {"wangdao-structures"}
+        # 与前端 SUBJECT_SOURCES 保持一致；node_id 自带科目前缀且全局唯一，
+        # subject 不参与查询，此处仅做白名单校验防止任意值透传。
+        allowed = {"wangdao-structures", "wangdao-os"}
         if v not in allowed:
             raise ValueError(f"subject must be one of {allowed}")
         return v

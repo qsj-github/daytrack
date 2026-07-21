@@ -1,43 +1,13 @@
 // SSE 流式读取服务，调用后端 /api/rag/* 端点
 // 后端编排模式下，前端不再直接调用 AI 提供商，而是通过后端统一处理 RAG 检索与生成
 
-// 生产环境强制 HTTPS，避免 token 在 SSE 流中明文传输
-function getStreamApiBase(): string {
-  const url = import.meta.env.VITE_API_URL;
-  if (!url) {
-    if (import.meta.env.PROD) {
-      throw new Error('[DayTrack] VITE_API_URL 未配置，生产环境必须设置此变量');
-    }
-    return 'http://localhost:3001';
-  }
-  if (import.meta.env.PROD && !url.startsWith('https://')) {
-    throw new Error(`[DayTrack] 生产环境 VITE_API_URL 必须使用 HTTPS，当前: ${url}`);
-  }
-  return url;
-}
-
-const API_BASE = getStreamApiBase();
-
-/** 从 localStorage 获取 JWT token */
-function getToken(): string | null {
-  try {
-    const stored = localStorage.getItem('daytrack-auth');
-    if (stored) {
-      const parsed = JSON.parse(stored);
-      const token = parsed.state?.token || null;
-      return token;
-    }
-  } catch {
-    // 忽略 token 读取异常
-  }
-  return null;
-}
+import { API_BASE, getToken } from '../authStorage';
 
 /** 确保用户已登录（有 JWT token），否则抛出清晰错误 */
 function requireToken(): string {
   const token = getToken();
   if (!token) {
-    throw new Error('请先登录后使用 AI 功能（本地登录不支持 AI 功能，请使用在线登录）');
+    throw new Error('请先登录后使用 AI 功能');
   }
   return token;
 }
@@ -137,6 +107,33 @@ async function parseSSEStream(
   const decoder = new TextDecoder();
   let buffer = '';
 
+  /** 处理单行 SSE data 事件 */
+  const handleDataLine = (raw: string) => {
+    if (!raw.startsWith('data: ')) return;
+    const payload = raw.slice(6);
+    let data: { type?: string; content?: string; sources?: RAGSource[]; message?: string };
+    try {
+      data = JSON.parse(payload);
+    } catch {
+      // JSON 解析失败：记录警告便于排查，但不中断流（后续事件可能仍可解析）
+      console.warn('[SSE] 无法解析的 data 行，已跳过:', payload.slice(0, 200));
+      return;
+    }
+    switch (data.type) {
+      case 'token':
+        if (typeof data.content === 'string') callbacks.onToken(data.content);
+        break;
+      case 'done':
+        callbacks.onDone(data.sources || []);
+        break;
+      case 'error':
+        callbacks.onError(new Error(data.message || 'SSE error'));
+        break;
+      default:
+        console.warn('[SSE] 未知事件类型，已跳过:', data.type, payload.slice(0, 200));
+    }
+  };
+
   try {
     for (;;) {
       const { done, value } = await reader.read();
@@ -145,21 +142,12 @@ async function parseSSEStream(
       const lines = buffer.split('\n');
       buffer = lines.pop() || '';
       for (const line of lines) {
-        if (line.startsWith('data: ')) {
-          try {
-            const data = JSON.parse(line.slice(6));
-            if (data.type === 'token') {
-              callbacks.onToken(data.content);
-            } else if (data.type === 'done') {
-              callbacks.onDone(data.sources || []);
-            } else if (data.type === 'error') {
-              callbacks.onError(new Error(data.message));
-            }
-          } catch {
-            // 忽略无法解析的 SSE 行
-          }
-        }
+        handleDataLine(line);
       }
+    }
+    // 流结束时处理 buffer 中剩余的最后一行（无尾随换行的情况）
+    if (buffer.startsWith('data: ')) {
+      handleDataLine(buffer);
     }
   } catch (err) {
     // 用户主动 abort 不算错误，静默忽略
@@ -309,42 +297,6 @@ export async function ragExplain(
     answer: data.answer || '',
     sources: data.sources || [],
   };
-}
-
-// AI 出题 — 调用 POST /api/rag/questions
-export async function ragGenerateQuestions(
-  topic: string,
-  subject: string | undefined,
-  count: number,
-): Promise<
-  Array<{
-    text: string;
-    options: string[];
-    answer: string;
-    explanation: string;
-    source?: RAGSource;
-  }>
-> {
-  const token = requireToken();
-  const response = await fetch(`${API_BASE}/api/rag/questions`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: JSON.stringify({ topic, subject, count, stream: false }),
-  });
-
-  if (response.status === 429) {
-    throw await handle429(response);
-  }
-
-  if (!response.ok) {
-    throw new Error(`请求失败: ${response.status}`);
-  }
-
-  const data = await response.json();
-  return data.questions || [];
 }
 
 // Promise 封装的流式解析：内部调用 streamExplain，收集 token 拼接

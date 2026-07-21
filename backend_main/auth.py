@@ -82,6 +82,16 @@ def _is_paid_active(user: User) -> bool:
     return True
 
 
+def is_paid_or_admin(user: User) -> bool:
+    """统一的付费/管理员额度判断：管理员视为付费；普通用户需付费且未过期。
+
+    供 rag_proxy / scoring 等限流场景复用，避免多处重复实现。
+    """
+    if getattr(user, "is_admin", False):
+        return True
+    return _is_paid_active(user)
+
+
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(security),
     db: Session = Depends(get_db),

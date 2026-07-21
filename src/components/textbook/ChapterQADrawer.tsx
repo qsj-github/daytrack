@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { X, Send, Loader2 } from 'lucide-react';
+import { X, Send, Loader2, MessageCircle, PanelRightClose } from 'lucide-react';
 import { streamChat, QuotaError, type RAGSource } from '@/services/rag/streamService';
 import { renderMathHtml } from '@/utils/mathHtml';
 
@@ -14,10 +14,12 @@ interface DrawerMessage {
 interface Props {
   subject: string;
   nodeId: string;
-  onClose: () => void;
+  onClose?: () => void;
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
 }
 
-export function ChapterQADrawer({ subject, nodeId, onClose }: Props) {
+export function ChapterQADrawer({ subject, nodeId, onClose, collapsed = false, onToggleCollapse }: Props) {
   const [messages, setMessages] = useState<DrawerMessage[]>([]);
   const [input, setInput] = useState('');
   const [streaming, setStreaming] = useState(false);
@@ -101,9 +103,27 @@ export function ChapterQADrawer({ subject, nodeId, onClose }: Props) {
     );
   };
 
+  if (collapsed) {
+    return (
+      <button
+        type="button"
+        className="h-full w-12 flex flex-col items-center border-l cursor-pointer hover:opacity-80 flex-shrink-0"
+        style={{ borderColor: 'var(--color-hairline)', backgroundColor: 'var(--color-canvas)' }}
+        onClick={onToggleCollapse}
+        title="问 AI"
+        aria-label="展开 AI 问答"
+      >
+        <div className="mt-4 flex flex-col items-center gap-1">
+          <MessageCircle size={18} style={{ color: 'var(--color-primary)' }} />
+          <span className="text-[10px]" style={{ writingMode: 'vertical-rl', color: 'var(--color-steel)' }}>问AI</span>
+        </div>
+      </button>
+    );
+  }
+
   return (
     <div
-      className="absolute right-0 top-0 bottom-0 w-96 flex flex-col z-50"
+      className="h-full w-80 flex flex-col flex-shrink-0"
       style={{
         backgroundColor: 'var(--color-canvas)',
         borderLeft: '1px solid var(--color-hairline)',
@@ -118,13 +138,28 @@ export function ChapterQADrawer({ subject, nodeId, onClose }: Props) {
         <span className="text-body-sm-medium" style={{ color: 'var(--color-ink)' }}>
           本节问答
         </span>
-        <button
-          onClick={onClose}
-          className="p-1 rounded-md transition-colors hover:bg-[var(--color-surface)]"
-          style={{ color: 'var(--color-steel)' }}
-        >
-          <X size={16} />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={onToggleCollapse}
+            className="p-1 rounded-md transition-colors hover:bg-[var(--color-surface)]"
+            style={{ color: 'var(--color-steel)' }}
+            title="收起"
+            aria-label="收起 AI 问答"
+          >
+            <PanelRightClose size={16} />
+          </button>
+          {onClose && (
+            <button
+              onClick={onClose}
+              className="p-1 rounded-md transition-colors hover:bg-[var(--color-surface)]"
+              style={{ color: 'var(--color-steel)' }}
+              title="关闭"
+              aria-label="关闭 AI 问答"
+            >
+              <X size={16} />
+            </button>
+          )}
+        </div>
       </header>
 
       {/* 消息列表 */}

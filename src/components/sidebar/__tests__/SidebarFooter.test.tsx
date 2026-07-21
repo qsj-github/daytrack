@@ -4,13 +4,13 @@ import { MemoryRouter } from 'react-router-dom';
 import { SidebarFooter } from '@/components/sidebar/SidebarFooter';
 
 describe('SidebarFooter', () => {
-  it('渲染设置入口', () => {
+  it('不再渲染设置入口（设置已移入顶部用户下拉）', () => {
     render(
       <MemoryRouter>
         <SidebarFooter />
       </MemoryRouter>
     );
-    expect(screen.getByText('设置')).toBeTruthy();
+    expect(screen.queryByText('设置')).toBeNull();
   });
 
   it('渲染深色模式切换', () => {

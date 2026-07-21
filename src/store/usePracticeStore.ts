@@ -170,7 +170,12 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     const chapterQuestions = getTextbookQuestions(subject);
     if (chapterQuestions.length === 0) return;
 
-    const shuffled = [...chapterQuestions].sort(() => Math.random() - 0.5);
+    // Fisher-Yates 洗牌，保证均匀分布（sort + Math.random 比较器分布有偏）
+    const shuffled = [...chapterQuestions];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
 
     if (get().timerInterval) {
       clearInterval(get().timerInterval!);

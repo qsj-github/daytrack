@@ -6,7 +6,7 @@ import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Timer, Play, ChevronLeft, ChevronRight, CheckCircle, XCircle,
-  RotateCcw, Target, Zap, Award, Sparkles,
+  RotateCcw, Target, Zap, Award, Sparkles, ArrowLeft,
   ChevronDown, ChevronUp,
 } from 'lucide-react';
 import { cn } from '@/utils/cn';
@@ -25,6 +25,7 @@ import { useScoringStore } from '@/store/useScoringStore';
 import { ScoreDisplay } from '@/components/ScoreDisplay';
 import { api } from '@/services/api';
 import type { PracticeQuestion, AiExplanation, PracticeRecord } from '@/types';
+import { ROUTES } from '@/constants/routes';
 
 type Phase = 'config' | 'exam' | 'result';
 
@@ -303,15 +304,23 @@ export const MockExamPage: React.FC = () => {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-6 p-6">
       {/* 页面头部 */}
       <div className="flex items-center gap-3">
+        <button
+          onClick={() => navigate(ROUTES.DASHBOARD)}
+          className="p-2 rounded-lg transition-colors hover:bg-[var(--color-surface)]"
+          style={{ color: 'var(--color-steel)' }}
+          title="返回我的数据"
+        >
+          <ArrowLeft size={18} />
+        </button>
         <div className="p-2.5 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 text-white">
           <Target size={20} />
         </div>
         <div>
           <h1 className="text-xl font-black" style={{ color: 'var(--color-ink, #111)' }}>模拟考试</h1>
-          <p className="text-xs text-gray-400">按薄弱点智能组卷，模拟真实考试体验</p>
+          <p className="text-xs" style={{ color: 'var(--color-steel)' }}>按薄弱点智能组卷，模拟真实考试体验</p>
         </div>
       </div>
 
@@ -417,8 +426,6 @@ export const MockExamPage: React.FC = () => {
             <div className="flex gap-2">
               {([
                 { value: 'static' as const, label: '静态题库' },
-                { value: 'ai' as const, label: 'AI 生成' },
-                { value: 'mixed' as const, label: '混合模式' },
               ]).map((opt) => (
                 <button
                   key={opt.value}
@@ -430,41 +437,11 @@ export const MockExamPage: React.FC = () => {
                       : 'border-gray-200 dark:border-gray-700 text-gray-500 hover:border-gray-300'
                   )}
                 >
-                  {opt.value !== 'static' && <Sparkles size={12} />}
                   {opt.label}
                 </button>
               ))}
             </div>
           </div>
-
-          {/* AI 题比例滑块 — 仅混合模式 */}
-          {config.questionSource === 'mixed' && (
-            <div>
-              <label className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 block">
-                AI 生成题占比：<span className="text-primary-500">{Math.round((config.aiQuestionRatio ?? 0.3) * 100)}%</span>
-              </label>
-              <input
-                type="range"
-                min={10}
-                max={90}
-                value={(config.aiQuestionRatio ?? 0.3) * 100}
-                onChange={(e) => setConfig((c) => ({ ...c, aiQuestionRatio: Number(e.target.value) / 100 }))}
-                className="w-full accent-primary-500"
-              />
-              <div className="flex justify-between text-[10px] text-gray-400 mt-1">
-                <span>10%</span>
-                <span>90%</span>
-              </div>
-            </div>
-          )}
-
-          {/* AI 模式提示 */}
-          {config.questionSource === 'ai' && (
-            <div className="flex items-start gap-2 px-4 py-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 text-xs">
-              <Sparkles size={14} className="mt-0.5 shrink-0" />
-              <span>AI 生成题需要先在「AI 出题」页面生成并保存题目</span>
-            </div>
-          )}
 
           {error && <p className="text-xs text-red-500 text-center">{error}</p>}
 

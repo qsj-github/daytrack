@@ -6,9 +6,11 @@ import logging
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
+from pydantic import BaseModel, field_validator
+from typing import Optional
 from sqlalchemy.orm import Session
-from auth import get_current_user, _is_paid_active
-from models import get_db, check_rate_limit, record_usage
+from auth import get_current_user, is_paid_or_admin
+from models import get_db, check_rate_limit, record_usage, refund_usage
 
 logger = logging.getLogger("daytrack.rag")
 
@@ -17,6 +19,142 @@ router = APIRouter(prefix="/api/rag", tags=["rag"])
 RAG_BACKEND_URL = os.getenv("RAG_BACKEND_URL", "http://localhost:8000")
 RAG_API_KEY = os.getenv("RAG_API_KEY", "")
 _IS_PRODUCTION = os.getenv("ENV") == "production"
+
+# 代理层请求体大小上限（256KB），拦截 oversized payload，避免消耗代理层带宽
+MAX_BODY_BYTES = 256 * 1024
+
+
+# ---- 代理层最小化请求模型（字段白名单 + 边界校验，业务校验仍由 RAG 后端负责）----
+class ProxySearchRequest(BaseModel):
+    query: list[float]
+    top_k: int = 5
+    filter: Optional[dict] = None
+
+    @field_validator('top_k')
+    @classmethod
+    def _v_top_k(cls, v: int) -> int:
+        if v < 1 or v > 100:
+            raise ValueError('top_k must be between 1 and 100')
+        return v
+
+
+class ProxyBatchSearchRequest(BaseModel):
+    queries: list[str]
+    collection: Optional[str] = None
+    topK: int = 5
+    filter: Optional[dict] = None
+
+    @field_validator('queries')
+    @classmethod
+    def _v_queries(cls, v: list[str]) -> list[str]:
+        if len(v) > 10:
+            raise ValueError('Maximum 10 queries per batch')
+        for q in v:
+            if len(q) > 2000:
+                raise ValueError('Each query must be 2000 characters or fewer')
+        return v
+
+    @field_validator('topK')
+    @classmethod
+    def _v_topK(cls, v: int) -> int:
+        if v < 1 or v > 100:
+            raise ValueError('topK must be between 1 and 100')
+        return v
+
+
+class ProxyChatRequest(BaseModel):
+    query: str
+    subject: Optional[str] = None
+    history: list[dict] = []
+    stream: bool = False
+
+    @field_validator('query')
+    @classmethod
+    def _v_query(cls, v: str) -> str:
+        if len(v) > 2000:
+            raise ValueError('Query must be 2000 characters or fewer')
+        return v
+
+    @field_validator('history')
+    @classmethod
+    def _v_history(cls, v: list[dict]) -> list[dict]:
+        if len(v) > 50:
+            raise ValueError('history too long')
+        return v
+
+
+class ProxyExplainRequest(BaseModel):
+    question: dict
+    subject: Optional[str] = None
+    stream: bool = False
+    mode: str = 'explain'
+    user_answer: Optional[str] = None
+    chapter: Optional[str] = None
+
+    @field_validator('question')
+    @classmethod
+    def _v_question(cls, v: dict) -> dict:
+        if not v:
+            raise ValueError('question must not be empty')
+        return v
+
+    @field_validator('user_answer')
+    @classmethod
+    def _v_user_answer(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and len(v) > 5000:
+            raise ValueError('user_answer too long')
+        return v
+
+
+class ProxyTextbookByNodeRequest(BaseModel):
+    subject: str
+    node_id: str
+    offset: int = 0
+    limit: int = 5
+
+    @field_validator('node_id')
+    @classmethod
+    def _v_node_id(cls, v: str) -> str:
+        if len(v) > 128:
+            raise ValueError('node_id too long')
+        return v
+
+    @field_validator('offset')
+    @classmethod
+    def _v_offset(cls, v: int) -> int:
+        if v < 0:
+            raise ValueError('offset must be >= 0')
+        return v
+
+    @field_validator('limit')
+    @classmethod
+    def _v_limit(cls, v: int) -> int:
+        if v < 1 or v > 50:
+            raise ValueError('limit must be between 1 and 50')
+        return v
+
+
+def _validate_body(model_cls: type[BaseModel], body: bytes) -> bytes:
+    """校验请求体大小与字段合法性，通过后返回原始 body 透传。
+
+    - 超过 MAX_BODY_BYTES 返回 413
+    - 非合法 JSON 返回 400
+    - 字段不合规返回 422
+    业务层校验仍由 RAG 后端负责，代理层只做边界保护。
+    """
+    if len(body) > MAX_BODY_BYTES:
+        raise HTTPException(status_code=413, detail="请求体过大")
+    try:
+        payload = json.loads(body)
+    except (json.JSONDecodeError, ValueError):
+        raise HTTPException(status_code=400, detail="请求体不是合法 JSON")
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=400, detail="请求体必须是 JSON 对象")
+    try:
+        model_cls(**payload)
+    except Exception as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    return body
 
 
 def _rag_error_message(e: Exception, fallback: str = "RAG 服务暂时不可用") -> str:
@@ -34,16 +172,6 @@ def _rag_headers() -> dict:
     return {"Authorization": f"Bearer {RAG_API_KEY}", "Content-Type": "application/json"}
 
 
-def _is_paid_user(user) -> bool:
-    """判断用户是否享有付费额度。
-
-    管理员视为付费；普通用户需 is_paid=True 且 paid_until 未过期。
-    """
-    if getattr(user, "is_admin", False):
-        return True
-    return _is_paid_active(user)
-
-
 def _parse_stream_flag(body: bytes) -> bool:
     """从请求体解析 stream 标志。"""
     try:
@@ -57,26 +185,33 @@ def _parse_stream_flag(body: bytes) -> bool:
 def _check_quota(endpoint: str, user, db: Session):
     """统一的额度检查（L1 速率限制 + L2 每日额度），检查通过后立即预扣配额。
 
-    返回 (allowed, error_response_or_None)。若 allowed 为 False，
-    error_response 为可直接返回的 JSONResponse(429)。
+    返回 (allowed, error_response_or_None, usage_or_None)。若 allowed 为 False，
+    error_response 为可直接返回的 JSONResponse(429)，usage 为 None。
+    预扣的 usage 在调用失败时由 _refund 回滚，避免“扣费但未消费”。
     """
     allowed, msg, info = check_rate_limit(
-        db, user.id, endpoint, _is_paid_user(user)
+        db, user.id, endpoint, is_paid_or_admin(user)
     )
     if not allowed:
         return False, JSONResponse(
             status_code=429,
             content={"error": msg, "detail": info},
-        )
+        ), None
     # 预扣：检查通过立即记录用量，防止并发请求超额
-    record_usage(db, user.id, endpoint)
-    return True, None
+    usage = record_usage(db, user.id, endpoint)
+    return True, None, usage
+
+
+def _safe_refund(db: Session, usage) -> None:
+    """安全回滚预扣用量，失败不影响错误响应流程。"""
+    if usage is not None:
+        refund_usage(db, usage.id)
 
 
 @router.post("/search")
 async def rag_search(request: Request, user=Depends(get_current_user), db: Session = Depends(get_db)):
     """代理 RAG 向量搜索请求。仅做向量检索，不调用 LLM，不消耗 LLM 配额。"""
-    body = await request.body()
+    body = _validate_body(ProxySearchRequest, await request.body())
     # search 是纯向量检索，不消耗 LLM 配额，不做 LLM 限流检查
     try:
         async with httpx.AsyncClient(timeout=30.0) as client:
@@ -95,7 +230,7 @@ async def rag_search(request: Request, user=Depends(get_current_user), db: Sessi
 @router.post("/batch-search")
 async def rag_batch_search(request: Request, user=Depends(get_current_user), db: Session = Depends(get_db)):
     """代理 RAG 批量向量搜索请求。仅做向量检索，不调用 LLM，不消耗 LLM 配额。"""
-    body = await request.body()
+    body = _validate_body(ProxyBatchSearchRequest, await request.body())
     # batch-search 是纯向量检索，不消耗 LLM 配额
     try:
         async with httpx.AsyncClient(timeout=60.0) as client:
@@ -111,11 +246,11 @@ async def rag_batch_search(request: Request, user=Depends(get_current_user), db:
     return resp.json()
 
 
-async def _proxy_non_stream(endpoint: str, body: bytes, user_id: int, db: Session):
+async def _proxy_non_stream(endpoint: str, body: bytes, user_id: int, db: Session, usage=None):
     """非流式透传：转发请求到 RAG 后端并返回 JSON。
 
     网络异常（超时、连接失败）转为 503 错误，避免暴露内部堆栈。
-    配额已在 _check_quota 中预扣。
+    配额已在 _check_quota 中预扣；调用失败时回滚预扣用量。
     """
     try:
         async with httpx.AsyncClient(timeout=60.0) as client:
@@ -125,22 +260,25 @@ async def _proxy_non_stream(endpoint: str, body: bytes, user_id: int, db: Sessio
                 headers=_rag_headers(),
             )
     except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPError) as e:
+        _safe_refund(db, usage)
         raise HTTPException(status_code=503, detail=_rag_error_message(e, "AI 服务暂时不可用"))
 
     if resp.status_code != 200:
+        _safe_refund(db, usage)
         raise HTTPException(status_code=resp.status_code, detail=resp.text if not _IS_PRODUCTION else "AI 服务错误")
 
     try:
         return resp.json()
     except (json.JSONDecodeError, ValueError):
+        _safe_refund(db, usage)
         raise HTTPException(status_code=502, detail="AI 服务返回无效响应")
 
 
-async def _proxy_stream(endpoint: str, body: bytes, user_id: int, db: Session):
+async def _proxy_stream(endpoint: str, body: bytes, user_id: int, db: Session, usage=None):
     """SSE 流式透传：转发请求到 RAG 后端并透传 SSE 事件。
 
     网络异常通过 SSE error 事件通知前端，避免连接中断。
-    配额已在 _check_quota 中预扣。
+    配额已在 _check_quota 中预扣；连接失败或后端非 200 时回滚预扣用量。
     """
     async def generate():
         try:
@@ -152,12 +290,14 @@ async def _proxy_stream(endpoint: str, body: bytes, user_id: int, db: Session):
                     headers=_rag_headers(),
                 ) as resp:
                     if resp.status_code != 200:
+                        _safe_refund(db, usage)
                         yield f"data: {json.dumps({'type': 'error', 'message': 'AI 服务暂时不可用'})}\n\n"
                         return
                     async for line in resp.aiter_lines():
                         if line.startswith("data: "):
                             yield line + "\n\n"
         except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPError):
+            _safe_refund(db, usage)
             err = json.dumps({"type": "error", "message": "AI 服务连接超时，请稍后重试"})
             yield f"data: {err}\n\n"
 
@@ -167,49 +307,42 @@ async def _proxy_stream(endpoint: str, body: bytes, user_id: int, db: Session):
 @router.post("/chat")
 async def rag_chat(request: Request, user=Depends(get_current_user), db: Session = Depends(get_db)):
     """代理 RAG 对话请求，支持 SSE 流式透传。消耗 LLM 配额。"""
-    body = await request.body()
+    body = _validate_body(ProxyChatRequest, await request.body())
     is_stream = _parse_stream_flag(body)
 
-    allowed, err_resp = _check_quota("chat", user, db)
+    allowed, err_resp, usage = _check_quota("chat", user, db)
     if not allowed:
         return err_resp
 
     user_id = user.id
     if is_stream:
-        return await _proxy_stream("chat", body, user_id, db)
-    return await _proxy_non_stream("chat", body, user_id, db)
+        return await _proxy_stream("chat", body, user_id, db, usage)
+    return await _proxy_non_stream("chat", body, user_id, db, usage)
 
 
 @router.post("/explain")
 async def rag_explain(request: Request, user=Depends(get_current_user), db: Session = Depends(get_db)):
     """代理 RAG 解析请求，支持 SSE 流式透传。消耗 LLM 配额。"""
-    body = await request.body()
+    body = _validate_body(ProxyExplainRequest, await request.body())
     is_stream = _parse_stream_flag(body)
 
-    allowed, err_resp = _check_quota("explain", user, db)
+    allowed, err_resp, usage = _check_quota("explain", user, db)
     if not allowed:
         return err_resp
 
     user_id = user.id
     if is_stream:
-        return await _proxy_stream("explain", body, user_id, db)
-    return await _proxy_non_stream("explain", body, user_id, db)
+        return await _proxy_stream("explain", body, user_id, db, usage)
+    return await _proxy_non_stream("explain", body, user_id, db, usage)
 
 
 @router.post("/questions")
 async def rag_questions(request: Request, user=Depends(get_current_user), db: Session = Depends(get_db)):
-    """代理 RAG 出题请求，支持 SSE 流式透传。出题消耗 2 次额度。"""
-    body = await request.body()
-    is_stream = _parse_stream_flag(body)
-
-    allowed, err_resp = _check_quota("questions", user, db)
-    if not allowed:
-        return err_resp
-
-    user_id = user.id
-    if is_stream:
-        return await _proxy_stream("questions", body, user_id, db)
-    return await _proxy_non_stream("questions", body, user_id, db)
+    """AI 出题功能已暂时下线。"""
+    return JSONResponse(
+        status_code=503,
+        content={"error": "AI 出题功能已暂时下线", "detail": "该功能正在优化中，敬请期待"},
+    )
 
 
 @router.post("/textbook/by-node")
@@ -221,7 +354,7 @@ async def textbook_by_node(
 
     教材阅读是基础学习行为，不应计入 LLM 限流。仅做 JWT 鉴权后透传到 RAG 后端。
     """
-    body = await request.body()
+    body = _validate_body(ProxyTextbookByNodeRequest, await request.body())
     try:
         async with httpx.AsyncClient(timeout=30.0) as client:
             resp = await client.post(

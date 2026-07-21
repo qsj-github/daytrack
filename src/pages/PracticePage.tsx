@@ -18,6 +18,7 @@ import { PracticeCard } from '@/components/PracticeCard';
 import { PassagePane } from '@/components/PassagePane';
 import { splitParagraphs } from '@/utils/passage';
 import { EXAM_SUBJECTS } from '@/data/questions/subjectsConfig';
+import { ROUTES } from '@/constants/routes';
 import { getExplanation, getCachedExplanationLegacy, refreshExplanation } from '@/services/aiExplanationService';
 import { getNextHint } from '@/services/aiHintService';
 import { renderMathHtml } from '@/utils/mathHtml';
@@ -308,6 +309,8 @@ export function PracticePage() {
           explanation: result.explanation,
           knowledgePoint: '',
           sources: result.sources,
+          rawSources: result.rawSources,
+          fromCache: result.fromCache,
           createdAt: Date.now(),
           expiresAt: Date.now() + 7 * 24 * 3600 * 1000,
         });
@@ -349,6 +352,8 @@ export function PracticePage() {
           explanation: result.explanation,
           knowledgePoint: '',
           sources: result.sources,
+          rawSources: result.rawSources,
+          fromCache: result.fromCache,
           createdAt: Date.now(),
           expiresAt: Date.now() + 7 * 24 * 3600 * 1000,
         });
@@ -369,6 +374,11 @@ export function PracticePage() {
     if (!q) return;
     triggerRefresh(q);
   }, [store.currentQuestion, triggerRefresh]);
+
+  const handleNavigateToTextbook = useCallback((subjectId?: string, _chapter?: string) => {
+    const targetSubject = subjectId || '408';
+    navigate(`${ROUTES.TEXTBOOK}/${targetSubject}`);
+  }, [navigate]);
 
   const handleRequestHint = useCallback(async () => {
     const q = store.currentQuestion;
@@ -405,12 +415,6 @@ export function PracticePage() {
     } else {
       store.finishPractice();
     }
-  }, [store]);
-
-  const handlePracticeSimilar = useCallback(async (similarQ: PracticeQuestion) => {
-    const subjectId = similarQ.subject || '408';
-    await store.startKnowledgePointPractice(subjectId, [similarQ.id]);
-    toast.success('已开始练习同类题');
   }, [store]);
 
   // 键盘快捷键
@@ -770,7 +774,7 @@ export function PracticePage() {
                     isExamMode={isExamMode}
                     recurrenceGenes={recurrenceGenes}
                     onRefreshExplanation={handleRefreshExplanation}
-                    onPracticeSimilar={handlePracticeSimilar}
+                    onNavigateToTextbook={handleNavigateToTextbook}
                   />
 
                   {/* 解析面板 - 独立展示 */}
@@ -873,7 +877,7 @@ export function PracticePage() {
                   isExamMode={isExamMode}
                   recurrenceGenes={recurrenceGenes}
                   onRefreshExplanation={handleRefreshExplanation}
-                  onPracticeSimilar={handlePracticeSimilar}
+                  onNavigateToTextbook={handleNavigateToTextbook}
                 />
 
                 {/* 解析面板 - 独立展示 */}

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { QuotaError, streamChat, streamExplain, ragChat, ragExplain, ragGenerateQuestions, ragExplainStream, ragExplainDiagnose, type ExplainQuestion } from '../streamService';
+import { QuotaError, streamChat, streamExplain, ragChat, ragExplain, ragExplainStream, ragExplainDiagnose, type ExplainQuestion } from '../streamService';
 
 describe('QuotaError', () => {
   it('从后端 429 响应构造完整用量信息', () => {
@@ -93,10 +93,6 @@ describe('无 token 守卫', () => {
   it('ragExplain 无 token 时抛出清晰错误', async () => {
     await expect(ragExplain({ text: '测试' }, '数据结构')).rejects.toThrow('请先登录');
   });
-
-  it('ragGenerateQuestions 无 token 时抛出清晰错误', async () => {
-    await expect(ragGenerateQuestions('二叉树', '数据结构', 3)).rejects.toThrow('请先登录');
-  });
 });
 
 describe('有 token 时的网络请求', () => {
@@ -181,38 +177,6 @@ describe('有 token 时的网络请求', () => {
     } catch (e) {
       expect(e).toBeInstanceOf(QuotaError);
     }
-  });
-
-  it('ragGenerateQuestions 处理 429 响应', async () => {
-    const mockResponse = {
-      ok: false,
-      status: 429,
-      json: async () => ({
-        error: '请求过于频繁',
-        detail: { used: 5, limit: 5, reset_at: '2026-06-25T00:01:00Z' },
-      }),
-    };
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(mockResponse as unknown as Response);
-
-    try {
-      await ragGenerateQuestions('二叉树', '数据结构', 3);
-      expect(true).toBe(false);
-    } catch (e) {
-      expect(e).toBeInstanceOf(QuotaError);
-      expect((e as QuotaError).limit).toBe(5);
-    }
-  });
-
-  it('ragGenerateQuestions 处理成功响应（空 questions 数组）', async () => {
-    const mockResponse = {
-      ok: true,
-      status: 200,
-      json: async () => ({}), // 无 questions 字段
-    };
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(mockResponse as unknown as Response);
-
-    const result = await ragGenerateQuestions('二叉树', '数据结构', 3);
-    expect(result).toEqual([]);
   });
 
   it('ragChat 处理成功响应（空 answer 和 sources）', async () => {

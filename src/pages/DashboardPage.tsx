@@ -371,16 +371,17 @@ export default function DashboardPage() {
         {/* ======== 右侧 ======== */}
         <div className="space-y-5">
           {/* 快速入口 */}
-          <GlassCard delay={100} className="p-5">
+          <GlassCard delay={100} className="p-5" style={{ border: '2px solid var(--color-primary)', boxShadow: '0 8px 32px rgba(124, 58, 237, 0.12)' }}>
             <div className="flex items-center gap-2 mb-4">
-              <Zap size={15} className="text-[var(--color-primary)]" />
-              <span className="text-sm font-semibold" style={{ color: 'var(--color-ink)' }}>快速入口</span>
+              <Zap size={16} className="text-[var(--color-primary)]" />
+              <span className="text-base font-bold" style={{ color: 'var(--color-ink)' }}>快速入口</span>
+              <span className="ml-auto text-[10px] px-2 py-0.5 rounded-full font-medium" style={{ backgroundColor: 'var(--color-primary)', color: '#FFF' }}>常用</span>
             </div>
-            <div className="space-y-2.5">
+            <div className="space-y-3">
+              <QuickEntryBtn emoji="📝" label="错题本" sub="今日待复习 · 立即回顾" color="amber" onClick={() => navigate('/wrong-note-summary')} highlight />
               <QuickEntryBtn emoji="⚡" label="专项突破" sub="攻克薄弱环节" color="purple" onClick={() => navigate('/breakthrough')} />
-              <QuickEntryBtn emoji="🎯" label="模拟考试" sub="实战模拟演练" color="sky" onClick={() => navigate('/mock-exam')} />
-              <QuickEntryBtn emoji="📝" label="错题本" sub="回顾易错题目" color="amber" onClick={() => navigate('/wrong-note-summary')} />
               <QuickEntryBtn emoji="📖" label="刷题练习" sub="日常练习模式" color="green" onClick={() => navigate('/practice')} />
+              <QuickEntryBtn emoji="🎯" label="模拟考试" sub="实战模拟演练" color="sky" onClick={() => navigate('/mock-exam')} />
             </div>
           </GlassCard>
 
@@ -443,14 +444,14 @@ function RingProgress({ value, size = 80, strokeWidth = 8 }: {
 }
 
 /** 快速入口按钮 — hover 右滑 + 图标变色 */
-function QuickEntryBtn({ emoji, label, sub, color, onClick }: {
-  emoji: string; label: string; sub: string; color: string; onClick: () => void;
+function QuickEntryBtn({ emoji, label, sub, color, onClick, highlight }: {
+  emoji: string; label: string; sub: string; color: string; onClick: () => void; highlight?: boolean;
 }) {
-  const colorMap: Record<string, { bg: string; hover: string; text: string; iconHover: string }> = {
-    purple: { bg: 'bg-purple-50/80 dark:bg-purple-950/30', hover: 'hover:bg-purple-100/80 dark:hover:bg-purple-950/50', text: 'text-purple-700 dark:text-purple-300', iconHover: 'group-hover:text-purple-500' },
-    sky:    { bg: 'bg-sky-50/80 dark:bg-sky-950/30',       hover: 'hover:bg-sky-100/80 dark:hover:bg-sky-950/50',       text: 'text-sky-700 dark:text-sky-300',       iconHover: 'group-hover:text-sky-500' },
-    amber:  { bg: 'bg-amber-50/80 dark:bg-amber-950/30',    hover: 'hover:bg-amber-100/80 dark:hover:bg-amber-950/50',    text: 'text-amber-700 dark:text-amber-300',   iconHover: 'group-hover:text-amber-500' },
-    green:  { bg: 'bg-emerald-50/80 dark:bg-emerald-950/30', hover: 'hover:bg-emerald-100/80 dark:hover:bg-emerald-950/50', text: 'text-emerald-700 dark:text-emerald-300', iconHover: 'group-hover:text-emerald-500' },
+  const colorMap: Record<string, { bg: string; hover: string; text: string; iconHover: string; border: string }> = {
+    purple: { bg: 'bg-purple-50/80 dark:bg-purple-950/30', hover: 'hover:bg-purple-100/80 dark:hover:bg-purple-950/50', text: 'text-purple-700 dark:text-purple-300', iconHover: 'group-hover:text-purple-500', border: '' },
+    sky:    { bg: 'bg-sky-50/80 dark:bg-sky-950/30',       hover: 'hover:bg-sky-100/80 dark:hover:bg-sky-950/50',       text: 'text-sky-700 dark:text-sky-300',       iconHover: 'group-hover:text-sky-500', border: '' },
+    amber:  { bg: 'bg-amber-50/80 dark:bg-amber-950/30',    hover: 'hover:bg-amber-100/80 dark:hover:bg-amber-950/50',    text: 'text-amber-700 dark:text-amber-300',   iconHover: 'group-hover:text-amber-500', border: '' },
+    green:  { bg: 'bg-emerald-50/80 dark:bg-emerald-950/30', hover: 'hover:bg-emerald-100/80 dark:hover:bg-emerald-950/50', text: 'text-emerald-700 dark:text-emerald-300', iconHover: 'group-hover:text-emerald-500', border: '' },
   };
   const c = colorMap[color] ?? colorMap.purple;
 
@@ -458,17 +459,24 @@ function QuickEntryBtn({ emoji, label, sub, color, onClick }: {
     <button
       onClick={onClick}
       className={cn(
-        'group w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition-all duration-200',
+        'group w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all duration-200',
         'hover:translate-x-1 active:scale-[0.99]',
-        c.bg, c.hover,
+        'border-2',
+        highlight ? 'border-amber-400/60 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/30 shadow-sm hover:shadow-md' : 'border-transparent',
+        !highlight && c.bg,
+        c.hover,
       )}
     >
-      <span className={cn('text-lg transition-colors duration-200', c.iconHover)}>{emoji}</span>
+      <span className={cn('text-xl transition-colors duration-200', highlight && 'animate-pulse', c.iconHover)}>{emoji}</span>
       <div className="flex-1 min-w-0">
-        <div className={cn('text-sm font-medium', c.text)}>{label}</div>
-        <div className="text-[11px]" style={{ color: 'var(--color-stone)' }}>{sub}</div>
+        <div className={cn('text-sm font-semibold', c.text)}>{label}</div>
+        <div className="text-[11px]" style={{ color: highlight ? 'var(--color-steel)' : 'var(--color-stone)' }}>{sub}</div>
       </div>
-      <ChevronRight size={14} className={cn('flex-shrink-0 opacity-40 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-70', c.iconHover)} />
+      {highlight ? (
+        <span className="text-[10px] px-2 py-0.5 rounded-full font-bold text-white bg-gradient-to-r from-amber-500 to-orange-500 flex-shrink-0">推荐</span>
+      ) : (
+        <ChevronRight size={14} className={cn('flex-shrink-0 opacity-40 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-70', c.iconHover)} />
+      )}
     </button>
   );
 }

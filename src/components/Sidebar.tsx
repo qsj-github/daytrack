@@ -2,10 +2,11 @@ import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Plus, GraduationCap, Search,
-  Brain, Sparkles, Network, LayoutDashboard,
-  Zap, MessageCircle, BookOpen,
+  Brain, Sparkles, LayoutDashboard,
+  BookOpen,
   type LucideIcon,
 } from 'lucide-react';
+import { ROUTES } from '@/constants/routes';
 import { usePageStore } from '../store/usePageStore';
 import { useCheckinStore } from '../store/useCheckinStore';
 import { useAuthStore } from '../store/useAuthStore';
@@ -23,15 +24,10 @@ interface NavItemDef {
 }
 
 const learningItems: NavItemDef[] = [
-  { path: '/dashboard', icon: LayoutDashboard, label: '仪表盘' },
-  { path: '/practice', icon: Brain, label: '题库' },
-  { path: '/breakthrough', icon: Zap, label: '专项突破' },
-  { path: '/wrong-note-summary', icon: Sparkles, label: '错题本' },
-  { path: '/knowledge', icon: Network, label: '知识图谱' },
-  { path: '/textbook', icon: BookOpen, label: '教材学习' },
-  { path: '/knowledge-qa', icon: MessageCircle, label: '知识问答' },
-  { path: '/materials', icon: GraduationCap, label: '资料库' },
-  { path: '/ai-gen', icon: Sparkles, label: 'AI 出题' },
+  { path: ROUTES.DASHBOARD, icon: LayoutDashboard, label: '我的数据' },
+  { path: ROUTES.PRACTICE, icon: Brain, label: '刷题中心' },
+  { path: ROUTES.WRONG_NOTE_SUMMARY, icon: Sparkles, label: '错题复盘' },
+  { path: ROUTES.LEARNING_HUB, icon: BookOpen, label: '学习资源' },
 ];
 
 export function Sidebar() {
@@ -66,7 +62,7 @@ export function Sidebar() {
       date: null,
       tags: [],
     });
-    navigate(`/doc/${id}`);
+    navigate(`${ROUTES.DOC}/${id}`);
   };
 
   return (

@@ -61,4 +61,37 @@ describe('ChapterQADrawer', () => {
     const newInput = screen.getByPlaceholderText('问与本节相关的问题...');
     expect(newInput).not.toBeDisabled();
   });
+
+  it('折叠态渲染为窄边栏，点击后触发 onToggleCollapse', () => {
+    const toggle = vi.fn();
+    render(
+      <ChapterQADrawer
+        subject="wangdao-structures"
+        nodeId="ds-1.1-concept"
+        collapsed={true}
+        onToggleCollapse={toggle}
+      />,
+    );
+
+    const collapsedBtn = screen.getByRole('button', { name: '展开 AI 问答' });
+    expect(collapsedBtn).toBeInTheDocument();
+    fireEvent.click(collapsedBtn);
+    expect(toggle).toHaveBeenCalled();
+  });
+
+  it('展开态渲染输入框，点击收起按钮触发 onToggleCollapse', () => {
+    const toggle = vi.fn();
+    render(
+      <ChapterQADrawer
+        subject="wangdao-structures"
+        nodeId="ds-1.1-concept"
+        collapsed={false}
+        onToggleCollapse={toggle}
+      />,
+    );
+
+    expect(screen.getByPlaceholderText('问与本节相关的问题...')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '收起 AI 问答' }));
+    expect(toggle).toHaveBeenCalled();
+  });
 });

@@ -5,7 +5,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { validatePassword } from '@/services/api';
 
 export function LoginPage() {
-  const { login, register, seedAdmin, isAuthenticated, isLoading } = useAuthStore();
+  const { login, register, isAuthenticated, isLoading } = useAuthStore();
   const navigate = useNavigate();
 
   const [isRegisterMode, setIsRegisterMode] = useState(false);
@@ -14,10 +14,6 @@ export function LoginPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [nickname, setNickname] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-
-  useEffect(() => {
-    seedAdmin();
-  }, [seedAdmin]);
 
   useEffect(() => {
     if (isAuthenticated) {

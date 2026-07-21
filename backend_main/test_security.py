@@ -38,15 +38,14 @@ def _cleanup_db(models, db_path):
         pass
 
 
-# ==================== _is_paid_user 测试 ====================
+# ==================== is_paid_or_admin 测试 ====================
 
 
 def test_is_paid_user_expired_subscription_returns_false():
     """付费过期的用户不应享受付费额度。"""
     models, db_path = _setup_test_db()
     try:
-        from routers.rag_proxy import _is_paid_user
-        from auth import _is_paid_active
+        from auth import _is_paid_active, is_paid_or_admin
 
         # 创建付费过期用户
         expired_user = models.User(
@@ -57,7 +56,7 @@ def test_is_paid_user_expired_subscription_returns_false():
             paid_until=datetime.utcnow() - timedelta(days=1),  # 昨天过期
         )
         assert _is_paid_active(expired_user) is False
-        assert _is_paid_user(expired_user) is False
+        assert is_paid_or_admin(expired_user) is False
 
         # 创建付费有效用户
         active_user = models.User(
@@ -68,7 +67,7 @@ def test_is_paid_user_expired_subscription_returns_false():
             paid_until=datetime.utcnow() + timedelta(days=30),
         )
         assert _is_paid_active(active_user) is True
-        assert _is_paid_user(active_user) is True
+        assert is_paid_or_admin(active_user) is True
 
         # 创建免费用户
         free_user = models.User(
@@ -78,7 +77,7 @@ def test_is_paid_user_expired_subscription_returns_false():
             is_paid=False,
             paid_until=None,
         )
-        assert _is_paid_user(free_user) is False
+        assert is_paid_or_admin(free_user) is False
 
         # 创建管理员（即使 is_paid=False 也应视为付费）
         admin_user = models.User(
@@ -88,7 +87,7 @@ def test_is_paid_user_expired_subscription_returns_false():
             is_paid=False,
             is_admin=True,
         )
-        assert _is_paid_user(admin_user) is True
+        assert is_paid_or_admin(admin_user) is True
     finally:
         _cleanup_db(models, db_path)
 

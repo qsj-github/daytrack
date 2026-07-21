@@ -1,58 +1,5 @@
 import type { FeedbackTimeRange, FeedbackListResponse, TextbookByNodeResponse } from '@/types';
-
-// 生产环境必须显式配置 VITE_API_URL，缺失时抛错避免静默回退到 localhost
-// 生产环境强制 HTTPS，防止 token/密码明文传输
-function getApiBase(): string {
-  const url = import.meta.env.VITE_API_URL;
-  if (!url) {
-    if (import.meta.env.PROD) {
-      throw new Error('[DayTrack] VITE_API_URL 未配置，生产环境必须设置此变量指向后端地址');
-    }
-    return 'http://localhost:3001';
-  }
-  if (import.meta.env.PROD && !url.startsWith('https://')) {
-    throw new Error(`[DayTrack] 生产环境 VITE_API_URL 必须使用 HTTPS，当前: ${url}`);
-  }
-  return url;
-}
-
-const API_BASE = getApiBase();
-
-const AUTH_STORAGE_KEY = 'daytrack-auth';
-
-interface AuthStorageState {
-  token: string | null;
-  refreshToken: string | null;
-  isAuthenticated: boolean;
-}
-
-function getStoredAuth(): AuthStorageState {
-  try {
-    const stored = localStorage.getItem(AUTH_STORAGE_KEY);
-    if (stored) {
-      const parsed = JSON.parse(stored);
-      return {
-        token: parsed.state?.token || null,
-        refreshToken: parsed.state?.refreshToken || null,
-        isAuthenticated: parsed.state?.isAuthenticated || false,
-      };
-    }
-  } catch {
-    /* ignore malformed storage */
-  }
-  return { token: null, refreshToken: null, isAuthenticated: false };
-}
-
-function setStoredAuth(updates: Partial<AuthStorageState>): void {
-  try {
-    const stored = localStorage.getItem(AUTH_STORAGE_KEY);
-    const parsed = stored ? JSON.parse(stored) : { state: {} };
-    parsed.state = { ...parsed.state, ...updates };
-    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(parsed));
-  } catch {
-    /* ignore storage errors */
-  }
-}
+import { API_BASE, getStoredAuth, setStoredAuth } from './authStorage';
 
 let refreshPromise: Promise<boolean> | null = null;
 
@@ -170,12 +117,17 @@ export function updateStoredTokens(token: string, refreshToken: string): void {
   setStoredAuth({ token, refreshToken: refreshToken, isAuthenticated: true });
 }
 
-export function clearStoredAuth(): void {
+export async function clearStoredAuth(): Promise<void> {
   const { refreshToken } = getStoredAuth();
-  if (refreshToken) {
-    api.logout(refreshToken).catch(() => {});
-  }
   setStoredAuth({ token: null, refreshToken: null, isAuthenticated: false });
+  // 等待服务器吊销 refresh token，失败不阻塞本地清除
+  if (refreshToken) {
+    try {
+      await api.logout(refreshToken);
+    } catch {
+      // 服务器吊销失败不影响本地清除
+    }
+  }
 }
 
 // ==================== 简答题评分 ====================

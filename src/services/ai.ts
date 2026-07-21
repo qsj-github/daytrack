@@ -1,24 +1,7 @@
 // AI 服务层 — 后端编排模式
 // BYOK 逻辑已移除，所有 AI 调用通过后端 /api/rag/* 端点处理
-import { type AppSettings, type AiError, type AiSummary, type PracticeQuestion } from '../types';
-
-const API_BASE = import.meta.env.VITE_API_URL || (import.meta.env.PROD
-  ? (() => { throw new Error('[DayTrack] VITE_API_URL 未配置，生产环境必须设置此变量'); })()
-  : 'http://localhost:3001');
-
-/** 从 localStorage 获取 JWT token */
-function getToken(): string | null {
-  try {
-    const stored = localStorage.getItem('daytrack-auth');
-    if (stored) {
-      const parsed = JSON.parse(stored);
-      return parsed.state?.token || null;
-    }
-  } catch {
-    // localStorage 不可用或格式异常时返回 null
-  }
-  return null;
-}
+import { type AppSettings, type AiError, type AiSummary } from '../types';
+import { API_BASE, getToken } from './authStorage';
 
 /** 调用后端 /api/rag/chat（非流式），将 prompt 作为 query 传入 */
 async function callBackendChat(
@@ -328,47 +311,4 @@ ${notesText}
     title: `错题总结 (${new Date().toLocaleDateString()})`,
     blocks: [{ type: 'paragraph', content: [{ type: 'text', text: response, styles: {} }] }],
   };
-}
-
-// ==================== AI 出题 ====================
-
-/** AI 出题 — 改为调用后端 /api/rag/questions */
-export async function generatePracticeQuestions(
-  context: string,
-  _settings: AppSettings,
-  topic?: string,
-  count: number = 5,
-): Promise<PracticeQuestion[]> {
-  const token = getToken();
-  const response = await fetch(`${API_BASE}/api/rag/questions`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: JSON.stringify({ topic: topic || context, count, stream: false }),
-  });
-
-  if (response.status === 429) {
-    const data = await response.json();
-    throw new Error(data.error || '额度已用尽');
-  }
-
-  if (!response.ok) {
-    throw new Error(`AI 请求失败: ${response.status}`);
-  }
-
-  const data = await response.json();
-  const questions = data.questions || [];
-  return questions.map((q: { text: string; options: string[]; answer: string; explanation: string; difficulty?: string }, idx: number) => ({
-    id: `ai-${Date.now()}-${idx}`,
-    type: 'choice' as const,
-    question: q.text,
-    options: q.options,
-    answer: q.answer,
-    explanation: q.explanation,
-    source: 'ai' as const,
-    subject: 'general',
-    difficulty: (q.difficulty as PracticeQuestion['difficulty']) || 'medium',
-  }));
 }
