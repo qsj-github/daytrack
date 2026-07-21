@@ -150,11 +150,16 @@ export async function refreshExplanation(question: ExplainQuestion): Promise<Exp
   }
 }
 
-/** 兼容旧调用方：仅查询缓存 */
+/** 兼容旧调用方：仅查询未过期缓存（取最新一条）。
+ * 注意：旧签名不含 userAnswer，无法按作答区分，调用方仅用于判断“是否有缓存”。 */
 export async function getCachedExplanationLegacy(questionId: string): Promise<AiExplanation | undefined> {
-  return db.aiExplanations
+  const now = Date.now();
+  const rows = await db.aiExplanations
     .where('questionId').equals(questionId)
-    .first();
+    .and(r => r.expiresAt > now)
+    .toArray();
+  rows.sort((a, b) => b.createdAt - a.createdAt);
+  return rows[0];
 }
 
 /**

@@ -48,7 +48,7 @@ def get_stats(admin: User = Depends(require_admin), db: Session = Depends(get_db
 def list_users(
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
-    search: Optional[str] = None,
+    search: Optional[str] = Query(None, max_length=64),
     admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
@@ -56,7 +56,8 @@ def list_users(
     if search:
         escaped = _escape_like(search)
         query = query.filter(
-            (User.username.contains(escaped)) | (User.nickname.contains(escaped))
+            (User.username.contains(escaped, escape='\\'))
+            | (User.nickname.contains(escaped, escape='\\'))
         )
     total = query.count()
     users = query.offset(skip).limit(limit).all()

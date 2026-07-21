@@ -372,10 +372,25 @@ def check_rate_limit(db: Session, user_id: int, endpoint: str, is_paid: bool) ->
     return True, "", {"used": used, "limit": daily_limit, "reset_at": reset_at}
 
 
-def record_usage(db: Session, user_id: int, endpoint: str) -> None:
-    """记录一次 LLM 调用。"""
-    db.add(LLMUsage(user_id=user_id, endpoint=endpoint))
+def record_usage(db: Session, user_id: int, endpoint: str) -> LLMUsage:
+    """记录一次 LLM 调用，返回新建的用量记录（供失败时回滚）。"""
+    usage = LLMUsage(user_id=user_id, endpoint=endpoint)
+    db.add(usage)
     db.commit()
+    db.refresh(usage)
+    return usage
+
+
+def refund_usage(db: Session, usage_id: int) -> None:
+    """回滚一次预扣的用量记录（调用失败时调用）。"""
+    try:
+        usage = db.query(LLMUsage).filter(LLMUsage.id == usage_id).first()
+        if usage:
+            db.delete(usage)
+            db.commit()
+    except Exception:
+        # 回滚失败不应影响错误响应流程，仅记录日志
+        db.rollback()
 
 
 class Feedback(Base):

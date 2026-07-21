@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { db } from '../../lib/db';
-import type { User } from '../../types';
 
 // Mock api 模块，避免真实网络请求
 vi.mock('../../services/api', () => ({
@@ -48,32 +47,11 @@ const mockApi = api as unknown as {
 };
 const mockToast = toast as unknown as { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
 
-/** 计算密码的 SHA-256 hash（与生产代码相同算法） */
-async function hashPwd(password: string): Promise<string> {
-  const data = new TextEncoder().encode(password);
-  const buf = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-const localAdmin: User = {
-  id: 'admin',
-  username: 'admin',
-  passwordHash: '', // 在 beforeEach 中设置
-  role: 'admin',
-  nickname: '管理员',
-  avatar: '👑',
-  createdAt: 1000,
-};
-
 beforeEach(async () => {
   await db.users.clear();
   vi.clearAllMocks();
   mockApi.post.mockReset();
   mockApi.get.mockReset();
-
-  // 预置本地 admin 用户
-  localAdmin.passwordHash = await hashPwd('admin123');
-  await db.users.put(localAdmin);
 
   // 重置 store 状态
   useAuthStore.setState({
@@ -126,37 +104,18 @@ describe('useAuthStore.login', () => {
       expect(dbUser?.passwordHash).toBe('');
     });
 
-    it('后端登录失败时 fallback 到本地 IndexedDB 登录', async () => {
+    it('后端登录失败时返回 false 并提示错误（离线 fallback 已下线）', async () => {
       // 模拟后端不可用
       mockApi.post.mockRejectedValueOnce(new Error('Network error'));
 
       const ok = await useAuthStore.getState().login('admin', 'admin123');
 
-      expect(ok).toBe(true);
+      expect(ok).toBe(false);
       const state = useAuthStore.getState();
-      expect(state.isAuthenticated).toBe(true);
-      // fallback 模式 token 为 null（无 JWT，AI 功能不可用）
+      expect(state.isAuthenticated).toBe(false);
       expect(state.token).toBeNull();
-      expect(state.currentUser?.id).toBe('admin');
-    });
-
-    it('后端登录失败 + 本地密码错误 → 返回 false', async () => {
-      mockApi.post.mockRejectedValueOnce(new Error('Network error'));
-
-      const ok = await useAuthStore.getState().login('admin', 'wrong-password');
-
-      expect(ok).toBe(false);
-      expect(useAuthStore.getState().isAuthenticated).toBe(false);
-      expect(mockToast.error).toHaveBeenCalledWith('密码错误');
-    });
-
-    it('后端登录失败 + 本地用户不存在 → 返回 false', async () => {
-      mockApi.post.mockRejectedValueOnce(new Error('Network error'));
-
-      const ok = await useAuthStore.getState().login('nonexistent', 'pwd');
-
-      expect(ok).toBe(false);
-      expect(mockToast.error).toHaveBeenCalledWith('用户不存在');
+      expect(state.currentUser).toBeNull();
+      expect(mockToast.error).toHaveBeenCalledWith('Network error');
     });
   });
 
@@ -193,7 +152,7 @@ describe('useAuthStore.login', () => {
       expect(useAuthStore.getState().token).toBe('jwt');
       expect(useAuthStore.getState().refreshToken).toBe('rt-jwt');
 
-      useAuthStore.getState().logout();
+      await useAuthStore.getState().logout();
 
       expect(mockApi.logout).toHaveBeenCalledWith('rt-jwt');
       const state = useAuthStore.getState();
@@ -243,43 +202,20 @@ describe('useAuthStore.register', () => {
     });
   });
 
-  describe('注册降级策略', () => {
-    it('开发环境下后端网络失败时 fallback 到本地 IndexedDB 注册', async () => {
-      vi.stubEnv('DEV', true);
-      vi.stubEnv('PROD', false);
+  describe('后端不可用时的行为（离线 fallback 已下线）', () => {
+    it('后端网络失败时返回 false，不写入 IndexedDB', async () => {
       mockApi.post.mockRejectedValueOnce(new Error('Network error'));
 
       const ok = await useAuthStore.getState().register('localuser', 'Test1234');
 
-      expect(ok).toBe(true);
-      const state = useAuthStore.getState();
-      expect(state.isAuthenticated).toBe(true);
-      expect(state.token).toBeNull();
-      expect(state.currentUser?.username).toBe('localuser');
-      const dbUser = await db.users.where('username').equals('localuser').first();
-      expect(dbUser).not.toBeUndefined();
-      expect(mockToast.success).toHaveBeenCalledWith(expect.stringContaining('离线模式'));
-      vi.unstubAllEnvs();
-    });
-
-    it('生产环境下后端网络失败时不写入 IndexedDB，返回 false', async () => {
-      vi.stubEnv('DEV', false);
-      vi.stubEnv('PROD', true);
-      mockApi.post.mockRejectedValueOnce(new Error('Network error'));
-
-      const ok = await useAuthStore.getState().register('produser', 'Test1234');
-
       expect(ok).toBe(false);
       expect(useAuthStore.getState().isAuthenticated).toBe(false);
-      expect(mockToast.error).toHaveBeenCalledWith('注册服务暂时不可用，请稍后重试');
-      const dbUser = await db.users.where('username').equals('produser').first();
+      expect(mockToast.error).toHaveBeenCalledWith('Network error');
+      const dbUser = await db.users.where('username').equals('localuser').first();
       expect(dbUser).toBeUndefined();
-      vi.unstubAllEnvs();
     });
 
-    it('生产环境下用户名重复错误仍正常显示后端错误消息', async () => {
-      vi.stubEnv('DEV', false);
-      vi.stubEnv('PROD', true);
+    it('后端返回业务错误时直接透传错误消息', async () => {
       mockApi.post.mockRejectedValueOnce(new Error('用户名已存在'));
 
       const ok = await useAuthStore.getState().register('dupuser', 'Test1234');
@@ -288,7 +224,6 @@ describe('useAuthStore.register', () => {
       expect(mockToast.error).toHaveBeenCalledWith('用户名已存在');
       const dbUser = await db.users.where('username').equals('dupuser').first();
       expect(dbUser).toBeUndefined();
-      vi.unstubAllEnvs();
     });
   });
 

@@ -1,6 +1,5 @@
 """Bug 反馈 router。"""
 from datetime import datetime, timedelta
-from html import escape
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -53,7 +52,9 @@ def submit_feedback(
     feedback = Feedback(
         user_id=user.id,
         username=user.username,
-        content=escape(req.content),  # HTML 转义防 XSS
+        # 存储原始文本，XSS 转义由渲染层（前端 React 文本节点）负责，
+        # 避免入库转义导致管理员看到双重转义文本且无法复用原始内容。
+        content=req.content,
     )
     db.add(feedback)
     db.commit()

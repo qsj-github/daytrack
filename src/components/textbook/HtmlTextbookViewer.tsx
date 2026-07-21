@@ -8,12 +8,21 @@ import {
   type TextbookContent,
 } from '@/services/textbookContent';
 import { renderMathHtml } from '@/utils/mathHtml';
-import DOMPurify from 'dompurify';
+import DOMPurify from 'isomorphic-dompurify';
 
 const IMAGE_BASE_PATH = '/data/textbooks/images';
 
 function resolveImageUrl(imgPath: string, _subject: string): string {
   const filename = imgPath.replace(/^images\//, '');
+  // 防止目录遍历与危险协议：
+  // - 拒绝包含 .. 的路径（避免跳出静态资源目录）
+  // - 拒绝绝对路径与协议前缀（避免 //evil.com 或 data: 等注入）
+  // - 仅允许字母、数字、下划线、短横、点、斜杠（子目录）
+  if (!filename) return '';
+  if (filename.includes('..')) return '';
+  if (filename.startsWith('/') || filename.startsWith('\\')) return '';
+  if (/^[a-z][a-z0-9+.-]*:/i.test(filename)) return '';
+  if (!/^[a-zA-Z0-9_\-./]+$/.test(filename)) return '';
   return `${IMAGE_BASE_PATH}/${filename}`;
 }
 

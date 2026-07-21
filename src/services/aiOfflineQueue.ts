@@ -5,7 +5,7 @@
 
 export interface QueuedAiRequest {
   id: string;
-  type: 'explanation' | 'question-gen' | 'analysis';
+  type: 'explanation' | 'analysis';
   payload: Record<string, unknown>;
   createdAt: number;
   retries: number;

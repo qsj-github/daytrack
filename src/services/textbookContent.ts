@@ -128,6 +128,7 @@ export async function loadTextbookContent(subject: string): Promise<TextbookCont
 }
 
 export function findBlockIndexForPage(blocks: MinerUBlock[], pdfPage: number): number {
+  if (blocks.length === 0) return -1;
   const idx = blocks.findIndex(b => (b.pdfPage || 0) >= pdfPage);
   return idx >= 0 ? idx : blocks.length - 1;
 }

@@ -14,6 +14,9 @@ src/data/questions/*_test_output.json
 .mimocode/
 .trae/
 
+# 日志文件（防止误提交本地调试日志）
+*.log
+
 # Environment files with secrets
 .env
 .env.local

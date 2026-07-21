@@ -5,7 +5,6 @@
  */
 import { useState, useEffect } from 'react';
 import type { PracticeQuestion } from '@/types';
-import type { QuestionGenConfig } from '@/services/aiQuestionGenService';
 import { processQueue, getQueueStats } from '@/services/aiOfflineQueue';
 import { useSettingsStore } from '@/store/useSettingsStore';
 
@@ -18,7 +17,6 @@ export interface NetworkStatus {
 /** 队列消费处理器（按请求类型分发） */
 async function defaultQueueHandler(type: string, payload: Record<string, unknown>): Promise<unknown> {
   const { getExplanation } = await import('@/services/aiExplanationService');
-  const { generateQuestions } = await import('@/services/aiQuestionGenService');
   const { settings } = useSettingsStore.getState();
   if (!settings) throw new Error('AI settings not configured');
 
@@ -34,8 +32,6 @@ async function defaultQueueHandler(type: string, payload: Record<string, unknown
         chapter: question.chapter,
       });
     }
-    case 'question-gen':
-      return generateQuestions(payload.config as QuestionGenConfig, settings);
     default:
       throw new Error(`Unknown queue type: ${type}`);
   }

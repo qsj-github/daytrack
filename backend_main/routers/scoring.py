@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, field_validator
 from sqlalchemy.orm import Session
 
-from auth import get_current_user, User, _is_paid_active
+from auth import get_current_user, User, is_paid_or_admin
 from models import get_db, check_rate_limit, record_usage
 from services.llm_scorer import LLMScorer, ScoringRequest, ScoringResult, ScoringParseError
 from config import LLM_API_KEY, LLM_MODEL
@@ -48,12 +48,6 @@ class ScoringRequestBody(BaseModel):
         return v
 
 
-def _is_paid(user: User) -> bool:
-    if getattr(user, "is_admin", False):
-        return True
-    return _is_paid_active(user)
-
-
 @router.post("/essay", response_model=ScoringResponse)
 async def score_essay(
     body: ScoringRequestBody,
@@ -61,7 +55,7 @@ async def score_essay(
     db: Session = Depends(get_db),
 ):
     # 1. 限流（独立 scoring 端点，复用 check_rate_limit）
-    allowed, err_msg, _usage = check_rate_limit(db, user.id, "scoring", _is_paid(user))
+    allowed, err_msg, _usage = check_rate_limit(db, user.id, "scoring", is_paid_or_admin(user))
     if not allowed:
         raise HTTPException(status_code=429, detail=err_msg)
 
