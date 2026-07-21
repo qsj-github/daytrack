@@ -117,7 +117,9 @@ describe('useAuthStore.login', () => {
       expect(dbUser?.passwordHash).toBe('');
     });
 
-    it('后端登录失败时 fallback 到本地 IndexedDB 登录', async () => {
+    it('开发环境下后端登录失败时 fallback 到本地 IndexedDB 登录', async () => {
+      vi.stubEnv('DEV', true);
+      vi.stubEnv('PROD', false);
       // 模拟后端不可用
       mockApi.post.mockRejectedValueOnce(new Error('Network error'));
 
@@ -129,9 +131,12 @@ describe('useAuthStore.login', () => {
       // fallback 模式 token 为 null（无 JWT，AI 功能不可用）
       expect(state.token).toBeNull();
       expect(state.currentUser?.id).toBe('admin');
+      vi.unstubAllEnvs();
     });
 
-    it('后端登录失败 + 本地密码错误 → 返回 false', async () => {
+    it('开发环境下后端登录失败 + 本地密码错误 → 返回 false', async () => {
+      vi.stubEnv('DEV', true);
+      vi.stubEnv('PROD', false);
       mockApi.post.mockRejectedValueOnce(new Error('Network error'));
 
       const ok = await useAuthStore.getState().login('admin', 'wrong-password');
@@ -139,15 +144,34 @@ describe('useAuthStore.login', () => {
       expect(ok).toBe(false);
       expect(useAuthStore.getState().isAuthenticated).toBe(false);
       expect(mockToast.error).toHaveBeenCalledWith('密码错误');
+      vi.unstubAllEnvs();
     });
 
-    it('后端登录失败 + 本地用户不存在 → 返回 false', async () => {
+    it('开发环境下后端登录失败 + 本地用户不存在 → 返回 false', async () => {
+      vi.stubEnv('DEV', true);
+      vi.stubEnv('PROD', false);
       mockApi.post.mockRejectedValueOnce(new Error('Network error'));
 
       const ok = await useAuthStore.getState().login('nonexistent', 'pwd');
 
       expect(ok).toBe(false);
+      expect(useAuthStore.getState().isAuthenticated).toBe(false);
       expect(mockToast.error).toHaveBeenCalledWith('用户不存在');
+      vi.unstubAllEnvs();
+    });
+
+    it('生产环境下后端登录失败时不 fallback 到本地，返回 false', async () => {
+      vi.stubEnv('DEV', false);
+      vi.stubEnv('PROD', true);
+      mockApi.post.mockRejectedValueOnce(new Error('Network error'));
+
+      const ok = await useAuthStore.getState().login('admin', 'admin123');
+
+      expect(ok).toBe(false);
+      expect(useAuthStore.getState().isAuthenticated).toBe(false);
+      expect(useAuthStore.getState().token).toBeNull();
+      expect(mockToast.error).toHaveBeenCalledWith('登录服务暂时不可用，请检查网络后重试');
+      vi.unstubAllEnvs();
     });
   });
 

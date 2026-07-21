@@ -95,9 +95,17 @@ export const useAuthStore = create<AuthState>()(
             toast.success(`欢迎回来，${localUser.nickname}！`);
             return true;
           } catch (onlineErr) {
-            console.warn('[login] 后端登录失败, fallback 到本地:', onlineErr instanceof Error ? onlineErr.message : onlineErr);
+            const errorMsg = onlineErr instanceof Error ? onlineErr.message : String(onlineErr);
+            // 生产环境禁止本地离线回退，避免任意设备上通过猜测密码绕过认证
+            if (import.meta.env.PROD) {
+              toast.error('登录服务暂时不可用，请检查网络后重试');
+              console.warn('[login] 生产环境后端登录失败，禁用本地回退:', errorMsg);
+              return false;
+            }
+            console.warn('[login] 开发环境后端登录失败, fallback 到本地:', errorMsg);
           }
 
+          // 以下本地回退逻辑仅在开发环境执行
           const user = await db.users.where('username').equals(username).first();
           if (!user) {
             toast.error('用户不存在');
