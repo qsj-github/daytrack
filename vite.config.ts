@@ -3,15 +3,17 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { fileURLToPath, URL } from 'node:url'
 import { createReadStream, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { resolve, sep } from 'node:path'
 
 // Vite plugin to stream large PDF files directly via Node.js fs.createReadStream.
 // Sandbox environments kill standalone Python servers; integrating PDF serving
 // into the Vite dev server keeps everything in one Node.js process and avoids
 // CryptnetUrlCache restrictions that crash the server on large file reads.
 function pdfServerPlugin(): Plugin {
-  const PDF_DIR = fileURLToPath(new URL('./public/data/textbooks', import.meta.url));
+  const PDF_DIR = resolve(fileURLToPath(new URL('./public/data/textbooks', import.meta.url)));
   const PDF_ROUTE_PREFIX = '/data/textbooks/';
+  // 用于路径遍历防护：解析后的 PDF_DIR 末尾加分隔符，确保 startsWith 校验精确
+  const PDF_DIR_PREFIX = PDF_DIR.endsWith(sep) ? PDF_DIR : PDF_DIR + sep;
   return {
     name: 'daytrack-pdf-server',
     configureServer(server: ViteDevServer) {
@@ -22,7 +24,14 @@ function pdfServerPlugin(): Plugin {
         }
         try {
           const filename = decodeURIComponent(url.slice(PDF_ROUTE_PREFIX.length));
-          const filePath = join(PDF_DIR, filename);
+          const filePath = resolve(PDF_DIR, filename);
+          // 路径遍历防护：解析后的绝对路径必须在 PDF_DIR 内
+          // 防止 ../../../etc/secrets.pdf 等攻击读取目录外文件
+          if (!filePath.startsWith(PDF_DIR_PREFIX)) {
+            res.statusCode = 403;
+            res.end('Forbidden');
+            return;
+          }
           const stat = statSync(filePath);
           const fileSize = stat.size;
           const range = req.headers.range;
@@ -50,8 +59,32 @@ function pdfServerPlugin(): Plugin {
           if (range) {
             const match = /bytes=(\d*)-(\d*)/.exec(range);
             if (match) {
-              const start = match[1] ? parseInt(match[1], 10) : 0;
-              const end = match[2] ? parseInt(match[2], 10) : fileSize - 1;
+              const startStr = match[1];
+              const endStr = match[2];
+              let start: number;
+              let end: number;
+              if (startStr === '' && endStr !== '') {
+                // 后缀长度范围：bytes=-N 表示文件最后 N 字节
+                const suffixLen = parseInt(endStr, 10);
+                if (suffixLen <= 0 || suffixLen > fileSize) {
+                  start = 0;
+                } else {
+                  start = fileSize - suffixLen;
+                }
+                end = fileSize - 1;
+              } else {
+                start = startStr ? parseInt(startStr, 10) : 0;
+                end = endStr ? parseInt(endStr, 10) : fileSize - 1;
+                // 越界保护：end 超过文件末尾时截断，避免 Content-Length 大于实际数据导致客户端卡死
+                if (end >= fileSize) end = fileSize - 1;
+              }
+              // 无效范围：start 超过文件末尾或 start > end
+              if (start >= fileSize || start > end || start < 0) {
+                res.statusCode = 416;
+                res.setHeader('Content-Range', `bytes */${fileSize}`);
+                res.end();
+                return;
+              }
               const chunkSize = end - start + 1;
               res.statusCode = 206;
               res.setHeader('Content-Type', 'application/pdf');
