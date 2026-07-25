@@ -1,20 +1,41 @@
 import os
 import logging
+import asyncio
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
 from dotenv import load_dotenv
-from models import init_db, User, SessionLocal
+from models import init_db, User, SessionLocal, cleanup_expired_tokens
 from auth import hash_password
-from routers import auth, admin, sync, rag_proxy, scoring, feedback, payment
-# 【M-1】后台定时清理内存限流器过期 key
+from routers import auth, admin, sync, rag_proxy, scoring, feedback, payment, user
 from rate_limit import start_background_prune, stop_background_prune
+from config import ENABLE_AI, ENABLE_PAYMENT, ENABLE_DATA_EXPORT, ENABLE_ACCOUNT_DELETION
 
 load_dotenv()
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("daytrack.main")
+
+_background_tasks: list[asyncio.Task] = []
+
+
+async def _periodic_token_cleanup():
+    """每小时清理一次过期 RefreshToken。"""
+    while True:
+        try:
+            await asyncio.sleep(3600)
+            db = SessionLocal()
+            try:
+                deleted = cleanup_expired_tokens(db)
+                if deleted > 0:
+                    logger.info("Cleaned up %d expired/revoked refresh tokens", deleted)
+            finally:
+                db.close()
+        except asyncio.CancelledError:
+            break
+        except Exception as e:
+            logger.error("Token cleanup task error: %s", e)
 
 
 @asynccontextmanager
@@ -39,10 +60,12 @@ async def lifespan(app: FastAPI):
             db.commit()
     finally:
         db.close()
-    # 【M-1】启动后台限流器清理任务（每 60s 自动 prune 所有已注册限流器）
     start_background_prune()
+    cleanup_task = asyncio.create_task(_periodic_token_cleanup())
+    _background_tasks.append(cleanup_task)
     yield
-    # 【M-1】应用关闭时取消后台任务
+    for task in _background_tasks:
+        task.cancel()
     stop_background_prune()
 
 
@@ -102,11 +125,25 @@ app.include_router(rag_proxy.router)
 app.include_router(scoring.router)
 app.include_router(feedback.router)
 app.include_router(payment.router)
+app.include_router(user.router)
 
 
 @app.get("/health")
 def health():
     return {"status": "healthy"}
+
+
+@app.get("/api/config")
+def get_public_config():
+    """返回前端可公开访问的功能开关配置（无需认证）。"""
+    return {
+        "features": {
+            "enable_payment": ENABLE_PAYMENT,
+            "enable_ai": ENABLE_AI,
+            "enable_data_export": ENABLE_DATA_EXPORT,
+            "enable_account_deletion": ENABLE_ACCOUNT_DELETION,
+        }
+    }
 
 
 if __name__ == "__main__":

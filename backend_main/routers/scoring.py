@@ -1,21 +1,23 @@
-"""Essay scoring router — 代理 LLM 评分，复用鉴权与限流。"""
+"""Essay scoring router — 代理 LLM 评分，使用独立限流配额。"""
+import logging
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, field_validator
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
 from auth import get_current_user, User, is_paid_or_admin
-from models import get_db, check_rate_limit, record_usage
+from models import get_db, check_scoring_rate_limit, record_usage, refund_usage
 from services.llm_scorer import LLMScorer, ScoringRequest, ScoringResult, ScoringParseError
-from config import LLM_API_KEY, LLM_MODEL
+from config import LLM_API_KEY, LLM_MODEL, ENABLE_AI
+
+logger = logging.getLogger("daytrack.scoring")
 
 router = APIRouter(prefix="/api/score", tags=["scoring"])
 
-# 全局单例 scorer（避免每次请求重新构造）
 scorer = LLMScorer(api_key=LLM_API_KEY, model=LLM_MODEL)
 
-# 允许评分的题型
 _ALLOWED_TYPES = {"essay", "short-answer", "translation", "writing"}
 
 
@@ -33,18 +35,27 @@ class ScoringResponse(BaseModel):
 
 
 class ScoringRequestBody(BaseModel):
-    questionId: str
+    questionId: str = Field(..., min_length=1, max_length=128)
     questionType: str
-    questionText: str
-    referenceAnswer: str
-    userAnswer: str
+    questionText: str = Field(..., min_length=1, max_length=8000)
+    referenceAnswer: str = Field(..., min_length=1, max_length=8000)
+    userAnswer: str = Field(..., min_length=1, max_length=5000)
     maxScore: float
+
+    @field_validator("questionType")
+    @classmethod
+    def validate_question_type(cls, v: str) -> str:
+        if v not in _ALLOWED_TYPES:
+            raise ValueError(
+                f"questionType 必须是 {sorted(_ALLOWED_TYPES)} 之一，当前: {v}"
+            )
+        return v
 
     @field_validator("maxScore")
     @classmethod
     def validate_max_score(cls, v: float) -> float:
-        if v <= 0:
-            raise ValueError("maxScore 必须大于 0")
+        if v <= 0 or v > 100:
+            raise ValueError("maxScore 必须在 0-100 之间")
         return v
 
 
@@ -54,17 +65,19 @@ async def score_essay(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    # 1. 限流（独立 scoring 端点，复用 check_rate_limit）
-    allowed, err_msg, _usage = check_rate_limit(db, user.id, "scoring", is_paid_or_admin(user))
-    if not allowed:
-        raise HTTPException(status_code=429, detail=err_msg)
-
-    # 2. 题型校验（在端点内校验以返回 400 而非 Pydantic 默认的 422）
-    if body.questionType not in _ALLOWED_TYPES:
-        raise HTTPException(
-            status_code=400,
-            detail=f"questionType 必须是 {sorted(_ALLOWED_TYPES)} 之一，当前: {body.questionType}",
+    if not ENABLE_AI:
+        return JSONResponse(
+            status_code=503,
+            content={"error": "AI 评分维护中", "detail": "AI 评分功能暂时关闭进行维护，请稍后重试"},
         )
+    allowed, err_msg, info = check_scoring_rate_limit(db, user.id, is_paid_or_admin(user))
+    if not allowed:
+        return JSONResponse(
+            status_code=429,
+            content={"error": err_msg, "detail": info},
+        )
+
+    usage = record_usage(db, user.id, "scoring")
 
     req = ScoringRequest(
         questionId=body.questionId,
@@ -75,13 +88,10 @@ async def score_essay(
         maxScore=body.maxScore,
     )
 
-    # 3. 调用 LLM（最多重试 1 次）
     last_err = None
     for attempt in range(2):
         try:
             result: ScoringResult = await scorer.score(req)
-            # 成功才记 usage
-            record_usage(db, user.id, "scoring")
             return ScoringResponse(
                 score=result.score,
                 maxScore=result.maxScore,
@@ -89,9 +99,11 @@ async def score_essay(
             )
         except ScoringParseError as e:
             last_err = e
-            continue  # 重试
+            continue
         except Exception as e:
-            # 网络错误等不重试
-            raise HTTPException(status_code=503, detail=f"LLM 服务不可用: {type(e).__name__}")
+            logger.error("Scoring failed for user=%s question=%s: %s", user.id, body.questionId, e, exc_info=True)
+            refund_usage(db, usage.id)
+            raise HTTPException(status_code=503, detail="LLM 评分服务暂时不可用")
 
-    raise HTTPException(status_code=502, detail=f"LLM 评分解析失败: {last_err}")
+    refund_usage(db, usage.id)
+    raise HTTPException(status_code=502, detail="LLM 评分解析失败，请稍后重试")

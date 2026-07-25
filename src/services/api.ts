@@ -37,7 +37,11 @@ async function tryRefreshToken(): Promise<boolean> {
   return refreshPromise;
 }
 
-async function request<T>(method: string, path: string, body?: unknown, _retried = false): Promise<T> {
+interface RequestOptions {
+  responseType?: 'json' | 'blob';
+}
+
+async function request<T>(method: string, path: string, body?: unknown, _retried = false, options: RequestOptions = {}): Promise<T> {
   const { token } = getStoredAuth();
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (token) headers['Authorization'] = `Bearer ${token}`;
@@ -51,8 +55,13 @@ async function request<T>(method: string, path: string, body?: unknown, _retried
   if (res.status === 401 && !_retried && path !== '/api/auth/refresh' && path !== '/api/auth/login' && path !== '/api/auth/register') {
     const refreshed = await tryRefreshToken();
     if (refreshed) {
-      return request<T>(method, path, body, true);
+      return request<T>(method, path, body, true, options);
     }
+  }
+
+  if (options.responseType === 'blob') {
+    if (!res.ok) throw new Error('请求失败');
+    return res.blob() as Promise<T>;
   }
 
   const data = await res.json().catch(() => ({}));
@@ -61,10 +70,10 @@ async function request<T>(method: string, path: string, body?: unknown, _retried
 }
 
 export const api = {
-  get: <T>(path: string) => request<T>('GET', path),
-  post: <T>(path: string, body?: unknown) => request<T>('POST', path, body),
-  put: <T>(path: string, body?: unknown) => request<T>('PUT', path, body),
-  delete: <T>(path: string) => request<T>('DELETE', path),
+  get: <T>(path: string, options?: RequestOptions) => request<T>('GET', path, undefined, false, options),
+  post: <T>(path: string, body?: unknown, options?: RequestOptions) => request<T>('POST', path, body, false, options),
+  put: <T>(path: string, body?: unknown, options?: RequestOptions) => request<T>('PUT', path, body, false, options),
+  delete: <T>(path: string, body?: unknown, options?: RequestOptions) => request<T>('DELETE', path, body, false, options),
   scoreEssay: (req: ScoringRequest) => request<ScoringResponse>('POST', '/api/score/essay', req),
   submitFeedback: (content: string) =>
     request<{ id: number; created_at: string }>('POST', '/api/feedback', { content }),

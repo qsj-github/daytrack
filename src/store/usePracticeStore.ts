@@ -60,6 +60,9 @@ interface PracticeState {
   /** 考试计时器 interval ID，存入 store 避免 HMR 丢失引用 */
   timerInterval: ReturnType<typeof setInterval> | null;
 
+  /** 正在提交答案的题目ID集合，防止快速双击重复提交 */
+  submittingAnswers: Set<string>;
+
   startChapterPractice: (subject: string, chapter: string) => Promise<boolean>;
   startExamPractice: (subject: string, timeLimitMinutes?: number) => Promise<void>;
   startExamPaperPractice: (examId: string, timeLimitMinutes?: number) => Promise<boolean>;
@@ -107,6 +110,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
   lastSubmitCorrect: null,
 
   timerInterval: null,
+  submittingAnswers: new Set<string>(),
 
   lastSession: (() => {
     try {
@@ -521,91 +525,107 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
 
   submitAnswer: async (questionId, userAnswer, signals) => {
     if (get().results[questionId]) return;
-    const { questions, currentIndex } = get();
-    const question = questions[currentIndex];
-    if (!question) return;
-    const isCorrect = checkAnswer(userAnswer, question);
-    const isSubjective = ['essay', 'short-answer', 'translation', 'writing'].includes(question.type);
-    const result: PracticeResult = { question, userAnswer, isCorrect: isSubjective ? false : isCorrect, answeredAt: Date.now() };
+    if (get().submittingAnswers.has(questionId)) return;
 
-    useWrongNoteStore.getState().recordSessionAnswer(questionId, isSubjective ? false : isCorrect);
+    set((state) => ({
+      submittingAnswers: new Set([...state.submittingAnswers, questionId]),
+    }));
 
-    const userId = getUserId();
-    const now = Date.now();
-    let adaptive = null as null | import('@/services/adaptiveReviewService').AdaptiveReviewResult;
-    if (!isSubjective) {
-      adaptive = await computeAdaptiveReviewForQuestion({
-        userId,
-        questionId: question.id,
-        isCorrect,
-        userAnswer,
-        correctAnswer: question.answer,
-        nodeId: question.nodeId,
-        subject: question.subject,
-        signals,
-        now,
-      });
-    }
+    try {
+      const { questions, currentIndex } = get();
+      const question = questions[currentIndex];
+      if (!question) return;
+      if (get().results[questionId]) return;
 
-    const record: PracticeRecord = {
-      id: crypto.randomUUID(), questionId: question.id, userId, userAnswer,
-      correctAnswer: question.answer, isCorrect: isSubjective ? false : isCorrect, subject: question.subject, chapter: question.chapter,
-      nodeId: question.nodeId, source: question.source, sourceLabel: question.sourceLabel,
-      answeredAt: now, reviewedCount: 0, lastReviewedAt: now,
-      sm2EfFactor: adaptive?.sm2.efFactor, sm2Interval: adaptive?.sm2.interval,
-      sm2Repetitions: adaptive?.sm2.repetitions, sm2LastQuality: adaptive?.sm2.lastQuality,
-      nextReviewAt: adaptive?.sm2.nextReviewAt,
-      qFactorBreakdown: adaptive?.recordFields.qFactorBreakdown,
-      intervalBase: adaptive?.recordFields.intervalBase,
-      intervalFinal: adaptive?.recordFields.intervalFinal,
-      urgencyMultiplier: adaptive?.recordFields.urgencyMultiplier,
-      errorCompression: adaptive?.recordFields.errorCompression,
-      responseTimeMs: signals?.responseTimeMs,
-      optionChangeCount: signals?.optionChangeCount,
-      hesitationTimeMs: signals?.hesitationTimeMs,
-      firstOption: signals?.firstOption,
-    };
-    result.recordId = record.id;
-    await db.practiceRecords.add(record);
+      const isCorrect = checkAnswer(userAnswer, question);
+      const isSubjective = ['essay', 'short-answer', 'translation', 'writing'].includes(question.type);
+      const result: PracticeResult = { question, userAnswer, isCorrect: isSubjective ? false : isCorrect, answeredAt: Date.now() };
 
-    if (!isSubjective && isCorrect) {
-      const priorWrongRecords = await db.practiceRecords
-        .where('questionId').equals(question.id)
-        .and(r => r.userId === getUserId() && !r.isCorrect && r.id !== record.id)
-        .toArray();
-      const priorWrongIds = new Set(priorWrongRecords.map(r => r.id));
-      const plans = useWrongNoteStore.getState().plans;
-      for (const plan of plans) {
-        if (plan.recordIds.some(rid => priorWrongIds.has(rid))) {
-          useWrongNoteStore.getState().processCorrectAnswer(
-            plan.subject, plan.knowledgePoint, plan.errorCategory
-          );
-        }
+      useWrongNoteStore.getState().recordSessionAnswer(questionId, isSubjective ? false : isCorrect);
+
+      const userId = getUserId();
+      const now = Date.now();
+      let adaptive = null as null | import('@/services/adaptiveReviewService').AdaptiveReviewResult;
+      if (!isSubjective) {
+        adaptive = await computeAdaptiveReviewForQuestion({
+          userId,
+          questionId: question.id,
+          isCorrect,
+          userAnswer,
+          correctAnswer: question.answer,
+          nodeId: question.nodeId,
+          subject: question.subject,
+          signals,
+          now,
+        });
       }
-    } else if (!isSubjective && isChoiceLike(question)) {
-      useWrongNoteStore.getState().processWrongAnswer(record).catch(err => {
-        console.error('[processWrongAnswer] async diagnosis failed:', err);
-      });
-    }
-    // 简答题（essay/translation/writing 等）：isCorrect=false 仅表示"未评分"，
-    // 不立即入错题本，等 useScoringStore.scoreEssay 评分后根据得分率决定
 
-    const { token } = useAuthStore.getState();
-    if (token) {
-      api.post('/api/sync/practice', { records: [record] }).catch(() => {});
-    }
-
-    const isExamMode = get().mode === 'exam';
-    set((state) => {
-      if (state.currentQuestion?.id !== questionId) {
-        return { results: { ...state.results, [questionId]: result } };
-      }
-      return {
-        results: { ...state.results, [questionId]: result },
-        flowPhase: (isSubjective && !isExamMode) ? 'reviewing' : 'submitted',
-        lastSubmitCorrect: isExamMode ? null : (isSubjective ? null : isCorrect),
+      const record: PracticeRecord = {
+        id: crypto.randomUUID(), questionId: question.id, userId, userAnswer,
+        correctAnswer: question.answer, isCorrect: isSubjective ? false : isCorrect, subject: question.subject, chapter: question.chapter,
+        nodeId: question.nodeId, source: question.source, sourceLabel: question.sourceLabel,
+        answeredAt: now, reviewedCount: 0, lastReviewedAt: now,
+        sm2EfFactor: adaptive?.sm2.efFactor, sm2Interval: adaptive?.sm2.interval,
+        sm2Repetitions: adaptive?.sm2.repetitions, sm2LastQuality: adaptive?.sm2.lastQuality,
+        nextReviewAt: adaptive?.sm2.nextReviewAt,
+        qFactorBreakdown: adaptive?.recordFields.qFactorBreakdown,
+        intervalBase: adaptive?.recordFields.intervalBase,
+        intervalFinal: adaptive?.recordFields.intervalFinal,
+        urgencyMultiplier: adaptive?.recordFields.urgencyMultiplier,
+        errorCompression: adaptive?.recordFields.errorCompression,
+        responseTimeMs: signals?.responseTimeMs,
+        optionChangeCount: signals?.optionChangeCount,
+        hesitationTimeMs: signals?.hesitationTimeMs,
+        firstOption: signals?.firstOption,
       };
-    });
+      result.recordId = record.id;
+      await db.practiceRecords.add(record);
+
+      if (!isSubjective && isCorrect) {
+        const priorWrongRecords = await db.practiceRecords
+          .where('questionId').equals(question.id)
+          .and(r => r.userId === getUserId() && !r.isCorrect && r.id !== record.id)
+          .toArray();
+        const priorWrongIds = new Set(priorWrongRecords.map(r => r.id));
+        const plans = useWrongNoteStore.getState().plans;
+        for (const plan of plans) {
+          if (plan.recordIds.some(rid => priorWrongIds.has(rid))) {
+            useWrongNoteStore.getState().processCorrectAnswer(
+              plan.subject, plan.knowledgePoint, plan.errorCategory
+            );
+          }
+        }
+      } else if (!isSubjective && isChoiceLike(question)) {
+        useWrongNoteStore.getState().processWrongAnswer(record).catch(err => {
+          console.error('[processWrongAnswer] async diagnosis failed:', err);
+        });
+      }
+
+      const { token } = useAuthStore.getState();
+      if (token) {
+        api.post('/api/sync/practice', { records: [record] }).catch(() => {});
+      }
+
+      const isExamMode = get().mode === 'exam';
+      set((state) => {
+        if (state.results[questionId]) {
+          return {
+            submittingAnswers: new Set([...state.submittingAnswers].filter(id => id !== questionId)),
+          };
+        }
+        return {
+          results: { ...state.results, [questionId]: result },
+          flowPhase: (isSubjective && !isExamMode) ? 'reviewing' : 'submitted',
+          lastSubmitCorrect: isExamMode ? null : (isSubjective ? null : isCorrect),
+          submittingAnswers: new Set([...state.submittingAnswers].filter(id => id !== questionId)),
+        };
+      });
+    } catch (err) {
+      console.error('[submitAnswer] failed:', err);
+      set((state) => ({
+        submittingAnswers: new Set([...state.submittingAnswers].filter(id => id !== questionId)),
+      }));
+    }
   },
 
   advanceToReviewing: () => {
@@ -757,6 +777,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       examTimeLimit: 180, examStartTime: null, examElapsed: 0,
       bookmarks: new Set<string>(), markedQuestions: new Set<string>(),
       flowPhase: 'idle', lastSubmitCorrect: null,
+      submittingAnswers: new Set<string>(),
     });
   },
 

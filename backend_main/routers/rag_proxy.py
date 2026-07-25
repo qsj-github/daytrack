@@ -3,6 +3,7 @@
 import json
 import os
 import logging
+import asyncio
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -11,6 +12,7 @@ from typing import Optional
 from sqlalchemy.orm import Session
 from auth import get_current_user, is_paid_or_admin
 from models import get_db, check_rate_limit, record_usage, refund_usage
+from config import ENABLE_AI
 
 logger = logging.getLogger("daytrack.rag")
 
@@ -277,8 +279,9 @@ async def _proxy_non_stream(endpoint: str, body: bytes, user_id: int, db: Sessio
 async def _proxy_stream(endpoint: str, body: bytes, user_id: int, db: Session, usage=None):
     """SSE 流式透传：转发请求到 RAG 后端并透传 SSE 事件。
 
-    网络异常通过 SSE error 事件通知前端，避免连接中断。
-    配额已在 _check_quota 中预扣；连接失败或后端非 200 时回滚预扣用量。
+    网络异常或客户端断开通过 SSE error 事件通知前端。
+    配额已在 _check_quota 中预扣；只有在传输失败（含客户端取消）时才回滚，
+    正常传输完成（流结束）时不回滚。
     """
     async def generate():
         try:
@@ -300,6 +303,13 @@ async def _proxy_stream(endpoint: str, body: bytes, user_id: int, db: Session, u
             _safe_refund(db, usage)
             err = json.dumps({"type": "error", "message": "AI 服务连接超时，请稍后重试"})
             yield f"data: {err}\n\n"
+        except asyncio.CancelledError:
+            _safe_refund(db, usage)
+            raise
+        except Exception:
+            _safe_refund(db, usage)
+            err = json.dumps({"type": "error", "message": "AI 服务连接异常，请稍后重试"})
+            yield f"data: {err}\n\n"
 
     return StreamingResponse(generate(), media_type="text/event-stream")
 
@@ -307,6 +317,11 @@ async def _proxy_stream(endpoint: str, body: bytes, user_id: int, db: Session, u
 @router.post("/chat")
 async def rag_chat(request: Request, user=Depends(get_current_user), db: Session = Depends(get_db)):
     """代理 RAG 对话请求，支持 SSE 流式透传。消耗 LLM 配额。"""
+    if not ENABLE_AI:
+        return JSONResponse(
+            status_code=503,
+            content={"error": "AI 服务维护中", "detail": "AI 功能暂时关闭进行维护，请稍后重试"},
+        )
     body = _validate_body(ProxyChatRequest, await request.body())
     is_stream = _parse_stream_flag(body)
 
@@ -323,6 +338,11 @@ async def rag_chat(request: Request, user=Depends(get_current_user), db: Session
 @router.post("/explain")
 async def rag_explain(request: Request, user=Depends(get_current_user), db: Session = Depends(get_db)):
     """代理 RAG 解析请求，支持 SSE 流式透传。消耗 LLM 配额。"""
+    if not ENABLE_AI:
+        return JSONResponse(
+            status_code=503,
+            content={"error": "AI 服务维护中", "detail": "AI 功能暂时关闭进行维护，请稍后重试"},
+        )
     body = _validate_body(ProxyExplainRequest, await request.body())
     is_stream = _parse_stream_flag(body)
 

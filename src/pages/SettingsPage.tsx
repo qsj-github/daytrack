@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Sparkles, Loader2, User, LogIn, LogOut, Crown, Gift, ArrowLeft } from 'lucide-react';
+import { Sparkles, Loader2, User, LogIn, LogOut, Crown, Gift, ArrowLeft, Download, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/useAuthStore';
 import { api } from '@/services/api';
+import { FEATURE_FLAGS } from '@/config/featureFlags';
 
 export function SettingsPage() {
   const navigate = useNavigate();
@@ -14,6 +15,40 @@ export function SettingsPage() {
   const [authPassword, setAuthPassword] = useState('');
   const [activationCode, setActivationCode] = useState('');
   const [activationResult, setActivationResult] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState('');
+
+  const handleExportData = async () => {
+    if (!currentUser) return;
+    setExporting(true);
+    try {
+      const blob = await api.get<Blob>('/api/user/export', { responseType: 'blob' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `daytrack-export-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      alert('导出失败: ' + (err instanceof Error ? err.message : '未知错误'));
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!deleteConfirm) return;
+    setDeleting(true);
+    try {
+      await api.delete('/api/user', { password: deleteConfirm });
+      logout();
+      navigate('/');
+    } catch (err) {
+      alert('删除失败: ' + (err instanceof Error ? err.message : '未知错误'));
+      setDeleting(false);
+    }
+  };
 
   return (
     <div className="max-w-2xl mx-auto p-8 space-y-6">
@@ -87,42 +122,85 @@ export function SettingsPage() {
             </div>
 
             {!isPaid && (
-              <div className="p-4 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 rounded-2xl border border-amber-200 dark:border-amber-800">
+              <div className="p-4 bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-900/20 dark:to-teal-900/20 rounded-2xl border border-emerald-200 dark:border-emerald-800">
                 <div className="flex items-center gap-2 mb-3">
-                  <Crown size={16} className="text-amber-500" />
-                  <h4 className="text-sm font-bold text-amber-700 dark:text-amber-300">升级到付费版</h4>
+                  <Crown size={16} className="text-emerald-500" />
+                  <h4 className="text-sm font-bold text-emerald-700 dark:text-emerald-300">🎉 公测进行中</h4>
                 </div>
-                <p className="text-xs text-amber-600 dark:text-amber-400 mb-3">解锁无限刷题、无限错题本、AI 无限解析</p>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={activationCode}
-                    onChange={(e) => setActivationCode(e.target.value)}
-                    placeholder="输入激活码"
-                    className="flex-1 px-3 py-2 bg-white dark:bg-gray-900 border border-amber-200 dark:border-amber-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
-                  />
-                  <button
-                    onClick={async () => {
-                      try {
-                        const res = await api.post<{ success: boolean; paid_until: string }>('/api/payment/activate', { code: activationCode });
-                        if (res.success) {
-                          setActivationResult('激活成功！到期日: ' + res.paid_until);
-                          checkPaymentStatus();
+                <p className="text-xs text-emerald-600 dark:text-emerald-400 mb-2">
+                  公测期间所有功能免费开放使用，包括 AI 解析、智能出题、错题诊断等全部高级特性
+                </p>
+                {FEATURE_FLAGS.ENABLE_PAYMENT && (
+                  <div className="flex gap-2 mt-3">
+                    <input
+                      type="text"
+                      value={activationCode}
+                      onChange={(e) => setActivationCode(e.target.value)}
+                      placeholder="输入激活码"
+                      className="flex-1 px-3 py-2 bg-white dark:bg-gray-900 border border-emerald-200 dark:border-emerald-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                    <button
+                      onClick={async () => {
+                        try {
+                          const res = await api.post<{ success: boolean; paid_until: string }>('/api/payment/activate', { code: activationCode });
+                          if (res.success) {
+                            setActivationResult('激活成功！到期日: ' + res.paid_until);
+                            checkPaymentStatus();
+                          }
+                        } catch (err) {
+                          setActivationResult('激活失败: ' + (err instanceof Error ? err.message : '未知错误'));
                         }
-                      } catch (err) {
-                        setActivationResult('激活失败: ' + (err instanceof Error ? err.message : '未知错误'));
-                      }
-                    }}
-                    disabled={!activationCode}
-                    className="px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 disabled:from-gray-300 disabled:to-gray-300 text-white text-xs font-bold rounded-xl transition-all disabled:cursor-not-allowed shadow-sm"
-                  >
-                    <Gift size={14} className="inline mr-1" />激活
-                  </button>
-                </div>
-                {activationResult && (
+                      }}
+                      disabled={!activationCode}
+                      className="px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 disabled:from-gray-300 disabled:to-gray-300 text-white text-xs font-bold rounded-xl transition-all disabled:cursor-not-allowed shadow-sm"
+                    >
+                      <Gift size={14} className="inline mr-1" />激活
+                    </button>
+                  </div>
+                )}
+                {activationResult && FEATURE_FLAGS.ENABLE_PAYMENT && (
                   <p className={`text-xs mt-2 ${activationResult.includes('成功') ? 'text-green-600' : 'text-red-500'}`}>
                     {activationResult}
                   </p>
+                )}
+              </div>
+            )}
+
+            {/* 数据管理区域 */}
+            {(FEATURE_FLAGS.ENABLE_DATA_EXPORT || FEATURE_FLAGS.ENABLE_ACCOUNT_DELETION) && (
+              <div className="pt-4 border-t border-gray-100 dark:border-gray-800 space-y-3">
+                <h4 className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">数据管理</h4>
+                {FEATURE_FLAGS.ENABLE_DATA_EXPORT && (
+                  <button
+                    onClick={handleExportData}
+                    disabled={exporting}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs font-medium rounded-xl transition-all disabled:opacity-50"
+                  >
+                    {exporting ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+                    {exporting ? '导出中...' : '导出我的数据'}
+                  </button>
+                )}
+                {FEATURE_FLAGS.ENABLE_ACCOUNT_DELETION && (
+                  <div className="p-3 bg-red-50 dark:bg-red-900/20 rounded-xl border border-red-100 dark:border-red-900/30">
+                    <p className="text-xs text-red-600 dark:text-red-400 mb-2">
+                      <strong>危险操作：</strong>删除账户将永久清除您的所有数据，此操作不可恢复。请输入密码确认。
+                    </p>
+                    <input
+                      type="password"
+                      value={deleteConfirm}
+                      onChange={(e) => setDeleteConfirm(e.target.value)}
+                      placeholder="输入密码确认删除"
+                      className="w-full px-3 py-2 bg-white dark:bg-gray-900 border border-red-200 dark:border-red-800 rounded-lg text-xs mb-2 focus:outline-none focus:ring-2 focus:ring-red-500"
+                    />
+                    <button
+                      onClick={handleDeleteAccount}
+                      disabled={deleting || !deleteConfirm}
+                      className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-red-500 hover:bg-red-600 disabled:bg-gray-300 text-white text-xs font-bold rounded-lg transition-all disabled:cursor-not-allowed"
+                    >
+                      {deleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
+                      {deleting ? '删除中...' : '永久删除账户'}
+                    </button>
+                  </div>
                 )}
               </div>
             )}

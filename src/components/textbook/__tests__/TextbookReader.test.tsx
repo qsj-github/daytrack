@@ -60,42 +60,6 @@ vi.mock('@/data/textbook/chapterTree', () => ({
   getPdfUrl: (_subject: string) => '/data/textbooks/数据结构.pdf',
 }));
 
-vi.mock('@/services/textbookContent', () => ({
-  loadTextbookContent: vi.fn().mockResolvedValue({
-    blocks: [
-      { type: 'text', text: '第1章 测试', text_level: 1, page_idx: 0, pdfPage: 1 },
-      { type: 'text', text: '1.1 基本概念', text_level: 2, page_idx: 0, pdfPage: 1 },
-      { type: 'text', text: '这是第一节的内容。', text_level: 5, page_idx: 0, pdfPage: 1 },
-      { type: 'text', text: '1.2 数据类型', text_level: 2, page_idx: 5, pdfPage: 6 },
-      { type: 'text', text: '这是第二节的内容。', text_level: 5, page_idx: 5, pdfPage: 6 },
-    ],
-    totalPages: 10,
-  }),
-  findBlockIndexForPage: vi.fn((blocks: Array<{ pdfPage?: number }>, page: number) =>
-    blocks.findIndex((b) => (b.pdfPage || 0) >= page)
-  ),
-  findBlockIndexForSection: vi.fn((_blocks: unknown[], sectionId: string) => {
-    if (sectionId.includes('1.1')) return 1;
-    if (sectionId.includes('1.2')) return 3;
-    return 0;
-  }),
-  isChapterHeadingBlock: vi.fn((block: { text?: string }) => {
-    if (!block.text) return null;
-    const m = block.text.match(/^第(\d+)章/);
-    return m ? m[1] : null;
-  }),
-}));
-
-vi.mock('@/utils/mathHtml', () => ({
-  renderMathHtml: (text: string) => text,
-}));
-
-vi.mock('dompurify', () => ({
-  default: {
-    sanitize: (html: string) => html,
-  },
-}));
-
 vi.mock('react-router-dom', () => ({
   Link: ({ children, to, onClick }: { children: React.ReactNode; to: string; onClick?: () => void }) => (
     <a href={to} onClick={(e) => { e.preventDefault(); onClick?.(); }} data-to={to}>
@@ -104,16 +68,6 @@ vi.mock('react-router-dom', () => ({
   ),
   useNavigate: () => vi.fn(),
 }));
-
-const originalFetch = globalThis.fetch;
-beforeAll(() => {
-  globalThis.fetch = vi.fn(() =>
-    Promise.resolve(new Response(new Blob(['pdf']), { status: 200 }))
-  ) as unknown as typeof fetch;
-});
-afterAll(() => {
-  globalThis.fetch = originalFetch;
-});
 
 describe('TextbookReader', () => {
   beforeEach(() => {
@@ -140,7 +94,7 @@ describe('TextbookReader', () => {
     );
 
     await waitFor(() => {
-      expect(container.querySelector('.textbook-content')).toBeTruthy();
+      expect(container.querySelector('iframe')).toBeTruthy();
     });
 
     const header = container.querySelector('header');
@@ -152,33 +106,39 @@ describe('TextbookReader', () => {
     expect(subjectBtn).toBeTruthy();
   });
 
-  it('选中章节时渲染教材内容区域', async () => {
+  it('选中章节时渲染 PDF iframe（指向 PDF.js viewer）', async () => {
     const { container } = render(
       <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onSubjectChange={vi.fn()} onNodeChange={vi.fn()} />,
     );
 
     await waitFor(() => {
-      expect(container.querySelector('.textbook-content')).toBeTruthy();
+      const iframe = container.querySelector('iframe');
+      expect(iframe).toBeTruthy();
+      // iframe src 应指向 pdfjs-viewer 且 file 参数含 PDF 路径
+      expect(iframe?.getAttribute('src')).toContain('/pdfjs-viewer/web/viewer.html');
+      expect(iframe?.getAttribute('src')).toContain('file=');
     });
   });
 
-  it('同科目章节切换不重建内容区域（key 保持一致）', async () => {
+  it('同科目章节切换不重建 iframe（key 保持一致）', async () => {
     const onNodeChange = vi.fn();
     const { container, rerender } = render(
       <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onSubjectChange={vi.fn()} onNodeChange={onNodeChange} />,
     );
 
     await waitFor(() => {
-      expect(container.querySelector('.textbook-content')).toBeTruthy();
+      expect(container.querySelector('iframe')).toBeTruthy();
     });
 
+    const firstIframe = container.querySelector('iframe');
     rerender(
       <TextbookReader subject="wangdao-structures" nodeId="ds-1.2-types" onPractice={vi.fn()} onSubjectChange={vi.fn()} onNodeChange={onNodeChange} />,
     );
 
-    const secondContent = container.querySelector('.textbook-content');
-    expect(secondContent).toBeTruthy();
-    expect(secondContent).not.toBe(null);
+    const secondIframe = container.querySelector('iframe');
+    expect(secondIframe).toBeTruthy();
+    // 同科目切换，iframe key 不变，应为同一元素
+    expect(secondIframe).toBe(firstIframe);
   });
 
   it('卸载时读取最新 store progress 标记完成（不依赖过期闭包）', async () => {
@@ -217,7 +177,7 @@ describe('TextbookReader', () => {
     );
 
     await waitFor(() => {
-      expect(container.querySelector('.textbook-content')).toBeTruthy();
+      expect(container.querySelector('iframe')).toBeTruthy();
     });
 
     const practiceBtn = Array.from(container.querySelectorAll('button')).find(
@@ -225,7 +185,6 @@ describe('TextbookReader', () => {
     );
     expect(practiceBtn).toBeTruthy();
     expect(practiceBtn?.disabled).toBe(true);
-    expect(container.textContent).toContain('本章暂无关联练习题');
   });
 
   it('底部显示本节资料按钮且点击打开抽屉', async () => {
@@ -234,7 +193,7 @@ describe('TextbookReader', () => {
     );
 
     await waitFor(() => {
-      expect(container.querySelector('.textbook-content')).toBeTruthy();
+      expect(container.querySelector('iframe')).toBeTruthy();
     });
 
     const materialsBtn = Array.from(container.querySelectorAll('button')).find(
@@ -251,14 +210,14 @@ describe('TextbookReader', () => {
     });
   });
 
-  it('上/下章导航按钮点击时调用 onNodeChange', async () => {
+  it('上/下节导航按钮点击时调用 onNodeChange', async () => {
     const onNodeChange = vi.fn();
     const { container } = render(
       <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onSubjectChange={vi.fn()} onNodeChange={onNodeChange} />,
     );
 
     await waitFor(() => {
-      expect(container.querySelector('.textbook-content')).toBeTruthy();
+      expect(container.querySelector('iframe')).toBeTruthy();
     });
 
     const prevBtn = container.querySelector('button[aria-label="上一节"]') as HTMLButtonElement | null;
@@ -270,81 +229,14 @@ describe('TextbookReader', () => {
     expect(onNodeChange).toHaveBeenCalledWith('ds-1.2-types');
   });
 
-  it('点击目录按钮打开/关闭章节大纲侧边栏', async () => {
-    const { container } = render(
-      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onSubjectChange={vi.fn()} onNodeChange={vi.fn()} />,
-    );
-
-    await waitFor(() => {
-      expect(container.querySelector('.textbook-content')).toBeTruthy();
-    });
-
-    const outlineBtn = Array.from(container.querySelectorAll('button')).find(
-      (b) => b.getAttribute('aria-label') === '打开目录',
-    );
-    expect(outlineBtn).toBeTruthy();
-
-    fireEvent.click(outlineBtn!);
-    await waitFor(() => {
-      expect(document.body.textContent).toContain('章节目录');
-    });
-
-    const viewerEl = container.querySelector('.textbook-content')?.parentElement?.parentElement;
-    expect(viewerEl).toBeTruthy();
-
-    const closeBtn = Array.from(container.querySelectorAll('button')).find(
-      (b) => b.getAttribute('aria-label') === '关闭目录',
-    );
-    expect(closeBtn).toBeTruthy();
-    fireEvent.click(closeBtn!);
-    await waitFor(() => {
-      expect(document.body.textContent).not.toContain('章节目录');
-    });
-  });
-
-  it('目录仅渲染每个章节一次，当前节点仅高亮一次', async () => {
-    const { container } = render(
-      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onSubjectChange={vi.fn()} onNodeChange={vi.fn()} />,
-    );
-
-    await waitFor(() => {
-      expect(container.querySelector('.textbook-content')).toBeTruthy();
-    });
-
-    fireEvent.click(container.querySelector('button[aria-label="打开目录"]')!);
-    await waitFor(() => {
-      expect(document.body.textContent).toContain('章节目录');
-    });
-
-    const chapterHeaders = Array.from(container.querySelectorAll('button')).filter(
-      (b) => b.textContent?.includes('第1章 测试'),
-    );
-    expect(chapterHeaders.length).toBe(1);
-
-    const sectionButtons = Array.from(container.querySelectorAll('button')).filter(
-      (b) => b.textContent?.includes('1.1 基本概念'),
-    );
-    expect(sectionButtons.length).toBe(1);
-
-    const activeButtons = Array.from(container.querySelectorAll('button')).filter(
-      (b) => b.style.borderLeft.includes('var(--color-primary)'),
-    );
-    expect(activeButtons.length).toBe(1);
-  });
-
-  it('切换科目时关闭目录抽屉并回调父组件', async () => {
+  it('切换科目时回调父组件', async () => {
     const onSubjectChange = vi.fn();
     const { container } = render(
       <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onSubjectChange={onSubjectChange} onNodeChange={vi.fn()} />,
     );
 
     await waitFor(() => {
-      expect(container.querySelector('.textbook-content')).toBeTruthy();
-    });
-
-    fireEvent.click(container.querySelector('button[aria-label="打开目录"]')!);
-    await waitFor(() => {
-      expect(document.body.textContent).toContain('章节目录');
+      expect(container.querySelector('iframe')).toBeTruthy();
     });
 
     const subjectBtn = Array.from(container.querySelectorAll('button')).find(
@@ -358,9 +250,19 @@ describe('TextbookReader', () => {
     expect(osBtn).toBeTruthy();
     fireEvent.click(osBtn!);
 
-    await waitFor(() => {
-      expect(document.body.textContent).not.toContain('章节目录');
-    });
     expect(onSubjectChange).toHaveBeenCalledWith('wangdao-os');
+  });
+
+  it('header 显示当前章节的目标页码', async () => {
+    const { container } = render(
+      <TextbookReader subject="wangdao-structures" nodeId="ds-1.2-types" onPractice={vi.fn()} onSubjectChange={vi.fn()} onNodeChange={vi.fn()} />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector('iframe')).toBeTruthy();
+    });
+
+    // ds-1.2-types 的 getNodePdfLocation 返回 page: 6
+    expect(container.textContent).toContain('第 6 页');
   });
 });

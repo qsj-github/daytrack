@@ -9,6 +9,9 @@ from config import (
     PAID_RATE_LIMIT_PER_MINUTE,
     FREE_DAILY_LIMIT,
     PAID_DAILY_LIMIT,
+    SCORING_RATE_LIMIT_PER_MINUTE,
+    SCORING_DAILY_LIMIT_FREE,
+    SCORING_DAILY_LIMIT_PAID,
 )
 
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
@@ -46,13 +49,13 @@ class PracticeRecord(Base):
     __tablename__ = "practice_records"
 
     id = Column(Integer, primary_key=True, index=True)
-    # 【M-5】user_id 统一为 Integer，作为 users.id 的外键引用；与 Feedback/LLMUsage 保持一致
     user_id = Column(Integer, index=True, nullable=False)
     question_id = Column(String, nullable=False)
     subject = Column(String, nullable=False)
     is_correct = Column(Boolean, nullable=False)
     answered_at = Column(DateTime, default=datetime.utcnow)
     data = Column(JSON, default=dict)
+    client_id = Column(String, nullable=True, index=True)
 
 
 class LLMUsage(Base):
@@ -94,6 +97,24 @@ def _migrate_user_columns():
             conn.execute(text("ALTER TABLE users ADD COLUMN is_paid BOOLEAN DEFAULT 0"))
         if "paid_until" not in columns:
             conn.execute(text("ALTER TABLE users ADD COLUMN paid_until DATETIME"))
+        conn.commit()
+    _migrate_practice_records_add_client_id()
+
+
+def _migrate_practice_records_add_client_id():
+    """为 practice_records 表添加 client_id 列（幂等）。
+
+    列与索引分别检查，避免出现"列已存在但索引未创建"的不一致状态。
+    使用 CREATE INDEX IF NOT EXISTS 保证索引创建幂等。
+    """
+    from sqlalchemy import inspect, text
+    inspector = inspect(engine)
+    columns = [c["name"] for c in inspector.get_columns("practice_records")]
+    with engine.connect() as conn:
+        if "client_id" not in columns:
+            conn.execute(text("ALTER TABLE practice_records ADD COLUMN client_id VARCHAR"))
+        # 索引创建幂等：使用 IF NOT EXISTS，多次执行也不会报错
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_practice_records_client_id ON practice_records (client_id)"))
         conn.commit()
 
 
@@ -328,20 +349,21 @@ def get_usage_stats(db: Session, user_id: int) -> dict:
 
 
 def check_rate_limit(db: Session, user_id: int, endpoint: str, is_paid: bool) -> Tuple[bool, str, dict]:
-    """检查速率限制和每日额度。
+    """检查 RAG 端点速率限制和每日额度（预扣模式：检查通过后立即记录用量）。
 
-    返回 (allowed, error_message, usage_info)
-    L1 速率限制: 免费5次/分钟, 付费20次/分钟（按调用次数计）
+    返回 (allowed, error_message_or_None, usage_or_None)
+    L1 速率限制: 免费5次/分钟, 付费20次/分钟（按调用次数计，所有 RAG 端点合计）
     L2 每日额度: 免费30次/天, 付费200次/天（按额度权重计，questions 消耗 2）
     """
     cost = ENDPOINT_COST.get(endpoint, 1)
 
-    # L1: 速率限制（最近 60 秒内的调用次数）
+    # L1: 速率限制（最近 60 秒内的调用次数，所有 RAG 端点合计）
     rate_limit = PAID_RATE_LIMIT_PER_MINUTE if is_paid else FREE_RATE_LIMIT_PER_MINUTE
     one_min_ago = datetime.utcnow() - timedelta(seconds=60)
     recent_count = db.query(func.count(LLMUsage.id)).filter(
         LLMUsage.user_id == user_id,
         LLMUsage.created_at >= one_min_ago,
+        LLMUsage.endpoint.in_(["chat", "explain", "questions"]),
     ).scalar() or 0
     if recent_count + 1 > rate_limit:
         reset_at = (datetime.now(timezone.utc) + timedelta(seconds=60)).isoformat()
@@ -352,12 +374,13 @@ def check_rate_limit(db: Session, user_id: int, endpoint: str, is_paid: bool) ->
             "reset_at": reset_at,
         }
 
-    # L2: 每日额度（北京时间今天 0:00 至今的额度消耗总量）
+    # L2: 每日额度（北京时间今天 0:00 至今的额度消耗总量，RAG 端点加权）
     daily_limit = PAID_DAILY_LIMIT if is_paid else FREE_DAILY_LIMIT
     today_start = _beijing_today_start_utc()
     rows = db.query(LLMUsage).filter(
         LLMUsage.user_id == user_id,
         LLMUsage.created_at >= today_start,
+        LLMUsage.endpoint.in_(["chat", "explain", "questions"]),
     ).all()
     used = sum(ENDPOINT_COST.get(r.endpoint, 1) for r in rows)
     reset_at = _beijing_tomorrow_start().isoformat()
@@ -370,6 +393,50 @@ def check_rate_limit(db: Session, user_id: int, endpoint: str, is_paid: bool) ->
         }
 
     return True, "", {"used": used, "limit": daily_limit, "reset_at": reset_at}
+
+
+def check_scoring_rate_limit(db: Session, user_id: int, is_paid: bool) -> Tuple[bool, str, dict]:
+    """检查评分端点独立限流（预扣模式：检查通过立即记录用量，返回 usage 用于回滚）。
+
+    评分有独立配额：免费 3次/分钟、10次/天；付费 3次/分钟、50次/天。
+    返回 (allowed, error_message_or_None, usage_or_None)
+    """
+    rate_limit = SCORING_RATE_LIMIT_PER_MINUTE
+    daily_limit = SCORING_DAILY_LIMIT_PAID if is_paid else SCORING_DAILY_LIMIT_FREE
+
+    # L1: 速率限制（最近 60 秒内评分调用次数）
+    one_min_ago = datetime.utcnow() - timedelta(seconds=60)
+    recent_count = db.query(func.count(LLMUsage.id)).filter(
+        LLMUsage.user_id == user_id,
+        LLMUsage.endpoint == "scoring",
+        LLMUsage.created_at >= one_min_ago,
+    ).scalar() or 0
+    if recent_count + 1 > rate_limit:
+        reset_at = (datetime.now(timezone.utc) + timedelta(seconds=60)).isoformat()
+        return False, "评分请求过于频繁，请稍后再试", {
+            "used": recent_count,
+            "limit": rate_limit,
+            "window": "60s",
+            "reset_at": reset_at,
+        }
+
+    # L2: 每日额度（北京时间今天 0:00 至今的评分数）
+    today_start = _beijing_today_start_utc()
+    daily_used = db.query(func.count(LLMUsage.id)).filter(
+        LLMUsage.user_id == user_id,
+        LLMUsage.endpoint == "scoring",
+        LLMUsage.created_at >= today_start,
+    ).scalar() or 0
+    reset_at = _beijing_tomorrow_start().isoformat()
+    if daily_used + 1 > daily_limit:
+        return False, "今日评分次数已用尽", {
+            "used": daily_used,
+            "limit": daily_limit,
+            "reset_at": reset_at,
+            "upgrade_hint": "升级到 PRO 获取 50 次/天评分额度" if not is_paid else None,
+        }
+
+    return True, "", {"used": daily_used, "limit": daily_limit, "reset_at": reset_at}
 
 
 def record_usage(db: Session, user_id: int, endpoint: str) -> LLMUsage:
@@ -414,3 +481,57 @@ class RefreshToken(Base):
     expires_at = Column(DateTime, nullable=False, index=True)
     revoked = Column(Boolean, default=False)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class AdminAuditLog(Base):
+    """管理员操作审计日志。"""
+    __tablename__ = "admin_audit_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    admin_id = Column(Integer, index=True, nullable=False)
+    admin_username = Column(String, nullable=False)
+    action = Column(String, nullable=False)
+    target_type = Column(String, nullable=False)
+    target_id = Column(String, nullable=True)
+    detail = Column(JSON, default=dict)
+    ip_address = Column(String, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+
+def record_admin_audit(
+    db: Session,
+    admin_id: int,
+    admin_username: str,
+    action: str,
+    target_type: str,
+    target_id: str | None = None,
+    detail: dict | None = None,
+    ip_address: str | None = None,
+) -> None:
+    """将管理员操作审计日志加入当前事务（不执行 commit）。
+
+    调用方必须在同一事务中执行业务操作后统一 commit，
+    确保审计日志与业务操作原子提交——要么同时成功，要么同时回滚。
+    若审计日志写入失败，整个事务（含业务操作）将回滚，保证合规可追溯性。
+    """
+    log = AdminAuditLog(
+        admin_id=admin_id,
+        admin_username=admin_username,
+        action=action,
+        target_type=target_type,
+        target_id=target_id,
+        detail=detail or {},
+        ip_address=ip_address,
+    )
+    db.add(log)
+
+
+def cleanup_expired_tokens(db: Session) -> int:
+    """清理已过期或已吊销超过 30 天的 RefreshToken。返回清理数量。"""
+    cutoff = datetime.utcnow() - timedelta(days=30)
+    count = db.query(RefreshToken).filter(
+        (RefreshToken.expires_at < datetime.utcnow()) |
+        ((RefreshToken.revoked == True) & (RefreshToken.created_at < cutoff))
+    ).delete(synchronize_session=False)
+    db.commit()
+    return count

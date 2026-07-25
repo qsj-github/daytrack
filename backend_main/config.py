@@ -40,3 +40,9 @@ LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "30.0"))
 SCORING_RATE_LIMIT_PER_MINUTE = int(os.getenv("SCORING_RATE_LIMIT_PER_MINUTE", "3"))
 SCORING_DAILY_LIMIT_FREE = int(os.getenv("SCORING_DAILY_LIMIT_FREE", "10"))
 SCORING_DAILY_LIMIT_PAID = int(os.getenv("SCORING_DAILY_LIMIT_PAID", "50"))
+
+# === 功能开关 ===
+ENABLE_PAYMENT = os.getenv("ENABLE_PAYMENT", "false").lower() == "true"
+ENABLE_AI = os.getenv("ENABLE_AI", "true").lower() == "true"
+ENABLE_DATA_EXPORT = os.getenv("ENABLE_DATA_EXPORT", "true").lower() == "true"
+ENABLE_ACCOUNT_DELETION = os.getenv("ENABLE_ACCOUNT_DELETION", "true").lower() == "true"

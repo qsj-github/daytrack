@@ -205,9 +205,15 @@ export function getNodePdfLocation(subject: string, nodeId: string): PdfLocation
   return undefined;
 }
 
-/** 根据 subject 返回 PDF 文件 URL */
+/** 根据 subject 返回 PDF 文件 URL。
+ *  - dev：默认 /data/textbooks/xxx.pdf（public 目录静态服务）
+ *  - 生产：通过 VITE_PDF_BASE_URL 指向服务器独立静态路径，PDF 不打包进 dist
+ */
 export function getPdfUrl(subject: string): string {
   const config = getSubjectConfig(subject);
   const file = config.pageMap.pdfFiles[0];
-  return file ? `/data/textbooks/${file.file}` : '/data/textbooks/数据结构.pdf';
+  const filename = file ? file.file : '数据结构.pdf';
+  const baseUrl = import.meta.env.VITE_PDF_BASE_URL || '/data/textbooks';
+  const normalizedBase = baseUrl.replace(/\/$/, '');
+  return `${normalizedBase}/${filename}`;
 }

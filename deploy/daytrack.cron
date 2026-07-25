@@ -1,0 +1,13 @@
+# DayTrack 定时任务配置
+# 安装方法：sudo cp daytrack.cron /etc/cron.d/daytrack
+# 或：crontab -e 然后添加下面的行
+
+# 环境变量
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+
+# 每天凌晨 3 点执行数据库备份，日志输出到 /var/log/daytrack-backup.log
+0 3 * * * root /opt/daytrack/deploy/backup.sh >> /var/log/daytrack-backup.log 2>&1
+
+# 每周日凌晨 4 点执行日志轮转（可选，已配置 logrotate 的话可注释掉）
+# 0 4 * * 0 root /usr/sbin/logrotate /opt/daytrack/deploy/logrotate.d/daytrack --state /var/lib/logrotate/daytrack.status
