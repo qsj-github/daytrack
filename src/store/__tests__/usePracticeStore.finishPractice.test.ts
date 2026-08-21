@@ -58,6 +58,13 @@ vi.mock('@/utils/answerCheck', () => ({
   checkAnswer: vi.fn(),
 }));
 
+vi.mock('@/services/adaptiveReviewService', () => ({
+  computeAdaptiveReviewForQuestion: vi.fn().mockResolvedValue({
+    sm2: { efFactor: 2.5, interval: 1, repetitions: 1, lastQuality: 3, nextReviewAt: Date.now() + 86400000 },
+    recordFields: { qFactorBreakdown: 1, intervalBase: 1, intervalFinal: 1, urgencyMultiplier: 1, errorCompression: 0 },
+  }),
+}));
+
 vi.mock('@/services/sm2Service', () => ({
   mapToQuality: vi.fn(() => 3),
   calculateNextReview: vi.fn(() => ({
@@ -88,6 +95,7 @@ vi.mock('@/lib/db', () => ({
 }));
 
 import { usePracticeStore } from '../usePracticeStore';
+import { db } from '@/lib/db';
 import type { PracticeQuestion } from '@/types';
 
 beforeEach(() => {
@@ -284,5 +292,46 @@ describe('finishPractice - 实际调用（含副作用）', () => {
     await usePracticeStore.getState().finishPractice();
 
     expect(studyProgressSpies.markChapterCompleted).not.toHaveBeenCalled();
+  });
+});
+
+// ═══════════════════════════════════════════════
+// forceSubmit 幂等守卫 — 并发调用只应写入一套 PracticeRecord
+// ═══════════════════════════════════════════════
+describe('forceSubmit 幂等守卫', () => {
+  const makeQ = (id: string): PracticeQuestion =>
+    ({ id, type: 'choice', answer: 'A', subject: '408', source: 'exam', difficulty: 'medium' } as unknown as PracticeQuestion);
+
+  // 统计各次 bulkAdd 写入的 record 总数
+  const totalBulkAdded = () =>
+    (db.practiceRecords.bulkAdd as unknown as ReturnType<typeof vi.fn>).mock.calls.reduce(
+      (sum: number, call: unknown[]) => sum + (call[0] as unknown[]).length,
+      0,
+    );
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    // 避免 processWrongAnswer 真实异步诊断（无网络/副作用）
+    wrongNoteSpies.processWrongAnswer.mockResolvedValue(true);
+    // 至少两道题：并发下两路调用对同一批题各自重建重叠快照，才能复现重复写入
+    usePracticeStore.setState({
+      mode: 'exam',
+      subject: '408',
+      questions: [makeQ('q1'), makeQ('q2')],
+      results: {},
+      currentIndex: 0,
+      isFinished: false,
+    });
+  });
+
+  it('并发调用 forceSubmit 只写入一套 PracticeRecord（幂等守卫）', async () => {
+    const p1 = usePracticeStore.getState().forceSubmit();
+    const p2 = usePracticeStore.getState().forceSubmit();
+    await Promise.all([p1, p2]);
+
+    // 幂等守卫生效后仅一次 bulkAdd，且恰好写入这一批的全部题目记录
+    expect((db.practiceRecords.bulkAdd as unknown as ReturnType<typeof vi.fn>).mock.calls.length).toBe(1);
+    expect(totalBulkAdded()).toBe(2);
   });
 });

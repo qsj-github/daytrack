@@ -69,6 +69,8 @@ export const MockExamPage: React.FC = () => {
 
   // 保持 ref 指向最新的提交函数，避免 setInterval 闭包捕获旧 state
   const handleSubmitExam = useCallback(async () => {
+    // 幂等守卫：防止计时器到期与手动交卷并发导致重复写入 PracticeRecord
+    if (isAnalyzing || phase === 'result') return;
     clearInterval(timerRef.current);
     setIsAnalyzing(true);
     try {
@@ -164,7 +166,7 @@ export const MockExamPage: React.FC = () => {
     } finally {
       setIsAnalyzing(false);
     }
-  }, [questions, userAnswers, startTime, currentUser, config.subject]);
+  }, [questions, userAnswers, startTime, currentUser, config.subject, isAnalyzing, phase]);
 
   useEffect(() => {
     handleSubmitRef.current = handleSubmitExam;

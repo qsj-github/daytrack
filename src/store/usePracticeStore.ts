@@ -63,6 +63,9 @@ interface PracticeState {
   /** 正在提交答案的题目ID集合，防止快速双击重复提交 */
   submittingAnswers: Set<string>;
 
+  /** 交卷幂等守卫：防止计时器到期与手动交卷并发导致重复写入 */
+  isSubmitting: boolean;
+
   startChapterPractice: (subject: string, chapter: string) => Promise<boolean>;
   startExamPractice: (subject: string, timeLimitMinutes?: number) => Promise<void>;
   startExamPaperPractice: (examId: string, timeLimitMinutes?: number) => Promise<boolean>;
@@ -111,6 +114,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
 
   timerInterval: null,
   submittingAnswers: new Set<string>(),
+  isSubmitting: false,
 
   lastSession: (() => {
     try {
@@ -695,12 +699,16 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
   },
 
   forceSubmit: async () => {
-    if (get().timerInterval) {
-      clearInterval(get().timerInterval!);
-      set({ timerInterval: null });
-    }
+    // 幂等守卫：防止计时器到期与手动交卷并发导致重复写入 PracticeRecord
+    if (get().isSubmitting) return;
+    set({ isSubmitting: true });
+    try {
+      if (get().timerInterval) {
+        clearInterval(get().timerInterval!);
+        set({ timerInterval: null });
+      }
 
-    const { results, questions } = get();
+      const { results, questions } = get();
     const userId = getUserId();
     const newRecords: PracticeRecord[] = [];
     const ts = Date.now();
@@ -763,6 +771,9 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     }
 
     get().finishPractice();
+    } finally {
+      set({ isSubmitting: false });
+    }
   },
 
   reset: () => {
