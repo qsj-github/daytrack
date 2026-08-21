@@ -27,16 +27,25 @@ MAX_BODY_BYTES = 256 * 1024
 
 
 # ---- 代理层最小化请求模型（字段白名单 + 边界校验，业务校验仍由 RAG 后端负责）----
+# 与前端 ragService.search 发送的格式对齐（query 为字符串，嵌入由 RAG 后端完成）
 class ProxySearchRequest(BaseModel):
-    query: list[float]
-    top_k: int = 5
+    query: str
+    collection: Optional[str] = None
+    topK: int = 5
     filter: Optional[dict] = None
 
-    @field_validator('top_k')
+    @field_validator('query')
     @classmethod
-    def _v_top_k(cls, v: int) -> int:
+    def _v_query(cls, v: str) -> str:
+        if len(v) > 2000:
+            raise ValueError('Query must be 2000 characters or fewer')
+        return v
+
+    @field_validator('topK')
+    @classmethod
+    def _v_topK(cls, v: int) -> int:
         if v < 1 or v > 100:
-            raise ValueError('top_k must be between 1 and 100')
+            raise ValueError('topK must be between 1 and 100')
         return v
 
 
@@ -282,8 +291,13 @@ async def _proxy_stream(endpoint: str, body: bytes, user_id: int, db: Session, u
     网络异常或客户端断开通过 SSE error 事件通知前端。
     配额已在 _check_quota 中预扣；只有在传输失败（含客户端取消）时才回滚，
     正常传输完成（流结束）时不回滚。
+
+    防配额绕过：一旦已向前端发出任何内容事件，客户端断开（CancelledError）
+    不再退款——LLM 生成内容已实际消费并送达，退款会让攻击者
+    "接收内容后掐断连接"实现零配额消耗的免费循环调用。
     """
     async def generate():
+        yielded = False
         try:
             async with httpx.AsyncClient(timeout=120.0) as client:
                 async with client.stream(
@@ -298,13 +312,18 @@ async def _proxy_stream(endpoint: str, body: bytes, user_id: int, db: Session, u
                         return
                     async for line in resp.aiter_lines():
                         if line.startswith("data: "):
+                            # 先置位再 yield：生成器在 yield 处挂起时消费者已拿到事件，
+                            # 若在 yield 后置位，断连恰好发生在首个事件送达后会被误退款
+                            yielded = True
                             yield line + "\n\n"
         except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPError):
             _safe_refund(db, usage)
             err = json.dumps({"type": "error", "message": "AI 服务连接超时，请稍后重试"})
             yield f"data: {err}\n\n"
         except asyncio.CancelledError:
-            _safe_refund(db, usage)
+            # 客户端断开：仅在尚未发出任何内容时退款（LLM 未实际产出/送达）
+            if not yielded:
+                _safe_refund(db, usage)
             raise
         except Exception:
             _safe_refund(db, usage)

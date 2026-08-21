@@ -2,6 +2,9 @@ import chromadb
 from chromadb.config import Settings
 from config import CHROMA_PERSIST_DIR
 
+# 跨集合检索默认覆盖的业务集合（与 _retrieve_context 的检索范围一致）
+DEFAULT_SEARCH_COLLECTIONS = ["knowledge", "textbook", "questions"]
+
 
 class ChromaService:
     def __init__(self):
@@ -65,6 +68,30 @@ class ChromaService:
             return True
         except Exception as e:
             raise RuntimeError(f"Failed to delete collection: {e}")
+
+    def search_all(
+        self,
+        query: list[float],
+        top_k: int = 5,
+        filter: dict = None,
+        collection_names: list[str] = None,
+    ) -> list[dict]:
+        """跨多集合检索（请求未指定 collection 时使用）。
+
+        逐个集合检索后合并，按距离升序取 top_k；
+        单个集合缺失或查询失败时跳过（降级），不影响其余集合。
+        """
+        merged: list[dict] = []
+        for name in (collection_names or DEFAULT_SEARCH_COLLECTIONS):
+            try:
+                merged.extend(self.search(name, query, top_k, filter))
+            except Exception:
+                # 集合不存在或查询失败：跳过该集合，避免整体 500
+                continue
+        merged.sort(
+            key=lambda r: r["distance"] if r.get("distance") is not None else float("inf")
+        )
+        return merged[:top_k]
 
     def list_collections(self) -> list[str]:
         # 新版 chromadb list_collections 返回 list[str]（旧版返回 Collection 对象）

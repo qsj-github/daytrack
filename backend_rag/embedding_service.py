@@ -10,7 +10,8 @@ class EmbeddingService:
     def __init__(self):
         if not ZHIPU_API_KEY:
             raise ValueError("ZHIPU_API_KEY is not configured")
-        self.client = ZhipuAI(api_key=ZHIPU_API_KEY)
+        # 显式设置超时：SDK 默认 300s，embedding 是短请求，挂起时长时间占用线程池线程
+        self.client = ZhipuAI(api_key=ZHIPU_API_KEY, timeout=30.0)
         # LRU 缓存：上限 10000 条，超出时淘汰最久未访问的
         self.cache: OrderedDict[str, list[float]] = OrderedDict()
         self.cache_max_size = 10000

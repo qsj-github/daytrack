@@ -13,7 +13,9 @@ class LLMService:
     def __init__(self):
         if not ZHIPU_API_KEY:
             raise ValueError("ZHIPU_API_KEY is not configured")
-        self.client = ZhipuAI(api_key=ZHIPU_API_KEY)
+        # 显式设置超时：SDK 默认 300s，智谱挂起时线程池中的同步调用会被占用
+        # 最长 5 分钟，多个请求即可耗尽线程池导致整个 RAG 后端假死
+        self.client = ZhipuAI(api_key=ZHIPU_API_KEY, timeout=60.0)
         self.model = LLM_MODEL
 
     async def chat(
