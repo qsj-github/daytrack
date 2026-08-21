@@ -14,7 +14,7 @@ from config import (
     SCORING_DAILY_LIMIT_PAID,
 )
 
-engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False, "timeout": 30})
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
@@ -81,6 +81,12 @@ ENDPOINT_COST = {
 
 
 def init_db():
+    # SQLite WAL 模式：写读并发，避免多 worker 并发写偶发 "database is locked"
+    with engine.connect() as conn:
+        from sqlalchemy import text
+        conn.execute(text("PRAGMA journal_mode=WAL;"))
+        conn.execute(text("PRAGMA synchronous=NORMAL;"))
+        conn.execute(text("PRAGMA busy_timeout=30000;"))
     Base.metadata.create_all(bind=engine)
     _migrate_user_columns()
     # 【M-5】启动时执行 user_id 字段类型统一与历史数据迁移（幂等）
