@@ -9,7 +9,6 @@ from dotenv import load_dotenv
 from models import init_db, User, SessionLocal, cleanup_expired_tokens
 from auth import hash_password
 from routers import auth, admin, sync, rag_proxy, scoring, feedback, payment, user
-from rate_limit import start_background_prune, stop_background_prune
 from config import ENABLE_AI, ENABLE_PAYMENT, ENABLE_DATA_EXPORT, ENABLE_ACCOUNT_DELETION
 
 load_dotenv()
@@ -60,13 +59,11 @@ async def lifespan(app: FastAPI):
             db.commit()
     finally:
         db.close()
-    start_background_prune()
     cleanup_task = asyncio.create_task(_periodic_token_cleanup())
     _background_tasks.append(cleanup_task)
     yield
     for task in _background_tasks:
         task.cancel()
-    stop_background_prune()
 
 
 _is_production = os.getenv("ENV") == "production"

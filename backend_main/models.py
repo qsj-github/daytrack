@@ -68,6 +68,16 @@ class LLMUsage(Base):
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
 
 
+class RateLimit(Base):
+    """限流器 DB 存储（跨 worker 精确一致）。"""
+    __tablename__ = "rate_limits"
+
+    id = Column(Integer, primary_key=True, index=True)
+    scope = Column(String(32), index=True, nullable=False)
+    key = Column(String(128), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+
 # 北京时间时区（UTC+8）
 BEIJING_TZ = timezone(timedelta(hours=8))
 

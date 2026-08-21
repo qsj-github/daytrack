@@ -7,16 +7,16 @@ from auth import (
     hash_password, verify_password, create_access_token, create_refresh_token,
     verify_refresh_token, revoke_refresh_token, _is_paid_active, get_current_user
 )
-# 【M-1】使用公共限流器（集中清理 + 节流 + 后台定时任务），消除重复实现
-from rate_limit import RateLimiter
+# 【M-1】使用公共限流器（DB 存储跨 worker 精确一致）
+from db_rate_limit import DBRateLimiter
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 # 通用 IP 限流：每分钟 5 次
-_rate_limiter = RateLimiter(window_seconds=60, max_requests=5, name="auth:ip")
+_rate_limiter = DBRateLimiter(scope="auth_ip", window_seconds=60, max_requests=5)
 
 # 账户级登录失败限流：同一用户名 10 分钟内失败 5 次后锁定
-_login_fail_limiter = RateLimiter(window_seconds=600, max_requests=5, name="auth:login_fail")
+_login_fail_limiter = DBRateLimiter(scope="login_fail", window_seconds=600, max_requests=5)
 
 # 密码校验正则：至少8位，包含字母和数字
 _PASSWORD_PATTERN = re.compile(r'^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&_]{8,}$')
@@ -43,11 +43,13 @@ def _check_rate_limit(key: str) -> None:
 
 
 def _check_login_fail_limit(username: str) -> None:
-    """检查账户级登录失败次数，超出则锁定。锁定窗口结束后由 RateLimiter 自动释放。"""
-    _login_fail_limiter.check(
-        username,
-        raise_exc=lambda: HTTPException(status_code=429, detail="登录失败次数过多，请10分钟后再试"),
-    )
+    """检查账户级登录失败次数，超出则锁定。锁定窗口结束后由 RateLimiter 自动释放。
+
+    只读检查（count），不写入时间戳——写入由 _record_login_failure 在
+    验证失败后单独完成，成功登录则 reset 清零。
+    """
+    if _login_fail_limiter.count(username) >= 5:
+        raise HTTPException(status_code=429, detail="登录失败次数过多，请10分钟后再试")
 
 
 def _record_login_failure(username: str) -> None:
@@ -134,6 +136,9 @@ def login(req: LoginRequest, request: Request, db: Session = Depends(get_db)):
 
     if not user.is_active:
         raise HTTPException(status_code=403, detail="账户已被禁用")
+
+    # 登录成功：清零失败计数，避免正常用户反复登录（多设备/重装）被累计锁定
+    _login_fail_limiter.reset(req.username)
 
     access_token = create_access_token({"sub": user.id})
     refresh_token = create_refresh_token(db, user.id)

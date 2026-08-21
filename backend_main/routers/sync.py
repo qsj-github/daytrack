@@ -1,3 +1,5 @@
+import json
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import and_
@@ -6,11 +8,17 @@ from typing import List, Optional
 from datetime import datetime, timezone
 from models import PracticeRecord, get_db
 from auth import get_current_user, User
-from rate_limit import RateLimiter
+from db_rate_limit import DBRateLimiter
 
 router = APIRouter(prefix="/api/sync", tags=["sync"])
 
-_sync_limiter = RateLimiter(window_seconds=60, max_requests=10, name="sync:user")
+_sync_limiter = DBRateLimiter(scope="sync_user", window_seconds=60, max_requests=10)
+
+# 单条记录 data 字段序列化后的大小上限（64KB）：
+# 无上限时注册用户可持续写入超大 payload 耗尽磁盘/内存，导致全站写入端点 500
+MAX_RECORD_DATA_BYTES = 64 * 1024
+# answered_at 上限（当前时间 + 1 天），拦截会导致 fromtimestamp OverflowError 的超大值
+MAX_ANSWERED_AT_SKEW_MS = 24 * 60 * 60 * 1000
 
 
 def _check_sync_rate_limit(user_id: int) -> None:
@@ -27,6 +35,26 @@ class PracticeRecordSync(BaseModel):
     answered_at: Optional[int] = Field(None, ge=0)
     data: dict = Field(default_factory=dict)
     client_id: Optional[str] = Field(None, max_length=128)
+
+    @field_validator('answered_at')
+    @classmethod
+    def _v_answered_at(cls, v: Optional[int]) -> Optional[int]:
+        if v is not None:
+            import time
+            if v > int(time.time() * 1000) + MAX_ANSWERED_AT_SKEW_MS:
+                raise ValueError('answered_at is too far in the future')
+        return v
+
+    @field_validator('data')
+    @classmethod
+    def _v_data_size(cls, v: dict) -> dict:
+        try:
+            serialized = json.dumps(v, ensure_ascii=False)
+        except (TypeError, ValueError):
+            raise ValueError('data must be JSON-serializable')
+        if len(serialized.encode('utf-8')) > MAX_RECORD_DATA_BYTES:
+            raise ValueError('data field too large (max 64KB per record)')
+        return v
 
 
 class SyncRequest(BaseModel):
