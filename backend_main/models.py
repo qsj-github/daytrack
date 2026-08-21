@@ -1,5 +1,7 @@
 from typing import Tuple
-from sqlalchemy import create_engine, Column, Integer, String, Boolean, DateTime, Text, JSON, func
+import hashlib
+import re
+from sqlalchemy import create_engine, Column, Integer, String, Boolean, DateTime, Text, JSON, func, text
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session
 from datetime import datetime, timedelta, timezone
@@ -102,6 +104,7 @@ def init_db():
     _migrate_user_columns()
     # 【M-5】启动时执行 user_id 字段类型统一与历史数据迁移（幂等）
     _migrate_user_id_columns()
+    _migrate_refresh_token_hash()
 
     # 重建 practice_records 去重索引：(user_id, client_id) 部分唯一，仅 client_id 非空生效
     # 说明：SQLite create_all 对 UniqueConstraint 生成的是普通 UNIQUE（含 NULL，且不支持 WHERE），
@@ -113,6 +116,23 @@ def init_db():
             "ON practice_records (user_id, client_id) "
             "WHERE client_id IS NOT NULL;"
         ))
+
+
+_HEX64_RE = re.compile(r'^[0-9a-f]{64}$')
+
+
+def _migrate_refresh_token_hash():
+    """历史 refresh_tokens 中若存在明文，迁移为 sha256 摘要（幂等）。"""
+    with engine.begin() as conn:
+        rows = conn.execute(text("SELECT id, token FROM refresh_tokens")).mappings().all()
+        for row in rows:
+            val = row["token"]
+            if val and not _HEX64_RE.match(val):
+                digest = hashlib.sha256(val.encode("utf-8")).hexdigest()
+                conn.execute(
+                    text("UPDATE refresh_tokens SET token = :digest WHERE id = :id"),
+                    {"digest": digest, "id": row["id"]},
+                )
 
 
 def _migrate_user_columns():
@@ -504,6 +524,7 @@ class RefreshToken(Base):
     __tablename__ = "refresh_tokens"
 
     id = Column(Integer, primary_key=True, index=True)
+    # 存储的是明文 refresh token 的 SHA-256 摘要（64 hex），客户端持有的是明文本身
     token = Column(String(128), unique=True, index=True, nullable=False)
     user_id = Column(Integer, index=True, nullable=False)
     expires_at = Column(DateTime, nullable=False, index=True)

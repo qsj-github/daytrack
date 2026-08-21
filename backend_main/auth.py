@@ -8,9 +8,19 @@ from sqlalchemy.orm import Session
 from models import User, RefreshToken, get_db
 from config import SECRET_KEY, ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES, REFRESH_TOKEN_EXPIRE_DAYS
 import secrets
+import hashlib
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 security = HTTPBearer(auto_error=False)
+
+
+def _token_hash(token: str) -> str:
+    """对明文 refresh token 做 SHA-256 摘要。
+
+    DB 中只存摘要（64 hex），客户端拿到的是明文。即使 DB 泄漏，明文口令也无法从
+    摘要反推，防止会话被直接劫持。
+    """
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
 def hash_password(password: str) -> str:
@@ -32,11 +42,14 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
 
 
 def create_refresh_token(db: Session, user_id: int) -> str:
-    """Create a refresh token and store it in DB for rotation/revocation."""
+    """Create a refresh token and store encrypted hash in DB for rotation/revocation.
+
+    DB 只存 SHA-256 摘要（_token_hash），客户端获取的是明文 token。
+    """
     token = secrets.token_urlsafe(48)
     expires_at = datetime.utcnow() + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
     db_token = RefreshToken(
-        token=token,
+        token=_token_hash(token),
         user_id=user_id,
         expires_at=expires_at,
         revoked=False,
@@ -49,7 +62,7 @@ def create_refresh_token(db: Session, user_id: int) -> str:
 def verify_refresh_token(db: Session, token: str) -> Optional[User]:
     """Verify refresh token and return associated user. Token rotation supported."""
     db_token = db.query(RefreshToken).filter(
-        RefreshToken.token == token,
+        RefreshToken.token == _token_hash(token),
         RefreshToken.revoked == False,
     ).first()
     if not db_token:
@@ -65,7 +78,7 @@ def verify_refresh_token(db: Session, token: str) -> Optional[User]:
 
 def revoke_refresh_token(db: Session, token: str) -> bool:
     """Revoke a refresh token (for logout)."""
-    db_token = db.query(RefreshToken).filter(RefreshToken.token == token).first()
+    db_token = db.query(RefreshToken).filter(RefreshToken.token == _token_hash(token)).first()
     if db_token:
         db_token.revoked = True
         db.commit()
