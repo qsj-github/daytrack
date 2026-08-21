@@ -113,4 +113,40 @@ describe('renderMathHtml', () => {
       expect(result).toBe('plain text');
     });
   });
+
+  describe('literal \\n conversion vs LaTeX commands', () => {
+    it('should not break \\neq command (bug fix: /\\\\n/ used to split it into newline + "eq")', () => {
+      const result = renderMathHtml('若 $a \\neq b$，则下列正确的是');
+      expect(result).toContain('katex');
+      // KaTeX 成功渲染 \neq（mrel 关系符），不应把命令拆成换行+字母
+      expect(result).toContain('mrel');
+      expect(result).not.toContain('<br/>eq');
+    });
+
+    it('should not break \\nabla / \\nu commands', () => {
+      const result = renderMathHtml('梯度 $\\nabla f$ 与自由度 $\\nu$');
+      expect(result).toContain('∇');
+      expect(result).toContain('ν');
+    });
+
+    it('should still convert literal \\n followed by non-letter to line break', () => {
+      const result = renderMathHtml('第一行\\n第二行');
+      expect(result).toContain('<br/>');
+      expect(result).not.toContain('\\n');
+    });
+  });
+
+  describe('preserved tag restoration with special replacement patterns', () => {
+    it('should keep $& literal inside <pre> (bug fix: string replacement expanded it)', () => {
+      const result = renderMathHtml('<pre>cost $& fees</pre>');
+      expect(result).toContain('$&');
+      expect(result).not.toContain('%%PRESERVED_');
+    });
+
+    it('should keep $$ literal inside <pre>', () => {
+      const result = renderMathHtml('<pre>echo $$total</pre>');
+      expect(result).toContain('$$total');
+      expect(result).not.toContain('%%PRESERVED_');
+    });
+  });
 });

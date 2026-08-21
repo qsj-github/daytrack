@@ -180,4 +180,62 @@ describe('useScoringStore', () => {
     expect(processWrongAnswerSpy).toHaveBeenCalled();
     processWrongAnswerSpy.mockRestore();
   });
+
+  it('评分基于同用户历史记录的 SM-2 进度递增（bug fix: getUserId 恒返回 local-user 导致进度每次被重置）', async () => {
+    const { useAuthStore } = await import('@/store/useAuthStore');
+    useAuthStore.setState({
+      currentUser: {
+        id: 'u1', username: 'u1', passwordHash: '', role: 'user',
+        nickname: 'u1', avatar: '📚', createdAt: Date.now(),
+      },
+    });
+
+    try {
+      vi.mocked(api.scoreEssay).mockResolvedValue(mockScoringResponse); // 9/13 → quality 3
+
+      // 预置同用户的历史评分记录（已复习 3 轮的 SM-2 进度）
+      await db.practiceRecords.put({
+        id: 'record-prior',
+        questionId: mockQuestion.id,
+        userId: 'u1',
+        userAnswer: '旧答案',
+        correctAnswer: '参考答案',
+        isCorrect: true,
+        subject: '408',
+        source: 'exam',
+        answeredAt: Date.now() - 2 * 24 * 3600 * 1000,
+        reviewedCount: 3,
+        sm2EfFactor: 2.6,
+        sm2Interval: 10,
+        sm2Repetitions: 3,
+        sm2LastQuality: 4,
+        nextReviewAt: Date.now() + 5 * 24 * 3600 * 1000,
+        lastReviewedAt: Date.now() - 24 * 3600 * 1000,
+      });
+
+      await db.practiceRecords.put({
+        id: 'record-sm2',
+        questionId: mockQuestion.id,
+        userId: 'u1',
+        userAnswer: '我的答案',
+        correctAnswer: '参考答案',
+        isCorrect: false,
+        subject: '408',
+        source: 'exam',
+        answeredAt: Date.now(),
+        reviewedCount: 0,
+      });
+
+      await useScoringStore.getState().scoreEssay(mockQuestion, '我的答案', 'record-sm2');
+
+      const record = await db.practiceRecords.get('record-sm2');
+      // 修复前：getUserId() 解析 localStorage persist 格式错误恒返回 'local-user'，
+      // priorSM2List 永远为空 → currentSM2=null → repetitions 每次从 1 重新开始
+      expect(record?.sm2Repetitions).toBe(4);
+      // EF 按公式演进：2.6 + (0.1 - 2*(0.08+2*0.02)) = 2.46（quality=3）
+      expect(record?.sm2EfFactor).toBe(2.46);
+    } finally {
+      useAuthStore.setState({ currentUser: null });
+    }
+  });
 });

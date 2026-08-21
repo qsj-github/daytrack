@@ -123,7 +123,8 @@ export function renderMathHtml(text: string): string {
   html = html.replace(/<br\s*\/?>/gi, '\n');
 
   // ── Step 0.2: 将字面量 \n（反斜杠+n）转换为实际换行符 ──
-  html = html.replace(/\\n/g, '\n');
+  // 负向前瞻排除 \neq/\nabla/\nu/\notin 等 LaTeX 命令（\n 后跟字母时是命令，不是换行符）
+  html = html.replace(/\\n(?![a-zA-Z])/g, '\n');
 
   // ── Step 0.3: 将 markdown 代码围栏 ```lang\ncode``` 转换为 <pre><code> 标签 ──
   html = html.replace(/```(\w*)\n?([\s\S]*?)```/g, (_match, lang, code) => {
@@ -240,8 +241,10 @@ export function renderMathHtml(text: string): string {
     .replace(/"/g, '&quot;');
 
   // ── Step 5: 恢复白名单标签（逆序） ──
+  // 必须用函数形式替换：replacement 字符串中的 $&、$$、$`、$' 具有特殊语义会被展开，
+  // 导致含这些模式的 pre/code/table 内容损坏为字面 %%PRESERVED_N%%
   for (let i = preserved.length - 1; i >= 0; i--) {
-    html = html.replace(`%%PRESERVED_${i}%%`, preserved[i]);
+    html = html.replace(`%%PRESERVED_${i}%%`, () => preserved[i]);
   }
 
   // ── Step 6: 渲染公式 ──

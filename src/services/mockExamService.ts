@@ -144,8 +144,9 @@ export async function generateExamPaper(
 
 /**
  * 从静态题库按策略选题（薄弱、新题、错题、补足）
+ * 导出供单元测试直接验证选题配比逻辑
  */
-function selectStaticQuestions(
+export function selectStaticQuestions(
   pool: PracticeQuestion[],
   count: number,
   weaknessRatio: number,
@@ -180,10 +181,14 @@ function selectStaticQuestions(
   const newCount = Math.floor(count * newQuestionRatio);
   const newQuestions = pool.filter(q => !attemptedIds.has(q.id) && !selectedIds.has(q.id));
   const shuffledNew = shuffle(newQuestions);
+  // 用独立计数器控制新题数量：不能用 selectedIds.size 与 selected.length 比较，
+  // 二者之差恒等于初始 excludeIds.size（循环不变量），条件不随已选新题数变化
+  let newSelected = 0;
   for (const q of shuffledNew) {
-    if (selectedIds.size >= selected.length + newCount) break;
+    if (newSelected >= newCount) break;
     selected.push(q);
     selectedIds.add(q.id);
+    newSelected++;
   }
 
   // 3. 错题重练（优先选之前做错的）

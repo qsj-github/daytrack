@@ -5,16 +5,16 @@ import { api, type ScoringRequest, type ScoringResponse } from '@/services/api';
 import type { PracticeQuestion, ScoredSubQuestion, EssayScoreCache } from '@/types';
 import { usePracticeStore } from '@/store/usePracticeStore';
 import { useWrongNoteStore } from '@/store/useWrongNoteStore';
+import { useAuthStore } from '@/store/useAuthStore';
 import { calculateNextReview } from '@/services/sm2Service';
 import { getCurrentExamDday } from '@/services/adaptiveReviewService';
 import { adjustInterval } from '@/services/intervalService';
 
+// 与其他 store 保持一致：从内存 auth store 读取用户 id，
+// 避免解析 localStorage persist 格式错误导致 userId 恒为 'local-user'、
+// 简答题 SM-2 复习进度查不到而每次被重置
 function getUserId(): string {
-  const auth = localStorage.getItem('daytrack-auth');
-  if (auth) {
-    try { const { userId } = JSON.parse(auth); if (userId) return userId; } catch { /* ignore */ }
-  }
-  return 'local-user';
+  return String(useAuthStore.getState().currentUser?.id ?? 'main');
 }
 
 /** 得分率阈值：≥ 此值视为 isCorrect=true */

@@ -81,10 +81,19 @@ function getExamDday(): number {
   try {
     const raw = localStorage.getItem('daytrack-auth');
     if (raw) {
+      // zustand persist 格式：{ state: { currentUser: { profile: { examDate } } }, version }
       const parsed = JSON.parse(raw);
-      const examDate = parsed?.profile?.examDate;
-      if (examDate && typeof examDate === 'number') {
-        const diff = examDate - Date.now();
+      const examDate = parsed?.state?.currentUser?.profile?.examDate;
+      let examTs: number | null = null;
+      if (typeof examDate === 'number') {
+        examTs = examDate;
+      } else if (typeof examDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(examDate)) {
+        // 按本地时区解析 YYYY-MM-DD（new Date('YYYY-MM-DD') 会按 UTC，跨时区会差一天）
+        const [y, m, d] = examDate.split('-').map(Number);
+        examTs = new Date(y, m - 1, d).getTime();
+      }
+      if (examTs != null && Number.isFinite(examTs)) {
+        const diff = examTs - Date.now();
         return Math.ceil(diff / DAY_MS);
       }
     }

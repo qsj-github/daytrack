@@ -21,6 +21,9 @@ export const API_BASE = getApiBase();
 
 export const AUTH_STORAGE_KEY = 'daytrack-auth';
 
+/** setStoredAuth 写入成功后派发的事件名，供 useAuthStore 同步内存态 */
+export const AUTH_STORAGE_CHANGED_EVENT = 'daytrack-auth-storage-changed';
+
 export interface AuthStorageState {
   token: string | null;
   refreshToken: string | null;
@@ -52,6 +55,12 @@ export function setStoredAuth(updates: Partial<AuthStorageState>): void {
     const parsed = stored ? JSON.parse(stored) : { state: {} };
     parsed.state = { ...parsed.state, ...updates };
     localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(parsed));
+    // 通知 auth store 同步内存态：token 刷新走本函数只写 localStorage，
+    // 若不同步，zustand persist 在下次 set 时会用内存中的旧 token 覆盖此处写入的新 token，
+    // 导致下次刷新使用已被后端轮换吊销的旧 refreshToken 而被登出
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent(AUTH_STORAGE_CHANGED_EVENT, { detail: updates }));
+    }
   } catch {
     /* ignore storage errors */
   }

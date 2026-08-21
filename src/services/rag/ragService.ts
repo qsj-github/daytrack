@@ -97,7 +97,9 @@ class RAGService {
       } catch (err) {
         lastError = err instanceof Error ? err : new Error(String(err));
         const msg = lastError.message;
-        const isClientError = msg.includes('RAG API error 4');
+        // 与 fetchWithTimeout 抛出的 "RAG API error: {status}" 格式严格对齐（注意冒号）：
+        // 4xx（429 配额超限、401 未授权等）不应重试，否则用户白等退避时间、后端多收无效请求
+        const isClientError = /RAG API error: 4\d\d/.test(msg);
         if (isClientError || attempt >= this.config.maxRetries) {
           throw lastError;
         }

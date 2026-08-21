@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import { db } from '../lib/db';
 import { type User, type UserRole, type UserProfile } from '../types';
 import { api, type LoginResult, type PaymentStatus } from '../services/api';
+import { getStoredAuth, AUTH_STORAGE_CHANGED_EVENT } from '../services/authStorage';
 import { useQuestionNoteStore } from './useQuestionNoteStore';
 import { usePracticeStore } from './usePracticeStore';
 import toast from 'react-hot-toast';
@@ -229,3 +230,18 @@ export const useAuthStore = create<AuthState>()(
     }
   )
 );
+
+// 【token 刷新内存同步】api.ts 的 tryRefreshToken 通过 setStoredAuth 只写 localStorage；
+// 若不同步内存态，persist 中间件在任意 set 时（如 checkPaymentStatus/updateProfile）会用
+// 内存中的旧 token 覆盖 localStorage 中已刷新的新 token，导致下次刷新使用已被后端
+// 轮换吊销的旧 refreshToken 而被静默登出。此处监听事件将最新认证态同步回内存，
+// 同时保证刷新失败（localStorage 被清空）时 isAuthenticated 同步为 false，避免"假登录"。
+if (typeof window !== 'undefined') {
+  window.addEventListener(AUTH_STORAGE_CHANGED_EVENT, () => {
+    const { token, refreshToken, isAuthenticated } = getStoredAuth();
+    const s = useAuthStore.getState();
+    if (s.token !== token || s.refreshToken !== refreshToken || s.isAuthenticated !== isAuthenticated) {
+      useAuthStore.setState({ token, refreshToken, isAuthenticated });
+    }
+  });
+}

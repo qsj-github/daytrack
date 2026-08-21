@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { computeAdaptiveReview, type AdaptiveReviewContext } from '../adaptiveReviewService';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { computeAdaptiveReview, getCurrentExamDday, type AdaptiveReviewContext } from '../adaptiveReviewService';
 import type { SM2Progress } from '@/types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -230,5 +230,53 @@ describe('adaptiveReviewService.computeAdaptiveReview', () => {
       expect(Number.isFinite(r.sm2.interval)).toBe(true);
       expect(r.sm2.interval).toBeGreaterThanOrEqual(0.5);
     });
+  });
+});
+
+describe('getCurrentExamDday', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  function setPersistedExamDate(examDate: string | number | undefined) {
+    localStorage.setItem('daytrack-auth', JSON.stringify({
+      state: { currentUser: { id: 'u1', profile: { examDate } } },
+      version: 0,
+    }));
+  }
+
+  it('读取 zustand persist 嵌套路径中的 examDate 字符串（bug fix: 旧实现读 parsed.profile 且只认 number，恒返回 -1）', () => {
+    const future = new Date(Date.now() + 30 * DAY_MS);
+    const y = future.getFullYear();
+    const m = String(future.getMonth() + 1).padStart(2, '0');
+    const d = String(future.getDate()).padStart(2, '0');
+    setPersistedExamDate(`${y}-${m}-${d}`);
+
+    const dday = getCurrentExamDday();
+    // 本地时区解析，因取整/夏令时边界 dday 在 29~31 之间
+    expect(dday).toBeGreaterThanOrEqual(29);
+    expect(dday).toBeLessThanOrEqual(31);
+  });
+
+  it('兼容数字时间戳格式', () => {
+    setPersistedExamDate(Date.now() + 15 * DAY_MS);
+    const dday = getCurrentExamDday();
+    expect(dday).toBeGreaterThanOrEqual(14);
+    expect(dday).toBeLessThanOrEqual(15);
+  });
+
+  it('未设置考试日期时返回 -1', () => {
+    setPersistedExamDate(undefined);
+    expect(getCurrentExamDday()).toBe(-1);
+  });
+
+  it('localStorage 为空/格式非法时返回 -1', () => {
+    expect(getCurrentExamDday()).toBe(-1);
+    localStorage.setItem('daytrack-auth', 'not-json');
+    expect(getCurrentExamDday()).toBe(-1);
   });
 });

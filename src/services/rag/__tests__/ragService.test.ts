@@ -128,6 +128,20 @@ describe('RAGService', () => {
 
       await expect(service.search('test')).rejects.toThrow('RAG API error: 400');
     });
+
+    it('should NOT retry on 429 rate limit (bug fix: isClientError string never matched, 4xx was retried with backoff)', async () => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+        ok: false,
+        status: 429,
+        json: vi.fn().mockResolvedValue({ error: 'quota exceeded' }),
+        text: vi.fn().mockResolvedValue(''),
+      } as unknown as Response);
+
+      await expect(service.search('test')).rejects.toThrow('RAG API error: 429');
+
+      // 4xx 客户端错误不应重试：只调用一次，无退避等待
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('batchSearch', () => {
