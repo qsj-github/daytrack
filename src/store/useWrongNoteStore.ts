@@ -4,7 +4,7 @@ import { useAuthStore } from './useAuthStore';
 import { useSettingsStore } from './useSettingsStore';
 import { analyzeErrorGenes, createErrorGeneTags, createWeaknessPlan } from '../services/errorGeneService';
 import { calculateNextReview, mapToQuality, type SM2Quality } from '../services/sm2Service';
-import { computeAdaptiveReviewForQuestion, getCurrentExamDday } from '../services/adaptiveReviewService';
+import { getCurrentExamDday } from '../services/adaptiveReviewService';
 import { adjustInterval } from '../services/intervalService';
 import toast from 'react-hot-toast';
 import { getQuestionById } from '../data/questions';
@@ -340,30 +340,10 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     const primaryGene = result.genes[0];
     if (primaryGene) {
       try {
-        const adaptive = await computeAdaptiveReviewForQuestion({
-          userId: getUserId(),
-          questionId: record.questionId,
-          isCorrect: false,
-          userAnswer: record.userAnswer,
-          correctAnswer: record.correctAnswer,
-          nodeId: record.nodeId,
-          subject: record.subject,
-          errorGene: primaryGene.category,
-          excludeRecordId: record.id,
-        });
+        // 只回写诊断字段，绝不覆盖 sm2 复习进度字段（避免与 markAsReviewed 竞态）
         await db.practiceRecords.update(record.id, {
           errorGene: primaryGene.category,
           errorGeneConfidence: primaryGene.confidence,
-          sm2EfFactor: adaptive.sm2.efFactor,
-          sm2Interval: adaptive.sm2.interval,
-          sm2Repetitions: adaptive.sm2.repetitions,
-          sm2LastQuality: adaptive.sm2.lastQuality,
-          nextReviewAt: adaptive.sm2.nextReviewAt,
-          qFactorBreakdown: adaptive.recordFields.qFactorBreakdown,
-          intervalBase: adaptive.recordFields.intervalBase,
-          intervalFinal: adaptive.recordFields.intervalFinal,
-          urgencyMultiplier: adaptive.recordFields.urgencyMultiplier,
-          errorCompression: adaptive.recordFields.errorCompression,
         });
       } catch (e) {
         console.error('[processWrongAnswer] failed to backfill error gene:', e);

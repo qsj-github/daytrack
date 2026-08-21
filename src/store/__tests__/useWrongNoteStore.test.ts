@@ -3,7 +3,6 @@ import type { PracticeRecord, WeaknessPlan, MasteryLevel, ErrorGeneTag } from '.
 import { deriveMasteryLevel, useWrongNoteStore } from '../useWrongNoteStore';
 import { db } from '../../lib/db';
 import { useSettingsStore } from '../useSettingsStore';
-import type { AdaptiveReviewResult } from '../../services/adaptiveReviewService';
 
 vi.mock('../../services/errorGeneService', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../services/errorGeneService')>();
@@ -543,36 +542,6 @@ describe('deleteRecord', () => {
 // ═══════════════════════════════════════════════
 
 describe('processWrongAnswer — 错题基因回写', () => {
-  function makeMockAdaptiveResult(): AdaptiveReviewResult {
-    const now = Date.now();
-    return {
-      sm2: {
-        questionId: 'q-1',
-        efFactor: 2.3,
-        interval: 1,
-        repetitions: 0,
-        nextReviewAt: now + 24 * 60 * 60 * 1000,
-        lastReviewAt: now,
-        lastQuality: 2 as const,
-      },
-      qFinal: 2,
-      qBreakdown: { base: 2, speedBonus: 0, stabilityBonus: 0, confidenceBonus: 0, errorPenalty: 0, dDayBonus: 0, qBeforeClamp: 2 },
-      intervalResult: { baseInterval: 1, finalIntervalDays: 1, urgencyMultiplier: 1, errorCompression: 1 },
-      recordFields: {
-        sm2EfFactor: 2.3,
-        sm2Interval: 1,
-        sm2Repetitions: 0,
-        sm2LastQuality: 2 as const,
-        nextReviewAt: now + 24 * 60 * 60 * 1000,
-        qFactorBreakdown: { base: 2, speed: 0, stability: 0, confidence: 0, errorPenalty: 0, dDayBonus: 0, qFinal: 2 },
-        intervalBase: 1,
-        intervalFinal: 1,
-        urgencyMultiplier: 1,
-        errorCompression: 1,
-      },
-    };
-  }
-
   beforeEach(async () => {
     await db.practiceRecords.clear();
     await db.errorGenes.clear();
@@ -590,14 +559,18 @@ describe('processWrongAnswer — 错题基因回写', () => {
     vi.clearAllMocks();
   });
 
-  it('成功后回写 errorGene 和 SM-2 字段', async () => {
+  it('成功后回写 errorGene，且不修改 SM-2 / 复习进度字段', async () => {
     const now = Date.now();
     const record = makeRecord({
       id: 'rec-wrong',
       questionId: 'q-1',
       isCorrect: false,
       subject: '数据结构',
-      sm2EfFactor: undefined,
+      sm2EfFactor: 2.5,
+      sm2Interval: 3,
+      sm2Repetitions: 1,
+      sm2LastQuality: 3,
+      nextReviewAt: now + 7 * 24 * 60 * 60 * 1000,
       errorGene: undefined,
       answeredAt: now,
     });
@@ -617,9 +590,6 @@ describe('processWrongAnswer — 错题基因回写', () => {
       },
     });
 
-    const mockAdaptive = makeMockAdaptiveResult();
-    vi.mocked(computeAdaptiveReviewForQuestion).mockResolvedValue(mockAdaptive);
-
     const result = await useWrongNoteStore.getState().processWrongAnswer(record);
     expect(result).toBe(true);
 
@@ -627,14 +597,17 @@ describe('processWrongAnswer — 错题基因回写', () => {
     expect(updatedRecord).toBeDefined();
     expect(updatedRecord!.errorGene).toBe('concept-misunderstood');
     expect(updatedRecord!.errorGeneConfidence).toBe(0.85);
-    expect(updatedRecord!.sm2EfFactor).toBe(2.3);
-    expect(updatedRecord!.sm2Interval).toBe(1);
-    expect(updatedRecord!.sm2Repetitions).toBe(0);
-    expect(updatedRecord!.sm2LastQuality).toBe(2);
-    expect(updatedRecord!.nextReviewAt).toBe(mockAdaptive.sm2.nextReviewAt);
-    expect(updatedRecord!.qFactorBreakdown).toBeDefined();
-    expect(updatedRecord!.intervalBase).toBe(1);
-    expect(updatedRecord!.intervalFinal).toBe(1);
+    // SM-2 / 复习进度字段不应被诊断覆盖，保持此前状态
+    expect(updatedRecord!.sm2EfFactor).toBe(2.5);
+    expect(updatedRecord!.sm2Interval).toBe(3);
+    expect(updatedRecord!.sm2Repetitions).toBe(1);
+    expect(updatedRecord!.sm2LastQuality).toBe(3);
+    expect(updatedRecord!.nextReviewAt).toBe(now + 7 * 24 * 60 * 60 * 1000);
+    expect(updatedRecord!.qFactorBreakdown).toBeUndefined();
+    expect(updatedRecord!.intervalBase).toBeUndefined();
+    expect(updatedRecord!.intervalFinal).toBeUndefined();
+    expect(updatedRecord!.urgencyMultiplier).toBeUndefined();
+    expect(updatedRecord!.errorCompression).toBeUndefined();
 
     const genes = await db.errorGenes.where('recordId').equals('rec-wrong').toArray();
     expect(genes).toHaveLength(1);
@@ -720,8 +693,99 @@ describe('processWrongAnswer — 错题基因回写', () => {
     const plans = await db.weakPlans.toArray();
     expect(plans.length).toBeGreaterThanOrEqual(1);
 
-    expect(consoleErrorSpy).toHaveBeenCalled();
-
     consoleErrorSpy.mockRestore();
+  });
+});
+
+// ═══════════════════════════════════════════════
+// processWrongAnswer — 不覆盖复习进度 (竞态修复)
+// ═══════════════════════════════════════════════
+
+describe('processWrongAnswer 不覆盖复习进度 (竞态修复)', () => {
+  beforeEach(async () => {
+    await db.practiceRecords.clear();
+    await db.errorGenes.clear();
+    await db.weakPlans.clear();
+    useWrongNoteStore.setState({
+      records: [],
+      genes: [],
+      plans: [],
+      deletedStack: [],
+    });
+    useSettingsStore.setState({
+      settings: { id: 'main' },
+      isLoading: false,
+    });
+    vi.clearAllMocks();
+  });
+
+  it('AI 诊断回填不覆盖用户已更新的复习进度字段', async () => {
+    const now = Date.now();
+    const baseRecord = makeRecord({
+      id: 'r-race',
+      questionId: 'qq',
+      userId: 'u1',
+      isCorrect: false,
+      subject: '数据结构',
+      sm2Repetitions: 1,
+      nextReviewAt: now,
+      reviewedCount: 0,
+    });
+    await db.practiceRecords.put(baseRecord);
+    // 模拟 markAsReviewed 已把复习进度更新为 repetitions=3, nextReviewAt=很大值
+    await db.practiceRecords.update('r-race', { sm2Repetitions: 3, nextReviewAt: 9999999999999, reviewedCount: 2 });
+
+    vi.mocked(analyzeErrorGenes).mockResolvedValue({
+      genes: [{
+        category: 'concept-misunderstood',
+        knowledgePoint: '二叉树',
+        reason: '概念混淆',
+        confidence: 0.85,
+        suggestion: '复习二叉树定义',
+      }],
+      weakPlan: {
+        learningMaterial: '材料',
+        practiceStrategy: '策略',
+      },
+    });
+
+    // 模拟诊断落地时重算出的 SM-2 值（基于"答错那刻"快照）
+    const adaptiveNow = now;
+    vi.mocked(computeAdaptiveReviewForQuestion).mockResolvedValue({
+      sm2: {
+        questionId: 'qq',
+        efFactor: 2.0,
+        interval: 1,
+        repetitions: 0,
+        nextReviewAt: adaptiveNow + 1000,
+        lastReviewAt: adaptiveNow,
+        lastQuality: 2 as const,
+      },
+      qFinal: 2,
+      qBreakdown: { base: 2, speedBonus: 0, stabilityBonus: 0, confidenceBonus: 0, errorPenalty: 0, dDayBonus: 0, qBeforeClamp: 2 },
+      intervalResult: { baseInterval: 1, finalIntervalDays: 1, urgencyMultiplier: 1, errorCompression: 1 },
+      recordFields: {
+        sm2EfFactor: 2.0,
+        sm2Interval: 1,
+        sm2Repetitions: 0,
+        sm2LastQuality: 2 as const,
+        nextReviewAt: adaptiveNow + 1000,
+        qFactorBreakdown: { base: 2, speed: 0, stability: 0, confidence: 0, errorPenalty: 0, dDayBonus: 0, qFinal: 2 },
+        intervalBase: 1,
+        intervalFinal: 1,
+        urgencyMultiplier: 1,
+        errorCompression: 1,
+      },
+    });
+
+    const result = await useWrongNoteStore.getState().processWrongAnswer(baseRecord);
+    expect(result).toBe(true);
+
+    const rec = await db.practiceRecords.get('r-race');
+    expect(rec!.sm2Repetitions).toBe(3);
+    expect(rec!.nextReviewAt).toBe(9999999999999);
+    expect(rec!.reviewedCount).toBe(2);
+    expect(rec!.errorGene).toBeDefined();
+    expect(rec!.errorGene).toBe('concept-misunderstood');
   });
 });
