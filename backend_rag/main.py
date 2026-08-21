@@ -70,7 +70,11 @@ async def verify_api_key(
 ):
     if not RAG_API_KEY:
         raise HTTPException(status_code=503, detail="RAG_API_KEY not configured on server")
-    if not credentials or not hmac.compare_digest(credentials.credentials, RAG_API_KEY):
+    # 两侧统一 encode 为 bytes：str 版 compare_digest 遇到非 ASCII（如恶意构造的
+    # 非 ASCII Bearer 头）会抛 TypeError 导致 500 而非 401；bytes 比较保持常数时间
+    if not credentials or not hmac.compare_digest(
+        credentials.credentials.encode("utf-8"), RAG_API_KEY.encode("utf-8")
+    ):
         raise HTTPException(status_code=401, detail="Invalid or missing API key")
 
 
@@ -427,7 +431,7 @@ async def rag_add_documents(
         raise HTTPException(status_code=400, detail={"message": "No valid documents", "errors": errors})
 
     try:
-        chroma_service.create_collection(request.collection)
+        await asyncio.to_thread(chroma_service.create_collection, request.collection)
         texts = [doc["text"] for doc in normalized]
         embeddings = await asyncio.to_thread(embedding_service.embed_texts, texts)
         enriched = []
@@ -438,7 +442,7 @@ async def rag_add_documents(
                 "embedding": emb,
                 "metadata": doc["metadata"],
             })
-        chroma_service.add_documents(request.collection, enriched)
+        await asyncio.to_thread(chroma_service.add_documents, request.collection, enriched)
         return {"status": "success", "count": len(enriched), "errors": errors}
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -473,9 +477,9 @@ async def add_documents(
     if not request.documents:
         return {"status": "success", "count": 0}
     try:
-        chroma_service.create_collection(name)
+        await asyncio.to_thread(chroma_service.create_collection, name)
         documents = [doc.model_dump() for doc in request.documents]
-        chroma_service.add_documents(name, documents)
+        await asyncio.to_thread(chroma_service.add_documents, name, documents)
         return {"status": "success", "count": len(documents)}
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -487,11 +491,12 @@ async def add_documents(
 @app.post("/collections/{name}/search")
 async def search_documents(name: str, request: SearchRequest, _auth: None = Depends(verify_api_key)):
     try:
-        results = chroma_service.search(
-            collection_name=name,
-            query=request.query,
-            top_k=request.top_k,
-            filter=request.filter
+        results = await asyncio.to_thread(
+            chroma_service.search,
+            name,
+            request.query,
+            request.top_k,
+            request.filter,
         )
         return {"results": results, "count": len(results)}
     except Exception:
@@ -502,7 +507,7 @@ async def search_documents(name: str, request: SearchRequest, _auth: None = Depe
 @app.get("/collections")
 async def list_collections(_auth: None = Depends(verify_api_key)):
     try:
-        collections = chroma_service.list_collections()
+        collections = await asyncio.to_thread(chroma_service.list_collections)
         return {"collections": collections, "count": len(collections)}
     except Exception:
         logger.error("Failed to list collections", exc_info=True)
@@ -512,7 +517,7 @@ async def list_collections(_auth: None = Depends(verify_api_key)):
 @app.delete("/collections/{name}")
 async def delete_collection(name: str, _auth: None = Depends(verify_api_key)):
     try:
-        chroma_service.delete_collection(name)
+        await asyncio.to_thread(chroma_service.delete_collection, name)
         return {"status": "success", "message": f"Collection '{name}' deleted"}
     except Exception:
         logger.error("Failed to delete collection", exc_info=True)
