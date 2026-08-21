@@ -55,7 +55,8 @@ class PracticeRecord(Base):
     is_correct = Column(Boolean, nullable=False)
     answered_at = Column(DateTime, default=datetime.utcnow)
     data = Column(JSON, default=dict)
-    client_id = Column(String, nullable=True, index=True)
+    # 单列普通索引去掉，去重由 (user_id, client_id) 部分唯一索引负责（见 init_db）
+    client_id = Column(String, nullable=True, index=False)
 
 
 class LLMUsage(Base):
@@ -101,6 +102,17 @@ def init_db():
     _migrate_user_columns()
     # 【M-5】启动时执行 user_id 字段类型统一与历史数据迁移（幂等）
     _migrate_user_id_columns()
+
+    # 重建 practice_records 去重索引：(user_id, client_id) 部分唯一，仅 client_id 非空生效
+    # 说明：SQLite create_all 对 UniqueConstraint 生成的是普通 UNIQUE（含 NULL，且不支持 WHERE），
+    # 因此不用 ORM 复合约束，改由 DDL 显式建「部分唯一索引」以匹配"client_id 存在才去重"的业务语义。
+    with engine.begin() as conn:
+        conn.execute(text("DROP INDEX IF EXISTS ix_practice_records_client_id;"))
+        conn.execute(text(
+            "CREATE UNIQUE INDEX IF NOT EXISTS ix_uq_practice_user_client "
+            "ON practice_records (user_id, client_id) "
+            "WHERE client_id IS NOT NULL;"
+        ))
 
 
 def _migrate_user_columns():

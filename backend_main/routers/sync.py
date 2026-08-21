@@ -3,6 +3,7 @@ import json
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import and_
+from sqlalchemy.exc import IntegrityError
 from pydantic import BaseModel, Field, field_validator
 from typing import List, Optional
 from datetime import datetime, timezone
@@ -113,7 +114,15 @@ def sync_practice_records(
             data=record.data,
             client_id=record.client_id,
         )
-        db.add(db_record)
+        try:
+            # 用 savepoint 触发 (user_id, client_id) 部分唯一约束：
+            # begin_nested 内部 flush 在唯一冲突时抛 IntegrityError，
+            # 仅回滚当前这条而保留本事务其它已 flush 的记录。
+            with db.begin_nested():
+                db.add(db_record)
+        except IntegrityError:
+            skipped += 1
+            continue
         inserted += 1
 
     db.commit()
