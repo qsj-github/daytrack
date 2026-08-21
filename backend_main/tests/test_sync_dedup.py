@@ -1,8 +1,25 @@
+import uuid
+
 import pytest
 from fastapi.testclient import TestClient
 from main import app
 from models import init_db, User, PracticeRecord, SessionLocal
 from auth import create_access_token
+
+
+def _unique_login():
+    """为每次测试创建独立用户，避免共享 DB 上跨运行残留导致隔离失败。"""
+    username = f"sync_{uuid.uuid4().hex[:8]}"
+    db = SessionLocal()
+    try:
+        u = User(username=username, password_hash="x", is_active=True)
+        db.add(u)
+        db.commit()
+        db.refresh(u)
+        token = create_access_token({"sub": str(u.id)})
+        return token, username
+    finally:
+        db.close()
 
 
 @pytest.fixture
@@ -19,20 +36,14 @@ def client():
         yield c
 
 
-def _headers():
-    db = SessionLocal()
-    try:
-        u = db.query(User).filter(User.username == "admin").first()
-        return {"Authorization": f"Bearer {create_access_token({'sub': str(u.id)})}"}
-    finally:
-        db.close()
-
-
 def test_same_client_id_second_sync_skipped(client):
-    headers = _headers()
+    # 每个测试用独立用户 + 随机 client_id，保证从头开始、互不污染
+    token, _ = _unique_login()
+    headers = {"Authorization": f"Bearer {token}"}
+    client_id = f"c-{uuid.uuid4().hex[:8]}"
     payload = {"records": [{
         "question_id": "q1", "subject": "408", "is_correct": True,
-        "client_id": "c-dup", "data": {},
+        "client_id": client_id, "data": {},
     }]}
     r1 = client.post("/api/sync/practice", json=payload, headers=headers)
     assert r1.status_code == 200
@@ -45,26 +56,31 @@ def test_same_client_id_second_sync_skipped(client):
 
     db = SessionLocal()
     try:
-        count = db.query(PracticeRecord).filter(PracticeRecord.client_id == "c-dup").count()
+        count = db.query(PracticeRecord).filter(PracticeRecord.client_id == client_id).count()
         assert count == 1
     finally:
         db.close()
 
 
 def test_same_client_id_different_user_both_inserted(client):
-    # 不同用户使用相同 client_id 不应被去重
-    headers = _headers()
-    # 先由 admin 插入
+    # 两个不同用户使用相同 client_id 应各自插入成功（user_id 维度隔离）
+    token1, _ = _unique_login()
+    token2, _ = _unique_login()
+    client_id = f"shared-{uuid.uuid4().hex[:8]}"
     payload = {"records": [{
         "question_id": "q1", "subject": "408", "is_correct": True,
-        "client_id": "shared-c", "data": {},
+        "client_id": client_id, "data": {},
     }]}
-    r = client.post("/api/sync/practice", json=payload, headers=headers)
-    assert r.json()["inserted"] == 1
-    # 断言只有 1 条（user_id 维度区分：另一个用户不在范围内，此处仅验证 admin 自身唯一）
+    r1 = client.post("/api/sync/practice", json=payload, headers={"Authorization": f"Bearer {token1}"})
+    assert r1.status_code == 200
+    assert r1.json()["inserted"] == 1
+    r2 = client.post("/api/sync/practice", json=payload, headers={"Authorization": f"Bearer {token2}"})
+    assert r2.status_code == 200
+    assert r2.json()["inserted"] == 1
+
     db = SessionLocal()
     try:
-        count = db.query(PracticeRecord).filter(PracticeRecord.client_id == "shared-c").count()
-        assert count == 1
+        count = db.query(PracticeRecord).filter(PracticeRecord.client_id == client_id).count()
+        assert count == 2
     finally:
         db.close()
