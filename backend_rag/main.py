@@ -12,7 +12,7 @@ from fastapi import FastAPI, HTTPException, Request, Depends, Security
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 from config import (
     SERVER_PORT, RAG_API_KEY,
     ENABLE_QUERY_REWRITING, ENABLE_RERANKING, JINA_API_KEY,
@@ -166,7 +166,15 @@ async def log_requests(request: Request, call_next):
 
 
 class EmbeddingRequest(BaseModel):
-    texts: list[str]
+    texts: list[str] = Field(..., max_length=256)
+
+    @field_validator('texts')
+    @classmethod
+    def _v_texts(cls, v):
+        for t in v:
+            if len(t) > 2000:
+                raise ValueError("Each text must be 2000 characters or fewer")
+        return v
 
 
 class DocumentItem(BaseModel):
@@ -240,7 +248,16 @@ class RAGBatchSearchRequest(BaseModel):
 
 class RAGDocumentUploadRequest(BaseModel):
     collection: str
-    documents: list[dict]
+    documents: list[dict] = Field(..., max_length=512)
+
+    @field_validator('documents')
+    @classmethod
+    def _v_documents(cls, v):
+        for doc in v:
+            text = doc.get("text", "") if isinstance(doc, dict) else ""
+            if isinstance(text, str) and len(text) > 8000:
+                raise ValueError("Document text must be 8000 characters or fewer")
+        return v
 
 
 class ChatRequest(BaseModel):
