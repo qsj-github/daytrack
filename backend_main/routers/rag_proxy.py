@@ -89,7 +89,9 @@ class ProxyChatRequest(BaseModel):
     @field_validator('history')
     @classmethod
     def _v_history(cls, v: list[dict]) -> list[dict]:
-        if len(v) > 50:
+        # 与 RAG 后端 ChatRequest 的上限一致（此前 50 vs 20，
+        # 21~50 条的"合法"代理请求会被后端 422 拒绝）
+        if len(v) > 20:
             raise ValueError('history too long')
         return v
 
