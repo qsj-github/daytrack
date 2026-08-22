@@ -102,3 +102,34 @@ def test_success_resets_failure_counter(client):
     # 第 5 次失败（清零后的第 5 条记录）仍放行
     resp = _login(client, "reset_user", "wrong-password")
     assert resp.status_code == 401
+
+
+def test_ip_rate_limit_enforced(client):
+    """IP 级限流生效：同一 IP 第 6 次注册请求被 429。
+
+    bug fix：限流迁移 SQLite 时 DBRateLimiter.check 曾只读不写，
+    auth_ip scope 无任何 record_hit 调用 → count 恒为 0 → IP 限流完全失效，
+    攻击者可对 login/register 无限速爆破（bcrypt CPU 消耗）。
+    """
+    import uuid
+
+    _rate_limiter.reset()
+    try:
+        # 5 次注册（不同用户名）全部放行，每次记录一条 IP 命中
+        for i in range(5):
+            username = f"iplim_{uuid.uuid4().hex[:8]}"
+            resp = client.post(
+                "/api/auth/register",
+                json={"username": username, "password": _PASSWORD},
+            )
+            assert resp.status_code == 200, f"attempt {i + 1}: {resp.text}"
+
+        # 第 6 次（仍为不同用户名，排除账户锁定干扰）→ IP 限流 429
+        resp = client.post(
+            "/api/auth/register",
+            json={"username": f"iplim_{uuid.uuid4().hex[:8]}", "password": _PASSWORD},
+        )
+        assert resp.status_code == 429
+        assert resp.json()["detail"] == "请求过于频繁，请稍后再试"
+    finally:
+        _rate_limiter.reset()

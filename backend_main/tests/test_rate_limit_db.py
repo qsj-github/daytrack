@@ -60,6 +60,15 @@ def test_check_raises_when_over_limit(db_limiter):
         db_limiter.check("k")
 
 
+def test_check_records_on_allow(db_limiter):
+    """check 放行时必须记录命中（bug fix：曾只读不写导致 auth IP / sync 用户限流恒失效）。"""
+    assert db_limiter.count("allow") == 0
+    db_limiter.check("allow")  # 放行并计数
+    assert db_limiter.count("allow") == 1
+    db_limiter.check("allow")
+    assert db_limiter.count("allow") == 2
+
+
 def test_reset_clears(db_limiter):
     db_limiter.record_hit("k")
     db_limiter.reset("k")
