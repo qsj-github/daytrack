@@ -1,6 +1,7 @@
 import re
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 from pydantic import BaseModel, Field, field_validator
 from models import User, get_db
 from auth import (
@@ -111,7 +112,12 @@ def register(req: RegisterRequest, request: Request, db: Session = Depends(get_d
         password_hash=hash_password(req.password),
     )
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        # 并发同名注册：先查后插竞态，唯一约束兜底，返回 400 而非 500
+        db.rollback()
+        raise HTTPException(status_code=400, detail="用户名已存在")
     db.refresh(user)
 
     access_token = create_access_token({"sub": user.id})
