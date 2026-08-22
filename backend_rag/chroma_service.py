@@ -24,7 +24,9 @@ class ChromaService:
             embeddings = [doc["embedding"] for doc in documents]
             documents_text = [doc["text"] for doc in documents]
             metadatas = [doc.get("metadata", {}) for doc in documents]
-            collection.add(
+            # upsert 而非 add：重跑数据管道上传同一文档（ID 重复）时
+            # add 会抛异常导致 500，upsert 幂等覆盖旧内容
+            collection.upsert(
                 ids=ids,
                 embeddings=embeddings,
                 documents=documents_text,
