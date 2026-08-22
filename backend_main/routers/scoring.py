@@ -77,6 +77,15 @@ async def score_essay(
             content={"error": err_msg, "detail": info},
         )
 
+    # 短答案短路：极短答案直接 0 分，不调 LLM 也不预扣配额
+    # （与 llm_scorer.score 内的短路逻辑一致，提前到预扣之前，避免"白扣额度"）
+    if len(body.userAnswer.strip()) < 5:
+        return ScoringResponse(
+            score=0,
+            maxScore=body.maxScore,
+            subScores=[SubScoreDTO(subId="1", label="整题", maxScore=body.maxScore, score=0)],
+        )
+
     usage = record_usage(db, user.id, "scoring")
 
     req = ScoringRequest(

@@ -75,11 +75,12 @@ def test_score_essay_invalid_question_type(client, auth_headers):
         "userAnswer": "...",
         "maxScore": 5,
     }, headers=auth_headers)
-    assert resp.status_code == 400
+    # Pydantic field_validator 抛 ValueError → FastAPI 标准 422
+    assert resp.status_code == 422
 
 
 def test_score_essay_short_answer_returns_zero(client, auth_headers):
-    """用户答案 <5 字符直接返回 0 分，不调 LLM。"""
+    """用户答案 <5 字符直接返回 0 分，不调 LLM，也不扣配额（bug fix：原先白扣评分次数）。"""
     resp = client.post("/api/score/essay", json={
         "questionId": "q1",
         "questionType": "essay",
@@ -92,6 +93,17 @@ def test_score_essay_short_answer_returns_zero(client, auth_headers):
     data = resp.json()
     assert data["score"] == 0
     assert data["maxScore"] == 10
+
+    # 短路路径不应产生任何 scoring 用量记录
+    db = SessionLocal()
+    try:
+        user = db.query(User).filter(User.username == _TEST_USERNAME).first()
+        usage_count = db.query(LLMUsage).filter(
+            LLMUsage.user_id == user.id, LLMUsage.endpoint == "scoring"
+        ).count()
+        assert usage_count == 0
+    finally:
+        db.close()
 
 
 @patch("routers.scoring.scorer")
