@@ -57,7 +57,13 @@ export const PracticeResultPage: React.FC = () => {
     );
   }
 
-  const entries = Object.entries(lastSession.results);
+  // 快照 results 为轻量条目（无 question 副本），从 questions 数组按 id 关联
+  const questionById = new Map(lastSession.questions.map(q => [q.id, q]));
+  const entries = Object.entries(lastSession.results).map(([qid, r]) => ({
+    qid,
+    ...r,
+    question: questionById.get(r.questionId || qid),
+  }));
 
   return (
     <div className="max-w-3xl mx-auto space-y-5">
@@ -95,27 +101,27 @@ export const PracticeResultPage: React.FC = () => {
       <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5">
         <h3 className="text-sm font-bold mb-3" style={{ color: 'var(--color-ink, #111)' }}>答题详情</h3>
         <div className="space-y-1.5">
-          {entries.map(([, r], idx) => (
+          {entries.filter(e => e.question).map((e, idx) => (
             <div
-              key={r.question.id}
+              key={e.question!.id}
               className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
             >
-              {r.isCorrect ? (
+              {e.isCorrect ? (
                 <CheckCircle size={16} className="text-green-500 shrink-0" />
               ) : (
                 <XCircle size={16} className="text-red-500 shrink-0" />
               )}
               <span className="text-xs font-bold text-gray-400 w-6 shrink-0">{idx + 1}</span>
               <span className="text-xs text-gray-600 dark:text-gray-400 flex-1 truncate">
-                {r.question.question.length > 60
-                  ? r.question.question.slice(0, 60) + '...'
-                  : r.question.question}
+                {e.question!.question.length > 60
+                  ? e.question!.question.slice(0, 60) + '...'
+                  : e.question!.question}
               </span>
               <span className={cn(
                 'text-xs font-medium shrink-0',
-                r.isCorrect ? 'text-green-600' : 'text-red-600',
+                e.isCorrect ? 'text-green-600' : 'text-red-600',
               )}>
-                {r.userAnswer || '(未作答)'}
+                {e.userAnswer || '(未作答)'}
               </span>
               <ChevronRight size={14} className="text-gray-300 shrink-0" />
             </div>

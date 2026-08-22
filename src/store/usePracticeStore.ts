@@ -507,13 +507,27 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     const bookmarkedIds = useQuestionMarkStore.getState().getMarkedIds('bookmark');
     const markedIds = useQuestionMarkStore.getState().getMarkedIds('marked');
 
+    // 快照 results 为轻量条目（无 question 副本），从 questions 数组关联回原题
+    const questionById = new Map(lastSession.questions.map(q => [q.id, q]));
+    const restoredResults: Record<string, PracticeResult> = {};
+    for (const [qid, lite] of Object.entries(lastSession.results)) {
+      const question = questionById.get(lite.questionId || qid);
+      if (!question) continue; // 题目缺失的条目丢弃，避免恢复出无题可渲染的结果
+      restoredResults[qid] = {
+        question,
+        userAnswer: lite.userAnswer,
+        isCorrect: lite.isCorrect,
+        answeredAt: lite.answeredAt,
+      };
+    }
+
     set({
       mode: lastSession.mode as PracticeMode,
       subject: lastSession.subject,
       chapter: lastSession.chapter,
       questions: lastSession.questions,
       currentIndex,
-      results: lastSession.results,
+      results: restoredResults,
       isFinished: false,
       currentQuestion: lastSession.questions[currentIndex] || null,
       examElapsed: lastSession.examElapsed,
@@ -685,8 +699,14 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     const answeredCount = Object.keys(results).length;
     const isCompleted = answeredCount >= questions.length;
     if (mode !== 'exam' && !isCompleted) {
+      // 快照瘦身：results 不内嵌完整 question（题目已在 questions 数组中），
+      // 避免同一题目双份存储导致大题库快照超出 localStorage 配额被静默丢弃
+      const liteResults: LastSessionSnapshot['results'] = {};
+      for (const [qid, r] of Object.entries(results)) {
+        liteResults[qid] = { questionId: qid, userAnswer: r.userAnswer, isCorrect: r.isCorrect, answeredAt: r.answeredAt };
+      }
       const snapshot: LastSessionSnapshot = {
-        mode, subject, chapter, questions, results,
+        mode, subject, chapter, questions, results: liteResults,
         finishedAt: Date.now(),
         examElapsed,
       };

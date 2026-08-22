@@ -13,7 +13,7 @@ function makeSession(overrides: Partial<LastSessionSnapshot> = {}): LastSessionS
     chapter: 'tree',
     questions: [{ id: 'q-1' }, { id: 'q-2' }, { id: 'q-3' }] as unknown as PracticeQuestion[],
     results: {
-      'q-1': { question: { id: 'q-1' } as unknown as PracticeQuestion, userAnswer: 'A', isCorrect: true, answeredAt: FIXED_NOW - 60000 },
+      'q-1': { questionId: 'q-1', userAnswer: 'A', isCorrect: true, answeredAt: FIXED_NOW - 60000 },
     },
     finishedAt: FIXED_NOW - 5 * 60 * 1000,
     examElapsed: 120,
@@ -67,9 +67,9 @@ describe('ResumePracticeCard', () => {
     // 旧数据中可能存在全部答完的快照，进度不应显示"第 4 题 / 3 题"
     const session = makeSession({
       results: {
-        'q-1': { question: { id: 'q-1' } as unknown as PracticeQuestion, userAnswer: 'A', isCorrect: true, answeredAt: FIXED_NOW - 60000 },
-        'q-2': { question: { id: 'q-2' } as unknown as PracticeQuestion, userAnswer: 'B', isCorrect: false, answeredAt: FIXED_NOW - 50000 },
-        'q-3': { question: { id: 'q-3' } as unknown as PracticeQuestion, userAnswer: 'C', isCorrect: true, answeredAt: FIXED_NOW - 40000 },
+        'q-1': { questionId: 'q-1', userAnswer: 'A', isCorrect: true, answeredAt: FIXED_NOW - 60000 },
+        'q-2': { questionId: 'q-2', userAnswer: 'B', isCorrect: false, answeredAt: FIXED_NOW - 50000 },
+        'q-3': { questionId: 'q-3', userAnswer: 'C', isCorrect: true, answeredAt: FIXED_NOW - 40000 },
       },
     });
     render(<ResumePracticeCard session={session} subjectName="数据结构" onResume={vi.fn()} onAbandon={vi.fn()} />);

@@ -341,6 +341,88 @@ describe('restoreLastSession guards', () => {
   });
 });
 
+describe('snapshot lite results（快照瘦身）', () => {
+  beforeEach(() => {
+    usePracticeStore.getState().reset();
+    localStorage.clear();
+  });
+
+  it('快照 results 不内嵌 question 副本（防 localStorage 配额溢出）', async () => {
+    await usePracticeStore.getState().startKnowledgePointPractice('数据结构', ['q-1', 'q-2']);
+    // 作答一道（startKnowledgePointPractice 后 store.results 为空）
+    const q1 = usePracticeStore.getState().questions[0];
+    await usePracticeStore.getState().submitAnswer(q1.id, 'A');
+    usePracticeStore.getState().finishPractice();
+
+    const raw = localStorage.getItem('daytrack-last-session');
+    expect(raw).not.toBeNull();
+    const snapshot = JSON.parse(raw!);
+    const entries = Object.values(snapshot.results);
+    expect(entries.length).toBeGreaterThan(0);
+    for (const e of entries) {
+      expect(e.question).toBeUndefined();
+      expect(typeof e.questionId).toBe('string');
+      expect(typeof e.userAnswer).toBe('string');
+      expect(typeof e.isCorrect).toBe('boolean');
+    }
+  });
+
+  it('恢复时从 questions 数组重建完整 results（含 question 引用）', async () => {
+    const liteSnapshot = {
+      mode: 'chapter',
+      subject: 'ds',
+      chapter: 'tree',
+      questions: [
+        { id: 'q-1', question: '题干1', type: 'choice', answer: 'A', source: 'textbook', subject: 'ds', difficulty: 'medium' },
+        { id: 'q-2', question: '题干2', type: 'choice', answer: 'B', source: 'textbook', subject: 'ds', difficulty: 'medium' },
+      ],
+      results: {
+        'q-1': { questionId: 'q-1', userAnswer: 'A', isCorrect: true, answeredAt: Date.now() - 1000 },
+      },
+      finishedAt: Date.now(),
+      examElapsed: 60,
+    };
+    localStorage.setItem('daytrack-last-session', JSON.stringify(liteSnapshot));
+    usePracticeStore.setState({ lastSession: liteSnapshot as unknown as LastSessionSnapshot });
+
+    await usePracticeStore.getState().restoreLastSession();
+
+    const state = usePracticeStore.getState();
+    expect(state.mode).toBe('chapter');
+    expect(state.results['q-1']).toBeDefined();
+    expect(state.results['q-1'].question).toBeDefined();
+    expect(state.results['q-1'].question.id).toBe('q-1');
+    expect(state.results['q-1'].userAnswer).toBe('A');
+    // currentIndex 指向第一道未答题
+    expect(state.currentQuestion?.id).toBe('q-2');
+  });
+
+  it('恢复时丢弃 questions 中缺失题目的条目，不崩溃', async () => {
+    const orphanSnapshot = {
+      mode: 'chapter',
+      subject: 'ds',
+      chapter: 'tree',
+      questions: [
+        { id: 'q-1', question: '题干1', type: 'choice', answer: 'A', source: 'textbook', subject: 'ds', difficulty: 'medium' },
+      ],
+      results: {
+        'q-1': { questionId: 'q-1', userAnswer: 'A', isCorrect: true, answeredAt: Date.now() - 1000 },
+        'q-x': { questionId: 'q-x', userAnswer: 'B', isCorrect: false, answeredAt: Date.now() - 500 },
+      },
+      finishedAt: Date.now(),
+      examElapsed: 30,
+    };
+    localStorage.setItem('daytrack-last-session', JSON.stringify(orphanSnapshot));
+    usePracticeStore.setState({ lastSession: orphanSnapshot as unknown as LastSessionSnapshot });
+
+    await usePracticeStore.getState().restoreLastSession();
+
+    const state = usePracticeStore.getState();
+    expect(state.results['q-1']).toBeDefined();
+    expect(state.results['q-x']).toBeUndefined();
+  });
+});
+
 // ═══════════════════════════════════════════════
 // startWrongQuestionPracticeByIds — 按 recordIds 启动错题练习
 // ═══════════════════════════════════════════════

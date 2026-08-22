@@ -566,7 +566,12 @@ export interface LastSessionSnapshot {
   subject: string | null;
   chapter: string | null;
   questions: PracticeQuestion[];
-  results: Record<string, { question: PracticeQuestion; userAnswer: string; isCorrect: boolean; answeredAt: number }>;
+  /**
+   * 轻量结果条目：不内嵌完整 question 对象（题目已在 questions 数组中，
+   * 内嵌会让同一题目存两份，大题库快照超出 localStorage 配额被静默丢弃）。
+   * questionId 用于恢复时从 questions 数组关联回原题。
+   */
+  results: Record<string, { questionId: string; userAnswer: string; isCorrect: boolean; answeredAt: number }>;
   finishedAt: number;
   examElapsed: number;
 }
