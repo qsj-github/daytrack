@@ -82,10 +82,10 @@ def test_submit_feedback_too_short(client, auth_headers):
 
 
 def test_submit_feedback_too_long(client, auth_headers):
-    """内容超过 30 字返回 422。"""
+    """内容超过 500 字返回 422（实现上限为 500 字，见 FeedbackCreate.validate_content）。"""
     resp = client.post(
         "/api/feedback",
-        json={"content": "x" * 31},
+        json={"content": "x" * 501},
         headers=auth_headers,
     )
     assert resp.status_code == 422

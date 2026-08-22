@@ -23,7 +23,8 @@ class ChromaService:
             ids = [doc["id"] for doc in documents]
             embeddings = [doc["embedding"] for doc in documents]
             documents_text = [doc["text"] for doc in documents]
-            metadatas = [doc.get("metadata", {}) for doc in documents]
+            # chromadb 0.4.x 拒绝空 metadata dict，空值兜底为 {"_": "1"} 占位
+            metadatas = [doc.get("metadata") or {"_": "1"} for doc in documents]
             # upsert 而非 add：重跑数据管道上传同一文档（ID 重复）时
             # add 会抛异常导致 500，upsert 幂等覆盖旧内容
             collection.upsert(
@@ -96,8 +97,10 @@ class ChromaService:
         return merged[:top_k]
 
     def list_collections(self) -> list[str]:
-        # 新版 chromadb list_collections 返回 list[str]（旧版返回 Collection 对象）
-        return list(self.client.list_collections())
+        # chromadb 0.4.x list_collections 返回 Collection 对象列表（旧版返回 str），
+        # 统一取 name 转字符串，保证调用方与旧版契约一致
+        raw = self.client.list_collections()
+        return [c.name if hasattr(c, "name") else str(c) for c in raw]
 
     def get_by_metadata(self, collection_name: str, where: dict) -> list[dict]:
         """按 metadata 直接过滤获取 chunks（不需要 embedding query）。

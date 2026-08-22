@@ -360,10 +360,11 @@ describe('snapshot lite results（快照瘦身）', () => {
     const entries = Object.values(snapshot.results);
     expect(entries.length).toBeGreaterThan(0);
     for (const e of entries) {
-      expect(e.question).toBeUndefined();
-      expect(typeof e.questionId).toBe('string');
-      expect(typeof e.userAnswer).toBe('string');
-      expect(typeof e.isCorrect).toBe('boolean');
+      const entry = e as { question?: unknown; questionId?: unknown; userAnswer?: unknown; isCorrect?: unknown };
+      expect(entry.question).toBeUndefined();
+      expect(typeof entry.questionId).toBe('string');
+      expect(typeof entry.userAnswer).toBe('string');
+      expect(typeof entry.isCorrect).toBe('boolean');
     }
   });
 
