@@ -6,6 +6,19 @@ import tempfile
 sys.path.insert(0, os.path.dirname(__file__))
 
 
+def _restore_original_modules(original_db_url):
+    """恢复全局 config/models 到原 DATABASE_URL。"""
+    import importlib
+    if original_db_url is None:
+        os.environ.pop("DATABASE_URL", None)
+    else:
+        os.environ["DATABASE_URL"] = original_db_url
+    import config
+    importlib.reload(config)
+    import models
+    importlib.reload(models)
+
+
 def test_is_paid_column_added_to_existing_users_table():
     """迁移后 User 模型应包含 is_paid 和 paid_until 列。"""
     from sqlalchemy import create_engine, inspect, Column, Integer, String, Boolean, DateTime
@@ -33,6 +46,7 @@ def test_is_paid_column_added_to_existing_users_table():
         old_engine.dispose()
 
         # 覆盖 DATABASE_URL 指向临时库，运行 init_db 触发迁移
+        original_db_url = os.environ.get("DATABASE_URL")
         os.environ["DATABASE_URL"] = f"sqlite:///{db_path}"
         import importlib
         import config
@@ -53,10 +67,12 @@ def test_is_paid_column_added_to_existing_users_table():
             models.engine.dispose()
         except Exception:
             pass
-        try:
-            os.unlink(db_path)
-        except PermissionError:
-            pass
+        _restore_original_modules(original_db_url)
+        for suffix in ("", "-wal", "-shm"):
+            try:
+                os.unlink(db_path + suffix)
+            except (FileNotFoundError, PermissionError):
+                pass
 
 
 def test_new_db_has_is_paid_column():
@@ -68,6 +84,7 @@ def test_new_db_has_is_paid_column():
         db_path = f.name
 
     try:
+        original_db_url = os.environ.get("DATABASE_URL")
         os.environ["DATABASE_URL"] = f"sqlite:///{db_path}"
         import importlib
         import config
@@ -87,7 +104,9 @@ def test_new_db_has_is_paid_column():
             models.engine.dispose()
         except Exception:
             pass
-        try:
-            os.unlink(db_path)
-        except PermissionError:
-            pass
+        _restore_original_modules(original_db_url)
+        for suffix in ("", "-wal", "-shm"):
+            try:
+                os.unlink(db_path + suffix)
+            except (FileNotFoundError, PermissionError):
+                pass
