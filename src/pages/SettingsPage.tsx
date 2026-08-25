@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Sparkles, Loader2, User, LogIn, LogOut, Crown, Gift, ArrowLeft, Download, Trash2 } from 'lucide-react';
+import { Sparkles, Loader2, User, LogIn, LogOut, Crown, Gift, ArrowLeft, Download, Trash2, Coffee } from 'lucide-react';
+import { DonationDialog } from '@/components/DonationDialog';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/useAuthStore';
 import { api } from '@/services/api';
@@ -18,6 +19,7 @@ export function SettingsPage() {
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState('');
+  const [donateOpen, setDonateOpen] = useState(false);
 
   const handleExportData = async () => {
     if (!currentUser) return;
@@ -258,6 +260,30 @@ export function SettingsPage() {
           </div>
         )}
       </section>
+
+      {/* ========== 支持项目区块 ========== */}
+      <section className="bg-white dark:bg-gray-900 p-6 rounded-3xl border border-gray-100 dark:border-gray-800 shadow-sm space-y-3">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 bg-amber-100 dark:bg-amber-900/30 rounded-xl flex items-center justify-center">
+            <Coffee size={20} className="text-amber-600" />
+          </div>
+          <div>
+            <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">支持项目</h3>
+            <p className="text-xs text-gray-400">项目免费，欢迎自愿打赏</p>
+          </div>
+        </div>
+        <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
+          DayTrack 公测期间完全免费，所有高级功能无门槛开放。如果它帮助了你，欢迎扫码打赏支持作者。
+        </p>
+        <button
+          onClick={() => setDonateOpen(true)}
+          className="flex items-center gap-2 px-4 py-2.5 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-xs font-bold rounded-xl hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-all"
+        >
+          <Coffee size={14} /> 打赏支持
+        </button>
+      </section>
+
+      <DonationDialog open={donateOpen} onClose={() => setDonateOpen(false)} />
     </div>
   );
 }
