@@ -1,0 +1,84 @@
+# DayTrack CI — 前端(React 18 + TS + Vite) + 双 FastAPI 后端(backend_main / backend_rag) monorepo
+name: CI
+
+on:
+  push:
+    branches: [master] # 仅 push 到 master 触发
+  pull_request: # 所有 pull request 触发（不限目标分支）
+
+permissions:
+  contents: read # 最小权限：只读仓库内容
+
+jobs:
+  # ==================== 前端 job：Lint / Typecheck / Test 三道门禁 ====================
+  frontend:
+    name: 前端 (Lint / Typecheck / Test)
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node 20（启用 npm 缓存）
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 安装依赖（npm ci，严格按 package-lock.json）
+        run: npm ci
+
+      # 三道门禁分步执行：失败时可直接从步骤名定位是哪道门禁未过
+      - name: Lint（ESLint，max-warnings 0）
+        run: npm run lint
+
+      - name: Typecheck（tsc --noEmit）
+        run: npx tsc --noEmit
+
+      - name: Test（Vitest 单次运行）
+        run: npm run test
+
+  # ==================== 后端 job：与前端并行，两个后端分开测试 ====================
+  backend:
+    name: 后端 (backend_main / backend_rag)
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python 3.10（启用 pip 缓存，覆盖两个后端的依赖清单）
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: pip
+          cache-dependency-path: |
+            backend_main/requirements.txt
+            backend_rag/requirements.txt
+
+      # ---------- backend_main：阻塞门禁（失败即 CI 失败） ----------
+      # 说明：requirements.txt 未声明 pytest；且 config.py 顶层 import dotenv，
+      # 但 requirements.txt 缺 python-dotenv，故此处一并补装。
+      # 测试所需环境变量（ADMIN_PASSWORD / SECRET_KEY / LLM_API_KEY）
+      # 由 backend_main/tests/conftest.py 自动注入，CI 无需额外配置。
+      - name: backend_main — 安装依赖
+        working-directory: backend_main
+        run: pip install -r requirements.txt pytest python-dotenv
+
+      - name: backend_main — 运行 pytest
+        working-directory: backend_main
+        run: pytest
+
+      # ---------- backend_rag：非阻塞门禁（continue-on-error） ----------
+      # 原因：backend_rag 依赖 chromadb==0.4.22 等重依赖（连带 onnxruntime、
+      # tokenizers 等，下载量大、安装慢），且为旧版本 pin，在 CI 环境的安装
+      # 与兼容性存在不确定性；其测试本身自包含（临时 ./test_data 目录 +
+      # zhipuai 由 conftest.py mock，不发真实外部请求），不依赖本地预置数据。
+      # 为避免重依赖问题拖垮整体 CI，设为非阻塞：结果仅作参考，不阻断合并。
+      - name: backend_rag — 安装依赖（含 chromadb 等重依赖）
+        working-directory: backend_rag
+        run: pip install -r requirements.txt pytest
+        continue-on-error: true
+
+      - name: backend_rag — 运行 pytest
+        working-directory: backend_rag
+        run: pytest
+        continue-on-error: true
