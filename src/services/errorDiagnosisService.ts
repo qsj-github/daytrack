@@ -176,18 +176,3 @@ export function classifyErrorGene(ctx: DiagnosisContext): ErrorDiagnosisResult {
     reason: reasonMap[bestCategory],
   };
 }
-
-/**
- * 检查用户今日LLM调用次数是否超限
- */
-export async function checkLLMRateLimit(userId: string): Promise<boolean> {
-  const { db } = await import('@/lib/db');
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const todayStart = today.getTime();
-  const todayCalls = await db.practiceRecords
-    .where('userId').equals(userId)
-    .and(r => (r.answeredAt ?? 0) >= todayStart && r.errorGeneConfidence != null && r.errorGene === 'logic-gap')
-    .count();
-  return todayCalls < ERROR_DIAGNOSIS_CONFIG.MAX_LLM_CALLS_PER_DAY;
-}

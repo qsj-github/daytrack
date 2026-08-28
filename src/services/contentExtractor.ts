@@ -75,7 +75,7 @@ function smartJoin(strings: string[]): string {
 }
 
 /** 表格检测：根据 Y 坐标分行，X 坐标分列 */
-function detectTable(items: PdfTextItem[]): { headers: string[]; rows: string[][] } | null {
+function detectTable(items: PdfTextItem[]): { headers: string[]; rows: string[][]; yMin: number; yMax: number } | null {
   if (items.length < 3) return null;
 
   const textItems = items.filter(item => !isNoise(item.str));
@@ -124,6 +124,9 @@ function detectTable(items: PdfTextItem[]): { headers: string[]; rows: string[][
   return {
     headers: rows[0] || [],
     rows: rows.slice(1),
+    // 表格实际 Y 范围（用于在 extractPageContent 中区分表格外文本）
+    yMin: Math.min(...yBuckets.flat().map(item => item.transform?.[5] ?? 0)),
+    yMax: Math.max(...yBuckets.flat().map(item => item.transform?.[5] ?? 0)),
   };
 }
 
@@ -209,10 +212,10 @@ function extractPageContent(items: PdfTextItem[]): string[] {
   // 尝试表格检测
   const table = detectTable(items);
   if (table && table.headers.length >= 2 && table.rows.length >= 1) {
-    // 表格前后可能有文本，分段处理
+    // 表格前后可能有文本，分段处理（按表格实际 Y 范围划分，而非整页）
     const textItems = items.filter(item => !isNoise(item.str));
-    const tableYMin = Math.min(...items.map(i => i.transform?.[5] ?? 0));
-    const tableYMax = Math.max(...items.map(i => i.transform?.[5] ?? 0));
+    const tableYMin = table.yMin;
+    const tableYMax = table.yMax;
 
     const beforeText: PdfTextItem[] = [];
     const afterText: PdfTextItem[] = [];

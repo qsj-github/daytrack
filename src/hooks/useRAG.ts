@@ -28,24 +28,25 @@ export function useRAGSearch(): RAGSearchHookReturn {
 
   const search = useCallback(async (query: string, options?: RAGSearchOptions) => {
     abortControllerRef.current?.abort();
-    abortControllerRef.current = new AbortController();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
 
     setIsLoading(true);
     setError(null);
 
     try {
       const searchResults = await ragService.search(query, options);
-      if (!abortControllerRef.current?.signal.aborted) {
+      if (!controller.signal.aborted) {
         setResults(searchResults);
       }
     } catch (err) {
-      if (!abortControllerRef.current?.signal.aborted) {
+      if (!controller.signal.aborted) {
         const msg = err instanceof Error ? err.message : String(err);
         setError(msg);
         console.error('[useRAGSearch] Search failed:', msg);
       }
     } finally {
-      if (!abortControllerRef.current?.signal.aborted) {
+      if (!controller.signal.aborted) {
         setIsLoading(false);
       }
     }
@@ -84,24 +85,25 @@ export function useRAGContext(): RAGContextHookReturn {
 
   const retrieve = useCallback(async (query: string, subject?: string) => {
     abortControllerRef.current?.abort();
-    abortControllerRef.current = new AbortController();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
 
     setIsLoading(true);
     setError(null);
 
     try {
       const ragContext = await ragService.retrieveContext(query, subject);
-      if (!abortControllerRef.current?.signal.aborted) {
+      if (!controller.signal.aborted) {
         setContext(ragContext);
       }
     } catch (err) {
-      if (!abortControllerRef.current?.signal.aborted) {
+      if (!controller.signal.aborted) {
         const msg = err instanceof Error ? err.message : String(err);
         setError(msg);
         console.error('[useRAGContext] Context assembly failed:', msg);
       }
     } finally {
-      if (!abortControllerRef.current?.signal.aborted) {
+      if (!controller.signal.aborted) {
         setIsLoading(false);
       }
     }
