@@ -34,6 +34,7 @@ async function cacheExplanation(
   question: ExplainQuestion,
   explanation: string,
   sourceTexts: string[],
+  rawSources: RAGSource[],
 ): Promise<void> {
   if (!question.questionId) return;
   const now = Date.now();
@@ -47,6 +48,7 @@ async function cacheExplanation(
     userAnswer: question.userAnswer,
     explanation,
     sources: sourceTexts,
+    rawSources,
     knowledgePoint: '',
     createdAt: now,
     expiresAt: now + TTL_MS,
@@ -58,9 +60,10 @@ async function writeCacheSafely(
   question: ExplainQuestion,
   explanation: string,
   sourceTexts: string[],
+  rawSources: RAGSource[],
 ): Promise<void> {
   try {
-    await cacheExplanation(question, explanation, sourceTexts);
+    await cacheExplanation(question, explanation, sourceTexts, rawSources);
   } catch (err) {
     console.error('[aiExplanation] 缓存写入失败:', err);
   }
@@ -104,7 +107,7 @@ export async function getExplanation(question: ExplainQuestion): Promise<Explana
     const sourceTexts = formatSources(sources);
 
     // 写缓存（失败不阻塞返回 — 错误被 writeCacheSafely 捕获，解析仍能返回）
-    await writeCacheSafely(question, explanation, sourceTexts);
+    await writeCacheSafely(question, explanation, sourceTexts, sources);
 
     return {
       explanation,
@@ -140,7 +143,7 @@ export async function refreshExplanation(question: ExplainQuestion): Promise<Exp
     const { explanation, sources } = await ragExplainStream(question);
     const sourceTexts = formatSources(sources);
 
-    await writeCacheSafely(question, explanation, sourceTexts);
+    await writeCacheSafely(question, explanation, sourceTexts, sources);
 
     return { explanation, sources: sourceTexts, rawSources: sources, fromCache: false };
   } catch (err) {

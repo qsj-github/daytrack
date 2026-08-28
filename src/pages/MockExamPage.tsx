@@ -60,6 +60,8 @@ export const MockExamPage: React.FC = () => {
   const timerRef = useRef<ReturnType<typeof setInterval>>();
   const handleSubmitRef = useRef<() => void>(() => undefined);
   const recordsRef = useRef<PracticeRecord[]>([]);
+  // 同步 ref 守卫：state（isAnalyzing）闭包在异步流程中可能滞后，ref 保证幂等
+  const submittingRef = useRef(false);
 
   // AI 解析状态
   const [expandedQuestions, setExpandedQuestions] = useState<Set<string>>(new Set());
@@ -70,7 +72,9 @@ export const MockExamPage: React.FC = () => {
   // 保持 ref 指向最新的提交函数，避免 setInterval 闭包捕获旧 state
   const handleSubmitExam = useCallback(async () => {
     // 幂等守卫：防止计时器到期与手动交卷并发导致重复写入 PracticeRecord
-    if (isAnalyzing || phase === 'result') return;
+    // ref 为同步检查，state 闭包值在重渲染前可能滞后
+    if (submittingRef.current || isAnalyzing || phase === 'result') return;
+    submittingRef.current = true;
     clearInterval(timerRef.current);
     setIsAnalyzing(true);
     try {
@@ -164,6 +168,8 @@ export const MockExamPage: React.FC = () => {
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : '分析失败');
     } finally {
+      // 提交结束（成功进入 result 阶段由 phase 守卫拦截，失败允许重试）
+      submittingRef.current = false;
       setIsAnalyzing(false);
     }
   }, [questions, userAnswers, startTime, currentUser, config.subject, isAnalyzing, phase]);

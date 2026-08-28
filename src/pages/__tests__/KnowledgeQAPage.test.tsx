@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { KnowledgeQAPage } from '../KnowledgeQAPage';
 
 vi.mock('@/store/useSettingsStore', () => ({
-  useSettingsStore: () => ({}),
+  useSettingsStore: () => ({ settings: null, fetchSettings: vi.fn() }),
 }));
 
 // 页面内部使用 router 钩子，需要 Router 上下文

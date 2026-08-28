@@ -117,10 +117,13 @@ export default function FlashcardPage() {
       });
       if (!result.failed) {
         setExplanation(result.explanation);
-        setCardState('explanation');
+      } else {
+        setExplanation('解析加载失败');
       }
+      setCardState('explanation');
     } catch {
       setExplanation('解析加载失败');
+      setCardState('explanation');
     }
     setIsLoadingExplanation(false);
   }, [question]);

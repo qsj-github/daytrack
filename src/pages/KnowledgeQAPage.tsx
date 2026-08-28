@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MessageCircle, BookOpen, Search, Loader2, ArrowRight, Sparkles, ArrowLeft } from 'lucide-react';
 import { cn } from '@/utils/cn';
@@ -27,10 +27,19 @@ export const KnowledgeQAPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<QARecord[]>([]);
-  const { settings: appSettings } = useSettingsStore();
+  const { settings: appSettings, fetchSettings } = useSettingsStore();
+
+  // 挂载时加载设置，避免直接进入本页时 settings 为空导致提问无响应
+  useEffect(() => {
+    fetchSettings();
+  }, [fetchSettings]);
 
   const handleAsk = useCallback(async () => {
-    if (!question.trim() || !appSettings) return;
+    if (!question.trim()) return;
+    if (!appSettings) {
+      setError('设置加载中，请稍后重试');
+      return;
+    }
     setLoading(true);
     setError(null);
     try {

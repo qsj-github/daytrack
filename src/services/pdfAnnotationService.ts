@@ -40,16 +40,21 @@ export async function addAnnotation(
   }) as Promise<number>;
 }
 
-/** 更新批注 */
+/** 更新批注（仅允许操作属于该用户的记录） */
 export async function updateAnnotation(
   id: number,
+  userId: string,
   changes: Partial<Pick<PDFAnnotation, 'color' | 'text' | 'comment' | 'position'>>,
 ): Promise<void> {
+  const existing = await db.pdfAnnotations.get(id);
+  if (!existing || existing.userId !== userId) return;
   await db.pdfAnnotations.update(id, changes);
 }
 
-/** 删除批注 */
-export async function deleteAnnotation(id: number): Promise<void> {
+/** 删除批注（仅允许操作属于该用户的记录） */
+export async function deleteAnnotation(id: number, userId: string): Promise<void> {
+  const existing = await db.pdfAnnotations.get(id);
+  if (!existing || existing.userId !== userId) return;
   await db.pdfAnnotations.delete(id);
 }
 

@@ -93,8 +93,11 @@ export function WrongNoteSummaryPage() {
     const a = document.createElement('a');
     a.href = url;
     a.download = `错题导出_${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    // 延迟 revoke：立即吊销会导致部分浏览器（Firefox/Safari）下载中断
+    setTimeout(() => URL.revokeObjectURL(url), 0);
     toast.success('导出完成');
   }, [records]);
 

@@ -34,6 +34,7 @@ export async function generateEnhancedExplanation(
     explanation: result.answer,
     knowledgePoint: result.sources[0]?.text || '',
     sources: result.sources.map(s => s.metadata?.chapter ? `[${s.metadata.source || '来源'}:${s.metadata.chapter}] ${s.text}` : s.text),
+    rawSources: result.sources,
     createdAt: Date.now(),
     expiresAt: Date.now() + 7 * 24 * 3600 * 1000,
   };
@@ -45,9 +46,9 @@ export async function getOrGenerateEnhancedExplanation(
   settings: AppSettings,
   options?: EnhancedExplanationOptions,
 ): Promise<AiExplanation> {
-  // 保留 IndexedDB 缓存逻辑
+  // 保留 IndexedDB 缓存逻辑（仅未过期缓存命中才返回，与 aiExplanationService 行为一致）
   const cached = await db.aiExplanations.get(question.id);
-  if (cached) {
+  if (cached && cached.expiresAt > Date.now()) {
     return cached;
   }
 

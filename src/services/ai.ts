@@ -19,7 +19,8 @@ async function callBackendChat(
   });
 
   if (response.status === 429) {
-    const data = await response.json();
+    // 响应体可能非 JSON（如网关/代理返回 HTML），解析失败不应掩盖额度错误
+    const data = await response.json().catch(() => ({} as { error?: string }));
     throw new Error(data.error || '额度已用尽');
   }
 
@@ -27,7 +28,7 @@ async function callBackendChat(
     throw new Error(`AI 请求失败: ${response.status}`);
   }
 
-  const data = await response.json();
+  const data = await response.json().catch(() => ({} as { answer?: string }));
   return data.answer || '';
 }
 
@@ -305,7 +306,13 @@ ${notesText}
   const response = await callAI(settings, prompt, 4096);
   try {
     const jsonMatch = response.match(/\{[\s\S]*"blocks"[\s\S]*\}/);
-    if (jsonMatch) return JSON.parse(jsonMatch[0]);
+    if (jsonMatch) {
+      const parsed = JSON.parse(jsonMatch[0]) as { title?: unknown; blocks?: unknown };
+      // 结构校验：title 必须是字符串、blocks 必须是数组，否则走兜底
+      if (typeof parsed.title === 'string' && Array.isArray(parsed.blocks)) {
+        return { title: parsed.title, blocks: parsed.blocks as object[] };
+      }
+    }
   } catch { /* fallback below */ }
 
   return {

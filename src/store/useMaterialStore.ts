@@ -152,20 +152,26 @@ export const useMaterialStore = create<MaterialState>((set, get) => ({
   },
 
   linkToQuestion: async (materialId, questionId) => {
-    const material = await db.materials.get(materialId);
-    if (!material) return;
-    const ids = material.linkedQuestionIds || [];
-    if (ids.includes(questionId)) return;
-    const newIds = [...ids, questionId];
-    await db.materials.update(materialId, { linkedQuestionIds: newIds, updatedAt: Date.now() });
+    // 事务保证 get 与 update 的原子性，防止并发读写丢失更新
+    await db.transaction('rw', db.materials, async () => {
+      const material = await db.materials.get(materialId);
+      if (!material) return;
+      const ids = material.linkedQuestionIds || [];
+      if (ids.includes(questionId)) return;
+      const newIds = [...ids, questionId];
+      await db.materials.update(materialId, { linkedQuestionIds: newIds, updatedAt: Date.now() });
+    });
     await get().fetchMaterials();
   },
 
   unlinkQuestion: async (materialId, questionId) => {
-    const material = await db.materials.get(materialId);
-    if (!material) return;
-    const newIds = (material.linkedQuestionIds || []).filter(id => id !== questionId);
-    await db.materials.update(materialId, { linkedQuestionIds: newIds, updatedAt: Date.now() });
+    // 事务保证 get 与 update 的原子性，防止并发读写丢失更新
+    await db.transaction('rw', db.materials, async () => {
+      const material = await db.materials.get(materialId);
+      if (!material) return;
+      const newIds = (material.linkedQuestionIds || []).filter(id => id !== questionId);
+      await db.materials.update(materialId, { linkedQuestionIds: newIds, updatedAt: Date.now() });
+    });
     await get().fetchMaterials();
   },
 

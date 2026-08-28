@@ -169,7 +169,7 @@ export const useScoringStore = create<ScoringState>((set, get) => ({
         // 评分判对：查找该题历史错题记录，关联补弱计划并推进阶段
         const priorWrong = await db.practiceRecords
           .where('questionId').equals(questionId)
-          .and(r => r.id !== recordId && !r.isCorrect)
+          .and(r => r.userId === userId && r.id !== recordId && !r.isCorrect)
           .toArray();
         const priorIds = new Set(priorWrong.map(r => r.id));
         for (const plan of wrongStore.plans) {
@@ -188,12 +188,13 @@ export const useScoringStore = create<ScoringState>((set, get) => ({
       }
 
       // 5. 同步更新 usePracticeStore 的 results，让 finishPractice 能读到分数折算对题数
-      const practiceStore = usePracticeStore.getState();
-      const currentResult = practiceStore.results[questionId];
-      if (currentResult) {
-        usePracticeStore.setState({
+      // 函数式更新：await 期间其他题目的评分结果可能已写入，避免用过期快照覆盖丢失
+      usePracticeStore.setState((practiceState) => {
+        const currentResult = practiceState.results[questionId];
+        if (!currentResult) return {};
+        return {
           results: {
-            ...practiceStore.results,
+            ...practiceState.results,
             [questionId]: {
               ...currentResult,
               score: result.score,
@@ -201,8 +202,8 @@ export const useScoringStore = create<ScoringState>((set, get) => ({
               isCorrect,
             },
           },
-        });
-      }
+        };
+      });
 
       set(s => ({
         scoreResults: { ...s.scoreResults, [questionId]: result },

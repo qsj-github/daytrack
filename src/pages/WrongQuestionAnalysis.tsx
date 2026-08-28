@@ -68,12 +68,15 @@ export default function WrongQuestionAnalysis() {
 
   /* ── 7日复习趋势 ── */
   const trendData = useMemo(() => {
-    const now = Date.now();
     const days: { label: string; total: number }[] = [];
+    // 以本地午夜为桶边界：今天的记录归今天，而非被算进以当前时刻回推的"昨天"桶
+    const midnight = new Date();
+    midnight.setHours(0, 0, 0, 0);
     for (let i = 6; i >= 0; i--) {
-      const dayStart = now - i * 86400000;
+      const d = new Date(midnight);
+      d.setDate(d.getDate() - i);
+      const dayStart = d.getTime();
       const dayEnd = dayStart + 86400000;
-      const d = new Date(dayStart);
       const label = `${d.getMonth() + 1}/${d.getDate()}`;
       const count = records.filter((r) => r.answeredAt >= dayStart && r.answeredAt < dayEnd).length;
       days.push({ label, total: count });

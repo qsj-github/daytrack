@@ -3,7 +3,7 @@
  * 复用 /api/rag/explain 端点（系统 prompt 是"解析老师"），通过 question 字段区分提示级别
  * 不直接给答案，引导学生思考
  */
-import { ragExplain } from './rag/streamService';
+import { ragExplain, QuotaError } from './rag/streamService';
 import type { PracticeQuestion, AppSettings } from '@/types';
 
 // ==================== 类型 ====================
@@ -64,12 +64,11 @@ export async function getNextHint(
       hint: result.answer || '暂无提示',
       reveals: '',
     };
-  } catch {
-    return {
-      level: nextLevel,
-      hint: '暂时无法获取提示，请稍后重试',
-      reveals: '',
-    };
+  } catch (err) {
+    // 额度超限向上抛，由 UI 展示额度提示；其他失败返回 null，
+    // 调用方不会推进提示级别、也不会把失败文案当提示展示
+    if (err instanceof QuotaError) throw err;
+    return null;
   }
 }
 
@@ -111,7 +110,7 @@ function tryParseHintJson(text: string): { hint: string; reveals: string } | nul
 }
 
 /** 构建提示请求文本（作为 question.text 传给 /explain 端点） */
-function buildHintPrompt(_question: PracticeQuestion, level: number): string {
+function buildHintPrompt(question: PracticeQuestion, level: number): string {
   const levelDesc: Record<number, string> = {
     1: '给出一个方向性提示，不涉及具体知识点，只帮学生定位思考方向',
     2: '指出涉及的核心知识点和关键概念，但仍不给出具体解题步骤',
@@ -120,6 +119,8 @@ function buildHintPrompt(_question: PracticeQuestion, level: number): string {
 
   return `请为以下题目给出第 ${level} 级提示（共 3 级），不要直接透露正确答案。
 第 ${level} 级的要求：${levelDesc[level]}
+
+题目：${question.question}
 
 请返回 JSON 格式：{"hint": "提示内容", "reveals": "这一步揭示了什么（一句话）"}`;
 }

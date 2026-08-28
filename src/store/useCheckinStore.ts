@@ -71,7 +71,8 @@ export const useCheckinStore = create<CheckinState>()(
           const currentStreak = calcStreak(dates);
           // O(n) 单遍计算 maxStreak
           const sorted = [...new Set(dates)].sort();
-          let maxStreak = 0, run = 1;
+          // 空列表时 run 保持 0，否则 Math.max(0, 1, 0) 会把 maxStreak 错算成 1
+          let maxStreak = 0, run = sorted.length > 0 ? 1 : 0;
           for (let i = 1; i < sorted.length; i++) {
             const prevDate = sorted[i - 1];
             const currentDate = sorted[i];

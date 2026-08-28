@@ -395,8 +395,12 @@ export function PracticePage() {
         setHints((prev) => [...prev, hint.hint]);
         setHintLevel(nextLevel);
       }
-    } catch {
-      // silent
+    } catch (err) {
+      // 额度超限 —— 明确提示用户（与解析/刷新的额度处理保持一致）
+      if (err instanceof QuotaError) {
+        toast.error(err.toUserMessage());
+      }
+      // 其他错误静默（getNextHint 已返回 null，不推进提示级别）
     } finally {
       setIsHintLoading(false);
     }

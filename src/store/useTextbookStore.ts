@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { db } from '@/lib/db';
 import { textbookService } from '@/services/textbookService';
 import type { ChapterProgress } from '@/types';
 
@@ -54,7 +55,12 @@ export const useTextbookStore = create<TextbookState>((set, get) => ({
 
   markAsReading: async (userId, subjectId, nodeId) => {
     const id = `${userId}:${subjectId}:${nodeId}`;
-    const existing = get().progress.find((p) => p.id === id);
+    let existing = get().progress.find((p) => p.id === id);
+    // 内存未命中（loadProgress 未完成/刚切换科目）时回查 DB，
+    // 避免用默认值覆盖已累计的 readingMs/scrollPosition 及 completed 状态
+    if (!existing) {
+      existing = await db.chapterProgress.get(id);
+    }
     const now = Date.now();
     await get().upsertProgress({
       id,

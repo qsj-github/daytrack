@@ -35,6 +35,16 @@ const DIFFICULTY_LABELS = {
   advanced: '高级',
 } as const;
 
+// 读取指定资料的学习笔记（localStorage 不可用时返回空串）
+function loadMaterialNote(materialId?: string): string {
+  if (!materialId) return '';
+  try {
+    return localStorage.getItem(`daytrack_material_note_${materialId}`) || '';
+  } catch {
+    return '';
+  }
+}
+
 /**
  * 资料详情页组件
  */
@@ -48,20 +58,24 @@ export function MaterialDetailPage() {
   // 从 store 获取资料状态和方法
   const { materials, fetchMaterials, updateMaterial } = useMaterialStore();
 
-  // 笔记状态
-  const [notes, setNotes] = useState(() => {
-    try {
-      return localStorage.getItem(`daytrack_material_note_${id}`) || '';
-    } catch {
-      return '';
-    }
-  });
+  // 笔记状态（按资料 id 隔离存储；notesId 记录当前 notes 所属资料）
+  const [notes, setNotes] = useState(() => loadMaterialNote(id));
+  const [notesId, setNotesId] = useState(id);
+
+  // 路由切换（id 变化）时重新加载新资料的笔记
+  useEffect(() => {
+    if (notesId === id) return;
+    setNotes(loadMaterialNote(id));
+    setNotesId(id);
+  }, [notesId, id]);
 
   // 批注状态
   const [annotations, setAnnotations] = useState<PDFAnnotation[]>([]);
   const [showAnnotationSidebar, setShowAnnotationSidebar] = useState(false);
   const [annotationStats, setAnnotationStats] = useState({ highlights: 0, notes: 0, bookmarks: 0, pages: 0 });
   const [newNote, setNewNote] = useState('');
+  // 跟踪 PDF 阅读器当前页码，批注/书签记录到用户正在阅读的页
+  const [pdfCurrentPage, setPdfCurrentPage] = useState(1);
 
   // 页面加载时获取资料列表
   useEffect(() => {
@@ -87,19 +101,19 @@ export function MaterialDetailPage() {
     loadAnnotations();
   }, [loadAnnotations]);
 
-  // 添加笔记批注
+  // 添加笔记批注（记录到 PDF 阅读器当前页）
   const handleAddNote = useCallback(async () => {
     if (!id || !currentUser || !newNote.trim()) return;
     await addAnnotation({
       userId: currentUser.id,
       materialId: id,
-      page: 1,
+      page: pdfCurrentPage,
       type: 'note',
       comment: newNote.trim(),
     });
     setNewNote('');
     loadAnnotations();
-  }, [id, currentUser, newNote, loadAnnotations]);
+  }, [id, currentUser, newNote, loadAnnotations, pdfCurrentPage]);
 
   // 添加书签
   const handleAddBookmark = useCallback(async (page: number) => {
@@ -115,20 +129,21 @@ export function MaterialDetailPage() {
 
   // 删除批注
   const handleDeleteAnnotation = useCallback(async (annId: number) => {
-    await deleteAnnotation(annId);
+    if (!currentUser) return;
+    await deleteAnnotation(annId, currentUser.id);
     loadAnnotations();
-  }, [loadAnnotations]);
+  }, [currentUser, loadAnnotations]);
 
   // 从列表中找到当前资料
   const material = materials.find(m => m.id === id);
 
-  // 自动保存笔记
+  // 自动保存笔记（notes 仍属于旧资料时跳过，避免旧笔记写入新资料的 key）
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (id) localStorage.setItem(`daytrack_material_note_${id}`, notes);
+      if (id && notesId === id) localStorage.setItem(`daytrack_material_note_${id}`, notes);
     }, 500);
     return () => clearTimeout(timer);
-  }, [notes, id]);
+  }, [notes, id, notesId]);
 
   // 资料不存在时显示提示
   if (!material) {
@@ -267,7 +282,7 @@ export function MaterialDetailPage() {
           {material.type === 'pdf' && (
             <div className="flex items-center gap-1">
               <button
-                onClick={() => handleAddBookmark(1)}
+                onClick={() => handleAddBookmark(pdfCurrentPage)}
                 title="添加书签"
                 className="p-1.5 rounded-md text-gray-400 hover:text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/20 transition-colors"
               >
@@ -296,7 +311,7 @@ export function MaterialDetailPage() {
                   sandbox="allow-same-origin"
                 />
               ) : material.type === 'pdf' && material.pdfData ? (
-                <PdfViewerPanel data={material.pdfData} className="h-full" initialPage={pageParam ? parseInt(pageParam, 10) : undefined} />
+                <PdfViewerPanel data={material.pdfData} className="h-full" initialPage={pageParam ? parseInt(pageParam, 10) : undefined} onPageChange={setPdfCurrentPage} />
               ) : (
                 <div className="flex items-center justify-center h-full text-gray-400 text-sm">
                   {material.type === 'pdf' ? 'PDF 文件预览不可用' : '无内容可预览'}

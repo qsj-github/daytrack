@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { db } from '../lib/db';
 import { useAuthStore } from './useAuthStore';
-import { useSettingsStore } from './useSettingsStore';
 import { analyzeErrorGenes, createErrorGeneTags, createWeaknessPlan } from '../services/errorGeneService';
 import { calculateNextReview, mapToQuality, type SM2Quality } from '../services/sm2Service';
 import { getCurrentExamDday } from '../services/adaptiveReviewService';
@@ -330,10 +329,7 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
   },
 
   processWrongAnswer: async (record) => {
-    // AI 调用改为后端编排，前端不再需要 API Key 检查
-    const { settings } = useSettingsStore.getState();
-    if (!settings) return false;
-
+    // AI 调用由后端编排，无需本地设置守卫（BYOK API Key 检查已随 d3991bf8 下线）
     const question = getQuestionById(record.questionId);
     const result = await analyzeErrorGenes(record, question);
     if (!result) return false;
@@ -384,7 +380,8 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     }
 
     await get().fetchPlans();
-    await get().fetchRecords();
+    // 保留当前科目过滤：无参调用会把 selectedSubject 重置为 null，导致错题列表丢失筛选
+    await get().fetchRecords(get().selectedSubject || undefined);
     return true;
   },
 

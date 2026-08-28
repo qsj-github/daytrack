@@ -483,8 +483,9 @@ describe('deleteRecord', () => {
     expect(state.plans[0]!.id).toBe('p1');
     expect(state.plans[0]!.recordIds).toEqual(['r2']);
     // DB 中计划也保留了 R2
+    // Dexie get 对不存在的 key 返回 undefined（非 null），not.toBeNull() 恒通过无法检测
     const dbPlan = await db.weakPlans.get('p1');
-    expect(dbPlan).not.toBeNull();
+    expect(dbPlan).toBeDefined();
     expect(dbPlan!.recordIds).toEqual(['r2']);
   });
 

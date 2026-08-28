@@ -30,8 +30,11 @@ export function SettingsPage() {
       const a = document.createElement('a');
       a.href = url;
       a.download = `daytrack-export-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      a.remove();
+      // 延迟 revoke：立即吊销会导致部分浏览器（Firefox/Safari）下载中断
+      setTimeout(() => URL.revokeObjectURL(url), 0);
     } catch (err) {
       alert('导出失败: ' + (err instanceof Error ? err.message : '未知错误'));
     } finally {

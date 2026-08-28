@@ -559,8 +559,10 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     }));
 
     try {
-      const { questions, currentIndex } = get();
-      const question = questions[currentIndex];
+      const { questions } = get();
+      // 按 questionId 取题而非 currentIndex：提交前用户可能已切换题目，
+      // 用旧索引会判错题（currentIndex 竞态）
+      const question = questions.find(q => q.id === questionId);
       if (!question) return;
       if (get().results[questionId]) return;
 

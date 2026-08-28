@@ -30,22 +30,26 @@ export function useRAGSearch(
   const search = useCallback(
     async (q: string, opts?: RAGSearchOptions) => {
       abortRef.current?.abort();
-      abortRef.current = new AbortController();
+      // 使用本地 controller 判断过期请求：abortRef.current 在新请求发起后指向新
+      // controller，旧请求完成时若检查 abortRef.current 会误判为"未过期"，
+      // 导致旧结果覆盖新结果（竞态）
+      const controller = new AbortController();
+      abortRef.current = controller;
 
       setLoading(true);
       setError(null);
 
       try {
         const res = await ragService.search(q, opts);
-        if (!abortRef.current?.signal.aborted) {
+        if (!controller.signal.aborted) {
           setResults(res);
         }
       } catch (err) {
-        if (!abortRef.current?.signal.aborted) {
+        if (!controller.signal.aborted) {
           setError(err instanceof Error ? err.message : String(err));
         }
       } finally {
-        if (!abortRef.current?.signal.aborted) {
+        if (!controller.signal.aborted) {
           setLoading(false);
         }
       }
@@ -59,11 +63,15 @@ export function useRAGSearch(
     setLoading(false);
   }, []);
 
+  // 用序列化 key 代替 options 对象本身作为依赖，避免调用方传入内联对象时
+  // 每次渲染都触发重新搜索
+  const optionsKey = JSON.stringify(options ?? {});
   useEffect(() => {
     if (query.trim()) {
       search(query, options);
     }
-  }, [query, options, search]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, optionsKey, search]);
 
   useEffect(() => {
     return () => {
@@ -86,22 +94,24 @@ export function useRAGContext(
   const retrieve = useCallback(
     async (q: string, subj?: string) => {
       abortRef.current?.abort();
-      abortRef.current = new AbortController();
+      // 同 useRAGSearch：用本地 controller 判断过期请求，避免旧结果覆盖新结果
+      const controller = new AbortController();
+      abortRef.current = controller;
 
       setLoading(true);
       setError(null);
 
       try {
         const ctx = await ragService.retrieveContext(q, subj);
-        if (!abortRef.current?.signal.aborted) {
+        if (!controller.signal.aborted) {
           setContext(ctx);
         }
       } catch (err) {
-        if (!abortRef.current?.signal.aborted) {
+        if (!controller.signal.aborted) {
           setError(err instanceof Error ? err.message : String(err));
         }
       } finally {
-        if (!abortRef.current?.signal.aborted) {
+        if (!controller.signal.aborted) {
           setLoading(false);
         }
       }

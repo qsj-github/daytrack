@@ -18,11 +18,13 @@ interface PdfViewerPanelProps {
   initialPage?: number;
   /** 外部控制的页码（变化时跳转，用于章节联动） */
   page?: number;
+  /** 当前页码变化回调（供批注等外部功能跟踪阅读位置） */
+  onPageChange?: (page: number) => void;
 }
 
 const DEFAULT_SCALE = 1.2;
 
-export function PdfViewerPanel({ data, url, className, initialPage, page }: PdfViewerPanelProps) {
+export function PdfViewerPanel({ data, url, className, initialPage, page, onPageChange }: PdfViewerPanelProps) {
   const [totalPages, setTotalPages] = useState(0);
   const [currentPage, setCurrentPage] = useState(initialPage || 1);
   const [scale, setScale] = useState(DEFAULT_SCALE);
@@ -123,6 +125,11 @@ export function PdfViewerPanel({ data, url, className, initialPage, page }: PdfV
       renderPage(currentPage, scale);
     }
   }, [currentPage, scale, renderPage, totalPages]);
+
+  // Notify parent of current page (for annotations etc.)
+  useEffect(() => {
+    if (onPageChange) onPageChange(currentPage);
+  }, [currentPage, onPageChange]);
 
   // Keyboard navigation
   useEffect(() => {

@@ -49,21 +49,24 @@ export const useQuestionMarkStore = create<QuestionMarkState>((set, get) => ({
   toggleMark: async (questionId: string, type: QuestionMarkType, subject: string, chapter?: string) => {
     const userId = getUserId();
     const id = `${userId}-${questionId}-${type}`;
-    const existing = await db.questionMarks.get(id);
+    // 事务保证 get 与 delete/add 的原子性，防止快速双击产生重复标记
+    await db.transaction('rw', db.questionMarks, async () => {
+      const existing = await db.questionMarks.get(id);
 
-    if (existing) {
-      await db.questionMarks.delete(id);
-    } else {
-      await db.questionMarks.add({
-        id,
-        questionId,
-        userId,
-        type,
-        subject,
-        chapter,
-        createdAt: Date.now(),
-      });
-    }
+      if (existing) {
+        await db.questionMarks.delete(id);
+      } else {
+        await db.questionMarks.add({
+          id,
+          questionId,
+          userId,
+          type,
+          subject,
+          chapter,
+          createdAt: Date.now(),
+        });
+      }
+    });
 
     await get().fetchAll();
   },

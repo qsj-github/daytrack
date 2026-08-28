@@ -1,6 +1,26 @@
 import { ragExplainDiagnose } from './rag/streamService';
 import type { ErrorGeneCategory, ErrorGeneTag, PracticeQuestion, PracticeRecord, WeaknessPlan } from '../types';
 
+/** 合法的错因基因类别（与 ErrorGeneCategory 联合类型一致） */
+const VALID_CATEGORIES: ReadonlySet<string> = new Set([
+  'concept-forgotten',
+  'concept-misunderstood',
+  'application-failure',
+  'confusion',
+  'misreading',
+  'careless',
+  'calculation',
+  'method',
+  'time-pressure',
+  'logic-gap',
+  'knowledge-gap',
+  'unknown',
+]);
+
+function clamp(v: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, v));
+}
+
 interface ErrorGeneAnalysisResult {
   genes: {
     category: ErrorGeneCategory;
@@ -29,11 +49,21 @@ export async function analyzeErrorGenes(
       chapter: record.chapter,
     });
 
+    // LLM 输出不可信：类别/知识点不合法或知识点为空时走失败路径（返回 null），
+    // 避免畸形记录被写入 errorGenes / weakPlans
+    const knowledgePoint = (result.knowledge_point ?? '').trim();
+    if (!VALID_CATEGORIES.has(result.category) || !knowledgePoint) {
+      return null;
+    }
+    const confidence = typeof result.confidence === 'number' && Number.isFinite(result.confidence)
+      ? clamp(result.confidence, 0, 1)
+      : 0;
+
     const gene = {
       category: result.category as ErrorGeneCategory,
-      knowledgePoint: result.knowledge_point,
+      knowledgePoint,
       reason: result.reason,
-      confidence: result.confidence,
+      confidence,
       suggestion: result.suggestion,
     };
 

@@ -245,6 +245,14 @@ interface SavedAiQuestion {
   knowledgePoint: string;
 }
 
+/** 校验 localStorage 中的 AI 题目结构：question/answer 必须是非空字符串 */
+function isValidSavedAiQuestion(q: unknown): q is SavedAiQuestion {
+  if (!q || typeof q !== 'object') return false;
+  const rec = q as Record<string, unknown>;
+  return typeof rec.question === 'string' && rec.question.trim() !== ''
+    && typeof rec.answer === 'string' && rec.answer.trim() !== '';
+}
+
 /**
  * 从 localStorage 读取用户保存的 AI 生成题目
  */
@@ -252,18 +260,21 @@ function getSavedAiQuestions(subject: string, chapters: string[]): PracticeQuest
   try {
     const raw = localStorage.getItem('ai-gen-saved-questions');
     if (!raw) return [];
-    const saved: SavedAiQuestion[] = JSON.parse(raw);
+    const saved: unknown = JSON.parse(raw);
     if (!Array.isArray(saved)) return [];
+
+    // 剔除畸形条目：单条坏数据（null/缺字段）不应让整个题池解析失败变空
+    const valid = saved.filter(isValidSavedAiQuestion);
 
     // AI 题目在保存时无 subject/chapter 元数据，全部视为匹配
     // 若指定了 chapters 则按 knowledgePoint 关联匹配
     const filtered = chapters.length > 0
-      ? saved.filter(q =>
+      ? valid.filter(q =>
           chapters.some(ch =>
             q.knowledgePoint?.includes(ch) || ch.includes(q.knowledgePoint || ''),
           ),
         )
-      : saved;
+      : valid;
 
     return filtered.map(q => aiToPracticeQuestion(q, subject, chapters[0] || '综合'));
   } catch {

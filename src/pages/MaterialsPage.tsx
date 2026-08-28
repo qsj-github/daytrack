@@ -17,7 +17,13 @@ export function MaterialsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingMaterial, setEditingMaterial] = useState<StudyMaterial | null>(null);
-  const [quickNote, setQuickNote] = useState(() => localStorage.getItem('daytrack_knowledge_quicknote') || '');
+  const [quickNote, setQuickNote] = useState(() => {
+    try {
+      return localStorage.getItem('daytrack_knowledge_quicknote') || '';
+    } catch {
+      return '';
+    }
+  });
 
   useEffect(() => {
     fetchMaterials();
@@ -34,7 +40,11 @@ export function MaterialsPage() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      localStorage.setItem('daytrack_knowledge_quicknote', quickNote);
+      try {
+        localStorage.setItem('daytrack_knowledge_quicknote', quickNote);
+      } catch {
+        // 存储不可用（隐私模式/配额满）时忽略，避免阻塞渲染
+      }
     }, 500);
     return () => clearTimeout(timer);
   }, [quickNote]);

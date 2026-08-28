@@ -28,6 +28,8 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
  * 发送浏览器通知
  */
 export function sendBrowserNotification(title: string, body: string, tag?: string): void {
+  // 与 requestNotificationPermission 一致：Notification API 不存在时直接跳过，避免启动时抛错
+  if (!('Notification' in window)) return;
   if (Notification.permission !== 'granted') return;
   new Notification(title, {
     body,
@@ -106,7 +108,7 @@ export async function getTodayReminders(userId: string): Promise<Reminder[]> {
 export async function checkAndNotify(userId: string): Promise<Reminder[]> {
   const reminders = await getTodayReminders(userId);
 
-  if (reminders.length > 0 && Notification.permission === 'granted') {
+  if (reminders.length > 0 && 'Notification' in window && Notification.permission === 'granted') {
     const todayStr = formatDate(new Date());
     const todayReminders = reminders.filter(r => r.date <= todayStr);
     if (todayReminders.length > 0) {

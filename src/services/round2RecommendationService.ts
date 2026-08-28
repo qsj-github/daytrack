@@ -101,7 +101,8 @@ export async function computeRound2Recommendations(
   }
 
   for (const record of records) {
-    const nodeIds = questionKnowledgeMap.get(record.questionId) || [];
+    // 复制后再追加，避免污染 questionKnowledgeMap 中的共享数组（否则重复记录会累积无关 nodeId）
+    const nodeIds = [...(questionKnowledgeMap.get(record.questionId) || [])];
     // 如果题目有 nodeId 直接用
     if (record.nodeId) nodeIds.push(record.nodeId);
 
@@ -134,7 +135,8 @@ export async function computeRound2Recommendations(
     // 3. 遗忘度 (基于答题时间衰减)
     let forgetting = 0.5; // 默认中等遗忘
     const nodeRecords = records.filter(r => {
-      const nodeIds = questionKnowledgeMap.get(r.questionId) || [];
+      // 同上：复制后再追加，避免污染共享数组
+      const nodeIds = [...(questionKnowledgeMap.get(r.questionId) || [])];
       if (r.nodeId) nodeIds.push(r.nodeId);
       return nodeIds.includes(node.id);
     });

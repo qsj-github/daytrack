@@ -44,6 +44,24 @@ export interface StudySummary {
   recentDaily: DayStat[];
 }
 
+/** 将 YYYY-MM-DD 解析为本地时区当日 0 点的 Date。
+ *  new Date('YYYY-MM-DD') 会按 UTC 解析，在非 UTC 时区导致日期偏移一天。 */
+function parseLocalDate(dateStr: string): Date {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1);
+}
+
+/** 计算 ISO 周键（周一为一周起点，正确处理跨年边界），格式 YYYY-Wnn */
+function isoWeekKey(d: Date): string {
+  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dayNum = (date.getUTCDay() + 6) % 7; // 周一=0 ... 周日=6
+  date.setUTCDate(date.getUTCDate() - dayNum + 3); // 对齐到本周周四
+  const isoYear = date.getUTCFullYear();
+  const dayOfYear = Math.floor((date.getTime() - Date.UTC(isoYear, 0, 1)) / 86400000) + 1;
+  const week = Math.ceil(dayOfYear / 7);
+  return `${isoYear}-W${String(week).padStart(2, '0')}`;
+}
+
 /**
  * 获取最近 N 天每日答题统计
  */
@@ -157,7 +175,7 @@ export async function getStudySummary(userId: string, subject?: string): Promise
   const totalCorrect = allRecords.filter(r => r.isCorrect).length;
   const overallAccuracy = totalQuestions > 0 ? totalCorrect / totalQuestions : 0;
 
-  const todayStart = new Date(todayStr).getTime();
+  const todayStart = parseLocalDate(todayStr).getTime();
   const todayRecords = allRecords.filter(r => r.answeredAt >= todayStart);
   const todayCount = todayRecords.length;
   const todayCorrect = todayRecords.filter(r => r.isCorrect).length;
@@ -175,7 +193,7 @@ export async function getStudySummary(userId: string, subject?: string): Promise
     if (dates.length === 0) return 0;
     const sorted = [...dates].sort().reverse();
     let streak = 0;
-    const expected = new Date(todayStr);
+    const expected = parseLocalDate(todayStr);
     if (sorted[0] !== todayStr) expected.setDate(expected.getDate() - 1);
     for (const ds of sorted) {
       const exp = `${expected.getFullYear()}-${String(expected.getMonth() + 1).padStart(2, '0')}-${String(expected.getDate()).padStart(2, '0')}`;
@@ -188,7 +206,21 @@ export async function getStudySummary(userId: string, subject?: string): Promise
   };
 
   const currentStreak = calcStreak(checkinDates);
-  const maxStreak = Math.max(currentStreak, ...checkinDates.map((_, i) => calcStreak(checkinDates.slice(0, i + 1))));
+  // 历史最长连续签到：单次线性扫描（旧实现对每个前缀调用 calcStreak，既 O(n²) 又只能算出
+  // "以今天/昨天结尾"的连续段，历史峰值永远等于 currentStreak）
+  const maxStreak = (() => {
+    const uniq = [...new Set(checkinDates)].sort();
+    let best = 0;
+    let run = 0;
+    let prev: number | null = null;
+    for (const ds of uniq) {
+      const t = parseLocalDate(ds).getTime();
+      run = prev !== null && t - prev === 24 * 60 * 60 * 1000 ? run + 1 : 1;
+      prev = t;
+      best = Math.max(best, run);
+    }
+    return Math.max(best, currentStreak);
+  })();
 
   // 弱势科目（正确率最低，且至少做过 5 题）
   const subjectStats = await getSubjectStats(userId);
@@ -266,7 +298,7 @@ export async function getStreakData(userId: string): Promise<{ current: number; 
 
   const dateSet = new Set(dates);
   let current = 0;
-  const cursor = new Date(todayStr);
+  const cursor = parseLocalDate(todayStr);
   // 如果今天没签到，从昨天开始算
   if (!dateSet.has(todayStr)) {
     cursor.setDate(cursor.getDate() - 1);
@@ -290,8 +322,8 @@ export async function getStreakData(userId: string): Promise<{ current: number; 
     const prevStr = sortedUnique[i - 1];
     const currStr = sortedUnique[i];
     if (prevStr === undefined || currStr === undefined) continue;
-    const prev = new Date(prevStr);
-    const curr = new Date(currStr);
+    const prev = parseLocalDate(prevStr);
+    const curr = parseLocalDate(currStr);
     const diff = (curr.getTime() - prev.getTime()) / (24 * 60 * 60 * 1000);
     if (diff === 1) {
       streak++;
@@ -303,7 +335,7 @@ export async function getStreakData(userId: string): Promise<{ current: number; 
   if (sortedUnique.length === 0) max = 0;
 
   // 最近 30 天签到率
-  const last30Start = new Date(todayStr);
+  const last30Start = parseLocalDate(todayStr);
   last30Start.setDate(last30Start.getDate() - 29);
   const last30StartStr = `${last30Start.getFullYear()}-${String(last30Start.getMonth() + 1).padStart(2, '0')}-${String(last30Start.getDate()).padStart(2, '0')}`;
   const last30Checkins = dates.filter(d => d >= last30StartStr).length;
@@ -323,29 +355,21 @@ export async function getWeeklyTrend(userId: string): Promise<{ week: string; co
     .filter(r => r.answeredAt >= cutoff)
     .toArray();
 
-  // 按 ISO 周分组
+  // 按 ISO 周分组（周一为一周起点；旧公式在跨年边界会产生重复 key 或漏掉整周数据）
   const byWeek = new Map<string, { count: number; correct: number }>();
   for (const r of records) {
-    const d = new Date(r.answeredAt);
-    // ISO week number
-    const jan1 = new Date(d.getFullYear(), 0, 1);
-    const dayOfYear = Math.floor((d.getTime() - jan1.getTime()) / (24 * 60 * 60 * 1000)) + 1;
-    const weekNum = Math.ceil(dayOfYear / 7);
-    const key = `${d.getFullYear()}-W${String(weekNum).padStart(2, '0')}`;
+    const key = isoWeekKey(new Date(r.answeredAt));
     const entry = byWeek.get(key) ?? { count: 0, correct: 0 };
     entry.count++;
     if (r.isCorrect) entry.correct++;
     byWeek.set(key, entry);
   }
 
-  // 生成最近 N 周的 key 列表
+  // 生成最近 N 周的 key 列表（ISO 周严格 7 天对齐，回退 7 天必为上一周，key 不会重复/跳周）
   const result: { week: string; count: number; correct: number; rate: number }[] = [];
   for (let i = weeks - 1; i >= 0; i--) {
     const d = new Date(Date.now() - i * 7 * 24 * 60 * 60 * 1000);
-    const jan1 = new Date(d.getFullYear(), 0, 1);
-    const dayOfYear = Math.floor((d.getTime() - jan1.getTime()) / (24 * 60 * 60 * 1000)) + 1;
-    const weekNum = Math.ceil(dayOfYear / 7);
-    const key = `${d.getFullYear()}-W${String(weekNum).padStart(2, '0')}`;
+    const key = isoWeekKey(d);
     const entry = byWeek.get(key) ?? { count: 0, correct: 0 };
     result.push({
       week: key,

@@ -88,6 +88,23 @@ export async function executeCode(request: CodeExecutionRequest): Promise<CodeEx
     }
 
     const data = await response.json();
+
+    // 编译型语言（C/C++/Java 等）编译失败时 run 可能为空，
+    // 必须把编译错误信息返回给用户，而不是报告空的失败结果
+    const compile = data.compile;
+    if (compile && typeof compile.code === 'number' && compile.code !== 0) {
+      const stdout = compile.stdout || '';
+      const stderr = compile.stderr || '';
+      return {
+        stdout,
+        stderr,
+        code: compile.code,
+        signal: compile.signal ?? null,
+        output: stdout + (stderr ? `\n${stderr}` : ''),
+        success: false,
+      };
+    }
+
     const run = data.run || {};
     const stdout = run.stdout || '';
     const stderr = run.stderr || '';

@@ -321,6 +321,15 @@ export async function ragExplainStream(question: ExplainQuestion, signal?: Abort
       }
     });
 
+    // 流结束但既没触发 onDone 也没触发 onError（如后端未发 done 事件就关闭连接）时
+    // 兜底结算已收集内容，避免 Promise 永久悬挂
+    const settleIfPending = () => {
+      if (!settled) {
+        settled = true;
+        resolve({ explanation, sources });
+      }
+    };
+
     streamExplain(question, question.subject, {
       onToken: (token) => { explanation += token; },
       onDone: (s) => {
@@ -341,7 +350,7 @@ export async function ragExplainStream(question: ExplainQuestion, signal?: Abort
           }
         }
       },
-    }, signal);
+    }, signal).then(settleIfPending, settleIfPending);
   });
 }
 

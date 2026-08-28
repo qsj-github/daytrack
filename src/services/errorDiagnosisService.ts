@@ -26,8 +26,11 @@ interface HistoryStats {
 function computeHistoryStats(ctx: DiagnosisContext): HistoryStats {
   const { record, historyRecords } = ctx;
   const nodeId = record.nodeId || ctx.question.nodeId;
+  // 按答题时间升序排序，保证"从最新往回数连续错"不依赖调用方的传入顺序
   const sameNodeRecords = nodeId
-    ? historyRecords.filter(r => r.nodeId === nodeId)
+    ? historyRecords
+        .filter(r => r.nodeId === nodeId)
+        .sort((a, b) => a.answeredAt - b.answeredAt)
     : [];
 
   let consecutiveWrong = 0;

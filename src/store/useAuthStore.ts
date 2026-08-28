@@ -58,7 +58,12 @@ export const useAuthStore = create<AuthState>()(
             avatar: avatars[Math.floor(Math.random() * avatars.length)] ?? '',
             createdAt: Date.now(),
           };
-          await db.users.put(localUser);
+          // 本地缓存写入失败不应吞掉已成功的后端认证（否则走 catch 报"登录失败"）
+          try {
+            await db.users.put(localUser);
+          } catch {
+            // IndexedDB 不可用/配额满时忽略，登录态以后端返回为准
+          }
           set({
             currentUser: localUser,
             isAuthenticated: true,
@@ -90,7 +95,12 @@ export const useAuthStore = create<AuthState>()(
             avatar: avatars[Math.floor(Math.random() * avatars.length)] ?? '',
             createdAt: Date.now(),
           };
-          await db.users.put(localUser);
+          // 本地缓存写入失败不应吞掉已成功的后端认证（否则走 catch 报"注册失败"）
+          try {
+            await db.users.put(localUser);
+          } catch {
+            // IndexedDB 不可用/配额满时忽略，登录态以后端返回为准
+          }
           set({
             currentUser: localUser,
             isAuthenticated: true,

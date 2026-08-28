@@ -93,7 +93,7 @@ export default function DashboardPage() {
   if (isLoading) return <DashboardSkeleton />;
 
   const todayCount = summary?.todayCount ?? 0;
-  const todayGoal = 30;
+  const todayGoal = currentUser?.profile?.dailyGoalCount || 20;
   const goalProgress = Math.min(todayCount / todayGoal, 1);
 
   const greetingTime = new Date().getHours();

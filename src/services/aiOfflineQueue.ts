@@ -17,6 +17,20 @@ export interface QueuedAiRequest {
 const MAX_RETRIES = 3;
 const BATCH_SIZE = 5;
 
+/** 并发保护：避免多个 processQueue 同时消费同一队列造成重复 AI 调用 */
+let processing = false;
+
+// 模块加载时恢复：上次页面关闭/崩溃遗留的 processing 请求重置为 pending，
+// 否则它们既不会被消费，也会让 getQueueStats 永远报告 stale 条目
+(function recoverInterruptedRequests(): void {
+  try {
+    const queue = getQueue();
+    if (queue.some(r => r.status === 'processing')) {
+      saveQueue(queue.map(r => (r.status === 'processing' ? { ...r, status: 'pending' } : r)));
+    }
+  } catch { /* 恢复失败不阻塞模块加载 */ }
+})();
+
 /**
  * 入队：离线时调用
  */
@@ -57,45 +71,50 @@ export function getQueueStats(): { pending: number; processing: number; failed: 
 /**
  * 消费队列：恢复网络后调用
  * 返回已处理的结果
+ *
+ * 并发保护 + 增量合并写入：处理期间新入队的请求不会被旧快照覆盖；
+ * 多次触发（如 online 事件连发）不会重复消费同一批请求。
  */
 export async function processQueue(
   handler: (type: string, payload: Record<string, unknown>) => Promise<unknown>,
 ): Promise<QueuedAiRequest[]> {
-  const queue = getQueue();
-  const pending = queue.filter(r => r.status === 'pending');
+  if (processing) return [];
+  processing = true;
+  try {
+    const queue = getQueue();
+    const pending = queue.filter(r => r.status === 'pending');
 
-  if (pending.length === 0) return [];
+    if (pending.length === 0) return [];
 
-  const processed: QueuedAiRequest[] = [];
-  const batch = pending.slice(0, BATCH_SIZE);
+    const processed: QueuedAiRequest[] = [];
+    const batch = pending.slice(0, BATCH_SIZE);
 
-  for (const request of batch) {
-    request.status = 'processing';
-    saveQueue(queue);
+    for (const request of batch) {
+      request.status = 'processing';
+      mergeQueue([request]);
 
-    try {
-      const result = await handler(request.type, request.payload);
-      request.status = 'done';
-      request.result = result;
-      processed.push(request);
-    } catch (err) {
-      request.retries++;
-      if (request.retries >= MAX_RETRIES) {
-        request.status = 'failed';
-        request.error = err instanceof Error ? err.message : 'Unknown error';
-      } else {
-        request.status = 'pending'; // 重试
+      try {
+        const result = await handler(request.type, request.payload);
+        request.status = 'done';
+        request.result = result;
+        processed.push(request);
+      } catch (err) {
+        request.retries++;
+        if (request.retries >= MAX_RETRIES) {
+          request.status = 'failed';
+          request.error = err instanceof Error ? err.message : 'Unknown error';
+        } else {
+          request.status = 'pending'; // 重试
+        }
       }
+
+      mergeQueue([request]);
     }
+
+    return processed;
+  } finally {
+    processing = false;
   }
-
-  saveQueue(queue);
-
-  // 清理已完成的请求
-  const cleaned = queue.filter(r => r.status !== 'done');
-  saveQueue(cleaned);
-
-  return processed;
 }
 
 /**
@@ -117,12 +136,26 @@ export function getFailedRequests(): QueuedAiRequest[] {
 function getQueue(): QueuedAiRequest[] {
   try {
     const raw = localStorage.getItem('ai-offline-queue');
-    return raw ? JSON.parse(raw) : [];
+    const parsed = raw ? JSON.parse(raw) : [];
+    // 存储内容可能被外物损坏（非数组），此时按空队列处理
+    return Array.isArray(parsed) ? (parsed as QueuedAiRequest[]) : [];
   } catch {
     return [];
   }
 }
 
 function saveQueue(queue: QueuedAiRequest[]): void {
-  localStorage.setItem('ai-offline-queue', JSON.stringify(queue));
+  try {
+    localStorage.setItem('ai-offline-queue', JSON.stringify(queue));
+  } catch (err) {
+    // 写入失败（如 localStorage 配额耗尽）只记日志，不中断入队/消费流程
+    console.error('[aiOfflineQueue] 队列写入失败:', err);
+  }
+}
+
+/** 按请求 id 将内存更新合并进最新持久化队列，避免覆盖处理期间新入队的请求 */
+function mergeQueue(updated: QueuedAiRequest[]): void {
+  const byId = new Map(updated.map(r => [r.id, r]));
+  const current = getQueue().map(r => byId.get(r.id) ?? r);
+  saveQueue(current.filter(r => r.status !== 'done'));
 }
