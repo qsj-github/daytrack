@@ -57,7 +57,7 @@ export const KNOWLEDGE_KEYWORDS: KnowledgeKeywordEntry[] = [
   // 第3章 树与二叉树
   {
     nodeId: 'ds-3-1', label: '二叉树定义与性质', subject: 'wangdao-structures', chapter: '第3章',
-    keywords: ['二叉树', '满二叉树', '完全二叉树', '二叉树性质', '度', '叶子结点', 'n0', 'n2', '结点数'],
+    keywords: ['二叉树', '满二叉树', '完全二叉树', '二叉树性质', '结点的度', '叶子结点', '结点数'],
     priorityKeywords: ['满二叉树', '完全二叉树'],
   },
   {

@@ -160,9 +160,14 @@ function processYear(year: number): number {
 }
 
 // CLI
-const targetYear = process.argv[2] ? parseInt(process.argv[2]) : null;
+const yearArg = process.argv[2];
 
-if (targetYear) {
+if (yearArg !== undefined) {
+  const targetYear = Number.parseInt(yearArg, 10);
+  if (!Number.isInteger(targetYear) || !MD_FILES[targetYear]) {
+    console.error(`[错误] 无效年份参数: ${yearArg}（可选: ${Object.keys(MD_FILES).join(', ')}）`);
+    process.exit(1);
+  }
   processYear(targetYear);
 } else {
   const years = Object.keys(MD_FILES).map(Number).sort();

@@ -407,9 +407,10 @@ describe.skipIf(!MINERU_2022)('自动修复效果测试', () => {
   it('修复后 Q1 答案应与数据源一致', () => {
     const q = mineruData[0]!;
     const existing = existingData[0];
-    const fixed = applyAutoFixes(q, existing);
-    // Q1 答案应来自数据源（minermu或existing）
-    expect(fixed.answer || '').toBe(q.answer || existing?.answer || '');
+    const expected = (q.answer as string) || (existing?.answer as string) || '';
+    const fixed = applyAutoFixes({ ...q }, existing);
+    // Q1 答案应来自数据源（minermu或existing），在调用前捕获期望值以防对象被变异
+    expect(fixed.answer || '').toBe(expected);
   });
 
   it('修复后 Q3 应保留原始选项（existing 也只有 3 个选项）', () => {

@@ -42,11 +42,10 @@ describe('真题加载（OCR 容错）', () => {
       }
     });
 
-    it('2022 年简答题解析已清空（explanation=answer时），选择题部分有解析', () => {
+    it('2022 年选择题部分有解析（简答题保留完整答案作为解析）', () => {
       const qs = getExamQuestionsById('exam-408-2022');
-      const withExplanation = qs.filter(q => q.explanation);
-      // 至少部分选择题应有解析
-      expect(withExplanation.length).toBeGreaterThanOrEqual(0);
+      const choiceWithExplanation = qs.filter(q => q.type === 'choice' && q.explanation);
+      expect(choiceWithExplanation.length).toBeGreaterThan(0);
     });
   });
 
@@ -108,8 +107,9 @@ describe('真题加载（OCR 容错）', () => {
 
     it('needs_review 题目数合理', () => {
       const stats = getQuestionBankStats();
-      // 真题至少 2 道 needs_review（2022-001, 2022-026）
-      expect(stats.needsReview).toBeGreaterThanOrEqual(2);
+      // needs_review 由部分真题与教材题触发（如 2023/2024 计算机真题、2015-2018 数学二各含 1 道、及若干教材题）。
+      // 2022-001/026 已修复，不再计入。
+      expect(stats.needsReview).toBeGreaterThan(0);
     });
   });
 });

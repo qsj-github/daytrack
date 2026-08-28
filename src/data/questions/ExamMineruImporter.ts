@@ -44,6 +44,15 @@ interface ExamQuestion {
   imageStatus: string;
 }
 
+// ──────────────────── 工具函数 ────────────────────
+
+/** 将 answer 统一为 string（兼容历史 string[] 数据），避免数组拼接出错 */
+function answerToStr(ans: string | string[] | undefined): string {
+  if (typeof ans === 'string') return ans;
+  if (Array.isArray(ans)) return ans.join('');
+  return '';
+}
+
 // ──────────────────── MinerU 目录映射 ────────────────────
 
 const MINERU_DIRS: Record<number, string | string[]> = {
@@ -52,8 +61,6 @@ const MINERU_DIRS: Record<number, string | string[]> = {
   2024: '24年408_24年参考答案_merged.pdf-acb0214d-89e4-4ca6-aba9-2a57978f0476',
   2025: '25年408_merged.pdf-75db6e25-5133-4ad9-805b-b113070e8174',
 };
-
-// ──────────────────── 工具函数 ────────────────────
 
 function findContentListJson(dirPath: string): string | null {
   const files = fs.readdirSync(dirPath);
@@ -98,7 +105,6 @@ function extractOptionsFromListItems(items: string[]): string[] {
 
 function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[] {
   const questions: ExamQuestion[] = [];
-  let questionNum = 0;
   let currentType: 'choice' | 'fill-blank' | 'essay' = 'choice';
   let inChoiceSection = true;
 
@@ -166,8 +172,9 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
 
     // 收集内容
     if (currentAnswerNum > 0) {
-      // 新题号或分节标题 → 停止
-      if (/^\d+\s*[.．、（]/.test(text) && !text.startsWith(String(currentAnswerNum))) {
+      // 新题号或分节标题 → 停止（数值比较，避免 10/20 等被 startsWith 误判为 1/2 的延续）
+      const numAtStart = text.match(/^(\d+)\s*[.．、（]/);
+      if (numAtStart && parseInt(numAtStart[1]!) !== currentAnswerNum) {
         currentAnswerNum = 0;
         collectingExplanation = false;
         continue;
@@ -405,7 +412,6 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
         }
 
         // 创建题目
-        questionNum++;
         // 选择题: answer=字母, explanation=解析
         // 大题:   answer=答案内容, explanation=解析
         const isChoice = currentType === 'choice';
@@ -416,7 +422,7 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
         const finalExplanation = expContent || (isChoice ? '' : ansContent);
 
         const q: ExamQuestion = {
-          id: `exam-${year}年计算机统考真题及解析-${String(questionNum).padStart(3, '0')}`,
+          id: `exam-${year}年计算机统考真题及解析-${String(num).padStart(3, '0')}`,
           type: currentType,
           question: questionText.trim(),
           options: options.length > 0 ? options : null,
@@ -466,10 +472,13 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
       const ansMatch = block.text.match(/【解析\s*\d*】\s*(.*)/) || block.text.match(/【答案】\s*(.*)/);
       if (ansMatch && questions.length > 0) {
         const lastQ = questions[questions.length - 1]!;
+        // 统一 answer 为 string（兼容历史 string[] 数据），避免数组拼接出错
+        let lastAns = answerToStr(lastQ.answer);
         const ansContent = ansMatch[1]!.trim();
         if (ansContent) {
-          lastQ.answer = (lastQ.answer ? lastQ.answer + '\n' : '') + ansContent;
-          lastQ.explanation = lastQ.answer;
+          lastAns = (lastAns ? lastAns + '\n' : '') + ansContent;
+          lastQ.answer = lastAns;
+          lastQ.explanation = lastAns;
         }
         i++;
         // Collect subsequent answer content blocks
@@ -480,18 +489,21 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
             // Stop at new question number, section header, or another answer marker
             if (/^\d+\s*[.．、（]/.test(nextText) || isSectionHeader(nextText) || /【解析|【答案】/.test(nextText)) break;
             if (/微信公众号|再来一杯柠檬水/.test(nextText)) { i++; continue; }
-            lastQ.answer = lastQ.answer + '\n' + nextText;
-            lastQ.explanation = lastQ.answer;
+            lastAns = lastAns + '\n' + nextText;
+            lastQ.answer = lastAns;
+            lastQ.explanation = lastAns;
           } else if (next.type === 'code' && next.code_body) {
-            lastQ.answer = lastQ.answer + '\n```\n' + next.code_body + '\n```';
-            lastQ.explanation = lastQ.answer;
+            lastAns = lastAns + '\n```\n' + next.code_body + '\n```';
+            lastQ.answer = lastAns;
+            lastQ.explanation = lastAns;
           } else if (next.type === 'list' && next.list_items) {
-            const listContent = next.list_items.join('\n');
-            lastQ.answer = lastQ.answer + '\n' + listContent;
-            lastQ.explanation = lastQ.answer;
+            lastAns = lastAns + '\n' + next.list_items.join('\n');
+            lastQ.answer = lastAns;
+            lastQ.explanation = lastAns;
           } else if (next.type === 'equation' && next.text) {
-            lastQ.answer = lastQ.answer + '\n' + next.text.trim();
-            lastQ.explanation = lastQ.answer;
+            lastAns = lastAns + '\n' + next.text.trim();
+            lastQ.answer = lastAns;
+            lastQ.explanation = lastAns;
           } else if (next.type === 'footer' || next.type === 'header') {
             i++;
             continue;
@@ -522,9 +534,12 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
             // 提取答案内容（去掉题号和【解析】/【答案】标记）
             let ansContent = text.replace(/^\d+\s*[.．、（]\s*/, '').trim();
             ansContent = ansContent.replace(/【解析\s*\d*】\s*/g, '').replace(/【答案】\s*/g, '').trim();
+            // 统一 answer 为 string（兼容历史 string[] 数据），避免数组拼接出错
+            let tAns = answerToStr(targetQ.answer);
             if (ansContent) {
-              targetQ.answer = (targetQ.answer ? targetQ.answer + '\n' : '') + ansContent;
-              targetQ.explanation = targetQ.answer;
+              tAns = (tAns ? tAns + '\n' : '') + ansContent;
+              targetQ.answer = tAns;
+              targetQ.explanation = tAns;
             }
             i++;
             // 收集后续答案内容
@@ -534,17 +549,21 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
                 const nextText = next.text.trim();
                 if (/^\d+\s*[.．、（]/.test(nextText) || isSectionHeader(nextText) || /【解析|【答案】/.test(nextText)) break;
                 if (/微信公众号|再来一杯柠檬水/.test(nextText)) { i++; continue; }
-                targetQ.answer = targetQ.answer + '\n' + nextText;
-                targetQ.explanation = targetQ.answer;
+                tAns = tAns + '\n' + nextText;
+                targetQ.answer = tAns;
+                targetQ.explanation = tAns;
               } else if (next.type === 'code' && next.code_body) {
-                targetQ.answer = targetQ.answer + '\n```\n' + next.code_body + '\n```';
-                targetQ.explanation = targetQ.answer;
+                tAns = tAns + '\n```\n' + next.code_body + '\n```';
+                targetQ.answer = tAns;
+                targetQ.explanation = tAns;
               } else if (next.type === 'list' && next.list_items) {
-                targetQ.answer = targetQ.answer + '\n' + next.list_items.join('\n');
-                targetQ.explanation = targetQ.answer;
+                tAns = tAns + '\n' + next.list_items.join('\n');
+                targetQ.answer = tAns;
+                targetQ.explanation = tAns;
               } else if (next.type === 'equation' && next.text) {
-                targetQ.answer = targetQ.answer + '\n' + next.text.trim();
-                targetQ.explanation = targetQ.answer;
+                tAns = tAns + '\n' + next.text.trim();
+                targetQ.answer = tAns;
+                targetQ.explanation = tAns;
               } else if (next.type === 'image' && next.img_path) {
                 i++;
                 continue;
@@ -644,7 +663,6 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
             .trim();
 
           // 创建题目
-          questionNum++;
           const q: ExamQuestion = {
             id: `exam-${year}年计算机统考真题及解析-${String(num).padStart(3, '0')}`,
             type: currentType,

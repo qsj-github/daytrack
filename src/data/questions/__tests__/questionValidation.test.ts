@@ -86,10 +86,9 @@ describe('exam JSON files: raw data validation', () => {
         const choices = data.filter((q: Record<string, unknown>) => q.type === 'choice');
         let validCount = 0;
         for (const q of choices) {
-          // Skip questions with empty options (OCR'd data may have these)
-          if (q.options.length === 0) continue;
+          const options = Array.isArray(q.options) ? (q.options as unknown[]) : [];
           // At least 2 options for questions that have options
-          if (q.options.length >= 2) {
+          if (options.length >= 2) {
             validCount++;
           }
         }

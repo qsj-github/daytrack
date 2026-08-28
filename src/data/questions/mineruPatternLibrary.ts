@@ -329,7 +329,7 @@ const ENGLISH_OPTIONS_NO_PERIOD: AnomalyPattern = {
   severity: 'info',
   detect: (q) => {
     const opts = getOptions(q);
-    return opts.some(o => /^\[A-D\]\s/.test(o));
+    return opts.some(o => /^\[A-D\]\s*/.test(o));
   },
   fix: (q) => {
     const opts = getOptions(q);
@@ -516,11 +516,8 @@ const KATEX_EXTRA_SPACES: AnomalyPattern = {
   },
   fix: (q) => {
     const cleanKatex = (text: string): string => {
-      // 移除 $ 后紧跟的空格
-      let result = text.replace(/\$\s+/g, '$');
-      // 移除 $ 前紧跟的空格
-      result = result.replace(/\s+\$/g, '$');
-      return result;
+      // 仅处理 $...$ 内部的边缘空格，避免把 "$x$ $y$" 拼成 "$x$$y$"（误判为块级公式）
+      return text.replace(/\$([^$\n]+)\$/g, (_m, inner: string) => `$${inner.trim()}$`);
     };
     const result = { ...q };
     if (typeof result.question === 'string') {
