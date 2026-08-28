@@ -41,3 +41,8 @@ backend_rag/data/
 
 # PDF.js viewer 资源（体积大，部署时由 CI 或手动放置）
 public/pdfjs-viewer/
+
+# 本地工具与构建缓存
+.coderabbit-cli/
+tsconfig.tsbuildinfo
+daytrack.db
