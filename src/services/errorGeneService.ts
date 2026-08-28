@@ -2,13 +2,13 @@ import { ragExplainDiagnose } from './rag/streamService';
 import type { ErrorGeneCategory, ErrorGeneTag, PracticeQuestion, PracticeRecord, WeaknessPlan } from '../types';
 
 interface ErrorGeneAnalysisResult {
-  genes: Array<{
+  genes: {
     category: ErrorGeneCategory;
     knowledgePoint: string;
     reason: string;
     confidence: number;
     suggestion: string;
-  }>;
+  }[];
   weakPlan: {
     learningMaterial: string;
     practiceStrategy: string;

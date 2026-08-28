@@ -63,7 +63,7 @@ export function getUrgencyMultiplier(examDday: number): number {
 export function getErrorCompression(
   isCorrect: boolean,
   errorGene?: ErrorGeneCategory,
-  isColdStart: boolean = false,
+  isColdStart = false,
 ): number {
   if (isCorrect) {
     return ERROR_COMPRESSION_CONFIG.CORRECT_COMPRESSION;

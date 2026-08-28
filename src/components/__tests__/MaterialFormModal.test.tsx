@@ -42,13 +42,13 @@ describe('MaterialFormModal 关联知识点选择器', () => {
 
     const checkboxes = screen.getAllByRole('checkbox');
     expect(checkboxes.length).toBeGreaterThan(0);
-    fireEvent.click(checkboxes[0]);
+    fireEvent.click(checkboxes[0]!);
 
     fireEvent.click(screen.getByText('添加'));
 
     await waitFor(() => {
       expect(addMaterial).toHaveBeenCalled();
-      const callArg = vi.mocked(addMaterial).mock.calls[0][0];
+      const callArg = vi.mocked(addMaterial).mock.calls[0]![0];
       expect(callArg.nodeIds).toBeDefined();
       expect(callArg.nodeIds!.length).toBe(1);
     });

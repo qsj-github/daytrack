@@ -14,7 +14,7 @@ import type { PracticeRecord } from '@/types';
 const DAYS = 7;
 
 function getDateKey(ts: number): string {
-  return new Date(ts).toISOString().split('T')[0];
+  return new Date(ts).toISOString().split('T')[0] ?? '';
 }
 
 function getLastNDays(n: number): string[] {
@@ -22,7 +22,7 @@ function getLastNDays(n: number): string[] {
   for (let i = n - 1; i >= 0; i--) {
     const d = new Date();
     d.setDate(d.getDate() - i);
-    days.push(d.toISOString().split('T')[0]);
+    days.push(d.toISOString().split('T')[0] ?? '');
   }
   return days;
 }

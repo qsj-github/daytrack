@@ -47,6 +47,7 @@ export default function FlashcardPage() {
   useEffect(() => {
     if (dueCards.length === 0 || currentIndex >= dueCards.length) return;
     const card = dueCards[currentIndex];
+    if (!card) return;
     const q = getQuestionById(card.questionId);
     setQuestion(q ?? null);
     setCardState('front');
@@ -162,6 +163,7 @@ export default function FlashcardPage() {
   }
 
   const currentCard = dueCards[currentIndex];
+  if (!currentCard) return null;
 
   return (
     <div className="max-w-2xl mx-auto space-y-4">

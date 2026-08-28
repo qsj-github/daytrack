@@ -59,7 +59,7 @@ export interface ForgettingCurvePoint {
  * 计算记忆保留率（Ebbinghaus 模型）
  * R = e^(-t/S)，t=经过天数，S=稳定性
  */
-export function calcRetention(daysSinceReview: number, stability: number = 1): number {
+export function calcRetention(daysSinceReview: number, stability = 1): number {
   if (daysSinceReview <= 0) return 1;
   return Math.exp(-daysSinceReview / stability);
 }
@@ -67,7 +67,7 @@ export function calcRetention(daysSinceReview: number, stability: number = 1): n
 /**
  * 生成遗忘曲线数据点（用于图表）
  */
-export function getForgettingCurvePoints(stability: number = 1, days: number = 30): ForgettingCurvePoint[] {
+export function getForgettingCurvePoints(stability = 1, days = 30): ForgettingCurvePoint[] {
   return Array.from({ length: days + 1 }, (_, i) => ({
     day: i,
     retention: calcRetention(i, stability),
@@ -184,12 +184,17 @@ export async function getKnowledgeGraph(userId: string): Promise<KnowledgeGraphD
   const chapterMap = new Map<string, PracticeRecord[]>();
   for (const r of records) {
     const key = `${r.subject}|${r.chapter || '未分类'}`;
-    if (!chapterMap.has(key)) chapterMap.set(key, []);
-    chapterMap.get(key)!.push(r);
+    let chapterList = chapterMap.get(key);
+    if (!chapterList) {
+      chapterList = [];
+      chapterMap.set(key, chapterList);
+    }
+    chapterList.push(r);
   }
 
   for (const [key] of chapterMap) {
     const [subject, chapter] = key.split('|');
+    if (subject === undefined || chapter === undefined) continue;
     const mastery = calcChapterMastery(subject, chapter, records);
 
     nodes.push({
@@ -206,22 +211,31 @@ export async function getKnowledgeGraph(userId: string): Promise<KnowledgeGraphD
   // 同科目的章节之间生成边（相邻章节关联更强）
   const subjectChapters = new Map<string, string[]>();
   for (const n of nodes) {
-    if (!subjectChapters.has(n.subject)) subjectChapters.set(n.subject, []);
-    subjectChapters.get(n.subject)!.push(n.id);
+    let subjectChapterIds = subjectChapters.get(n.subject);
+    if (!subjectChapterIds) {
+      subjectChapterIds = [];
+      subjectChapters.set(n.subject, subjectChapterIds);
+    }
+    subjectChapterIds.push(n.id);
   }
 
   for (const [, chapterIds] of subjectChapters) {
     for (let i = 0; i < chapterIds.length - 1; i++) {
+      const source = chapterIds[i];
+      const target = chapterIds[i + 1];
+      if (source === undefined || target === undefined) continue;
       edges.push({
-        source: chapterIds[i],
-        target: chapterIds[i + 1],
+        source,
+        target,
         weight: 0.8,
       });
       // 跳一章也有弱关联
       if (i + 2 < chapterIds.length) {
+        const jump = chapterIds[i + 2];
+        if (jump === undefined) continue;
         edges.push({
-          source: chapterIds[i],
-          target: chapterIds[i + 2],
+          source,
+          target: jump,
           weight: 0.3,
         });
       }
@@ -258,7 +272,7 @@ export async function getAllChapterMastery(userId: string): Promise<ChapterMaste
 /**
  * 获取需要复习的章节（按紧迫度排序）
  */
-export async function getReviewPriorities(userId: string, limit: number = 10): Promise<ChapterMastery[]> {
+export async function getReviewPriorities(userId: string, limit = 10): Promise<ChapterMastery[]> {
   const all = await getAllChapterMastery(userId);
   return all
     .filter(m => m.needsReview)
@@ -351,16 +365,24 @@ export async function getAllNodeMastery(userId: string): Promise<NodeMastery[]> 
   const nodeQuestionMap = new Map<string, string[]>();
   for (const m of mappings) {
     for (const nid of m.knowledgeNodeIds) {
-      if (!nodeQuestionMap.has(nid)) nodeQuestionMap.set(nid, []);
-      nodeQuestionMap.get(nid)!.push(m.questionId);
+      let mappedQuestionIds = nodeQuestionMap.get(nid);
+      if (!mappedQuestionIds) {
+        mappedQuestionIds = [];
+        nodeQuestionMap.set(nid, mappedQuestionIds);
+      }
+      mappedQuestionIds.push(m.questionId);
     }
   }
 
   // 做题记录按questionId索引
   const recordMap = new Map<string, PracticeRecord[]>();
   for (const r of records) {
-    if (!recordMap.has(r.questionId)) recordMap.set(r.questionId, []);
-    recordMap.get(r.questionId)!.push(r);
+    let questionRecords = recordMap.get(r.questionId);
+    if (!questionRecords) {
+      questionRecords = [];
+      recordMap.set(r.questionId, questionRecords);
+    }
+    questionRecords.push(r);
   }
 
   // 遍历所有叶节点
@@ -436,8 +458,8 @@ export async function getAllNodeMastery(userId: string): Promise<NodeMastery[]> 
  */
 export async function getWeakNodeRecommendations(
   userId: string,
-  limit: number = 5,
-): Promise<Array<NodeMastery & { recommendedQuestionIds: string[] }>> {
+  limit = 5,
+): Promise<(NodeMastery & { recommendedQuestionIds: string[] })[]> {
   const all = await getAllNodeMastery(userId);
   return all
     .filter(n => n.needsReview)

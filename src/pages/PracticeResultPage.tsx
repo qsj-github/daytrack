@@ -101,9 +101,12 @@ export const PracticeResultPage: React.FC = () => {
       <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5">
         <h3 className="text-sm font-bold mb-3" style={{ color: 'var(--color-ink, #111)' }}>答题详情</h3>
         <div className="space-y-1.5">
-          {entries.filter(e => e.question).map((e, idx) => (
+          {entries.filter(e => e.question).map((e, idx) => {
+            const { question } = e;
+            if (!question) return null;
+            return (
             <div
-              key={e.question!.id}
+              key={question.id}
               className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
             >
               {e.isCorrect ? (
@@ -113,9 +116,9 @@ export const PracticeResultPage: React.FC = () => {
               )}
               <span className="text-xs font-bold text-gray-400 w-6 shrink-0">{idx + 1}</span>
               <span className="text-xs text-gray-600 dark:text-gray-400 flex-1 truncate">
-                {e.question!.question.length > 60
-                  ? e.question!.question.slice(0, 60) + '...'
-                  : e.question!.question}
+                {question.question.length > 60
+                  ? question.question.slice(0, 60) + '...'
+                  : question.question}
               </span>
               <span className={cn(
                 'text-xs font-medium shrink-0',
@@ -125,7 +128,8 @@ export const PracticeResultPage: React.FC = () => {
               </span>
               <ChevronRight size={14} className="text-gray-300 shrink-0" />
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 

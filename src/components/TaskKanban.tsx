@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { DragOverlay, DndContext, closestCorners, PointerSensor, useSensor, useSensors, DragStartEvent, DragEndEvent } from '@dnd-kit/core';
+import { DragOverlay, DndContext, closestCorners, PointerSensor, useSensor, useSensors, type DragStartEvent, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Task } from '../types';
+import { type Task } from '../types';
 import { format, isToday, isThisWeek, isPast, parseISO } from 'date-fns';
 import { GripVertical } from 'lucide-react';
 import { formatDuration } from '@/utils/format';

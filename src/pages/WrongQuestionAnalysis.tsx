@@ -41,7 +41,8 @@ export default function WrongQuestionAnalysis() {
     const seen = new Map<string, Set<string>>();
     for (const p of plans) {
       if (!seen.has(p.subject)) seen.set(p.subject, new Set());
-      seen.get(p.subject)!.add(p.knowledgePoint);
+      const subjectPoints = seen.get(p.subject);
+      if (subjectPoints) subjectPoints.add(p.knowledgePoint);
     }
     for (const [subject, kps] of seen) {
       tree[subject] = [...kps].map((kp) => ({ id: `${subject}::${kp}`, label: kp }));
@@ -56,7 +57,8 @@ export default function WrongQuestionAnalysis() {
     for (const p of plans) {
       const key = `${p.subject}::${p.knowledgePoint}`;
       if (!grouped.has(key)) grouped.set(key, []);
-      grouped.get(key)!.push(p.mastery);
+      const values = grouped.get(key);
+      if (values) values.push(p.mastery);
     }
     for (const [key, values] of grouped) {
       map.set(key, Math.round(values.reduce((s, v) => s + v, 0) / values.length));
@@ -85,7 +87,8 @@ export default function WrongQuestionAnalysis() {
     const buckets: Record<string, number> = { new: 0, failing: 0, struggling: 0, learning: 0, mastered: 0 };
     const recordMap = new Map(records.map((r) => [r.id, r]));
     plans.forEach((p) => {
-      const rec = p.recordIds.length > 0 ? recordMap.get(p.recordIds[0]) : undefined;
+      const firstId = p.recordIds[0];
+      const rec = firstId ? recordMap.get(firstId) : undefined;
       const level = deriveMasteryLevel(rec || ({ reviewedCount: 0 } as PracticeRecord), p);
       buckets[level] = (buckets[level] || 0) + 1;
     });

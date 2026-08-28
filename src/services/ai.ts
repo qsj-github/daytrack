@@ -6,7 +6,7 @@ import { API_BASE, getToken } from './authStorage';
 /** 调用后端 /api/rag/chat（非流式），将 prompt 作为 query 传入 */
 async function callBackendChat(
   query: string,
-  history?: Array<{ role: 'user' | 'assistant'; content: string }>,
+  history?: { role: 'user' | 'assistant'; content: string }[],
 ): Promise<string> {
   const token = getToken();
   const response = await fetch(`${API_BASE}/api/rag/chat`, {
@@ -38,7 +38,7 @@ async function callBackendChat(
 export async function callAI(
   _settings: AppSettings,
   prompt: string,
-  _maxTokens: number = 4096,
+  _maxTokens = 4096,
 ): Promise<string> {
   return callBackendChat(prompt);
 }
@@ -50,12 +50,13 @@ export async function callAI(
  */
 export async function callAIWithMessages(
   _settings: AppSettings,
-  messages: Array<{ role: 'user' | 'assistant'; content: string }>,
-  _maxTokens: number = 2048,
+  messages: { role: 'user' | 'assistant'; content: string }[],
+  _maxTokens = 2048,
 ): Promise<string> {
   if (messages.length === 0) return '';
   const history = messages.slice(0, -1);
   const lastMessage = messages[messages.length - 1];
+  if (!lastMessage) return '';
   return callBackendChat(lastMessage.content, history);
 }
 
@@ -128,7 +129,7 @@ export async function analyzeError(error: AiError, settings: AppSettings, config
 export function extractJsonFromResponse(text: string): Record<string, unknown> | null {
   // 先尝试提取 ```json ... ``` 代码块
   const codeBlockMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-  const candidate = codeBlockMatch ? codeBlockMatch[1].trim() : text;
+  const candidate = codeBlockMatch ? (codeBlockMatch[1] ?? '').trim() : text;
   const jsonMatch = candidate.match(/(\{[\s\S]*\}|\[[\s\S]*\])/);
   if (!jsonMatch) return null;
   try {
@@ -158,8 +159,8 @@ export async function generateAiSummary(
     completedItems: number;
     newErrors: number;
     resolvedErrors: number;
-    subjectStats: Array<{ subject: string; time: number; completed: number }>;
-    aiInteractions: Array<{ question: string; answer: string; timestamp: number }>;
+    subjectStats: { subject: string; time: number; completed: number }[];
+    aiInteractions: { question: string; answer: string; timestamp: number }[];
   },
   previousSummary?: AiSummary,
 ): Promise<string> {

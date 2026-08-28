@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { db } from '../lib/db';
 import { withDbError } from '../utils/dbErrorToast';
-import { Page } from '../types';
+import { type Page } from '../types';
 
 interface PageStore {
   pages: Page[];
@@ -35,7 +35,7 @@ interface PageStore {
   setFilter: (filter: Partial<PageStore['filter']>) => void;
 
   // 计算属性：提取所有标签（去重 + 按频率排序）
-  getAllTags: () => Array<{ id: string; count: number }>;
+  getAllTags: () => { id: string; count: number }[];
 }
 
 export const usePageStore = create<PageStore>((set, get) => ({

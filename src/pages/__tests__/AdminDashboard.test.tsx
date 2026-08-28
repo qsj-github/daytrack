@@ -5,10 +5,11 @@ import { AdminDashboard } from '@/pages/AdminDashboard';
 import { useAuthStore } from '@/store/useAuthStore';
 import { api } from '@/services/api';
 import type { User } from '@/types';
+import type * as ReactRouterDom from 'react-router-dom';
 
 vi.mock('@/services/api');
 vi.mock('react-router-dom', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('react-router-dom')>();
+  const actual = await importOriginal<typeof ReactRouterDom>();
   return {
     ...actual,
     useNavigate: () => vi.fn(),

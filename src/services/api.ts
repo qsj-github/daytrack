@@ -86,7 +86,7 @@ export const api = {
     return request<FeedbackListResponse>('GET', `/api/admin/feedback?${qs.toString()}`);
   },
   // 教材章节内容拉取（不消耗 LLM 配额）
-  textbookByNode: (subject: string, nodeId: string, offset: number = 0) =>
+  textbookByNode: (subject: string, nodeId: string, offset = 0) =>
     request<TextbookByNodeResponse>('POST', '/api/rag/textbook/by-node', {
       subject,
       node_id: nodeId,

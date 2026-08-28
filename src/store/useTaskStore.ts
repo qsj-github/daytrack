@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { db } from '../lib/db';
 import { withDbError } from '../utils/dbErrorToast';
-import { Task, TaskTag } from '../types';
+import { type Task, type TaskTag } from '../types';
 
 interface TaskStore {
   tasks: Task[];

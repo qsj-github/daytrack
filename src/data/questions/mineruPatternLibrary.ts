@@ -28,8 +28,8 @@ function getAnswer(q: Record<string, unknown>): string {
   return String(q.answer || '').trim();
 }
 
-function getContentBlocks(q: Record<string, unknown>): Array<Record<string, unknown>> {
-  return (q.contentBlocks as Array<Record<string, unknown>>) || [];
+function getContentBlocks(q: Record<string, unknown>): Record<string, unknown>[] {
+  return (q.contentBlocks as Record<string, unknown>[]) || [];
 }
 
 function getQuestionText(q: Record<string, unknown>): string {
@@ -171,14 +171,14 @@ const ADJACENT_TEXT_BLOCKS: AnomalyPattern = {
   detect: (q) => {
     const blocks = getContentBlocks(q);
     for (let i = 1; i < blocks.length; i++) {
-      if (blocks[i].type === 'text' && blocks[i - 1].type === 'text') return true;
+      if (blocks[i]!.type === 'text' && blocks[i - 1]!.type === 'text') return true;
     }
     return false;
   },
   fix: (q) => {
     const blocks = getContentBlocks(q);
     if (blocks.length === 0) return q;
-    const merged: Array<Record<string, unknown>> = [];
+    const merged: Record<string, unknown>[] = [];
     for (const block of blocks) {
       const prev = merged[merged.length - 1];
       if (block.type === 'text' && prev?.type === 'text') {
@@ -285,7 +285,7 @@ const OPTIONS_EMBEDDED_IN_QUESTION: AnomalyPattern = {
     const options: string[] = [];
     let match;
     while ((match = optionPattern.exec(text)) !== null) {
-      const optText = match[2].replace(/\n/g, ' ').trim();
+      const optText = match[2]!.replace(/\n/g, ' ').trim();
       options.push(`${match[1]}. ${optText}`);
     }
     if (options.length >= 2) {
@@ -792,7 +792,7 @@ export function detectImageMismatch(
             mismatches.push({
               questionId: qId,
               questionIndex: qIndex,
-              currentImages: (questions[qIndex].relatedImages as string[]) || [],
+              currentImages: (questions[qIndex]!.relatedImages as string[]) || [],
             });
           }
         }
@@ -813,7 +813,7 @@ export function detectImageMismatch(
             mismatches.push({
               questionId: qId,
               questionIndex: qIndex,
-              currentImages: (questions[qIndex].relatedImages as string[]) || [],
+              currentImages: (questions[qIndex]!.relatedImages as string[]) || [],
             });
           }
         }
@@ -846,7 +846,7 @@ export function loadImageMappingFromMineru(
       const match = id.match(/mineru-(\d{4})-(\d+)/);
       if (!match) continue;
       
-      const num = parseInt(match[2]);
+      const num = parseInt(match[2]!);
       const images = (q.images as string[]) || [];
       if (images.length > 0) {
         mapping.set(num, images);
@@ -922,7 +922,7 @@ export function fixImageMismatch(
     const match = examId.match(new RegExp(`^${examIdPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-(\\d{3})$`));
     if (!match) continue;
     
-    const questionNum = parseInt(match[1]);
+    const questionNum = parseInt(match[1]!);
     const correctImages = imageMapping.get(questionNum);
     
     if (!correctImages || correctImages.length === 0) continue;
@@ -1093,7 +1093,7 @@ const IMAGE_INTEGRITY_VALIDATION: AnomalyPattern = {
     const text = String(q.question || '') + ' ' + String(q.explanation || '');
     const base64Match = text.match(/data:image\/[^;]+;base64,([A-Za-z0-9+/=]+)/);
     if (!base64Match) return false;
-    const base64 = base64Match[1];
+    const base64 = base64Match[1]!;
     // 检查长度是否为4的倍数
     if (base64.length % 4 !== 0) return true;
     // 尝试decode
@@ -1451,7 +1451,7 @@ const CODE_BLOCK_INDENTATION: AnomalyPattern = {
   description: 'contentBlocks 中 type=code 的代码块缺少合理缩进，可能因 OCR 解析导致格式丢失。',
   severity: 'info',
   detect: (q) => {
-    const blocks = (q.contentBlocks as Array<Record<string, unknown>>) || [];
+    const blocks = (q.contentBlocks as Record<string, unknown>[]) || [];
     return blocks.some(b => {
       if (b.type !== 'code') return false;
       const code = String(b.code || '');
@@ -1482,7 +1482,7 @@ const IMAGE_NAMING_CONVENTION: AnomalyPattern = {
     const related = (q.relatedImages as string[]) || [];
     const allPaths = [...imgs, ...related];
     return allPaths.some(p => {
-      const name = p.split('/').pop() || '';
+      const name = p!.split('/').pop() || '';
       // hash 名称：64 位 hex（SHA256）
       return /^[a-f0-9]{64}\.jpg$/i.test(name);
     });
@@ -1512,13 +1512,13 @@ function fixMathrmDedup(text: string): string {
         const re = /\\mathrm\{([^}]*)\}/g;
         let m: RegExpExecArray | null;
         while ((m = re.exec(chain)) !== null) {
-          contents.push(m[1]);
+          contents.push(m[1]!);
         }
         if (contents.length < 2) return chain;
 
         for (let k = 1; k < contents.length; k++) {
           const prefix = contents.slice(0, k).join('');
-          if (contents[k].startsWith(prefix)) {
+          if (contents[k]!.startsWith(prefix)) {
             const suffix = contents.slice(k);
             return suffix.map(c => `\\mathrm{${c}}`).join('');
           }
@@ -1544,12 +1544,12 @@ const MATHRM_CHAIN_DEDUP: AnomalyPattern = {
       const re = /\\mathrm\{([^}]*)\}/g;
       let m: RegExpExecArray | null;
       while ((m = re.exec(block)) !== null) {
-        contents.push(m[1]);
+        contents.push(m[1]!);
       }
       if (contents.length < 3) continue;
       for (let k = 1; k < contents.length; k++) {
         const prefix = contents.slice(0, k).join('');
-        if (contents[k].startsWith(prefix)) return true;
+        if (contents[k]!.startsWith(prefix)) return true;
       }
     }
     return false;
@@ -1687,7 +1687,7 @@ export function detectDuplicateIds(
 ): { id: string; indices: number[] }[] {
   const idMap = new Map<string, number[]>();
   for (let i = 0; i < questions.length; i++) {
-    const id = String(questions[i].id || '');
+    const id = String(questions[i]!.id || '');
     if (!id) continue;
     const indices = idMap.get(id) || [];
     indices.push(i);
@@ -1726,7 +1726,7 @@ export function processExamBatch(
   const reports: AnomalyReport[] = [];
 
   for (let i = 0; i < questions.length; i++) {
-    let q = questions[i];
+    let q = questions[i]!;
 
     // 查找 existing 中对应的题目
     const existing = existingQuestions?.find(

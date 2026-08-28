@@ -37,7 +37,7 @@ function expectValidQuestion(q: unknown): void {
 
   // contentBlocks: math blocks must have non-empty latex
   if (Array.isArray(question.contentBlocks)) {
-    for (const block of question.contentBlocks as Array<Record<string, unknown>>) {
+    for (const block of question.contentBlocks as Record<string, unknown>[]) {
       expect(typeof block.type).toBe('string');
       if (block.type === 'math') {
         expect(typeof block.latex).toBe('string');

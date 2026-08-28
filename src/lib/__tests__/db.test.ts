@@ -56,8 +56,8 @@ describe('Dexie v21 textbook tables', () => {
       .where({ userId: 'user1', subjectId: 'wangdao-structures' })
       .toArray();
     expect(result.length).toBe(1);
-    expect(result[0].nodeId).toBe('ds-1.1-concept');
-    expect(result[0].status).toBe('reading');
+    expect(result[0]!.nodeId).toBe('ds-1.1-concept');
+    expect(result[0]!.status).toBe('reading');
   });
 
   it('textbookCache 按 nodeId 索引', async () => {
@@ -119,14 +119,14 @@ describe('Dexie v22 materials nodeIds 索引', () => {
       .equals('ds-3.1-stack-concept')
       .toArray();
     expect(stackMaterials.length).toBe(1);
-    expect(stackMaterials[0].id).toBe('m1');
+    expect(stackMaterials[0]!.id).toBe('m1');
 
     const queueMaterials = await db.materials
       .where('nodeIds')
       .equals('ds-3.3-queue-concept')
       .toArray();
     expect(queueMaterials.length).toBe(1);
-    expect(queueMaterials[0].id).toBe('m2');
+    expect(queueMaterials[0]!.id).toBe('m2');
   });
 
   it('旧资料（无 nodeIds）不报错且不匹配查询', async () => {

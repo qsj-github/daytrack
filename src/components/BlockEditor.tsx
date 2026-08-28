@@ -8,7 +8,7 @@ import "./BlockEditor.css";
 import { usePageStore } from "../store/usePageStore";
 import { FileText } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { Page } from "../types";
+import { type Page } from "../types";
 
 interface BlockEditorProps {
   content: object[];
@@ -120,8 +120,9 @@ export function BlockEditor({ content, onChange, editable = true }: BlockEditorP
         }));
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        if (filteredPages[linkMenu.selectedIndex]) {
-          insertPageLink(filteredPages[linkMenu.selectedIndex]);
+        const page = filteredPages[linkMenu.selectedIndex];
+        if (page) {
+          insertPageLink(page);
         }
       } else if (e.key === 'Escape') {
         e.preventDefault();

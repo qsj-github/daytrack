@@ -45,8 +45,12 @@ export function buildPrerequisiteDAG(nodes: KnowledgeNode[]): PrerequisiteDAG {
 
   for (const n of nodes) {
     for (const p of n.prerequisites || []) {
-      if (!successors.has(p)) successors.set(p, []);
-      successors.get(p)!.push(n.id);
+      let succList = successors.get(p);
+      if (!succList) {
+        succList = [];
+        successors.set(p, succList);
+      }
+      succList.push(n.id);
     }
   }
 
@@ -70,16 +74,17 @@ function bfsPrerequisites(
   startNodeId: string,
   dag: PrerequisiteDAG,
   maxDepth: number,
-): Array<{ nodeId: string; depth: number; path: string[] }> {
-  const result: Array<{ nodeId: string; depth: number; path: string[] }> = [];
+): { nodeId: string; depth: number; path: string[] }[] {
+  const result: { nodeId: string; depth: number; path: string[] }[] = [];
   const visited = new Set<string>();
-  const queue: Array<{ nodeId: string; depth: number; path: string[] }> = [
+  const queue: { nodeId: string; depth: number; path: string[] }[] = [
     { nodeId: startNodeId, depth: 0, path: [startNodeId] },
   ];
   visited.add(startNodeId);
 
   while (queue.length > 0) {
-    const current = queue.shift()!;
+    const current = queue.shift();
+    if (!current) continue;
     if (current.depth > 0) {
       result.push(current);
     }
@@ -180,7 +185,8 @@ export function findRootCause(
 
   scored.sort((a, b) => b.score - a.score);
 
-  if (scored.length === 0 || scored[0].score < cfg.MIN_ROOT_CAUSE_SCORE) {
+  const best = scored.length > 0 ? scored[0] : null;
+  if (!best || best.score < cfg.MIN_ROOT_CAUSE_SCORE) {
     return {
       rootCauseNodeId: wrongNodeId,
       confidence: clamp(selfMastery < 0.5 ? 0.5 : 0.3, 0, 1),
@@ -189,7 +195,6 @@ export function findRootCause(
     };
   }
 
-  const best = scored[0];
   const pathToWrong = [...best.path.slice().reverse(), wrongNodeId];
   const uniquePath = [...new Set(pathToWrong)];
   const confidence = clamp(0.5 + best.score * 0.5, 0, 0.95);
@@ -216,17 +221,18 @@ export function propagateMasteryPenalty(
   const penalty = (1 - rootMastery) * cfg.BASE_PENALTY_COEF;
   const updates = new Map<string, number>();
   const visited = new Set<string>([rootCauseNodeId]);
-  const queue: Array<{ nodeId: string; depth: number }> = [
+  const queue: { nodeId: string; depth: number }[] = [
     { nodeId: rootCauseNodeId, depth: 0 },
   ];
 
   while (queue.length > 0) {
-    const cur = queue.shift()!;
+    const cur = queue.shift();
+    if (!cur) continue;
     const depth = cur.depth;
     if (depth >= cfg.MAX_PROPAGATION_DEPTH) continue;
 
     const strengthIdx = Math.min(depth, cfg.SUCCESSOR_STRENGTH.length - 1);
-    const strength = cfg.SUCCESSOR_STRENGTH[strengthIdx];
+    const strength = cfg.SUCCESSOR_STRENGTH[strengthIdx] ?? 1;
     const succs = dag.successors.get(cur.nodeId) || [];
 
     for (const s of succs) {

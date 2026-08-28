@@ -73,7 +73,7 @@ describe('rootCauseService 根因溯源DAG算法', () => {
         ['os-2-3', 0.2],
         ['os-2-1', 0.9],
       ]);
-      const records: Array<{ questionId: string; nodeId?: string; isCorrect: boolean }> = [];
+      const records: { questionId: string; nodeId?: string; isCorrect: boolean }[] = [];
       const examFreq = new Map<string, number>();
       const result = findRootCause('os-2-4', mastery, records, dag, examFreq);
       expect(result.rootCauseNodeId).toBe('os-2-3');
@@ -95,7 +95,7 @@ describe('rootCauseService 根因溯源DAG算法', () => {
         ['c-2', 0.65],
         ['c-1', 0.15],
       ]);
-      const records: Array<{ questionId: string; nodeId?: string; isCorrect: boolean }> = [];
+      const records: { questionId: string; nodeId?: string; isCorrect: boolean }[] = [];
       const examFreq = new Map<string, number>();
       const result = findRootCause('c-4', mastery, records, dag, examFreq);
       expect(result.rootCauseNodeId).toBe('c-1');
@@ -110,7 +110,7 @@ describe('rootCauseService 根因溯源DAG算法', () => {
         ['os-2-2', 0.3],
         ['os-2-1', 0.9],
       ]);
-      const records: Array<{ questionId: string; nodeId?: string; isCorrect: boolean }> = [];
+      const records: { questionId: string; nodeId?: string; isCorrect: boolean }[] = [];
       const examFreq = new Map<string, number>([
         ['os-2-3', 10],
         ['os-2-2', 2],
@@ -128,7 +128,7 @@ describe('rootCauseService 根因溯源DAG算法', () => {
         ['os-3-2', 0.5],
         ['os-3-1', 0.5],
       ]);
-      const records: Array<{ questionId: string; nodeId?: string; isCorrect: boolean }> = [];
+      const records: { questionId: string; nodeId?: string; isCorrect: boolean }[] = [];
       const examFreq = new Map<string, number>();
       const result = findRootCause('os-3-5', mastery, records, dag, examFreq);
       expect(result.depthReached).toBeLessThanOrEqual(ROOT_CAUSE_CONFIG.MAX_TRACE_DEPTH);
@@ -141,7 +141,7 @@ describe('rootCauseService 根因溯源DAG算法', () => {
         ['os-2-3', 0.95],
         ['os-2-1', 0.95],
       ]);
-      const records: Array<{ questionId: string; nodeId?: string; isCorrect: boolean }> = [];
+      const records: { questionId: string; nodeId?: string; isCorrect: boolean }[] = [];
       const examFreq = new Map<string, number>();
       const result = findRootCause('os-2-4', mastery, records, dag, examFreq);
       expect(result.rootCauseNodeId).toBe('os-2-4');
@@ -151,7 +151,7 @@ describe('rootCauseService 根因溯源DAG算法', () => {
       const singleNode = [makeNode('solo', [])];
       const dag = buildPrerequisiteDAG(singleNode);
       const mastery: MasteryMap = new Map([['solo', 0.3]]);
-      const records: Array<{ questionId: string; nodeId?: string; isCorrect: boolean }> = [];
+      const records: { questionId: string; nodeId?: string; isCorrect: boolean }[] = [];
       const examFreq = new Map<string, number>();
       const result = findRootCause('solo', mastery, records, dag, examFreq);
       expect(result.rootCauseNodeId).toBe('solo');

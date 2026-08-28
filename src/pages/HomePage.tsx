@@ -48,8 +48,9 @@ export function HomePage() {
   useEffect(() => {
     progressStore.fetchAll();
     const all = TEXTBOOK_SUBJECTS.map((s) => ({ id: s.id, name: s.name }));
-    if (all.length > 0 && !selectedSubject) {
-      setSelectedSubject(all[0].id);
+    const first = all[0];
+    if (all.length > 0 && first && !selectedSubject) {
+      setSelectedSubject(first.id);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

@@ -4,7 +4,7 @@
  * 用于考频统计、薄弱知识点分析
  */
 
-import { KNOWLEDGE_KEYWORDS, KnowledgeKeywordEntry } from '../data/knowledge/keywordMap';
+import { KNOWLEDGE_KEYWORDS, type KnowledgeKeywordEntry } from '../data/knowledge/keywordMap';
 import type { PracticeQuestion } from '../types';
 import { EXAM_408_SUBJECT, SUBJECT_NAME_TO_ID } from './subjectConstants';
 
@@ -48,7 +48,7 @@ export function mapQuestionToKnowledgePoints(q: PracticeQuestion): QuestionKnowl
     ? KNOWLEDGE_KEYWORDS.filter(k => k.subject === treeId)
     : KNOWLEDGE_KEYWORDS; // 真题匹配所有科目
 
-  const matched: Array<{ nodeId: string; score: number }> = [];
+  const matched: { nodeId: string; score: number }[] = [];
 
   for (const entry of candidates) {
     let score = 0;

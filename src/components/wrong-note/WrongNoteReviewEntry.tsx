@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { FileText, Brain, Zap, ChevronRight, Inbox, Play, ArrowLeft } from 'lucide-react';
 import { useWrongNoteStore } from '../../store/useWrongNoteStore';
 import type { PracticeRecord } from '../../types';

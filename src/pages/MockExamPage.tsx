@@ -24,7 +24,7 @@ import { computeAdaptiveReviewForQuestion } from '@/services/adaptiveReviewServi
 import { useScoringStore } from '@/store/useScoringStore';
 import { ScoreDisplay } from '@/components/ScoreDisplay';
 import { api } from '@/services/api';
-import type { PracticeQuestion, AiExplanation, PracticeRecord } from '@/types';
+import type { PracticeQuestion, AiExplanation, PracticeRecord, AnswerBehaviorSignals } from '@/types';
 import { ROUTES } from '@/constants/routes';
 
 type Phase = 'config' | 'exam' | 'result';
@@ -58,7 +58,7 @@ export const MockExamPage: React.FC = () => {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [startTime, setStartTime] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval>>();
-  const handleSubmitRef = useRef<() => void>(() => {});
+  const handleSubmitRef = useRef<() => void>(() => undefined);
   const recordsRef = useRef<PracticeRecord[]>([]);
 
   // AI 解析状态
@@ -130,7 +130,7 @@ export const MockExamPage: React.FC = () => {
       recordsRef.current = records;
 
       // 同步到服务器（fire-and-forget）
-      api.post('/api/sync/practice', { records }).catch(() => {});
+      api.post('/api/sync/practice', { records }).catch(() => undefined);
 
       // 记录模拟考试成绩到学习进度
       useStudyProgressStore.getState().recordMockExamScore(
@@ -229,7 +229,7 @@ export const MockExamPage: React.FC = () => {
     return () => { cancelled = true; };
   }, [phase, questions]);
 
-  const handleAnswer = useCallback((questionId: string, answer: string, _signals?: import('@/types').AnswerBehaviorSignals) => {
+  const handleAnswer = useCallback((questionId: string, answer: string, _signals?: AnswerBehaviorSignals) => {
     setUserAnswers((prev) => ({ ...prev, [questionId]: answer }));
   }, []);
 
@@ -406,7 +406,7 @@ export const MockExamPage: React.FC = () => {
           {/* 薄弱比例滑块 */}
           <div>
             <label className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 block">
-              薄弱点选题比例：<span className="text-primary-500">{Math.round(config.weaknessRatio! * 100)}%</span>
+              薄弱点选题比例：<span className="text-primary-500">{Math.round((config.weaknessRatio ?? 0) * 100)}%</span>
             </label>
             <input
               type="range"
@@ -652,11 +652,11 @@ export const MockExamPage: React.FC = () => {
 
                         {['essay', 'short-answer', 'translation', 'writing'].includes(q.type) && userAns && (
                           <div className="border-t pt-3" style={{ borderColor: 'var(--color-hairline-soft)' }}>
-                            {scoreResults[q.id] ? (
+                            {scored ? (
                               <ScoreDisplay
-                                score={scoreResults[q.id]!.score}
-                                maxScore={scoreResults[q.id]!.maxScore}
-                                subScores={scoreResults[q.id]!.subScores}
+                                score={scored.score}
+                                maxScore={scored.maxScore}
+                                subScores={scored.subScores}
                               />
                             ) : (
                               <button

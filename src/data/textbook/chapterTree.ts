@@ -16,7 +16,7 @@ interface PdfLocation {
 
 /** 章节页码映射 JSON 结构 */
 interface PdfPageMap {
-  pdfFiles: Array<{ file: string; startPage: number; endPage: number }>;
+  pdfFiles: { file: string; startPage: number; endPage: number }[];
   chapterPageMap: Record<string, { pdfIndex: number; page: number; title: string; estimated?: boolean }>;
   sectionPageMap: Record<string, { pdfIndex: number; page: number; title: string; estimated?: boolean }>;
 }
@@ -46,7 +46,7 @@ function buildChapterTree(tags: Record<string, KnowledgeTagEntry>): ChapterNode[
   return Object.values(tags).map((tag) => {
     const section: string = tag.section || '';
     const parts = section.split('.');
-    const chapterNum = parts.length > 0 ? parseInt(parts[0], 10) || 0 : 0;
+    const chapterNum = parts.length > 0 ? parseInt(parts[0] ?? '', 10) || 0 : 0;
     return {
       id: tag.id,
       label: tag.label || tag.sectionName || section,
@@ -85,8 +85,12 @@ function buildSectionNodes(chapters: ChapterNode[]): ChapterNode[] {
 function buildChaptersByNumber(chapters: ChapterNode[]): Map<number, ChapterNode[]> {
   const map = new Map<number, ChapterNode[]>();
   for (const node of chapters) {
-    if (!map.has(node.chapterNum)) map.set(node.chapterNum, []);
-    map.get(node.chapterNum)!.push(node);
+    const list = map.get(node.chapterNum);
+    if (list) {
+      list.push(node);
+    } else {
+      map.set(node.chapterNum, [node]);
+    }
   }
   return map;
 }
@@ -120,14 +124,17 @@ const osSectionNodes = buildSectionNodes(osChapters);
 const coSectionNodes = buildSectionNodes(coChapters);
 const networkSectionNodes = buildSectionNodes(networkChapters);
 
+// 数据结构科目配置：作为未知科目的回退默认值
+const DS_SUBJECT_CONFIG: SubjectConfig = {
+  chapters: dsChapters,
+  sectionNodes: dsSectionNodes,
+  pageMap: dsPdfPageMap as PdfPageMap,
+  chapterTitles: DS_CHAPTER_TITLES,
+  chaptersByNumber: buildChaptersByNumber(dsSectionNodes),
+};
+
 const SUBJECT_CONFIGS: Record<string, SubjectConfig> = {
-  'wangdao-structures': {
-    chapters: dsChapters,
-    sectionNodes: dsSectionNodes,
-    pageMap: dsPdfPageMap as PdfPageMap,
-    chapterTitles: DS_CHAPTER_TITLES,
-    chaptersByNumber: buildChaptersByNumber(dsSectionNodes),
-  },
+  'wangdao-structures': DS_SUBJECT_CONFIG,
   'wangdao-os': {
     chapters: osChapters,
     sectionNodes: osSectionNodes,
@@ -153,7 +160,7 @@ const SUBJECT_CONFIGS: Record<string, SubjectConfig> = {
 
 /** 获取科目配置（未知科目回退到数据结构） */
 function getSubjectConfig(subject: string): SubjectConfig {
-  return SUBJECT_CONFIGS[subject] || SUBJECT_CONFIGS['wangdao-structures'];
+  return SUBJECT_CONFIGS[subject] || DS_SUBJECT_CONFIG;
 }
 
 /** 获取科目的章节列表（含所有知识点标签） */

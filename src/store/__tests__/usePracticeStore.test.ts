@@ -173,7 +173,7 @@ describe('submitAnswer', () => {
 
     await usePracticeStore.getState().submitAnswer('q-1', 'A');
 
-    const result = usePracticeStore.getState().results['q-1'];
+    const result = usePracticeStore.getState().results['q-1']!;
     expect(result).toBeDefined();
     expect(result.isCorrect).toBe(true);
     expect(result.userAnswer).toBe('A');
@@ -184,7 +184,7 @@ describe('submitAnswer', () => {
 
     await usePracticeStore.getState().submitAnswer('q-1', 'B');
 
-    const result = usePracticeStore.getState().results['q-1'];
+    const result = usePracticeStore.getState().results['q-1']!;
     expect(result.isCorrect).toBe(false);
   });
 
@@ -194,7 +194,7 @@ describe('submitAnswer', () => {
     await usePracticeStore.getState().submitAnswer('q-1', 'A');
     await usePracticeStore.getState().submitAnswer('q-1', 'B'); // should be ignored
 
-    const result = usePracticeStore.getState().results['q-1'];
+    const result = usePracticeStore.getState().results['q-1']!;
     expect(result.userAnswer).toBe('A');
   });
 });
@@ -350,7 +350,7 @@ describe('snapshot lite results（快照瘦身）', () => {
   it('快照 results 不内嵌 question 副本（防 localStorage 配额溢出）', async () => {
     await usePracticeStore.getState().startKnowledgePointPractice('数据结构', ['q-1', 'q-2']);
     // 作答一道（startKnowledgePointPractice 后 store.results 为空）
-    const q1 = usePracticeStore.getState().questions[0];
+    const q1 = usePracticeStore.getState().questions[0]!;
     await usePracticeStore.getState().submitAnswer(q1.id, 'A');
     usePracticeStore.getState().finishPractice();
 
@@ -391,9 +391,9 @@ describe('snapshot lite results（快照瘦身）', () => {
     const state = usePracticeStore.getState();
     expect(state.mode).toBe('chapter');
     expect(state.results['q-1']).toBeDefined();
-    expect(state.results['q-1'].question).toBeDefined();
-    expect(state.results['q-1'].question.id).toBe('q-1');
-    expect(state.results['q-1'].userAnswer).toBe('A');
+    expect(state.results['q-1']!.question).toBeDefined();
+    expect(state.results['q-1']!.question.id).toBe('q-1');
+    expect(state.results['q-1']!.userAnswer).toBe('A');
     // currentIndex 指向第一道未答题
     expect(state.currentQuestion?.id).toBe('q-2');
   });
@@ -455,7 +455,7 @@ describe('startWrongQuestionPracticeByIds', () => {
     expect(state.subject).toBe('数据结构');
     expect(state.questions).toHaveLength(2);
     // 按 questionId 排序：q-1 在 q-2 之前
-    expect(state.questions[0].id).toBe('q-1');
+    expect(state.questions[0]!.id).toBe('q-1');
     expect(state.currentQuestion?.id).toBe('q-1');
     expect(state.currentIndex).toBe(0);
   });
@@ -479,7 +479,7 @@ describe('startWrongQuestionPracticeByIds', () => {
 
     expect(result).toBe(true);
     expect(usePracticeStore.getState().questions).toHaveLength(1);
-    expect(usePracticeStore.getState().questions[0].id).toBe('q-1');
+    expect(usePracticeStore.getState().questions[0]!.id).toBe('q-1');
   });
 
   it('subject 未传时用首条有效记录的 subject 兜底', async () => {

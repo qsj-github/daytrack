@@ -97,7 +97,7 @@ describe('ragKnowledgeMapper', () => {
       expect(result.knowledgePoints.length).toBeLessThanOrEqual(3);
       const confidences = result.knowledgePoints.map((kp) => kp.confidence);
       for (let i = 1; i < confidences.length; i++) {
-        expect(confidences[i - 1]).toBeGreaterThanOrEqual(confidences[i]);
+        expect(confidences[i - 1]).toBeGreaterThanOrEqual(confidences[i]!);
       }
     });
 
@@ -166,8 +166,8 @@ describe('ragKnowledgeMapper', () => {
       const results = await batchMapWithRAG(questions, ragService);
 
       expect(results.length).toBe(2);
-      expect(results[0].questionId).toBe('q-001');
-      expect(results[1].questionId).toBe('q-002');
+      expect(results[0]!.questionId).toBe('q-001');
+      expect(results[1]!.questionId).toBe('q-002');
     });
 
     it('should return empty array for empty input', async () => {

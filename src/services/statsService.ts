@@ -47,7 +47,7 @@ export interface StudySummary {
 /**
  * 获取最近 N 天每日答题统计
  */
-export async function getDailyStats(userId: string, days: number = 30): Promise<DayStat[]> {
+export async function getDailyStats(userId: string, days = 30): Promise<DayStat[]> {
   const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
   const records = await db.practiceRecords
     .where('userId').equals(userId)
@@ -107,7 +107,7 @@ export async function getSubjectStats(userId: string): Promise<SubjectStat[]> {
 /**
  * 获取热力图数据（GitHub 贡献风格）
  */
-export async function getHeatmapData(userId: string, days: number = 180): Promise<HeatmapDay[]> {
+export async function getHeatmapData(userId: string, days = 180): Promise<HeatmapDay[]> {
   const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
   const records = await db.practiceRecords
     .where('userId').equals(userId)
@@ -224,7 +224,7 @@ export async function getHourlyDistribution(userId: string): Promise<number[]> {
   const hours = new Array(24).fill(0) as number[];
   for (const r of records) {
     const h = new Date(r.answeredAt).getHours();
-    hours[h]++;
+    hours[h] = (hours[h] ?? 0) + 1;
   }
   return hours;
 }
@@ -242,7 +242,7 @@ export async function getWeekdayDistribution(userId: string): Promise<number[]> 
     const dow = new Date(r.answeredAt).getDay(); // 0=Sun
     // 转换为 Mon=0 ... Sun=6
     const idx = dow === 0 ? 6 : dow - 1;
-    days[idx]++;
+    days[idx] = (days[idx] ?? 0) + 1;
   }
   return days;
 }
@@ -287,8 +287,11 @@ export async function getStreakData(userId: string): Promise<{ current: number; 
   let max = 1;
   let streak = 1;
   for (let i = 1; i < sortedUnique.length; i++) {
-    const prev = new Date(sortedUnique[i - 1]);
-    const curr = new Date(sortedUnique[i]);
+    const prevStr = sortedUnique[i - 1];
+    const currStr = sortedUnique[i];
+    if (prevStr === undefined || currStr === undefined) continue;
+    const prev = new Date(prevStr);
+    const curr = new Date(currStr);
     const diff = (curr.getTime() - prev.getTime()) / (24 * 60 * 60 * 1000);
     if (diff === 1) {
       streak++;
@@ -312,7 +315,7 @@ export async function getStreakData(userId: string): Promise<{ current: number; 
 /**
  * 获取最近 12 周每周趋势
  */
-export async function getWeeklyTrend(userId: string): Promise<Array<{ week: string; count: number; correct: number; rate: number }>> {
+export async function getWeeklyTrend(userId: string): Promise<{ week: string; count: number; correct: number; rate: number }[]> {
   const weeks = 12;
   const cutoff = Date.now() - weeks * 7 * 24 * 60 * 60 * 1000;
   const records = await db.practiceRecords
@@ -336,7 +339,7 @@ export async function getWeeklyTrend(userId: string): Promise<Array<{ week: stri
   }
 
   // 生成最近 N 周的 key 列表
-  const result: Array<{ week: string; count: number; correct: number; rate: number }> = [];
+  const result: { week: string; count: number; correct: number; rate: number }[] = [];
   for (let i = weeks - 1; i >= 0; i--) {
     const d = new Date(Date.now() - i * 7 * 24 * 60 * 60 * 1000);
     const jan1 = new Date(d.getFullYear(), 0, 1);
@@ -358,7 +361,7 @@ export async function getWeeklyTrend(userId: string): Promise<Array<{ week: stri
  * 按难度级别统计正确率
  * 难度由答题次数推断：<3 次=简单，3-7 次=中等，>7 次=困难
  */
-export async function getAccuracyByDifficulty(userId: string): Promise<Array<{ level: string; count: number; correct: number; rate: number }>> {
+export async function getAccuracyByDifficulty(userId: string): Promise<{ level: string; count: number; correct: number; rate: number }[]> {
   const records = await db.practiceRecords
     .where('userId').equals(userId)
     .toArray();
@@ -378,8 +381,10 @@ export async function getAccuracyByDifficulty(userId: string): Promise<Array<{ l
   for (const r of records) {
     const times = questionCount.get(r.questionId) ?? 1;
     const level = times <= 3 ? '简单' : times <= 7 ? '中等' : '困难';
-    buckets[level].count++;
-    if (r.isCorrect) buckets[level].correct++;
+    const bucket = buckets[level];
+    if (!bucket) continue;
+    bucket.count++;
+    if (r.isCorrect) bucket.correct++;
   }
 
   return Object.entries(buckets).map(([level, b]) => ({
@@ -421,7 +426,7 @@ function calcSubjectReadiness(
   records: PracticeRecord[],
   totalChapters: number,
   masteryAvg: number,
-  mockScores: Array<{ date: number; accuracy: number }>,
+  mockScores: { date: number; accuracy: number }[],
 ): number {
   // 正确率
   const accuracy = records.length > 0
@@ -547,7 +552,7 @@ export async function calcReadinessScore(userId: string): Promise<ReadinessScore
   }
 
   // 建议：取最弱的 2 个维度
-  const dimensions: Array<{ key: keyof typeof DIMENSION_WEIGHTS; score: number }> = [
+  const dimensions: { key: keyof typeof DIMENSION_WEIGHTS; score: number }[] = [
     { key: 'accuracy', score: accuracy },
     { key: 'chapterCoverage', score: chapterCoverage },
     { key: 'weaknessRepair', score: weaknessRepair },

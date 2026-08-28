@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 
 interface DonationDialogProps {
@@ -15,11 +15,18 @@ export function DonationDialog({ open, onClose }: DonationDialogProps) {
   const [channel, setChannel] = useState<'wechat' | 'alipay'>('wechat');
   const [imgFailed, setImgFailed] = useState(false);
 
+  useEffect(() => {
+    if (!open) {
+      setImgFailed(false);
+    }
+  }, [open]);
+
   if (!open) {
     return null;
   }
 
-  const activeChannel = CHANNELS.find(c => c.key === channel) ?? CHANNELS[0];
+  const activeChannel = CHANNELS.find(c => c.key === channel)
+    ?? { key: 'wechat', label: '微信', image: '/donate/wechat.jpg', alt: '微信收款码' };
 
   const handleSwitch = (key: 'wechat' | 'alipay') => {
     setChannel(key);

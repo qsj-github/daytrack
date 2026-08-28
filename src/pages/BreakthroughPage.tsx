@@ -56,7 +56,8 @@ export const BreakthroughPage: React.FC = () => {
 
   useEffect(() => {
     const all = getAllSubjects().filter((s) => s.id.startsWith('wangdao-'));
-    if (all.length > 0 && !subject) setSubject(all[0].id);
+    const first = all[0];
+    if (all.length > 0 && !subject && first) setSubject(first.id);
     progressStore.fetchAll();
     weaknessStore.fetchPlans();
     markStore.fetchAll();
@@ -79,7 +80,7 @@ export const BreakthroughPage: React.FC = () => {
       .and((r) => r.isCorrect === false && r.subject === subjectName)
       .count()
       .then(setWrongCount);
-    getReviewPriorities(userId, 6).then(setReviewPriorities).catch(() => {});
+    getReviewPriorities(userId, 6).then(setReviewPriorities).catch(() => undefined);
   }, [subject, subjectName]);
 
   useEffect(() => {

@@ -59,12 +59,15 @@ export async function getTodayReminders(userId: string): Promise<Reminder[]> {
     .toArray();
 
   for (const r of dueRecords) {
+    // 上面 filter 已保证 nextReviewAt 存在，此处守卫仅为类型收窄
+    const nextReviewAt = r.nextReviewAt;
+    if (!nextReviewAt) continue;
     reminders.push({
       id: `review-${r.id}`,
       type: 'review',
       title: '间隔复习提醒',
       body: `有一道题目等待复习 (${r.subject ?? '未知科目'})`,
-      date: formatDate(new Date(r.nextReviewAt!)),
+      date: formatDate(new Date(nextReviewAt)),
       questionId: r.questionId,
     });
   }

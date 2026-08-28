@@ -32,7 +32,9 @@ function computeHistoryStats(ctx: DiagnosisContext): HistoryStats {
 
   let consecutiveWrong = 0;
   for (let i = sameNodeRecords.length - 1; i >= 0; i--) {
-    if (!sameNodeRecords[i].isCorrect) consecutiveWrong++;
+    const rec = sameNodeRecords[i];
+    if (!rec) continue;
+    if (!rec.isCorrect) consecutiveWrong++;
     else break;
   }
 

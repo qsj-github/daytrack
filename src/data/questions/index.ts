@@ -1,9 +1,9 @@
 import type { PracticeQuestion, QuestionSource, ContentBlock } from '../../types';
 import { TEXTBOOK_SUBJECTS, EXAM_SUBJECTS, EXAM_YEARS } from './subjectsConfig';
 
-const textbookCache: Map<string, PracticeQuestion[]> = new Map();
-const examCache: Map<string, PracticeQuestion[]> = new Map();
-const chapterCache: Map<string, Set<string>> = new Map();
+const textbookCache = new Map<string, PracticeQuestion[]>();
+const examCache = new Map<string, PracticeQuestion[]>();
+const chapterCache = new Map<string, Set<string>>();
 let initPromise: Promise<void> | null = null;
 let examPromise: Promise<void> | null = null;
 
@@ -60,11 +60,13 @@ function extractOptionsFromText(text: string): string[] | null {
   const markerRe = /[A-D]\s*[.．]\s*\S/g;
   const matches: { idx: number }[] = [];
   for (const m of tail.matchAll(markerRe)) {
-    matches.push({ idx: m.index! });
+    const idx = m.index;
+    if (idx !== undefined) matches.push({ idx });
   }
 
-  if (matches.length >= 2) {
-    const optionTail = tail.slice(matches[0].idx);
+  const firstMatch = matches[0];
+  if (matches.length >= 2 && firstMatch) {
+    const optionTail = tail.slice(firstMatch.idx);
     const parts = optionTail.split(/(?=[A-D]\s*[.．])/);
     const options = parts
       .map(p => p.replace(/\s+/g, ' ').trim())
@@ -161,7 +163,7 @@ function parseRawContentBlocks(text: string): ContentBlock[] | null {
       // <img> — 图片（cleanText 已剥离外层 div，此处为裸 img）
       const srcM = match[6].match(/src=["']([^"']+)["']/);
       const altM = match[6].match(/alt=["']([^"']*)["']/);
-      if (srcM) blocks.push({ type: 'image', src: srcM[1], alt: altM?.[1] || '' });
+      if (srcM) blocks.push({ type: 'image', src: srcM[1] ?? '', alt: altM?.[1] || '' });
     } else if (match[7] != null) {
       // <table>...</table> — 作为文本保留，renderMathHtml 会处理
       blocks.push({ type: 'text', text: match[7] });
@@ -238,7 +240,10 @@ function extractImgSrcsFromText(text: string): string[] {
   const result: string[] = [];
   const re = /<img\s+[^>]*src=["']([^"']+)["'][^>]*>/gi;
   let match;
-  while ((match = re.exec(text)) !== null) result.push(match[1]);
+  while ((match = re.exec(text)) !== null) {
+    const src = match[1];
+    if (src !== undefined) result.push(src);
+  }
   return result;
 }
 
@@ -312,7 +317,9 @@ export function smartPlaceImages(text: string, images: string[]): string {
 
   for (let i = validRefs.length - 1; i >= 0; i--) {
     if (imgIdx >= images.length) break;
-    const insertPos = validRefs[i].endIndex;
+    const ref = validRefs[i];
+    if (!ref) continue;
+    const insertPos = ref.endIndex;
     const img = images[images.length - 1 - (imgIdx)];
     imgIdx++;
     const imgTag = `\n<img src="${img}" alt="题目配图" />\n`;
@@ -401,7 +408,8 @@ function promoteSubQuestionsFromAnswer(questionText: string, answer: string | un
   const subQuestions: string[] = [];
   let m: RegExpExecArray | null;
   while ((m = subQPattern.exec(answer)) !== null) {
-    subQuestions.push(m[1].trim());
+    const subQ = m[1];
+    if (subQ !== undefined) subQuestions.push(subQ.trim());
   }
   if (subQuestions.length < 2) return questionText;
   return questionText.trimEnd() + '\n' + subQuestions.join('\n');
@@ -453,9 +461,11 @@ export function enrichQuestion(raw: Record<string, unknown>, source: QuestionSou
       options = extracted;
       // 从题干中去除已提取的选项，避免题目正文重复显示选项
       const lastOpt = extracted[extracted.length - 1];
-      const optStartInRaw = rawQ.lastIndexOf(lastOpt.substring(0, 4));
-      if (optStartInRaw > 0) {
-        questionText = cleanText(rawQ.slice(0, optStartInRaw));
+      if (lastOpt) {
+        const optStartInRaw = rawQ.lastIndexOf(lastOpt.substring(0, 4));
+        if (optStartInRaw > 0) {
+          questionText = cleanText(rawQ.slice(0, optStartInRaw));
+        }
       }
     }
   }
@@ -549,7 +559,7 @@ async function ensureTextbookLoaded(): Promise<void> {
 
 function ensureInit(): void {
   if (textbookCache.size === 0 && initPromise === null) {
-    initPromise = ensureTextbookLoaded().catch(() => {});
+    initPromise = ensureTextbookLoaded().catch(() => undefined);
   }
 }
 
@@ -559,7 +569,8 @@ function ensureInit(): void {
  */
 async function processExamEntry(entry: typeof EXAM_SUBJECTS[number]): Promise<PracticeQuestion[]> {
   const examId = entry.id;
-  if (examCache.has(examId)) return examCache.get(examId)!;
+  const cached = examCache.get(examId);
+  if (cached) return cached;
   const module = await entry.file();
   const rawQuestions = module.default as unknown as Record<string, unknown>[];
   const defaultImageDir = `/data/exams/${examId}`;
@@ -609,7 +620,6 @@ async function processExamEntry(entry: typeof EXAM_SUBJECTS[number]): Promise<Pr
   }
   chapterCache.set(examId, examChapters);
   examCache.set(examId, questions);
-  console.log(`[题库] ${examId} 加载完成: ${questions.length} 题`);
   return questions;
 }
 
@@ -659,7 +669,8 @@ export function getExamQuestions(year: number): PracticeQuestion[] {
   ensureInit();
   const results: PracticeQuestion[] = [];
   for (const [, questions] of examCache) {
-    if (questions.length > 0 && questions[0].year === year) {
+    const first = questions[0];
+    if (first && first.year === year) {
       results.push(...questions);
     }
   }
@@ -676,7 +687,8 @@ export function getExamQuestionsById(examId: string): PracticeQuestion[] {
 export async function loadExamQuestionsById(examId: string): Promise<PracticeQuestion[]> {
   ensureExamsLoaded();
   if (examPromise) await examPromise;
-  if (examCache.has(examId)) return examCache.get(examId)!;
+  const cached = examCache.get(examId);
+  if (cached) return cached;
   const entry = EXAM_SUBJECTS.find(e => e.id === examId);
   if (!entry) return [];
   return processExamEntry(entry);

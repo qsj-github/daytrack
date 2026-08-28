@@ -202,13 +202,13 @@ describe('finishPractice - 实际调用（含副作用）', () => {
     usePracticeStore.setState({
       results: {
         q1: {
-          question: questions[0],
+          question: questions[0]!,
           userAnswer: 'A',
           isCorrect: true,
           answeredAt: Date.now(),
         },
         q2: {
-          question: questions[1],
+          question: questions[1]!,
           userAnswer: '我的答案',
           isCorrect: false,
           score: 9,
@@ -241,8 +241,8 @@ describe('finishPractice - 实际调用（含副作用）', () => {
     const questions = [makeQ('q1', 'essay'), makeQ('q2', 'essay')];
     usePracticeStore.setState({
       results: {
-        q1: { question: questions[0], userAnswer: 'a', isCorrect: false, answeredAt: 1 },
-        q2: { question: questions[1], userAnswer: 'b', isCorrect: false, answeredAt: 2 },
+        q1: { question: questions[0]!, userAnswer: 'a', isCorrect: false, answeredAt: 1 },
+        q2: { question: questions[1]!, userAnswer: 'b', isCorrect: false, answeredAt: 2 },
       },
       questions,
       mode: 'exam',
@@ -259,8 +259,8 @@ describe('finishPractice - 实际调用（含副作用）', () => {
     const questions = [makeQ('q1', 'choice'), makeQ('q2', 'choice')];
     usePracticeStore.setState({
       results: {
-        q1: { question: questions[0], userAnswer: 'A', isCorrect: true, answeredAt: 1 },
-        q2: { question: questions[1], userAnswer: 'B', isCorrect: false, answeredAt: 2 },
+        q1: { question: questions[0]!, userAnswer: 'A', isCorrect: true, answeredAt: 1 },
+        q2: { question: questions[1]!, userAnswer: 'B', isCorrect: false, answeredAt: 2 },
       },
       questions,
       mode: 'chapter',
@@ -279,7 +279,7 @@ describe('finishPractice - 实际调用（含副作用）', () => {
     const questions = [makeQ('q1', 'choice'), makeQ('q2', 'choice')];
     usePracticeStore.setState({
       results: {
-        q1: { question: questions[0], userAnswer: 'A', isCorrect: true, answeredAt: 1 },
+        q1: { question: questions[0]!, userAnswer: 'A', isCorrect: true, answeredAt: 1 },
         // q2 未答
       },
       questions,

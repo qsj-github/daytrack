@@ -33,9 +33,11 @@ export function TextbookPage() {
       setActiveNodeId(urlNodeId);
     } else {
       if (currentChapters.length > 0) {
-        const firstId = currentChapters[0].id;
-        setActiveNodeId(firstId);
-        navigate(`/textbook/${subject}/${firstId}`, { replace: true });
+        const firstChapter = currentChapters[0];
+        if (firstChapter) {
+          setActiveNodeId(firstChapter.id);
+          navigate(`/textbook/${subject}/${firstChapter.id}`, { replace: true });
+        }
       }
     }
   }, [subject, urlNodeId, navigate, setActiveNodeId]);
@@ -46,7 +48,7 @@ export function TextbookPage() {
     loadProgress(currentUser.id, subject);
   }, [currentUser, subject, loadProgress]);
 
-  const handlePractice = (targetNodeId: string, questionIds: string[]) => {
+  const handlePractice = (_targetNodeId: string, questionIds: string[]) => {
     if (questionIds.length === 0 || !currentUser) return;
     startKnowledgePointPractice(subject, questionIds);
     navigate('/practice');
@@ -56,7 +58,8 @@ export function TextbookPage() {
   const handleSubjectChange = (newSubject: string) => {
     if (newSubject === subject) return;
     const newChapters = getChapters(newSubject);
-    const firstNodeId = newChapters.length > 0 ? newChapters[0].id : null;
+    const firstChapter = newChapters.length > 0 ? newChapters[0] : null;
+    const firstNodeId = firstChapter ? firstChapter.id : null;
     if (firstNodeId) {
       navigate(`/textbook/${newSubject}/${firstNodeId}`, { replace: true });
     } else {

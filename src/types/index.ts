@@ -1,5 +1,7 @@
 // ==================== 用户认证系统 ====================
 
+import type { RAGSource } from '@/services/rag/streamService';
+
 export type UserRole = 'admin' | 'user';
 
 export interface UserProfile {
@@ -330,7 +332,7 @@ export interface SubjectProgress {
   chaptersCompleted: string[];
   round1CompletedAt?: number;
   round2CompletedAt?: number;
-  mockExamScores: Array<{ date: number; score: number; total: number; accuracy: number }>;
+  mockExamScores: { date: number; score: number; total: number; accuracy: number }[];
   createdAt: number;
   updatedAt: number;
 }
@@ -344,7 +346,7 @@ export interface AiExplanation {
   explanation: string;
   knowledgePoint: string;
   sources?: string[];        // RAG 引用来源
-  rawSources?: import('@/services/rag/streamService').RAGSource[]; // 原始来源（含 metadata，用于跳转）
+  rawSources?: RAGSource[]; // 原始来源（含 metadata，用于跳转）
   fromCache?: boolean;
   failed?: boolean;
   createdAt: number;
@@ -583,7 +585,7 @@ export interface QARecord {
   id: string;
   query: string;
   answer: string;
-  sources: Array<{ text: string; score: number; collection: string; metadata: Record<string, unknown> }>;
+  sources: { text: string; score: number; collection: string; metadata: Record<string, unknown> }[];
   subject?: string;
   createdAt: number;
 }

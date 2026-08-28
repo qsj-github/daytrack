@@ -84,8 +84,12 @@ export default function SearchManageView({
     const map = new Map<string, PracticeRecord[]>();
     filteredRecords.forEach(r => {
       const s = r.subject ?? '未分类';
-      if (!map.has(s)) map.set(s, []);
-      map.get(s)!.push(r);
+      let items = map.get(s);
+      if (!items) {
+        items = [];
+        map.set(s, items);
+      }
+      items.push(r);
     });
     return Array.from(map.entries()).sort((a, b) => b[1].length - a[1].length);
   }, [filteredRecords]);
@@ -237,7 +241,7 @@ export default function SearchManageView({
                           errorGenes={genesByRecordId.get(r.id)?.map(g => g.category)}
                           isExpanded={expandedId === r.id}
                           onToggleExpand={() => setExpandedId(expandedId === r.id ? null : r.id)}
-                          onDelete={() => {}}
+                          onDelete={() => undefined}
                           masteryLevel={mastery}
                         />
                       </div>

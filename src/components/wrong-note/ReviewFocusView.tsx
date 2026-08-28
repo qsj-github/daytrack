@@ -6,7 +6,7 @@ import { EXAM_SUBJECTS } from '@/data/questions/subjectsConfig';
 import { useWrongNoteStore } from '@/store/useWrongNoteStore';
 import { inferQuality, type InferenceInput } from '@/utils/reviewInference';
 import { renderMathHtml } from '@/utils/mathHtml';
-import type { PracticeRecord } from '@/types';
+import type { AnswerBehaviorSignals, PracticeRecord } from '@/types';
 
 /** 判断题目是否为选择题类型 */
 function isChoiceQuestion(type?: string): boolean {
@@ -61,10 +61,12 @@ export default function ReviewFocusView({
   // 查找下一个有效题目的索引（题目数据已加载）
   const findNextValidIndex = React.useCallback((fromIndex: number): number | null => {
     for (let i = fromIndex + 1; i < reviewQueue.length; i++) {
-      if (getQuestionById(reviewQueue[i].questionId)) return i;
+      const rec = reviewQueue[i];
+      if (rec && getQuestionById(rec.questionId)) return i;
     }
     for (let i = fromIndex - 1; i >= 0; i--) {
-      if (getQuestionById(reviewQueue[i].questionId)) return i;
+      const rec = reviewQueue[i];
+      if (rec && getQuestionById(rec.questionId)) return i;
     }
     return null;
   }, [reviewQueue]);
@@ -75,11 +77,14 @@ export default function ReviewFocusView({
     const map = new Map<string, { label: string; items: { record: PracticeRecord; globalIndex: number }[] }>();
     for (let i = 0; i < reviewQueue.length; i++) {
       const r = reviewQueue[i];
+      if (!r) continue;
       const key = r.subject || '未知';
-      if (!map.has(key)) {
-        map.set(key, { label: SUBJECT_SHORT[key] || key.slice(0, 4), items: [] });
+      let group = map.get(key);
+      if (!group) {
+        group = { label: SUBJECT_SHORT[key] || key.slice(0, 4), items: [] };
+        map.set(key, group);
       }
-      map.get(key)!.items.push({ record: r, globalIndex: i });
+      group.items.push({ record: r, globalIndex: i });
     }
     for (const [key, val] of map) {
       groups.push({ key, ...val });
@@ -193,13 +198,17 @@ export default function ReviewFocusView({
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
     if (!touchStartRef.current) return;
-    const deltaX = e.changedTouches[0].clientX - touchStartRef.current.x;
-    const deltaY = Math.abs(e.changedTouches[0].clientY - touchStartRef.current.y);
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    const deltaX = touch.clientX - touchStartRef.current.x;
+    const deltaY = Math.abs(touch.clientY - touchStartRef.current.y);
     touchStartRef.current = null;
 
     if (deltaY > 50) return;
@@ -213,7 +222,7 @@ export default function ReviewFocusView({
   };
 
   // 选择题答题
-  const handleAnswer = (questionId: string, answer: string, _signals?: import('@/types').AnswerBehaviorSignals) => {
+  const handleAnswer = (questionId: string, answer: string, _signals?: AnswerBehaviorSignals) => {
     if (!currentRecord) return;
     setUserAnswers((prev) => ({ ...prev, [currentRecord.id]: answer }));
     setAnsweredIds((prev) => new Set(prev).add(currentRecord.id));

@@ -55,7 +55,7 @@ export const useAuthStore = create<AuthState>()(
             passwordHash: '',
             role: (data.user.role as UserRole) || 'user',
             nickname: data.user.username,
-            avatar: avatars[Math.floor(Math.random() * avatars.length)],
+            avatar: avatars[Math.floor(Math.random() * avatars.length)] ?? '',
             createdAt: Date.now(),
           };
           await db.users.put(localUser);
@@ -87,7 +87,7 @@ export const useAuthStore = create<AuthState>()(
             passwordHash: '',
             role: (data.user.role as UserRole) || 'user',
             nickname: nickname || data.user.username,
-            avatar: avatars[Math.floor(Math.random() * avatars.length)],
+            avatar: avatars[Math.floor(Math.random() * avatars.length)] ?? '',
             createdAt: Date.now(),
           };
           await db.users.put(localUser);
@@ -152,7 +152,7 @@ export const useAuthStore = create<AuthState>()(
             passwordHash: '',
             role: (data.user.role as UserRole) || 'user',
             nickname: data.user.username,
-            avatar: avatars[Math.floor(Math.random() * avatars.length)],
+            avatar: avatars[Math.floor(Math.random() * avatars.length)] ?? '',
             createdAt: Date.now(),
           };
           set({
@@ -183,7 +183,7 @@ export const useAuthStore = create<AuthState>()(
             passwordHash: '',
             role: (data.user.role as UserRole) || 'user',
             nickname: data.user.username,
-            avatar: avatars[Math.floor(Math.random() * avatars.length)],
+            avatar: avatars[Math.floor(Math.random() * avatars.length)] ?? '',
             createdAt: Date.now(),
           };
           set({

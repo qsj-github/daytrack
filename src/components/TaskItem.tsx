@@ -1,7 +1,7 @@
 import { CheckCircle, Circle, Square, Trash2 } from 'lucide-react';
 import { useTaskStore } from '../store/useTaskStore';
 import { format } from 'date-fns';
-import { Task } from '../types';
+import { type Task } from '../types';
 import { formatDuration } from '@/utils/format';
 
 interface TaskItemProps {

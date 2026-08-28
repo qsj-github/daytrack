@@ -235,7 +235,7 @@ const DIMENSION_MAP: { dimension: string; categories: ErrorGeneCategory[] }[] = 
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function calculateRadarData(
-  genes: { category: string; knowledgePoint: string }[],
+  _genes: { category: string; knowledgePoint: string }[],
   totalByCategory: Map<string, number>,
 ): RadarDataPoint[] {
   // 各维度错误数

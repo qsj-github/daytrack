@@ -120,10 +120,10 @@ export interface RAGBatchDocumentRequest {
 export interface RAGBatchDocumentResponse {
   success: number;               // 成功数量
   failed: number;                // 失败数量
-  errors?: Array<{
+  errors?: {
     documentId: string;
     error: string;
-  }>;
+  }[];
 }
 
 // ==================== Hook 类型 ====================

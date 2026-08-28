@@ -111,7 +111,7 @@ function tryParseHintJson(text: string): { hint: string; reveals: string } | nul
 }
 
 /** 构建提示请求文本（作为 question.text 传给 /explain 端点） */
-function buildHintPrompt(question: PracticeQuestion, level: number): string {
+function buildHintPrompt(_question: PracticeQuestion, level: number): string {
   const levelDesc: Record<number, string> = {
     1: '给出一个方向性提示，不涉及具体知识点，只帮学生定位思考方向',
     2: '指出涉及的核心知识点和关键概念，但仍不给出具体解题步骤',

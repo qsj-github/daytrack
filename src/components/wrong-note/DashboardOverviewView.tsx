@@ -134,7 +134,7 @@ export default function DashboardOverviewView({
         ) : (
           <div className="flex flex-col gap-2.5">
             {geneStats.slice(0, 6).map(([label, count]) => {
-              const maxCount = geneStats[0][1];
+              const maxCount = geneStats[0]?.[1] ?? 1;
               const pct = Math.round((count / maxCount) * 100);
               return (
                 <div key={label} className="flex items-center gap-3">

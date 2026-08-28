@@ -288,7 +288,7 @@ describe('weaknessPlanService 弱项补强状态机', () => {
       });
       const due = getWeaknessPlansDueForPush([plan], now);
       expect(due).toHaveLength(1);
-      expect(due[0].nodeId).toBe('n1');
+      expect(due[0]!.nodeId).toBe('n1');
     });
 
     it('consolidating阶段2天内每日推送', () => {

@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useTaskStore } from '../store/useTaskStore';
-import { Task } from '../types';
+import { type Task } from '../types';
 import { LayoutGrid, List } from 'lucide-react';
 import { TaskKanban } from './TaskKanban';
 import { TaskList } from './TaskList';

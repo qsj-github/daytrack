@@ -90,7 +90,9 @@ function getExamDday(): number {
       } else if (typeof examDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(examDate)) {
         // 按本地时区解析 YYYY-MM-DD（new Date('YYYY-MM-DD') 会按 UTC，跨时区会差一天）
         const [y, m, d] = examDate.split('-').map(Number);
-        examTs = new Date(y, m - 1, d).getTime();
+        if (y !== undefined && m !== undefined && d !== undefined) {
+          examTs = new Date(y, m - 1, d).getTime();
+        }
       }
       if (examTs != null && Number.isFinite(examTs)) {
         const diff = examTs - Date.now();
@@ -239,7 +241,9 @@ export async function loadNodeStats(userId: string, nodeId?: string): Promise<No
 
   let consecutiveCorrect = 0;
   for (let i = 0; i < Math.min(list.length, STREAK_WINDOW); i++) {
-    if (list[i].isCorrect) {
+    const rec = list[i];
+    if (!rec) break;
+    if (rec.isCorrect) {
       consecutiveCorrect++;
     } else {
       break;

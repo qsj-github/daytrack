@@ -40,9 +40,9 @@ function extractAnswersFromMd(mdContent: string): Map<number, string> {
   for (const line of lines) {
     const tableMatches = line.matchAll(/(\d+)\s*[.．]\s*([A-D])\s*<\/td>/g);
     for (const m of tableMatches) {
-      const num = parseInt(m[1]);
+      const num = parseInt(m[1]!);
       if (num >= 1 && num <= 50) {
-        answers.set(num, m[2]);
+        answers.set(num, m[2]!);
       }
     }
   }
@@ -51,25 +51,25 @@ function extractAnswersFromMd(mdContent: string): Map<number, string> {
   for (const line of lines) {
     const m = line.trim().match(/^(\d+)\s*[.．]\s*([A-D])\s*[。．]\s*【解析】/);
     if (m) {
-      const num = parseInt(m[1]);
+      const num = parseInt(m[1]!);
       if (!answers.has(num)) {
-        answers.set(num, m[2]);
+        answers.set(num, m[2]!);
       }
     }
   }
 
   // 方法3: 从【参考答案】块中提取
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].trim();
+    const line = lines[i]!.trim();
     const refAnsMatch = line.match(/^【参考答案】\s*([A-D])\s*$/);
     if (refAnsMatch) {
       for (let j = i - 1; j >= Math.max(0, i - 10); j--) {
-        const prevLine = lines[j].trim();
+        const prevLine = lines[j]!.trim();
         const numMatch = prevLine.match(/^(\d+)\s*[.．、（]/);
         if (numMatch) {
-          const num = parseInt(numMatch[1]);
+          const num = parseInt(numMatch[1]!);
           if (!answers.has(num)) {
-            answers.set(num, refAnsMatch[1]);
+            answers.set(num, refAnsMatch[1]!);
           }
           break;
         }
@@ -79,16 +79,16 @@ function extractAnswersFromMd(mdContent: string): Map<number, string> {
 
   // 方法4: 从解析文本中提取 "答案是A" "答案为B" 等
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].trim();
+    const line = lines[i]!.trim();
     const ansMatch = line.match(/答案[是为：:]\s*(?:选项)?\s*([A-D])/);
     if (ansMatch) {
       for (let j = i - 1; j >= Math.max(0, i - 20); j--) {
-        const prevLine = lines[j].trim();
+        const prevLine = lines[j]!.trim();
         const numMatch = prevLine.match(/^(\d+)\s*[.．、（]/);
         if (numMatch) {
-          const num = parseInt(numMatch[1]);
+          const num = parseInt(numMatch[1]!);
           if (!answers.has(num)) {
-            answers.set(num, ansMatch[1]);
+            answers.set(num, ansMatch[1]!);
           }
           break;
         }
@@ -144,9 +144,10 @@ function processYear(year: number): number {
     if (q.type === 'choice' && !q.answer) {
       const numMatch = q.id.match(/-(\d+)$/);
       if (numMatch) {
-        const num = parseInt(numMatch[1]);
-        if (allAnswers.has(num)) {
-          q.answer = allAnswers.get(num)!;
+        const num = parseInt(numMatch[1]!);
+        const ans = allAnswers.get(num);
+        if (ans !== undefined) {
+          q.answer = ans;
           updated++;
         }
       }

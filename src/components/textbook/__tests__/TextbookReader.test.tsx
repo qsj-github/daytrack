@@ -4,7 +4,7 @@ import { TextbookReader } from '../TextbookReader';
 import { useTextbookStore } from '@/store/useTextbookStore';
 
 const { storeRef, testChapters } = vi.hoisted(() => ({
-  storeRef: {} as { getState: () => { progress: Array<{ id: string }> }; setState: (s: { progress: Array<{ id: string }> }) => void },
+  storeRef: {} as { getState: () => { progress: { id: string }[] }; setState: (s: { progress: { id: string }[] }) => void },
   testChapters: [
     { id: 'ds-1.1-concept', label: '概念', section: '1.1', sectionName: '基本概念', keywords: [], level: 1, chapterNum: 1 },
     { id: 'ds-1.2-types', label: '类型', section: '1.2', sectionName: '数据类型', keywords: [], level: 1, chapterNum: 1 },
@@ -76,7 +76,7 @@ describe('TextbookReader', () => {
       progress: [],
     });
     storeRef.getState = useTextbookStore.getState.bind(useTextbookStore);
-    storeRef.setState = useTextbookStore.setState.bind(useTextbookStore) as unknown as (s: { progress: Array<{ id: string }> }) => void;
+    storeRef.setState = useTextbookStore.setState.bind(useTextbookStore) as unknown as (s: { progress: { id: string }[] }) => void;
     vi.clearAllMocks();
   });
 

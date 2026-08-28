@@ -28,7 +28,7 @@ export function ScoreDisplay({ score, maxScore, subScores }: ScoreDisplayProps) 
 
       {hasSubs && (
         <div className="mt-3 space-y-1.5 border-t pt-3">
-          {subScores!.map(sub => {
+          {subScores?.map(sub => {
             const subRate = sub.maxScore > 0 ? sub.score / sub.maxScore : 0;
             const subPassed = subRate >= 0.6;
             return (

@@ -47,7 +47,7 @@ describe('PracticeCard single-choice pending', () => {
     fireEvent.click(screen.getByText(/opt1/));
     act(() => { vi.advanceTimersByTime(300); });
     expect(onAnswer).toHaveBeenCalledTimes(1);
-    const [callQid, callAns, signals] = onAnswer.mock.calls[0];
+    const [callQid, callAns, signals] = onAnswer.mock.calls[0]!;
     expect(callQid).toBe('q1');
     expect(callAns).toBe('A');
     expect(signals).toMatchObject({
@@ -64,7 +64,7 @@ describe('PracticeCard single-choice pending', () => {
     fireEvent.click(screen.getByText(/opt2/));
     act(() => { vi.advanceTimersByTime(300); });
     expect(onAnswer).toHaveBeenCalledTimes(1);
-    const [callQid, callAns, signals] = onAnswer.mock.calls[0];
+    const [callQid, callAns, signals] = onAnswer.mock.calls[0]!;
     expect(callQid).toBe('q1');
     expect(callAns).toBe('B');
     expect(signals).toMatchObject({ firstOption: 'A', optionChangeCount: 1 });
@@ -90,7 +90,7 @@ describe('PracticeCard single-choice pending', () => {
     });
 
     expect(onAnswer).toHaveBeenCalledTimes(1);
-    const [callQid, callAns] = onAnswer.mock.calls[0];
+    const [callQid, callAns] = onAnswer.mock.calls[0]!;
     expect(callQid).toBe('q1');
     expect(callAns).toBe('A');
   });
@@ -99,7 +99,7 @@ describe('PracticeCard single-choice pending', () => {
     const onAnswer = renderCard({ isExamMode: true });
     fireEvent.click(screen.getByText(/opt1/));
     expect(onAnswer).toHaveBeenCalledTimes(1);
-    const [callQid, callAns] = onAnswer.mock.calls[0];
+    const [callQid, callAns] = onAnswer.mock.calls[0]!;
     expect(callQid).toBe('q1');
     expect(callAns).toBe('A');
   });

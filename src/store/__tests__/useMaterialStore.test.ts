@@ -31,7 +31,7 @@ describe('useMaterialStore', () => {
 
       const result = useMaterialStore.getState().getMaterialsByNode('ds-3.1-stack-concept');
       expect(result.length).toBe(1);
-      expect(result[0].id).toBe('m1');
+      expect(result[0]!.id).toBe('m1');
     });
 
     it('无关联返回空数组', () => {

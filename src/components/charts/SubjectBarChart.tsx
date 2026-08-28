@@ -15,16 +15,15 @@ export function SubjectBarChart({ records }: Props) {
     subjectMap.set(r.subject, prev);
   });
 
-  const data = SUBJECTS
-    .filter(s => subjectMap.has(s.id))
-    .map(s => {
-      const stat = subjectMap.get(s.id)!;
-      return {
-        name: s.name.replace('王道·', ''),
-        正确: stat.correct,
-        错误: stat.total - stat.correct,
-      };
-    });
+  const data = SUBJECTS.flatMap(s => {
+    const stat = subjectMap.get(s.id);
+    if (!stat) return [];
+    return {
+      name: s.name.replace('王道·', ''),
+      正确: stat.correct,
+      错误: stat.total - stat.correct,
+    };
+  });
 
   if (data.length === 0) {
     return (

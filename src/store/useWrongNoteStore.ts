@@ -30,7 +30,7 @@ export function isStubbornRecord(record: PracticeRecord): boolean {
 function nextPhase(current: RepairPhase): RepairPhase {
   const phases: RepairPhase[] = ['detected', 'learning', 'practicing', 'reviewing', 'mastered'];
   const idx = phases.indexOf(current);
-  return idx < phases.length - 1 ? phases[idx + 1] : current;
+  return idx < phases.length - 1 ? phases[idx + 1] ?? current : current;
 }
 
 const REVIEW_INTERVALS = [1, 3, 7, 14, 30];
@@ -228,6 +228,7 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     if (deletedStack.length === 0) return false;
 
     const snapshot = deletedStack[deletedStack.length - 1];
+    if (!snapshot) return false;
     await db.transaction('rw', db.practiceRecords, db.errorGenes, db.weakPlans, async () => {
       await db.practiceRecords.put(snapshot.record);
       if (snapshot.genes.length > 0) {
@@ -375,7 +376,7 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
         };
         updated.mastery = calcMastery(updated);
         const phaseIdx = ['detected', 'learning', 'practicing', 'reviewing', 'mastered'].indexOf(updated.phase);
-        updated.nextReviewAt = Date.now() + REVIEW_INTERVALS[Math.min(phaseIdx, REVIEW_INTERVALS.length - 1)] * 24 * 60 * 60 * 1000;
+        updated.nextReviewAt = Date.now() + (REVIEW_INTERVALS[Math.min(phaseIdx, REVIEW_INTERVALS.length - 1)] ?? 1) * 24 * 60 * 60 * 1000;
         await db.weakPlans.put(updated);
       } else {
         await db.weakPlans.add(plan);

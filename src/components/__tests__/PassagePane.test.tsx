@@ -26,8 +26,8 @@ describe('PassagePane', () => {
     const { container } = render(<PassagePane passage={passage} section="Use of English" />);
     const blanks = container.querySelectorAll('.cloze-blank');
     expect(blanks).toHaveLength(2);
-    expect(blanks[0].textContent).toBe('1');
-    expect(blanks[1].textContent).toBe('2');
+    expect(blanks[0]!.textContent).toBe('1');
+    expect(blanks[1]!.textContent).toBe('2');
   });
 
   it('renders cloze blank badges even when _N_ is followed by comma (regression)', () => {
@@ -36,9 +36,9 @@ describe('PassagePane', () => {
     const { container } = render(<PassagePane passage={passage} section="Use of English" />);
     const blanks = container.querySelectorAll('.cloze-blank');
     expect(blanks).toHaveLength(3);
-    expect(blanks[0].textContent).toBe('1');
-    expect(blanks[1].textContent).toBe('8');
-    expect(blanks[2].textContent).toBe('14');
+    expect(blanks[0]!.textContent).toBe('1');
+    expect(blanks[1]!.textContent).toBe('8');
+    expect(blanks[2]!.textContent).toBe('14');
   });
 
   it('renders all 20 cloze blanks for a full cloze passage', () => {
@@ -67,7 +67,7 @@ describe('PassagePane', () => {
     );
     const badges = screen.getAllByText(/^(1|2)$/);
     expect(badges).toHaveLength(2);
-    fireEvent.click(badges[0]);
+    fireEvent.click(badges[0]!);
     expect(handleBlankClick).toHaveBeenCalledWith(1);
   });
 

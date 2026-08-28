@@ -319,15 +319,23 @@ export function analyzeExamResult(
 
     // 章节统计
     const ch = q.chapter || '未分类';
-    if (!chapterMap.has(ch)) chapterMap.set(ch, { total: 0, correct: 0 });
-    chapterMap.get(ch)!.total++;
-    if (isCorrect) chapterMap.get(ch)!.correct++;
+    let chStats = chapterMap.get(ch);
+    if (!chStats) {
+      chStats = { total: 0, correct: 0 };
+      chapterMap.set(ch, chStats);
+    }
+    chStats.total++;
+    if (isCorrect) chStats.correct++;
 
     // 难度统计
     const diff = q.difficulty;
-    if (!diffMap.has(diff)) diffMap.set(diff, { total: 0, correct: 0 });
-    diffMap.get(diff)!.total++;
-    if (isCorrect) diffMap.get(diff)!.correct++;
+    let diffStats = diffMap.get(diff);
+    if (!diffStats) {
+      diffStats = { total: 0, correct: 0 };
+      diffMap.set(diff, diffStats);
+    }
+    diffStats.total++;
+    if (isCorrect) diffStats.correct++;
   }
 
   const accuracy = totalQuestions > 0 ? correct / totalQuestions : 0;
@@ -391,9 +399,13 @@ function calcChapterWeakness(records: PracticeRecord[]) {
   const map = new Map<string, { total: number; correct: number }>();
   for (const r of records) {
     const ch = r.chapter || '未分类';
-    if (!map.has(ch)) map.set(ch, { total: 0, correct: 0 });
-    map.get(ch)!.total++;
-    if (r.isCorrect) map.get(ch)!.correct++;
+    let stats = map.get(ch);
+    if (!stats) {
+      stats = { total: 0, correct: 0 };
+      map.set(ch, stats);
+    }
+    stats.total++;
+    if (r.isCorrect) stats.correct++;
   }
   return [...map.entries()].map(([chapter, data]) => ({
     chapter,

@@ -66,7 +66,7 @@ function _sanitizeHtml(html: string, contextTag?: string): string {
     wrapped = `<table><tbody>${html}</tbody></table>`;
     unwrap = (s: string) => {
       const m = s.match(/<tbody[^>]*>([\s\S]*)<\/tbody>/i);
-      return m ? m[1] : s.replace(/^<table[^>]*>|<\/table>$/gi, '');
+      return m ? (m[1] ?? '') : s.replace(/^<table[^>]*>|<\/table>$/gi, '');
     };
   }
   const sanitized = DOMPurify.sanitize(wrapped, {
@@ -143,7 +143,7 @@ export function renderMathHtml(text: string): string {
     // 【H-1】使用 DOMPurify 净化 pre 内部内容，移除危险标签和事件属性
     const safeInner = _sanitizeHtml(inner);
     const langM = fullMatch.match(/data-language=["'](\w*)["']/);
-    const lang = langM ? langM[1] : '';
+    const lang = langM ? (langM[1] ?? '') : '';
     const langLabel = lang
       ? `<div class="px-3 py-1 bg-gray-100 dark:bg-gray-800 text-[10px] font-mono text-gray-500 uppercase tracking-wider border-b border-gray-200 dark:border-gray-800">${lang}</div>`
       : '';
@@ -173,7 +173,7 @@ export function renderMathHtml(text: string): string {
   html = html.replace(/<details[^>]*>([\s\S]*?)<\/details>/gi, (full) => {
     const summaryMatch = full.match(/<summary[^>]*>([\s\S]*?)<\/summary>/i);
     // 【H-1】使用 DOMPurify 净化 summary 和 details 内部内容
-    const rawSummary = summaryMatch ? summaryMatch[1].trim() : '详情';
+    const rawSummary = summaryMatch ? (summaryMatch[1] ?? '').trim() : '详情';
     const summary = _sanitizeHtml(rawSummary);
     const rawInner = full.replace(/<\/?summary[^>]*>/gi, '').replace(/<\/?details[^>]*>/gi, '');
     const inner = _sanitizeHtml(rawInner);
@@ -208,7 +208,9 @@ export function renderMathHtml(text: string): string {
   );
 
   for (let i = protectedZones.length - 1; i >= 0; i--) {
-    html = html.replace(`%%XZONE${i}X%%`, () => protectedZones[i]);
+    const zone = protectedZones[i];
+    if (zone === undefined) continue;
+    html = html.replace(`%%XZONE${i}X%%`, () => zone);
   }
 
   // ── Step 1: 提取公式 ──
@@ -244,13 +246,16 @@ export function renderMathHtml(text: string): string {
   // 必须用函数形式替换：replacement 字符串中的 $&、$$、$`、$' 具有特殊语义会被展开，
   // 导致含这些模式的 pre/code/table 内容损坏为字面 %%PRESERVED_N%%
   for (let i = preserved.length - 1; i >= 0; i--) {
-    html = html.replace(`%%PRESERVED_${i}%%`, () => preserved[i]);
+    const inner = preserved[i];
+    if (inner === undefined) continue;
+    html = html.replace(`%%PRESERVED_${i}%%`, () => inner);
   }
 
   // ── Step 6: 渲染公式 ──
   html = html.replace(/%%FORMULA_(\d+)_(D|I)%%/g, (_, idx, mode) => {
     const latex = formulas[parseInt(idx)];
     const displayMode = mode === 'D';
+    if (latex === undefined) return '';
     try {
       const rendered = katex.renderToString(latex, {
         displayMode,

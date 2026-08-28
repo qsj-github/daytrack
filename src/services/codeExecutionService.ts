@@ -119,7 +119,7 @@ export async function executeCode(request: CodeExecutionRequest): Promise<CodeEx
 export function verifyOutput(
   actual: string,
   expected: string,
-  ignoreWhitespace: boolean = true,
+  ignoreWhitespace = true,
 ): { match: boolean; diff?: string } {
   let a = actual.trim();
   let e = expected.trim();

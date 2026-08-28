@@ -66,7 +66,7 @@ describe('useTextbookStore', () => {
 
     await useTextbookStore.getState().markAsReading('u1', 'wangdao-structures', 'ds-1.1-concept');
 
-    const updated = useTextbookStore.getState().progress[0];
+    const updated = useTextbookStore.getState().progress[0]!;
     expect(updated.status).toBe('completed'); // 不降级
     expect(updated.readingMs).toBe(75000); // 70000 + 5000
   });
@@ -83,7 +83,7 @@ describe('useTextbookStore', () => {
 
     await useTextbookStore.getState().markAsCompletedIfEligible('u1', 'sub', 'node1', 30000, 0.8);
 
-    expect(useTextbookStore.getState().progress[0].status).toBe('reading');
+    expect(useTextbookStore.getState().progress[0]!.status).toBe('reading');
   });
 
   it('markAsCompletedIfEligible 在阅读 >= 60s 且滚动 >= 50% 时标记 completed', async () => {
@@ -98,7 +98,7 @@ describe('useTextbookStore', () => {
 
     await useTextbookStore.getState().markAsCompletedIfEligible('u1', 'sub', 'node1', 70000, 0.6);
 
-    expect(useTextbookStore.getState().progress[0].status).toBe('completed');
+    expect(useTextbookStore.getState().progress[0]!.status).toBe('completed');
   });
 
   it('markAsCompletedIfEligible 在滚动 < 50% 时不标记', async () => {
@@ -113,7 +113,7 @@ describe('useTextbookStore', () => {
 
     await useTextbookStore.getState().markAsCompletedIfEligible('u1', 'sub', 'node1', 70000, 0.3);
 
-    expect(useTextbookStore.getState().progress[0].status).toBe('reading');
+    expect(useTextbookStore.getState().progress[0]!.status).toBe('reading');
   });
 
   it('loadProgress 乱序返回时丢弃过期响应，避免进度被错误科目污染', async () => {

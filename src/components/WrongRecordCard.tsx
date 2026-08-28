@@ -31,7 +31,7 @@ interface WrongRecordCardProps {
 export const WrongRecordCard: React.FC<WrongRecordCardProps> = React.memo(({
   record,
   isExpanded = false,
-  onToggleExpand = () => {},
+  onToggleExpand = () => undefined,
   onDelete,
   onRedo,
   masteryLevel = 'learning',

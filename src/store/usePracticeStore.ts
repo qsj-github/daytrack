@@ -5,7 +5,8 @@ import { api } from '../services/api';
 import { useWrongNoteStore } from './useWrongNoteStore';
 import { useStudyProgressStore } from './useStudyProgressStore';
 import { useQuestionMarkStore } from './useQuestionMarkStore';
-import type { PracticeQuestion, PracticeRecord, LastSessionSnapshot } from '../types';
+import type { PracticeQuestion, PracticeRecord, LastSessionSnapshot, AnswerBehaviorSignals } from '../types';
+import type { AdaptiveReviewResult } from '@/services/adaptiveReviewService';
 import { getTextbookQuestions, getQuestionById, loadExamQuestionsById } from '../data/questions';
 import { checkAnswer, isChoiceLike } from '@/utils/answerCheck';
 import { computeAdaptiveReviewForQuestion } from '@/services/adaptiveReviewService';
@@ -76,7 +77,7 @@ interface PracticeState {
   startBookmarkedPractice: (subject?: string) => Promise<void>;
   restoreLastSession: () => Promise<void>;
   clearLastSession: () => void;
-  submitAnswer: (questionId: string, userAnswer: string, signals?: import('@/types').AnswerBehaviorSignals) => Promise<void>;
+  submitAnswer: (questionId: string, userAnswer: string, signals?: AnswerBehaviorSignals) => Promise<void>;
   advanceToReviewing: () => void;
   nextQuestion: () => void;
   prevQuestion: () => void;
@@ -182,11 +183,15 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     const shuffled = [...chapterQuestions];
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      const a = shuffled[i];
+      const b = shuffled[j];
+      if (a === undefined || b === undefined) continue;
+      [shuffled[i], shuffled[j]] = [b, a];
     }
 
-    if (get().timerInterval) {
-      clearInterval(get().timerInterval!);
+    const timerInterval = get().timerInterval;
+    if (timerInterval) {
+      clearInterval(timerInterval);
       set({ timerInterval: null });
     }
 
@@ -250,8 +255,9 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       return na - nb;
     });
 
-    if (get().timerInterval) {
-      clearInterval(get().timerInterval!);
+    const timerInterval = get().timerInterval;
+    if (timerInterval) {
+      clearInterval(timerInterval);
       set({ timerInterval: null });
     }
 
@@ -347,7 +353,8 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     }
 
     if (questions.length === 0) return false;
-    const resolvedSubject = subject || validRecords[0].subject || '';
+    const firstRecordSubject = validRecords[0]?.subject;
+    const resolvedSubject = subject || firstRecordSubject || '';
     await useQuestionMarkStore.getState().fetchAll();
     const bookmarkedIds = useQuestionMarkStore.getState().getMarkedIds('bookmark');
     const markedIds = useQuestionMarkStore.getState().getMarkedIds('marked');
@@ -468,10 +475,12 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     }
 
     if (questions.length === 0) return;
-    await useWrongNoteStore.getState().startSession(subject || questions[0].subject);
+    const firstSubject = questions[0]?.subject;
+    const resolvedSubject = subject || firstSubject || '';
+    await useWrongNoteStore.getState().startSession(resolvedSubject);
     set({
       mode: 'wrong-questions',
-      subject: subject || questions[0].subject,
+      subject: resolvedSubject,
       chapter: null,
       questions,
       currentIndex: 0,
@@ -563,7 +572,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
 
       const userId = getUserId();
       const now = Date.now();
-      let adaptive = null as null | import('@/services/adaptiveReviewService').AdaptiveReviewResult;
+      let adaptive = null as null | AdaptiveReviewResult;
       if (!isSubjective) {
         adaptive = await computeAdaptiveReviewForQuestion({
           userId,
@@ -621,7 +630,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
 
       const { token } = useAuthStore.getState();
       if (token) {
-        api.post('/api/sync/practice', { records: [record] }).catch(() => {});
+        api.post('/api/sync/practice', { records: [record] }).catch(() => undefined);
       }
 
       const isExamMode = get().mode === 'exam';
@@ -688,8 +697,9 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       useStudyProgressStore.getState().recordMockExamScore(subject, correct, questions.length);
     }
 
-    if (get().timerInterval) {
-      clearInterval(get().timerInterval!);
+    const timerInterval = get().timerInterval;
+    if (timerInterval) {
+      clearInterval(timerInterval);
       set({ timerInterval: null });
     }
 
@@ -723,8 +733,9 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     if (get().isSubmitting) return;
     set({ isSubmitting: true });
     try {
-      if (get().timerInterval) {
-        clearInterval(get().timerInterval!);
+      const timerInterval = get().timerInterval;
+      if (timerInterval) {
+        clearInterval(timerInterval);
         set({ timerInterval: null });
       }
 
@@ -733,8 +744,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
     const newRecords: PracticeRecord[] = [];
     const ts = Date.now();
 
-    for (let i = 0; i < questions.length; i++) {
-      const q = questions[i];
+    for (const q of questions) {
       if (!results[q.id]) {
         const isCorrect = false;
         const result: PracticeResult = { question: q, userAnswer: '(未作答)', isCorrect, answeredAt: ts };
@@ -786,7 +796,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       await db.practiceRecords.bulkAdd(newRecords);
       const { token } = useAuthStore.getState();
       if (token) {
-        api.post('/api/sync/practice', { records: newRecords }).catch(() => {});
+        api.post('/api/sync/practice', { records: newRecords }).catch(() => undefined);
       }
     }
 
@@ -798,8 +808,9 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
 
   reset: () => {
     useWrongNoteStore.getState().endSession();
-    if (get().timerInterval) {
-      clearInterval(get().timerInterval!);
+    const timerInterval = get().timerInterval;
+    if (timerInterval) {
+      clearInterval(timerInterval);
       set({ timerInterval: null });
     }
     set({

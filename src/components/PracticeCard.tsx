@@ -418,7 +418,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
           const blocks = question.contentBlocks;
           const isEssay = question.type === 'essay' || question.type === 'translation' || question.type === 'writing';
           const hasRelatedImages = question.relatedImages && question.relatedImages.length > 0;
-          const renderRelatedImages = () => hasRelatedImages && question.relatedImages!.map((src, idx) => (
+          const renderRelatedImages = () => hasRelatedImages && question.relatedImages?.map((src, idx) => (
             <div key={`rel-img-${idx}`} className="my-3 flex justify-center">
               <img src={src} alt="题目配图" className="rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm img-zoomable" style={{ maxWidth: '480px', maxHeight: '60vh', objectFit: 'contain' }} onClick={() => handleImageClick(src)} />
             </div>
@@ -433,6 +433,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
               let splitOffset = -1;
               for (let i = 0; i < blocks.length; i++) {
                 const b = blocks[i];
+                if (!b) continue;
                 if (b.type === 'text') {
                   const m = subQPattern.exec(b.text);
                   if (m) {
@@ -448,6 +449,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
               const subQBlocks: typeof blocks = [];
               for (let i = 0; i < blocks.length; i++) {
                 const b = blocks[i];
+                if (!b) continue;
                 if (i < splitIdx || (i === splitIdx && splitOffset < 0)) {
                   // 分割点之前的块
                   if (b.type === 'image') imageBlocks.push(b);

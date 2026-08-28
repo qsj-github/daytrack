@@ -115,7 +115,7 @@ describe('textbookService', () => {
 
       const result = await textbookService.getProgress('u1', 'wangdao-structures');
       expect(result.length).toBe(1);
-      expect(result[0].nodeId).toBe('ds-1.1-concept');
+      expect(result[0]!.nodeId).toBe('ds-1.1-concept');
     });
   });
 

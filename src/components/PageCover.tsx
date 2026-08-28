@@ -45,7 +45,10 @@ interface PageCoverProps {
 }
 
 export function PageCover({ pageKey, title, subtitle, emoji, className }: PageCoverProps) {
-  const cover = COVERS[pageKey] || COVERS.practice;
+  const cover = COVERS[pageKey] ?? {
+    image: '/covers/practice.png',
+    gradient: 'from-[#5645d4]/20 to-[#7b3ff2]/5',
+  };
   const icon = emoji || EMOJIS[pageKey] || '📌';
 
   return (

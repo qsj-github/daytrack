@@ -51,7 +51,8 @@ export function PdfViewerPanel({ data, url, className, initialPage, page }: PdfV
           const buf = new Uint8Array(await resp.arrayBuffer());
           loadingTask = pdfjsLib.getDocument({ data: buf });
         } else {
-          loadingTask = pdfjsLib.getDocument({ data: data!.slice(0) });
+          if (!data) throw new Error('PDF 加载失败: 缺少 data 或 url 参数');
+          loadingTask = pdfjsLib.getDocument({ data: data.slice(0) });
         }
         const pdf = await loadingTask.promise;
         if (cancelled) return;

@@ -81,7 +81,7 @@ function buildQuestionKnowledgeMap(subject: string): Map<string, string[]> {
  */
 export async function computeRound2Recommendations(
   subject: string,
-  topN: number = 20,
+  topN = 20,
 ): Promise<KnowledgeRecommendation[]> {
   const leafNodes = getLeafNodes(subject);
   if (leafNodes.length === 0) return [];
@@ -121,7 +121,9 @@ export async function computeRound2Recommendations(
   const recommendations: KnowledgeRecommendation[] = [];
 
   for (const node of leafNodes) {
-    const stats = nodeStats.get(node.id)!;
+    // nodeStats 在上方循环中已为每个叶子节点初始化，此守卫仅为类型收窄
+    const stats = nodeStats.get(node.id);
+    if (!stats) continue;
 
     // 1. 考频 (归一化到 0-1)
     const examFreq = (examFreqMap.get(node.id) || 0) / maxExamFreq;

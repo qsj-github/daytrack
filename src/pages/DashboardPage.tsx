@@ -119,10 +119,16 @@ export default function DashboardPage() {
   }
   const weakSubjects = summary?.weakSubjects ?? [];
   if (weakSubjects.length > 0) {
-    tips.push({ icon: <Target size={14} />, color: 'text-rose-500', text: `${weakSubjects[0].subject} 正确率仅 ${Math.round(weakSubjects[0].accuracy * 100)}%，需要重点突破` });
+    const firstWeak = weakSubjects[0];
+    if (firstWeak) {
+      tips.push({ icon: <Target size={14} />, color: 'text-rose-500', text: `${firstWeak.subject} 正确率仅 ${Math.round(firstWeak.accuracy * 100)}%，需要重点突破` });
+    }
   }
   if (readiness?.suggestions?.length) {
-    tips.push({ icon: <Lightbulb size={14} />, color: 'text-blue-500', text: readiness.suggestions[0] });
+    const firstSuggestion = readiness.suggestions[0];
+    if (firstSuggestion) {
+      tips.push({ icon: <Lightbulb size={14} />, color: 'text-blue-500', text: firstSuggestion });
+    }
   }
   if (currentStreak >= 3) {
     tips.push({ icon: <Flame size={14} />, color: 'text-orange-500', text: `已连续签到 ${currentStreak} 天，继续保持！` });
@@ -453,7 +459,8 @@ function QuickEntryBtn({ emoji, label, sub, color, onClick, highlight }: {
     amber:  { bg: 'bg-amber-50/80 dark:bg-amber-950/30',    hover: 'hover:bg-amber-100/80 dark:hover:bg-amber-950/50',    text: 'text-amber-700 dark:text-amber-300',   iconHover: 'group-hover:text-amber-500', border: '' },
     green:  { bg: 'bg-emerald-50/80 dark:bg-emerald-950/30', hover: 'hover:bg-emerald-100/80 dark:hover:bg-emerald-950/50', text: 'text-emerald-700 dark:text-emerald-300', iconHover: 'group-hover:text-emerald-500', border: '' },
   };
-  const c = colorMap[color] ?? colorMap.purple;
+  const FALLBACK_COLOR = { bg: '', hover: '', text: '', iconHover: '', border: '' };
+  const c = colorMap[color] ?? colorMap.purple ?? FALLBACK_COLOR;
 
   return (
     <button

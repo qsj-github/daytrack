@@ -86,7 +86,7 @@ export function MaterialCard({ material, onEdit }: MaterialCardProps) {
             {material.tags.map(tagId => {
               const tag = tags.find(t => t.id === tagId);
               if (!tag) return null;
-              const tagStyle = TAG_STYLES[tag.color] || TAG_STYLES.gray;
+              const tagStyle = TAG_STYLES[tag.color] ?? { bg: 'var(--card-tint-gray)', color: 'var(--color-slate)' };
               return (
                 <span
                   key={tagId}

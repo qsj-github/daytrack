@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useTaskStore } from '../store/useTaskStore';
 import { usePageStore } from '../store/usePageStore';
 import { X, Trash2, FileText, Tag as TagIcon, Plus } from 'lucide-react';
-import { Task, Page } from '../types';
+import { type Task, type Page } from '../types';
 import { Link, useNavigate } from 'react-router-dom';
 import { QuestionLinker } from './QuestionLinker';
 import { WeaknessLinker } from './WeaknessLinker';

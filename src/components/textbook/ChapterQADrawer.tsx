@@ -74,6 +74,7 @@ export function ChapterQADrawer({ subject, nodeId, onClose, collapsed = false, o
         onDone: (sources) => {
           setMessages((m) => {
             const last = m[m.length - 1];
+            if (!last) return m;
             return [...m.slice(0, -1), { ...last, streaming: false, sources }];
           });
           setStreaming(false);

@@ -89,7 +89,7 @@ function extractOptionsFromListItems(items: string[]): string[] {
               item.match(/^\(([A-D])\)\s*(.*)/) ||
               item.match(/^([A-D])\s+(.*)/) ||
               item.match(/^([A-D])([^\s].*)/);
-    if (m) options.push(`${m[1]}. ${m[2].trim()}`);
+    if (m) options.push(`${m[1]}. ${m[2]!.trim()}`);
   }
   return options;
 }
@@ -105,7 +105,7 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
   // 找到综合题区域的起始位置
   let comprehensiveStartIdx = blocks.length;
   for (let i = 0; i < blocks.length; i++) {
-    const b = blocks[i];
+    const b = blocks[i]!;
     if (b.type === 'text' && b.text) {
       if (/##\s*大题|##\s*数据结构|大题[：:]?\s*$|数据结构[：:]?\s*$|简答题[：:]?\s*[第第]|综合应用题/.test(b.text.trim()) ||
           /二[、.]\s*综合应用题/.test(b.text.trim()) ||
@@ -127,7 +127,7 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
   let collectingExplanation = false;
 
   for (let i = 0; i < blocks.length; i++) {
-    const b = blocks[i];
+    const b = blocks[i]!;
     if (b.type !== 'text' || !b.text) continue;
     const text = b.text.trim();
 
@@ -137,13 +137,13 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
       const letterMatch = text.match(/【参考答案】\s*([A-D])\s*$/);
       // 往前找题号
       for (let back = i - 1; back >= 0; back--) {
-        const prev = blocks[back];
+        const prev = blocks[back]!;
         if (prev.type === 'text' && prev.text) {
           const numMatch = prev.text.trim().match(/^(\d+)\s*[.．、（]/);
           if (numMatch) {
-            currentAnswerNum = parseInt(numMatch[1]);
+            currentAnswerNum = parseInt(numMatch[1]!);
             if (letterMatch) {
-              choiceAnswerMap.set(currentAnswerNum, letterMatch[1]);
+              choiceAnswerMap.set(currentAnswerNum, letterMatch[1]!);
             }
             break;
           }
@@ -194,9 +194,9 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
     if (b.type === 'text' && b.text) {
       const m = b.text.trim().match(/^(\d+)\s*[.．]\s*([A-D])\s*[。．]?\s*【解析】/);
       if (m) {
-        const num = parseInt(m[1]);
+        const num = parseInt(m[1]!);
         if (!choiceAnswerMap.has(num)) {
-          choiceAnswerMap.set(num, m[2]);
+          choiceAnswerMap.set(num, m[2]!);
         }
       }
     }
@@ -205,7 +205,7 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
   // 解析题目区域
   let i = 0;
   while (i < comprehensiveStartIdx) {
-    const block = blocks[i];
+    const block = blocks[i]!;
 
     // 跳过页眉页脚
     if (block.type === 'footer' || block.type === 'header' || block.type === 'page_number') {
@@ -239,8 +239,8 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
       const qMatch = text.match(/^(\d+)\s*[.．、]\s*(.*)/s);
 
       if (qMatch) {
-        const num = parseInt(qMatch[1]);
-        const qContent = qMatch[2].trim();
+        const num = parseInt(qMatch[1]!);
+        const qContent = qMatch[2]!.trim();
 
         // 确定题型
         if (inChoiceSection) currentType = 'choice';
@@ -255,12 +255,12 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
         // 向后查看，收集同一题的内容
         let j = i + 1;
         while (j < comprehensiveStartIdx) {
-          const next = blocks[j];
+          const next = blocks[j]!;
 
           // 遇到新题号则停止
           if (next.type === 'text' && next.text) {
             const nextMatch = next.text.trim().match(/^(\d+)\s*[.．、]/);
-            if (nextMatch && parseInt(nextMatch[1]) !== num) break;
+            if (nextMatch && parseInt(nextMatch[1]!) !== num) break;
 
             // 分节标题也停止
             if (isSectionHeader(next.text)) break;
@@ -270,11 +270,11 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
           if (next.type === 'text' && next.text) {
             const ansMatch = next.text.match(/【答案】\s*(.*)/) || next.text.match(/答案[：:]\s*(.*)/);
             if (ansMatch) {
-              explanation = ansMatch[1].trim();
+              explanation = ansMatch[1]!.trim();
               // 继续收集后续解析内容
               j++;
               while (j < comprehensiveStartIdx) {
-                const nextExp = blocks[j];
+                const nextExp = blocks[j]!;
                 if (nextExp.type === 'text' && nextExp.text) {
                   if (nextExp.text.trim().match(/^\d+\s*[.．、]/) || isSectionHeader(nextExp.text)) break;
                   explanation += '\n' + nextExp.text.trim();
@@ -291,11 +291,11 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
             // 解析标记
             const expMatch = next.text.match(/【解析】\s*(.*)/) || next.text.match(/解析[：:]\s*(.*)/);
             if (expMatch) {
-              explanation = expMatch[1].trim();
+              explanation = expMatch[1]!.trim();
               // 继续收集后续解析内容
               j++;
               while (j < comprehensiveStartIdx) {
-                const nextExp = blocks[j];
+                const nextExp = blocks[j]!;
                 if (nextExp.type === 'text' && nextExp.text) {
                   if (nextExp.text.trim().match(/^\d+\s*[.．、]/) || isSectionHeader(nextExp.text)) break;
                   explanation += '\n' + nextExp.text.trim();
@@ -331,7 +331,7 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
                       next.text.trim().match(/^\(([A-D])\)\s*(.*)/) ||
                       next.text.trim().match(/^([A-D])\s+(.*)/) ||
                       next.text.trim().match(/^([A-D])([^\s].*)/);
-            if (m) options.push(`${m[1]}. ${m[2].trim()}`);
+            if (m) options.push(`${m[1]}. ${m[2]!.trim()}`);
             j++;
             continue;
           }
@@ -441,7 +441,7 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
   // 解析综合题区域
   i = comprehensiveStartIdx;
   while (i < blocks.length) {
-    const block = blocks[i];
+    const block = blocks[i]!;
 
     // 跳过页眉页脚
     if (block.type === 'footer' || block.type === 'header' || block.type === 'page_number') {
@@ -465,8 +465,8 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
     if (block.type === 'text' && block.text) {
       const ansMatch = block.text.match(/【解析\s*\d*】\s*(.*)/) || block.text.match(/【答案】\s*(.*)/);
       if (ansMatch && questions.length > 0) {
-        const lastQ = questions[questions.length - 1];
-        const ansContent = ansMatch[1].trim();
+        const lastQ = questions[questions.length - 1]!;
+        const ansContent = ansMatch[1]!.trim();
         if (ansContent) {
           lastQ.answer = (lastQ.answer ? lastQ.answer + '\n' : '') + ansContent;
           lastQ.explanation = lastQ.answer;
@@ -474,7 +474,7 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
         i++;
         // Collect subsequent answer content blocks
         while (i < blocks.length) {
-          const next = blocks[i];
+          const next = blocks[i]!;
           if (next.type === 'text' && next.text) {
             const nextText = next.text.trim();
             // Stop at new question number, section header, or another answer marker
@@ -510,8 +510,8 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
       const qMatch = text.match(/^(\d+)\s*[.．、（]\s*(.*)/s);
 
       if (qMatch) {
-        const num = parseInt(qMatch[1]);
-        const qContent = qMatch[2].trim();
+        const num = parseInt(qMatch[1]!);
+        const qContent = qMatch[2]!.trim();
 
         // 检测是否为答案块（格式: "41.【解析】..." 或 "41. 答案内容【解析】..."）
         const isAnswerBlock = /【解析|【答案】/.test(text);
@@ -529,7 +529,7 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
             i++;
             // 收集后续答案内容
             while (i < blocks.length) {
-              const next = blocks[i];
+              const next = blocks[i]!;
               if (next.type === 'text' && next.text) {
                 const nextText = next.text.trim();
                 if (/^\d+\s*[.．、（]/.test(nextText) || isSectionHeader(nextText) || /【解析|【答案】/.test(nextText)) break;
@@ -568,12 +568,12 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
           // 向后查看，收集同一题的内容
           let j = i + 1;
           while (j < blocks.length) {
-            const next = blocks[j];
+            const next = blocks[j]!;
 
             // 遇到新题号或答案标记则停止
             if (next.type === 'text' && next.text) {
               const nextMatch = next.text.trim().match(/^(\d+)\s*[.．、（]/);
-              if (nextMatch && parseInt(nextMatch[1]) !== num) break;
+              if (nextMatch && parseInt(nextMatch[1]!) !== num) break;
               if (/【参考答案】/.test(next.text)) break;
               if (/【解析|【答案】/.test(next.text)) break;
               if (isSectionHeader(next.text)) break;
@@ -674,7 +674,7 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
     if (q.type === 'choice' && !q.answer && q.explanation) {
       // 匹配 "答案是A" "答案为B" "答案是选项C" "正确答案为D" 等
       const m = q.explanation.match(/答案[是为]?\s*(?:选项)?\s*([A-D])/);
-      if (m) q.answer = m[1];
+      if (m) q.answer = m[1]!;
     }
   }
 
@@ -682,7 +682,7 @@ function parseMineruContent(blocks: MineruBlock[], year: number): ExamQuestion[]
   questions.sort((a, b) => {
     const mA = a.id.match(/-(\d+)$/);
     const mB = b.id.match(/-(\d+)$/);
-    return (mA ? parseInt(mA[1]) : 0) - (mB ? parseInt(mB[1]) : 0);
+    return (mA ? parseInt(mA[1]!) : 0) - (mB ? parseInt(mB[1]!) : 0);
   });
 
   return questions;

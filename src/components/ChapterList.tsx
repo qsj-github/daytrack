@@ -15,7 +15,7 @@ interface ChapterListProps {
 /** 章节短名：去掉"第X章"前缀和"- X 节"后缀 */
 function shortChapterName(ch: string): string {
   let name = ch.replace(/^第[一二三四五六七八九十\d]+章\s*/, '');
-  name = name.split(' - ')[0].trim();
+  name = name.split(' - ')[0]?.trim() ?? '';
   return name || ch;
 }
 

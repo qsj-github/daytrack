@@ -22,7 +22,7 @@ export function KnowledgeGraphPage() {
   const currentUser = useAuthStore((s) => s.currentUser);
 
   const [activeSubject, setActiveSubject] = useState(
-    urlSubject && KNOWLEDGE_TREES[urlSubject] ? urlSubject : SUBJECTS[0][0],
+    urlSubject && KNOWLEDGE_TREES[urlSubject] ? urlSubject : SUBJECTS[0]?.[0] ?? '',
   );
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [progress, setProgress] = useState<KnowledgeProgress[]>([]);
@@ -46,7 +46,7 @@ export function KnowledgeGraphPage() {
   // load node mastery data
   useEffect(() => {
     if (!currentUser) return;
-    getAllNodeMastery(currentUser.id).then(setNodeMasteryList).catch(() => {});
+    getAllNodeMastery(currentUser.id).then(setNodeMasteryList).catch(() => undefined);
   }, [currentUser]);
 
   const tree = useMemo(() => KNOWLEDGE_TREES[activeSubject] || [], [activeSubject]);
@@ -54,24 +54,23 @@ export function KnowledgeGraphPage() {
   const nodeById = useMemo(() => new Map(tree.map((n) => [n.id, n])), [tree]);
 
   const filteredTree = useMemo(() => {
-    let matchedIds: Set<string> | null = null;
+    let filtered = tree;
 
     if (searchQuery.trim()) {
       const q = searchQuery.trim().toLowerCase();
-      matchedIds = new Set<string>();
+      const matchedIds = new Set<string>();
       tree.forEach((n) => {
         if (n.label.toLowerCase().includes(q)) {
-          matchedIds!.add(n.id);
+          matchedIds.add(n.id);
           let cur: typeof n | undefined = n;
           while (cur?.parentId && nodeById.has(cur.parentId)) {
-            matchedIds!.add(cur.parentId);
+            matchedIds.add(cur.parentId);
             cur = nodeById.get(cur.parentId);
           }
         }
       });
+      filtered = tree.filter((n) => matchedIds.has(n.id));
     }
-
-    let filtered = matchedIds ? tree.filter((n) => matchedIds!.has(n.id)) : tree;
 
     if (masteryFilter !== 'all') {
       const progressMap = new Map(progress.map((p) => [p.nodeId, p.mastery]));

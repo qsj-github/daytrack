@@ -73,10 +73,13 @@ export const useCheckinStore = create<CheckinState>()(
           const sorted = [...new Set(dates)].sort();
           let maxStreak = 0, run = 1;
           for (let i = 1; i < sorted.length; i++) {
-            const prev = new Date(sorted[i - 1]);
+            const prevDate = sorted[i - 1];
+            const currentDate = sorted[i];
+            if (!prevDate || !currentDate) continue;
+            const prev = new Date(prevDate);
             prev.setDate(prev.getDate() + 1);
             const expected = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}-${String(prev.getDate()).padStart(2, '0')}`;
-            if (sorted[i] === expected) { run++; } else { maxStreak = Math.max(maxStreak, run); run = 1; }
+            if (currentDate === expected) { run++; } else { maxStreak = Math.max(maxStreak, run); run = 1; }
           }
           maxStreak = Math.max(maxStreak, run, currentStreak);
           set({ checkins: map, currentStreak, maxStreak, isLoading: false });

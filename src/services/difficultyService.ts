@@ -112,6 +112,7 @@ export function estimateAbility(input: EstimateInput): AbilityEstimate {
 
   for (let i = 0; i < sorted.length; i++) {
     const r = sorted[i];
+    if (!r) continue;
     const ansTime = safeNumber(r.answeredAt, lastTime);
     const dt = Math.max(0, ansTime - lastTime);
     if (dt > 0 && i > 0) {

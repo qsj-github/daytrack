@@ -35,7 +35,7 @@ export function WrongNoteSummaryPage() {
   useEffect(() => {
     fetchRecords();
     fetchSettings();
-    db.errorGenes.toArray().then(setErrorGenes).catch(() => {});
+    db.errorGenes.toArray().then(setErrorGenes).catch(() => undefined);
   }, [fetchRecords, fetchSettings]);
 
   // 今日复习队列
@@ -62,7 +62,9 @@ export function WrongNoteSummaryPage() {
       toast.error('暂无错题可复习');
       return;
     }
-    const subject = records[0].subject;
+    const first = records[0];
+    if (!first) return;
+    const subject = first.subject;
     const ok = await practiceStore.startWrongQuestionPracticeByIds(
       records.map(r => r.id),
       subject,
@@ -96,7 +98,7 @@ export function WrongNoteSummaryPage() {
     toast.success('导出完成');
   }, [records]);
 
-  const handleNavigateManage = useCallback((view: 'manage', filter?: string) => {
+  const handleNavigateManage = useCallback((_view: 'manage', filter?: string) => {
     viewState.setView('manage');
     setManageFilter(filter);
   }, [viewState]);

@@ -6,7 +6,7 @@ import {
   type QueueSource,
 } from '../dailyQueueService';
 
-function makeItem(id: string, source: QueueSource, priority: number = 0): QueueItem {
+function makeItem(id: string, source: QueueSource, priority = 0): QueueItem {
   return {
     id,
     source,

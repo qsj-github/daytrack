@@ -200,7 +200,7 @@ function ErrorTypeBarChart({ genes }: { genes: ErrorGeneTag[] }) {
     );
   }
 
-  const max = sorted[0].count;
+  const max = sorted[0]?.count ?? 0;
 
   return (
     <div className="space-y-2.5">

@@ -11,7 +11,6 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import React from 'react';
 import type { PracticeRecord } from '@/types';
 
 const FIXED_NOW = new Date('2026-06-15T12:00:00Z').getTime();

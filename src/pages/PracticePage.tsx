@@ -24,7 +24,7 @@ import { getNextHint } from '@/services/aiHintService';
 import { renderMathHtml } from '@/utils/mathHtml';
 import { QuotaError } from '@/services/rag/streamService';
 import toast from 'react-hot-toast';
-import type { AiExplanation, PracticeQuestion, ErrorGeneTag } from '@/types';
+import type { AiExplanation, PracticeQuestion, ErrorGeneTag, AnswerBehaviorSignals } from '@/types';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { ShortcutHelpModal } from '@/components/ShortcutHelpModal';
 
@@ -34,7 +34,7 @@ function formatTime(seconds: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-type QuestionTypeGroup = { key: string; label: string };
+interface QuestionTypeGroup { key: string; label: string }
 
 const TYPE_GROUP_MAP: Record<string, QuestionTypeGroup> = {
   'choice': { key: 'single', label: '单选题' },
@@ -102,7 +102,7 @@ function groupQuestionsByType(questions: PracticeQuestion[]) {
 /** 从题目 ID 提取原始题号（exam-xxx-047 → 47），失败返回 fallback */
 function extractQuestionNum(id: string, fallback: number): number {
   const m = id.match(/-(\d+)$/);
-  return m ? parseInt(m[1], 10) : fallback;
+  return m ? parseInt(m[1] ?? '', 10) : fallback;
 }
 
 const STOP_WORDS = new Set([
@@ -402,7 +402,7 @@ export function PracticePage() {
     }
   }, [store.currentQuestion, hintLevel]);
 
-  const handleSubmitAnswer = async (questionId: string, answer: string, signals?: import('@/types').AnswerBehaviorSignals) => {
+  const handleSubmitAnswer = async (questionId: string, answer: string, signals?: AnswerBehaviorSignals) => {
     await store.submitAnswer(questionId, answer, signals);
   };
 
@@ -672,10 +672,14 @@ export function PracticePage() {
           <div className="border-r overflow-y-auto py-3 px-2" style={{ borderColor: 'var(--color-hairline)' }}>
             <h3 className="text-micro mb-2 px-1" style={{ color: 'var(--color-steel)' }}>题号</h3>
             {typeGroups.map((group) => {
-              const firstQ = store.questions[group.items[0].globalIndex];
-              const lastQ = store.questions[group.items[group.items.length - 1].globalIndex];
-              const rangeStart = store.mode === 'exam' ? extractQuestionNum(firstQ.id, group.items[0].globalIndex + 1) : group.items[0].globalIndex + 1;
-              const rangeEnd = store.mode === 'exam' ? extractQuestionNum(lastQ.id, group.items[group.items.length - 1].globalIndex + 1) : group.items[group.items.length - 1].globalIndex + 1;
+              const firstItem = group.items[0];
+              const lastItem = group.items[group.items.length - 1];
+              if (!firstItem || !lastItem) return null;
+              const firstQ = store.questions[firstItem.globalIndex];
+              const lastQ = store.questions[lastItem.globalIndex];
+              if (!firstQ || !lastQ) return null;
+              const rangeStart = store.mode === 'exam' ? extractQuestionNum(firstQ.id, firstItem.globalIndex + 1) : firstItem.globalIndex + 1;
+              const rangeEnd = store.mode === 'exam' ? extractQuestionNum(lastQ.id, lastItem.globalIndex + 1) : lastItem.globalIndex + 1;
               return (
                 <div key={group.key} className="mb-3">
                   <div className="text-micro mb-1 px-1" style={{ color: 'var(--color-steel)' }}>
@@ -684,8 +688,9 @@ export function PracticePage() {
                   <div className="grid grid-cols-2 gap-1">
                     {group.items.map(({ globalIndex }) => {
                       const qForNum = store.questions[globalIndex];
+                      if (!qForNum) return null;
                       const num = store.mode === 'exam' ? extractQuestionNum(qForNum.id, globalIndex + 1) : globalIndex + 1;
-                      const qId = store.questions[globalIndex].id;
+                      const qId = qForNum.id;
                       const isCurrent = globalIndex === store.currentIndex;
                       const isAnsweredItem = !!store.results[qId];
                       const isMarkedItem = store.markedQuestions.has(qId);

@@ -1,11 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { PracticeRecord, WeaknessPlan, MasteryLevel, ErrorGeneTag } from '../../types';
+import type * as ErrorGeneServiceModule from '../../services/errorGeneService';
 import { deriveMasteryLevel, useWrongNoteStore } from '../useWrongNoteStore';
 import { db } from '../../lib/db';
 import { useSettingsStore } from '../useSettingsStore';
 
 vi.mock('../../services/errorGeneService', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../services/errorGeneService')>();
+  const actual = await importOriginal<typeof ErrorGeneServiceModule>();
   return {
     ...actual,
     analyzeErrorGenes: vi.fn(),
@@ -176,7 +177,7 @@ describe('getTodayReviewQueue', () => {
     useWrongNoteStore.setState({ records: [record], plans: [] });
     const queue = useWrongNoteStore.getState().getTodayReviewQueue();
     expect(queue).toHaveLength(1);
-    expect(queue[0].id).toBe('r1');
+    expect(queue[0]!.id).toBe('r1');
   });
 
   it('excludes records with no plan and reviewedCount > 0', () => {
@@ -198,7 +199,7 @@ describe('getTodayReviewQueue', () => {
     useWrongNoteStore.setState({ records: [record], plans: [plan] });
     const queue = useWrongNoteStore.getState().getTodayReviewQueue();
     expect(queue).toHaveLength(1);
-    expect(queue[0].id).toBe('r1');
+    expect(queue[0]!.id).toBe('r1');
   });
 
   it('excludes records where plan.nextReviewAt > now', () => {
@@ -244,9 +245,9 @@ describe('getTodayReviewQueue', () => {
     expect(queue).toHaveLength(3);
     // r2 most overdue (20s), then r1 (10s), then r3 (no plan, uses answeredAt which is 300s ago — most overdue)
     // Actually r3 has no plan so overdue = now - answeredAt = 300000, which is the largest
-    expect(queue[0].id).toBe('r3');
-    expect(queue[1].id).toBe('r2');
-    expect(queue[2].id).toBe('r1');
+    expect(queue[0]!.id).toBe('r3');
+    expect(queue[1]!.id).toBe('r2');
+    expect(queue[2]!.id).toBe('r1');
   });
 
   it('enriches records with masteryLevel', () => {
@@ -256,14 +257,14 @@ describe('getTodayReviewQueue', () => {
     useWrongNoteStore.setState({ records: [record], plans: [plan] });
     const queue = useWrongNoteStore.getState().getTodayReviewQueue();
     expect(queue).toHaveLength(1);
-    expect(queue[0].masteryLevel).toBe('learning');
+    expect(queue[0]!.masteryLevel).toBe('learning');
   });
 
   it('enriches records with masteryLevel "new" when no plan', () => {
     const record = makeRecord({ id: 'r1', reviewedCount: 0 });
     useWrongNoteStore.setState({ records: [record], plans: [] });
     const queue = useWrongNoteStore.getState().getTodayReviewQueue();
-    expect(queue[0].masteryLevel).toBe('new');
+    expect(queue[0]!.masteryLevel).toBe('new');
   });
 
   it('marks records with reviewedCount >= 3 as isStubborn', () => {
@@ -275,7 +276,7 @@ describe('getTodayReviewQueue', () => {
     useWrongNoteStore.setState({ records: [record], plans: [plan] });
     const queue = useWrongNoteStore.getState().getTodayReviewQueue();
     expect(queue).toHaveLength(1);
-    expect(queue[0].isStubborn).toBe(true);
+    expect(queue[0]!.isStubborn).toBe(true);
   });
 
   it('does not mark records with reviewedCount < 3 as isStubborn', () => {
@@ -285,7 +286,7 @@ describe('getTodayReviewQueue', () => {
     useWrongNoteStore.setState({ records: [record], plans: [plan] });
     const queue = useWrongNoteStore.getState().getTodayReviewQueue();
     expect(queue).toHaveLength(1);
-    expect(queue[0].isStubborn).toBe(false);
+    expect(queue[0]!.isStubborn).toBe(false);
   });
 
   it('enriches stubborn records with correct masteryLevel', () => {
@@ -294,8 +295,8 @@ describe('getTodayReviewQueue', () => {
     const plan = makePlan({ recordIds: ['r1'], mastery: 25, phase: 'learning', nextReviewAt: now - 1000 });
     useWrongNoteStore.setState({ records: [record], plans: [plan] });
     const queue = useWrongNoteStore.getState().getTodayReviewQueue();
-    expect(queue[0].isStubborn).toBe(true);
-    expect(queue[0].masteryLevel).toBe('failing');
+    expect(queue[0]!.isStubborn).toBe(true);
+    expect(queue[0]!.masteryLevel).toBe('failing');
   });
 });
 
@@ -343,7 +344,7 @@ describe('PracticeRecord backward compatibility', () => {
     useWrongNoteStore.setState({ records: [legacyRecord], plans: [] });
     const queue = useWrongNoteStore.getState().getTodayReviewQueue();
     expect(queue).toHaveLength(1);
-    expect(queue[0].isStubborn).toBe(false);
+    expect(queue[0]!.isStubborn).toBe(false);
   });
 
   it('existing records without sm2 fields still work', () => {
@@ -416,8 +417,8 @@ describe('getGenesByQuestionId', () => {
 
     const genes = await useWrongNoteStore.getState().getGenesByQuestionId('q-1');
     expect(genes).toHaveLength(2);
-    expect(genes[0].id).toBe('gene-new');
-    expect(genes[1].id).toBe('gene-old');
+    expect(genes[0]!.id).toBe('gene-new');
+    expect(genes[1]!.id).toBe('gene-old');
   });
 
   it('过滤掉正确记录（isCorrect=true 的不参与查询）', async () => {
@@ -479,8 +480,8 @@ describe('deleteRecord', () => {
     expect(state.records.map(r => r.id)).toEqual(['r2']);
     // 计划 P1 仍在 state 中，且 recordIds 只剩 R2
     expect(state.plans).toHaveLength(1);
-    expect(state.plans[0].id).toBe('p1');
-    expect(state.plans[0].recordIds).toEqual(['r2']);
+    expect(state.plans[0]!.id).toBe('p1');
+    expect(state.plans[0]!.recordIds).toEqual(['r2']);
     // DB 中计划也保留了 R2
     const dbPlan = await db.weakPlans.get('p1');
     expect(dbPlan).not.toBeNull();
@@ -532,8 +533,8 @@ describe('deleteRecord', () => {
     expect(state.records.map(r => r.id).sort()).toEqual(['r1', 'r2']);
     // 计划 P1 的 recordIds 恢复为 [r1, r2]
     expect(state.plans).toHaveLength(1);
-    expect(state.plans[0].id).toBe('p1');
-    expect(state.plans[0].recordIds.sort()).toEqual(['r1', 'r2']);
+    expect(state.plans[0]!.id).toBe('p1');
+    expect(state.plans[0]!.recordIds.sort()).toEqual(['r1', 'r2']);
   });
 });
 
@@ -611,7 +612,7 @@ describe('processWrongAnswer — 错题基因回写', () => {
 
     const genes = await db.errorGenes.where('recordId').equals('rec-wrong').toArray();
     expect(genes).toHaveLength(1);
-    expect(genes[0].category).toBe('concept-misunderstood');
+    expect(genes[0]!.category).toBe('concept-misunderstood');
 
     const plans = await db.weakPlans.toArray();
     expect(plans.length).toBeGreaterThanOrEqual(1);
@@ -688,7 +689,7 @@ describe('processWrongAnswer — 错题基因回写', () => {
 
     const genes = await db.errorGenes.where('recordId').equals('rec-catch-error').toArray();
     expect(genes).toHaveLength(1);
-    expect(genes[0].category).toBe('concept-misunderstood');
+    expect(genes[0]!.category).toBe('concept-misunderstood');
 
     const plans = await db.weakPlans.toArray();
     expect(plans.length).toBeGreaterThanOrEqual(1);

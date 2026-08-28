@@ -43,8 +43,10 @@ function extractKeywordPoints(q: PracticeQuestion): Map<string, number> {
   const map = new Map<string, number>();
   const len = mapping.knowledgeNodeIds.length;
   for (let i = 0; i < len; i++) {
+    const nodeId = mapping.knowledgeNodeIds[i];
+    if (nodeId === undefined) continue;
     const confidence = (len - i) / len;
-    map.set(mapping.knowledgeNodeIds[i], confidence);
+    map.set(nodeId, confidence);
   }
   return map;
 }
@@ -57,19 +59,19 @@ function mergePoints(
   const result: KnowledgePoint[] = [];
 
   for (const nodeId of allNodeIds) {
-    const inRAG = ragPoints.has(nodeId);
-    const inKW = kwPoints.has(nodeId);
+    const ragScore = ragPoints.get(nodeId);
+    const kwScore = kwPoints.get(nodeId);
 
-    if (inRAG && inKW) {
+    if (ragScore !== undefined && kwScore !== undefined) {
       const confidence = Math.min(
         1,
-        (ragPoints.get(nodeId)! + kwPoints.get(nodeId)!) / 2 + 0.1,
+        (ragScore + kwScore) / 2 + 0.1,
       );
       result.push({ nodeId, confidence, source: 'merged' });
-    } else if (inRAG) {
-      result.push({ nodeId, confidence: ragPoints.get(nodeId)!, source: 'rag' });
-    } else {
-      result.push({ nodeId, confidence: kwPoints.get(nodeId)!, source: 'keyword' });
+    } else if (ragScore !== undefined) {
+      result.push({ nodeId, confidence: ragScore, source: 'rag' });
+    } else if (kwScore !== undefined) {
+      result.push({ nodeId, confidence: kwScore, source: 'keyword' });
     }
   }
 

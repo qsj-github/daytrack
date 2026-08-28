@@ -6,11 +6,11 @@
  * 3. extractPDFContentStructured - 从 PDF 文件提取结构化内容（页码 + 题目边界）
  */
 
-type PdfTextItem = {
+interface PdfTextItem {
   str: string;
   hasEOL: boolean;
   transform: number[];
-};
+}
 
 type ProxyWindow = Window & {
   pdfjsLib?: {
@@ -62,14 +62,14 @@ function isNoise(text: string): boolean {
 /** 智能拼接：中文无空格，英文空格分隔 */
 function smartJoin(strings: string[]): string {
   if (strings.length === 0) return '';
-  if (strings.length === 1) return strings[0];
+  if (strings.length === 1) return strings[0] ?? '';
 
   return strings.reduce((acc, s) => {
     if (!s) return acc;
     if (!acc) return s;
     const lastChar = acc[acc.length - 1];
     const firstChar = s[0];
-    const bothAscii = lastChar.charCodeAt(0) < 0x2000 && firstChar.charCodeAt(0) < 0x2000;
+    const bothAscii = (lastChar ?? '').charCodeAt(0) < 0x2000 && (firstChar ?? '').charCodeAt(0) < 0x2000;
     return acc + (bothAscii ? ' ' : '') + s;
   });
 }
@@ -85,16 +85,20 @@ function detectTable(items: PdfTextItem[]): { headers: string[]; rows: string[][
   const yBuckets: PdfTextItem[][] = [];
   const sorted = [...textItems].sort((a, b) => (b.transform?.[5] ?? 0) - (a.transform?.[5] ?? 0));
 
-  let lastY = sorted[0]?.transform?.[5] ?? 0;
-  let currentBucket = [sorted[0]];
+  const firstItem = sorted[0];
+  if (!firstItem) return null;
+  let lastY = firstItem.transform?.[5] ?? 0;
+  let currentBucket: PdfTextItem[] = [firstItem];
 
   for (let i = 1; i < sorted.length; i++) {
-    const y = sorted[i].transform?.[5] ?? 0;
+    const item = sorted[i];
+    if (!item) continue;
+    const y = item.transform?.[5] ?? 0;
     if (Math.abs(y - lastY) <= 5) {
-      currentBucket.push(sorted[i]);
+      currentBucket.push(item);
     } else {
       yBuckets.push(currentBucket);
-      currentBucket = [sorted[i]];
+      currentBucket = [item];
       lastY = y;
     }
   }

@@ -17,8 +17,8 @@ describe('qaHistoryService', () => {
     await qaHistoryService.clearBySubject('数据结构');
     const remaining = await qaHistoryService.getAll();
     expect(remaining).toHaveLength(1);
-    expect(remaining[0].subject).toBe('操作系统');
-    expect(remaining[0].id).toBe('q2');
+    expect(remaining[0]!.subject).toBe('操作系统');
+    expect(remaining[0]!.id).toBe('q2');
   });
 
   it('clearBySubject 传入 undefined 时清空全部', async () => {

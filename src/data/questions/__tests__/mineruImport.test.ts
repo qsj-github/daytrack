@@ -273,7 +273,7 @@ describe.skipIf(!MINERU_2022)('2022年408真题 MinerU 数据完整性', () => {
 
   it('选择题（1-40）都有选项', () => {
     for (let i = 0; i < 40; i++) {
-      const q = mineruData[i];
+      const q = mineruData[i]!;
       expect(q.type).toBe('choice');
       expect(Array.isArray(q.options)).toBe(true);
       expect((q.options as string[]).length).toBeGreaterThanOrEqual(1);
@@ -282,14 +282,14 @@ describe.skipIf(!MINERU_2022)('2022年408真题 MinerU 数据完整性', () => {
 
   it('综合题（41-47）类型为 short-answer', () => {
     for (let i = 40; i < 47; i++) {
-      const q = mineruData[i];
+      const q = mineruData[i]!;
       expect(q.type).toBe('short-answer');
     }
   });
 
   it('选择题（1-40）答案应为单个字母', () => {
     for (let i = 0; i < 40; i++) {
-      const q = mineruData[i];
+      const q = mineruData[i]!;
       if (q.answer) {
         expect(q.answer).toMatch(/^[A-D]$/);
       }
@@ -304,7 +304,7 @@ describe.skipIf(!MINERU_2022)('2022年408真题 MinerU 数据完整性', () => {
   it('所有 contentBlocks 都有有效结构', () => {
     for (const q of mineruData) {
       if (Array.isArray(q.contentBlocks)) {
-        for (const block of q.contentBlocks as Array<Record<string, unknown>>) {
+        for (const block of q.contentBlocks as Record<string, unknown>[]) {
           expect(typeof block.type).toBe('string');
           if (block.type === 'text') {
             expect(typeof block.text).toBe('string');
@@ -336,23 +336,23 @@ describe.skipIf(!MINERU_2022)('异常检测集成测试', () => {
   it('每道题都能进行异常检测（不抛异常）', () => {
     for (let i = 0; i < mineruData.length; i++) {
       const existing = existingData.find(
-        eq => String(eq.id).endsWith(String(mineruData[i].id).replace(/^mineru-\d{4}-/, ''))
+        eq => String(eq.id).endsWith(String(mineruData[i]!.id).replace(/^mineru-\d{4}-/, ''))
       );
-      expect(() => detectAnomalies(mineruData[i], i, existing)).not.toThrow();
+      expect(() => detectAnomalies(mineruData[i]!, i, existing)).not.toThrow();
     }
   });
 
   it('每道题都能进行自动修复（不抛异常）', () => {
-    for (let i = 0; i < mineruData.length; i++) {
+    for (const item of mineruData) {
       const existing = existingData.find(
-        eq => String(eq.id).endsWith(String(mineruData[i].id).replace(/^mineru-\d{4}-/, ''))
+        eq => String(eq.id).endsWith(String(item.id).replace(/^mineru-\d{4}-/, ''))
       );
-      expect(() => applyAutoFixes(mineruData[i], existing)).not.toThrow();
+      expect(() => applyAutoFixes(item, existing)).not.toThrow();
     }
   });
 
   it('Q1 应有答案或检测到异常', () => {
-    const q = mineruData[0];
+    const q = mineruData[0]!;
     const report = detectAnomalies(q, 0);
     if (!q.answer) {
       expect(report).not.toBeNull();
@@ -364,7 +364,7 @@ describe.skipIf(!MINERU_2022)('异常检测集成测试', () => {
   });
 
   it('Q3（选项A嵌入题干）应检测到 P01 和 P03', () => {
-    const q = mineruData[2]; // Q3
+    const q = mineruData[2]!; // Q3
     const existing = existingData[2];
     const report = detectAnomalies(q, 2, existing);
     expect(report).not.toBeNull();
@@ -372,21 +372,21 @@ describe.skipIf(!MINERU_2022)('异常检测集成测试', () => {
   });
 
   it('Q7（Mermaid图表）应检测到 P05', () => {
-    const q = mineruData[6]; // Q7
+    const q = mineruData[6]!; // Q7
     const report = detectAnomalies(q, 6);
     expect(report).not.toBeNull();
     expect(report!.patterns).toContain('P05-MERMAID-IN-BLOCKS');
   });
 
   it('Q25（HTML表格）应检测到 P04', () => {
-    const q = mineruData[24]; // Q25
+    const q = mineruData[24]!; // Q25
     const report = detectAnomalies(q, 24);
     expect(report).not.toBeNull();
     expect(report!.patterns).toContain('P04-HTML-TABLE-IN-BLOCKS');
   });
 
   it('Q41（综合题无答案）应检测到 P06', () => {
-    const q = mineruData[40]; // Q41
+    const q = mineruData[40]!; // Q41
     const report = detectAnomalies(q, 40);
     expect(report).not.toBeNull();
     expect(report!.patterns).toContain('P06-ESSAY-NO-ANSWER');
@@ -405,7 +405,7 @@ describe.skipIf(!MINERU_2022)('自动修复效果测试', () => {
   });
 
   it('修复后 Q1 答案应与数据源一致', () => {
-    const q = mineruData[0];
+    const q = mineruData[0]!;
     const existing = existingData[0];
     const fixed = applyAutoFixes(q, existing);
     // Q1 答案应来自数据源（minermu或existing）
@@ -413,7 +413,7 @@ describe.skipIf(!MINERU_2022)('自动修复效果测试', () => {
   });
 
   it('修复后 Q3 应保留原始选项（existing 也只有 3 个选项）', () => {
-    const q = mineruData[2];
+    const q = mineruData[2]!;
     const existing = existingData[2];
     const fixed = applyAutoFixes(q, existing);
     // 两个数据源都只有 3 个选项（A 嵌入题干）
@@ -556,7 +556,7 @@ describe.skipIf(!MINERU_2024)('2024年真题 MinerU 数据质量', () => {
 
   it('Q1 为考试说明应被检测到', () => {
     if (mineruData.length === 0) return;
-    const q = mineruData[0];
+    const q = mineruData[0]!;
     const report = detectAnomalies(q, 0);
     expect(report).not.toBeNull();
     expect(report!.patterns).toContain('P12-EXAM-INSTRUCTIONS');
@@ -564,7 +564,7 @@ describe.skipIf(!MINERU_2024)('2024年真题 MinerU 数据质量', () => {
 
   it('英语阅读理解题应检测到选项嵌入', () => {
     if (mineruData.length < 3) return;
-    const q = mineruData[2]; // Q3 应该是阅读理解
+    const q = mineruData[2]!; // Q3 应该是阅读理解
     const report = detectAnomalies(q, 2);
     if (report) {
       const hasEmbedded = report.patterns.includes('P13-OPTIONS-EMBEDDED');
@@ -575,13 +575,13 @@ describe.skipIf(!MINERU_2024)('2024年真题 MinerU 数据质量', () => {
 
   it('所有题目进行异常检测不抛异常', () => {
     for (let i = 0; i < mineruData.length; i++) {
-      expect(() => detectAnomalies(mineruData[i], i)).not.toThrow();
+      expect(() => detectAnomalies(mineruData[i]!, i)).not.toThrow();
     }
   });
 
   it('所有题目进行自动修复不抛异常', () => {
-    for (let i = 0; i < mineruData.length; i++) {
-      expect(() => applyAutoFixes(mineruData[i])).not.toThrow();
+    for (const item of mineruData) {
+      expect(() => applyAutoFixes(item)).not.toThrow();
     }
   });
 });
@@ -620,7 +620,7 @@ describe.skipIf(!MINERU_2021)('2021年408真题 MinerU 数据完整性', () => {
 
   it('所有题目异常检测不抛异常', () => {
     for (let i = 0; i < mineruData.length; i++) {
-      expect(() => detectAnomalies(mineruData[i], i)).not.toThrow();
+      expect(() => detectAnomalies(mineruData[i]!, i)).not.toThrow();
     }
   });
 });

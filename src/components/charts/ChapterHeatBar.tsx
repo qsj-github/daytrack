@@ -18,7 +18,8 @@ export function ChapterHeatBar({ records, subject }: Props) {
   records
     .filter(r => r.subject === subject && r.chapter)
     .forEach(r => {
-      const ch = r.chapter!;
+      const ch = r.chapter;
+      if (!ch) return;
       const prev = chapterMap.get(ch) || { total: 0, correct: 0 };
       prev.total++;
       if (r.isCorrect) prev.correct++;

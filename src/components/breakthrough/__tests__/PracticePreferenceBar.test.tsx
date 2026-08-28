@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import React from 'react';
 import { PracticePreferenceBar } from '../PracticePreferenceBar';
 import { useUserPreferenceStore } from '../../../store/useUserPreferenceStore';
 
@@ -64,7 +63,7 @@ describe('PracticePreferenceBar', () => {
         onChapterChange={onChapterChange}
       />
     );
-    fireEvent.change(screen.getAllByRole('combobox')[0], { target: { value: '图' } });
+    fireEvent.change(screen.getAllByRole('combobox')[0]!, { target: { value: '图' } });
     expect(onChapterChange).toHaveBeenCalledWith('图');
   });
 
@@ -95,7 +94,7 @@ describe('PracticePreferenceBar', () => {
       />
     );
     const selects = screen.getAllByRole('combobox');
-    fireEvent.change(selects[selects.length - 1], { target: { value: 'always-expand' } });
+    fireEvent.change(selects[selects.length - 1]!, { target: { value: 'always-expand' } });
     expect(useUserPreferenceStore.getState().explanationDisplay).toBe('always-expand');
   });
 });

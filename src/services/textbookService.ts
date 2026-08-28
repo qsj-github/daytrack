@@ -23,8 +23,12 @@ async function buildNodeIdToQuestionIdsCache(): Promise<Map<string, string[]>> {
       for (const q of questions) {
         const nid = (q as { nodeId?: string }).nodeId;
         if (nid) {
-          if (!cache.has(nid)) cache.set(nid, []);
-          cache.get(nid)!.push(q.id as string);
+          let questionIds = cache.get(nid);
+          if (!questionIds) {
+            questionIds = [];
+            cache.set(nid, questionIds);
+          }
+          questionIds.push(q.id as string);
         }
       }
     } catch (err) {

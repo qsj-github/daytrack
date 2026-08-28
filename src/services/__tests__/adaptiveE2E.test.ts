@@ -292,7 +292,7 @@ describe('端到端算法链路仿真', () => {
 
     it('estimateAbility: O(n log n) 因排序，n=1000可接受', () => {
       const records = Array.from({ length: 1000 }, (_, i) => ({
-        difficulty: (['easy', 'medium', 'hard'] as const)[i % 3],
+        difficulty: (['easy', 'medium', 'hard'] as const)[i % 3]!,
         isCorrect: i % 2 === 0,
         answeredAt: 1_000_000 + i * DAY,
       }));

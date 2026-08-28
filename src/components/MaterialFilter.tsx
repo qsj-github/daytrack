@@ -100,7 +100,8 @@ export function MaterialFilter() {
             ) : (
               <div className="flex flex-wrap gap-1">
                 {tags.map(tag => {
-                  const colorOption = TAG_COLOR_OPTIONS.find(c => c.key === tag.color) || TAG_COLOR_OPTIONS[6];
+                  const colorOption = TAG_COLOR_OPTIONS.find(c => c.key === tag.color)
+                    ?? { key: 'gray', bg: 'var(--card-tint-gray)', color: 'var(--color-slate)' };
                   const isSelected = filterTags.includes(tag.id);
                   return (
                     <button

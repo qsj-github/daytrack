@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import toast from 'react-hot-toast';
 import { db } from '@/lib/db';
 import { api, type ScoringRequest, type ScoringResponse } from '@/services/api';
-import type { PracticeQuestion, ScoredSubQuestion, EssayScoreCache } from '@/types';
+import type { PracticeQuestion, ScoredSubQuestion, EssayScoreCache, SM2Quality } from '@/types';
 import { usePracticeStore } from '@/store/usePracticeStore';
 import { useWrongNoteStore } from '@/store/useWrongNoteStore';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -119,18 +119,19 @@ export const useScoringStore = create<ScoringState>((set, get) => ({
         .toArray();
       priorSM2List.sort((a, b) => (a.answeredAt ?? 0) - (b.answeredAt ?? 0));
       const priorSM2 = priorSM2List.length > 0 ? priorSM2List[priorSM2List.length - 1] : undefined;
-      const currentSM2 = priorSM2?.sm2EfFactor != null
+      const priorEfFactor = priorSM2?.sm2EfFactor ?? null;
+      const currentSM2 = priorSM2 != null && priorEfFactor != null
         ? {
             questionId,
-            efFactor: priorSM2.sm2EfFactor!,
+            efFactor: priorEfFactor,
             interval: priorSM2.sm2Interval ?? 1,
             repetitions: priorSM2.sm2Repetitions ?? 0,
             nextReviewAt: priorSM2.nextReviewAt ?? Date.now(),
             lastReviewAt: priorSM2.lastReviewedAt ?? priorSM2.answeredAt,
-            lastQuality: (priorSM2.sm2LastQuality ?? 3) as import('@/types').SM2Quality,
+            lastQuality: (priorSM2.sm2LastQuality ?? 3) as SM2Quality,
           }
         : null;
-      const quality = scoreQuality as import('@/types').SM2Quality;
+      const quality = scoreQuality as SM2Quality;
       const sm2 = calculateNextReview(currentSM2, questionId, quality);
 
       const now = Date.now();
