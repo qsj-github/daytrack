@@ -13,19 +13,21 @@ export function RecentDocs({ onCreated }: RecentDocsProps) {
   const [collapsed, setCollapsed] = useState(true);
   const recentPages = pages.slice(0, 3);
 
-  if (recentPages.length === 0) return null;
-
   const handleCreate = async () => {
-    const id = await addPage({
-      title: '无标题',
-      type: 'doc',
-      parentId: null,
-      taskId: null,
-      date: null,
-      tags: [],
-    });
-    navigate(`/doc/${id}`);
-    onCreated?.();
+    try {
+      const id = await addPage({
+        title: '无标题',
+        type: 'doc',
+        parentId: null,
+        taskId: null,
+        date: null,
+        tags: [],
+      });
+      navigate(`/doc/${id}`);
+      onCreated?.();
+    } catch {
+      // 新建文档失败时静默处理，避免未处理的中断
+    }
   };
 
   return (

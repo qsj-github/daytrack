@@ -55,6 +55,7 @@ export function useRAGSearch(): RAGSearchHookReturn {
   const abort = useCallback(() => {
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
+    setIsLoading(false);
   }, []);
 
   useEffect(() => {

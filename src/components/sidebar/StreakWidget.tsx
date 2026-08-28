@@ -14,6 +14,7 @@ const DAY_LABELS = ['一', '二', '三', '四', '五', '六', '日'];
 
 export function StreakWidget({ currentStreak, maxStreak, lastSevenDays }: StreakWidgetProps) {
   const isGolden = currentStreak >= 7;
+  const todayDay = new Date().getDay();
 
   if (currentStreak === 0) {
     return (
@@ -82,7 +83,7 @@ export function StreakWidget({ currentStreak, maxStreak, lastSevenDays }: Streak
               className="text-[9px] leading-none"
               style={{ color: 'var(--color-steel)' }}
             >
-              {DAY_LABELS[(i + new Date().getDay() + 6) % 7]}
+              {DAY_LABELS[(i + todayDay) % 7]}
             </span>
           </div>
         ))}

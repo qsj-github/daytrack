@@ -72,7 +72,10 @@ export default function SearchManageView({
   }, []);
 
   const toggleAll = useCallback(() => {
-    if (selectedIds.size === filteredRecords.length) {
+    // “全选”需满足：至少一条筛选记录，且每条记录都在 selectedIds 中
+    const allSelected = filteredRecords.length > 0 &&
+      filteredRecords.every(r => selectedIds.has(r.id));
+    if (allSelected) {
       setSelectedIds(new Set());
     } else {
       setSelectedIds(new Set(filteredRecords.map(r => r.id)));

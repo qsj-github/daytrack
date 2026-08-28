@@ -93,7 +93,13 @@ export const PracticePreferenceBar: React.FC<PracticePreferenceBarProps> = ({
             <option value="always-expand">默认展开解析</option>
             <option value="always-collapse">默认折叠解析</option>
           </select>
-          <span>答题后显示解析</span>
+          <span>
+            {explanationDisplay === 'always-expand'
+              ? '默认展开解析'
+              : explanationDisplay === 'always-collapse'
+                ? '默认折叠解析'
+                : '答题后显示解析'}
+          </span>
           <ChevronDown size={13} style={{ color: 'var(--color-muted)' }} />
         </div>
       </div>

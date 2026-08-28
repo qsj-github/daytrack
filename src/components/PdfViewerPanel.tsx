@@ -37,6 +37,9 @@ export function PdfViewerPanel({ data, url, className, initialPage, page, onPage
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pdfRef = useRef<pdfjsLib.PDFDocumentProxy | null>(null);
   const renderingRef = useRef(false);
+  // 最新 onPageChange 回调 —— 避免依赖项变化导致的通知重复触发
+  const onPageChangeRef = useRef<typeof onPageChange>(onPageChange);
+  onPageChangeRef.current = onPageChange;
 
   // Load PDF document (支持 url 或 data 两种加载方式)
   useEffect(() => {
@@ -128,8 +131,8 @@ export function PdfViewerPanel({ data, url, className, initialPage, page, onPage
 
   // Notify parent of current page (for annotations etc.)
   useEffect(() => {
-    if (onPageChange) onPageChange(currentPage);
-  }, [currentPage, onPageChange]);
+    onPageChangeRef.current?.(currentPage);
+  }, [currentPage]);
 
   // Keyboard navigation
   useEffect(() => {

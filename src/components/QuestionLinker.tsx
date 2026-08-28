@@ -41,7 +41,7 @@ export function QuestionLinker({ linkedIds, onLink, onUnlink }: QuestionLinkerPr
               style={{ backgroundColor: 'var(--card-tint-sky)', color: 'var(--color-link-blue)' }}
             >
               {id}
-              <button onClick={() => onUnlink(id)} className="hover:opacity-70">
+              <button type="button" onClick={() => onUnlink(id)} className="hover:opacity-70">
                 <X size={10} />
               </button>
             </span>
@@ -82,6 +82,7 @@ export function QuestionLinker({ linkedIds, onLink, onUnlink }: QuestionLinkerPr
             return (
               <button
                 key={q.id}
+                type="button"
                 onClick={() => linked ? onUnlink(q.id) : onLink(q.id)}
                 className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-left transition-colors"
                 style={{

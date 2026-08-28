@@ -29,6 +29,14 @@ export function ExamPaperCard({
           : 'border-gray-200 dark:border-gray-700 hover:border-primary-300 dark:hover:border-primary-600'
       )}
       onClick={onStart}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onStart();
+        }
+      }}
     >
       {/* Year Badge */}
       <div className={cn(

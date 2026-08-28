@@ -24,6 +24,14 @@ export function SubjectCard({
   return (
     <div
       onClick={onClick}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick();
+        }
+      }}
       className={cn(
         'card-base p-5 cursor-pointer transition-all duration-200 border-2',
         isSelected

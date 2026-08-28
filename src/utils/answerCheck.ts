@@ -27,10 +27,10 @@ const LATEX_REPLACEMENTS: [RegExp, string][] = [
   [/\\div/g, '/'],
   [/\\pm/g, '+-'],
   [/\\mp/g, '-+'],
-  [/\\ge/g, '>='],
   [/\\geq/g, '>='],
-  [/\\le/g, '<='],
   [/\\leq/g, '<='],
+  [/\\ge(?![a-zA-Z])/g, '>='],
+  [/\\le(?![a-zA-Z])/g, '<='],
   [/\\neq/g, '!='],
   [/\\ne/g, '!='],
   [/\\approx/g, '~'],
@@ -164,6 +164,9 @@ export function isChoiceLike(q: PracticeQuestion): boolean {
 /** 统一判题入口 */
 export function checkAnswer(userAnswer: string, question: PracticeQuestion): boolean {
   if (question.type === 'fill-blank') return checkFillBlank(userAnswer, question.answer);
+  // 非选择题类型（essay/short-answer/translation/writing 等）先拒绝，
+  // 避免 isMultiChoice 的逗号启发式将其误判为多选
+  if (!isChoiceLike(question)) return false;
   if (isMultiChoice(question)) return checkMultiChoice(userAnswer, question.answer);
   if (isChoiceLike(question)) return checkSingleChoice(userAnswer, question.answer);
   return false;

@@ -87,7 +87,7 @@ export function PassagePane({
         lastScrolledRef.current = scrollToParagraphIndex;
       }
     }
-  }, [scrollToParagraphIndex]);
+  }, [scrollToParagraphIndex, paragraphs]);
 
   if (!passage) return null;
 

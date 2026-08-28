@@ -16,14 +16,24 @@ export function QuestionNoteEditor({ questionId, onClose }: Props) {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
+    let active = true;
+    setContent('');
+    setKnowledgePoint('');
+    setPdfMaterialId('');
+    setPdfPage('');
+
     loadNote(questionId).then(note => {
-      if (note) {
+      if (active && note) {
         setContent(note.content);
         setKnowledgePoint(note.knowledgePoint || '');
         setPdfMaterialId(note.pdfMaterialId || '');
         setPdfPage(note.pdfPage?.toString() || '');
       }
     });
+
+    return () => {
+      active = false;
+    };
   }, [questionId, loadNote]);
 
   const existing = notes.get(questionId);

@@ -22,8 +22,8 @@ const STATUS_MAP = {
 } as const;
 
 function MaterialItem({ material }: { material: StudyMaterial }) {
-  const diff = DIFFICULTY_MAP[material.difficulty];
-  const status = STATUS_MAP[material.status];
+  const diff = DIFFICULTY_MAP[material.difficulty] ?? DIFFICULTY_MAP.beginner;
+  const status = STATUS_MAP[material.status] ?? STATUS_MAP['not-started'];
 
   const isExternalLink = material.type === 'article' && material.url;
   // 安全校验：只允许 http/https 协议进入 href。

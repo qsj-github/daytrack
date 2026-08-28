@@ -22,7 +22,12 @@ export function ExamStartModal({
 
   const hours = Math.floor(timeLimit / 60);
   const minutes = timeLimit % 60;
-  const timeStr = minutes > 0 ? `${hours}小时${minutes}分钟` : `${hours}小时`;
+  const timeStr =
+    hours > 0
+      ? minutes > 0
+        ? `${hours}小时${minutes}分钟`
+        : `${hours}小时`
+      : `${minutes}分钟`;
 
   return createPortal(
     <div

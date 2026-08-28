@@ -23,8 +23,11 @@ export function useKeyboardShortcuts(handlers: ShortcutHandlers, enabled: boolea
   useEffect(() => {
     if (!enabled) return;
     const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target instanceof HTMLElement &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.matches('select, button') || target.isContentEditable)
+      ) return;
       if (e.ctrlKey || e.metaKey) return;
       const h = handlersRef.current;
 

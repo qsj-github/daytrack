@@ -284,7 +284,7 @@ export function KnowledgeGraphPanel({
                               color: 'var(--color-charcoal)',
                             }}
                           >
-                            {ERROR_LABELS[cat]}
+                            {ERROR_LABELS[cat] ?? cat}
                           </span>
                         ))}
                         {node.categories.length > 3 && (

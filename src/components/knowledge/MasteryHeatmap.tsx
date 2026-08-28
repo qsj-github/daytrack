@@ -133,32 +133,38 @@ export function MasteryHeatmap({ tree, progress, onSelectNode, onPractice, examF
                   const m = cp?.mastery ?? 0;
                   const freq = examFrequencyMap?.get(child.id) ?? 0;
                   return (
-                    <button
+                    <div
                       key={child.id}
-                      onClick={() => onSelectNode(child.id)}
                       title={`${child.label}: ${m}%${freq > 0 ? ` (考频: ${freq})` : ''}`}
-                      className="group relative flex flex-col items-center justify-center p-1.5 rounded-md transition-all hover:scale-105 hover:shadow-md"
+                      className="group relative rounded-md transition-all hover:scale-105 hover:shadow-md"
                       style={{ backgroundColor: getMasteryBg(m), minHeight: 48 }}
                     >
-                      {freq >= 3 && (
-                        <span className="absolute top-0.5 right-0.5 px-1 py-0.5 rounded-full bg-amber-500 text-white text-[8px] font-bold leading-none">
-                          {freq > 9 ? '9+' : freq}
+                      <button
+                        type="button"
+                        onClick={() => onSelectNode(child.id)}
+                        className="w-full h-full flex flex-col items-center justify-center p-1.5"
+                      >
+                        {freq >= 3 && (
+                          <span className="absolute top-0.5 right-0.5 px-1 py-0.5 rounded-full bg-amber-500 text-white text-[8px] font-bold leading-none">
+                            {freq > 9 ? '9+' : freq}
+                          </span>
+                        )}
+                        <span className="text-[10px] font-bold text-gray-700 dark:text-gray-300 leading-tight text-center line-clamp-2">
+                          {child.label.length > 6 ? child.label.slice(0, 6) + '…' : child.label}
                         </span>
-                      )}
+                        <span className="text-[9px] text-gray-500 mt-0.5">{m}%</span>
+                      </button>
                       {m > 0 && m < 40 && onPractice && (
                         <button
-                          onClick={(e) => { e.stopPropagation(); onPractice(child.id); }}
+                          type="button"
+                          onClick={() => onPractice(child.id)}
                           className="absolute bottom-0.5 right-0.5 p-0.5 rounded-sm bg-white/80 dark:bg-gray-800/80 text-primary-500 hover:bg-primary-100 dark:hover:bg-primary-900/30 transition-colors"
                           title="针对此知识点练习"
                         >
                           <Play size={10} />
                         </button>
                       )}
-                      <span className="text-[10px] font-bold text-gray-700 dark:text-gray-300 leading-tight text-center line-clamp-2">
-                        {child.label.length > 6 ? child.label.slice(0, 6) + '…' : child.label}
-                      </span>
-                      <span className="text-[9px] text-gray-500 mt-0.5">{m}%</span>
-                    </button>
+                    </div>
                   );
                 })}
               </div>

@@ -168,6 +168,14 @@ describe('normalizeFillBlankAnswer', () => {
     expect(normalizeFillBlankAnswer('$a\\,b$')).toBe('ab');
   });
 
+  it('\\geq / \\leq / \\geq 序列不被 \\ge / \\le 前缀误替换', () => {
+    expect(normalizeFillBlankAnswer('$a \\geq b$')).toBe('a>=b');
+    expect(normalizeFillBlankAnswer('$a \\leq b$')).toBe('a<=b');
+    expect(normalizeFillBlankAnswer('$a \\ge b$')).toBe('a>=b');
+    expect(normalizeFillBlankAnswer('$a \\le b$')).toBe('a<=b');
+    expect(normalizeFillBlankAnswer('$a \\neq b$')).toBe('a!=b');
+  });
+
   it('纯数字答案保留为字符串', () => {
     expect(normalizeFillBlankAnswer('42')).toBe('42');
     expect(normalizeFillBlankAnswer('3.14')).toBe('3.14');

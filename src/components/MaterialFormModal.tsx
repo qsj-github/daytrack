@@ -85,7 +85,11 @@ export function MaterialFormModal({ material, learningPathId, onClose }: Materia
       if (type === 'pdf' && pdfFile) {
         pdfData = new Uint8Array(await pdfFile.arrayBuffer());
       }
-      await addMaterial({ ...base, pdfData });
+      const newId = await addMaterial({ ...base, pdfData });
+      // 同步关联题目（仅新增路径，编辑路径已在上面处理）
+      for (const qId of linkedQuestionIds) {
+        await useMaterialStore.getState().linkToQuestion(newId, qId);
+      }
     }
     onClose();
   };

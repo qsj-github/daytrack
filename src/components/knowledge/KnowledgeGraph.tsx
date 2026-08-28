@@ -432,11 +432,11 @@ export function KnowledgeGraph({
       >
         <div className="font-bold text-gray-500 dark:text-gray-400 mb-1">图例</div>
         {[
-          { c: '#10b981', l: '熟练 >=80%' },
-          { c: '#22c55e', l: '较好 60-79%' },
-          { c: '#eab308', l: '初步 40-59%' },
-          { c: '#f97316', l: '薄弱 20-39%' },
-          { c: '#ef4444', l: '不会 <20%' },
+          { c: '#059669', l: '熟练 >=80%' },
+          { c: '#16a34a', l: '较好 60-79%' },
+          { c: '#ca8a04', l: '初步 40-59%' },
+          { c: '#ea580c', l: '薄弱 20-39%' },
+          { c: '#dc2626', l: '不会 <20%' },
           { c: '#94a3b8', l: '未练习' },
         ].map(({ c, l }) => (
           <div key={l} className="flex items-center gap-2">

@@ -241,8 +241,9 @@ export const AIChatPanel = memo<AIChatPanelProps>(
         if (rafRef.current !== null) {
           cancelAnimationFrame(rafRef.current);
         }
+        // 在调度前捕获快照，避免回调读取稍后被清空的 streamingRef
+        const snapshot = streamingRef.current;
         rafRef.current = requestAnimationFrame(() => {
-          const snapshot = streamingRef.current;
           setMessages((prev) =>
             prev.map((m) => (m.id === assistantId ? { ...m, content: snapshot } : m)),
           );
@@ -357,6 +358,10 @@ export const AIChatPanel = memo<AIChatPanelProps>(
           }
         } finally {
           setIsLoading(false);
+          if (rafRef.current !== null) {
+            cancelAnimationFrame(rafRef.current);
+            rafRef.current = null;
+          }
           streamingRef.current = '';
         }
       },

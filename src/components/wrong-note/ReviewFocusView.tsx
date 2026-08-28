@@ -46,6 +46,8 @@ export default function ReviewFocusView({
 
   const reviewStartTimeRef = useRef(Date.now());
   const containerRef = useRef<HTMLDivElement>(null);
+  // 已尝试加载的试卷 —— 避免同一张试卷反复（重）加载导致无限请求循环
+  const attemptedExamsRef = useRef<Set<string>>(new Set());
 
   const markAsReviewed = useWrongNoteStore((s) => s.markAsReviewed);
   const recordExplanationViewed = useWrongNoteStore((s) => s.recordExplanationViewed);
@@ -110,6 +112,8 @@ export default function ReviewFocusView({
       currentRecord.questionId.includes(e.name)
     );
     if (!examEntry) return;
+    if (attemptedExamsRef.current.has(examEntry.id)) return;
+    attemptedExamsRef.current.add(examEntry.id);
 
     let cancelled = false;
     setLoadingQuestion(true);

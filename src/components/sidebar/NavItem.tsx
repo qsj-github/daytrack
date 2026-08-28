@@ -11,7 +11,7 @@ interface NavItemProps {
 export function NavItem({ path, icon: Icon, label, badge }: NavItemProps) {
   const location = useLocation();
   const isActive = location.pathname === path || (
-    path !== '/' && location.pathname.startsWith(path)
+    path !== '/' && location.pathname.startsWith(`${path}/`)
   );
 
   return (
