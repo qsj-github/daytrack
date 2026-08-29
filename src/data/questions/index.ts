@@ -44,12 +44,13 @@ function cleanText(text: unknown): string {
 /**
  * 从题干文本中提取嵌入的选项。
  * 适配 OCR 常见格式：A.xxx B.xxx C.xxx D.xxx（换行或空格分隔）。
- * 返回提取到的选项数组，或 null（未找到足够选项）。
+ * 返回提取到的选项数组及选项块在原文中的起始位置（用于从题干中截去选项块），
+ * 或 null（未找到足够选项）。
  *
  * 收紧策略：只匹配文本后半段（题干末尾）出现的选项，
  * 避免误匹配题干正文中的 "A、B、C" 等描述性文字。
  */
-function extractOptionsFromText(text: string): string[] | null {
+function extractOptionsFromText(text: string): { options: string[]; blockStart: number } | null {
   if (!text) return null;
 
   // 只取文本后半段来搜索选项（后 60%），减少对题干正文的误匹配
@@ -71,7 +72,9 @@ function extractOptionsFromText(text: string): string[] | null {
     const options = parts
       .map(p => p.replace(/\s+/g, ' ').trim())
       .filter(p => /^[A-D]\s*[.．]/.test(p));
-    if (options.length >= 2) return options;
+    if (options.length >= 2) {
+      return { options, blockStart: searchStart + firstMatch.idx };
+    }
   }
 
   return null;
@@ -99,7 +102,7 @@ function needsReview(raw: Record<string, unknown>): boolean {
     if (!answer) return true;
     if (!Array.isArray(raw.options) || (raw.options as unknown[]).length === 0) {
       const extracted = extractOptionsFromText((raw.question as string) || '');
-      if (!extracted || extracted.length < 2) return true;
+      if (!extracted || extracted.options.length < 2) return true;
     }
   }
 
@@ -457,15 +460,12 @@ export function enrichQuestion(raw: Record<string, unknown>, source: QuestionSou
   if ((!options || options.length === 0) && type === 'choice') {
     const rawQ = typeof raw.question === 'string' ? raw.question : '';
     const extracted = extractOptionsFromText(rawQ);
-    if (extracted && extracted.length >= 2) {
-      options = extracted;
-      // 从题干中去除已提取的选项，避免题目正文重复显示选项
-      const lastOpt = extracted[extracted.length - 1];
-      if (lastOpt) {
-        const optStartInRaw = rawQ.lastIndexOf(lastOpt.substring(0, 4));
-        if (optStartInRaw > 0) {
-          questionText = cleanText(rawQ.slice(0, optStartInRaw));
-        }
+    if (extracted) {
+      options = extracted.options;
+      // 从题干中截去整个选项块（提取起点即块起点），避免题目正文重复显示选项。
+      // 不用规范化文本反查原文位置——OCR 换行/噪声差异会导致反查失败而漏截断。
+      if (extracted.blockStart > 0) {
+        questionText = cleanText(rawQ.slice(0, extracted.blockStart));
       }
     }
   }

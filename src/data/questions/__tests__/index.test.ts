@@ -165,3 +165,40 @@ describe('smartPlaceImages', () => {
     expect(result).toBe(text); // 原样返回
   });
 });
+
+describe('enrichQuestion - 题干内嵌选项提取与截断', () => {
+  it('choice 题无 options 时从题干提取选项，且题干截去整个选项块', () => {
+    // 旧逻辑按最后一个选项的规范化前缀反查原文，截断点在 D 选项处，
+    // A/B/C 选项文本会残留在题干中；新逻辑截去整个选项块
+    const raw = baseRaw({
+      id: 'q-opt-1',
+      type: 'choice',
+      question: '设栈S初始为空，元素a、b、c、d依次入栈，若出栈序列以d开头，则可能的出栈序列共有多少种？ A. 6种 B. 5种 C. 4种 D. 3种',
+      answer: 'A',
+      subject: '408',
+    });
+    const result = callEnrich(raw);
+    expect(result.options).toHaveLength(4);
+    expect(result.options?.[0]).toMatch(/^A\./);
+    expect(result.question).not.toContain('A. 6种');
+    expect(result.question).not.toContain('D. 3种');
+    expect(result.question).toContain('出栈序列共有多少种');
+  });
+
+  it('选项标记与内容间有换行时（规范化文本反查失败）也能截去选项块', () => {
+    // "A.\nab" 规范化为 "A. ab"，旧逻辑用 "D. d" 反查原文失败（-1）→ 完全不截断；
+    // 新逻辑直接使用提取时的块起点，不受原文噪声影响
+    const raw = baseRaw({
+      id: 'q-opt-2',
+      type: 'choice',
+      question: '对空栈S依次入栈a、b、c、d后连续出栈两个元素并立即入队，则出队序列为？\nA.\nab\nB.\nbc\nC.\ncd\nD.\nda',
+      answer: 'A',
+      subject: '408',
+    });
+    const result = callEnrich(raw);
+    expect(result.options).toHaveLength(4);
+    expect(result.question).not.toContain('A.');
+    expect(result.question).not.toContain('D.');
+    expect(result.question).toContain('出队序列为');
+  });
+});

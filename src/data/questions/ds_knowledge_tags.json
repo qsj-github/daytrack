@@ -426,8 +426,8 @@
     "keywords": [
       "外部排序"
     ],
-    "section": "8.6",
-    "sectionName": "各种内部排序算法的比较及应用"
+    "section": "8.7",
+    "sectionName": "外部排序"
   },
   "ds-5.2-binary-concept": {
     "id": "ds-5.2-binary-concept",
