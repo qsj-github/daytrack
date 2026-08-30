@@ -1,14 +1,16 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle, XCircle, Sparkles, BookOpen, ExternalLink, AlertTriangle, RefreshCw } from 'lucide-react';
-import 'katex/dist/katex.min.css';
-import { BlockMath } from 'react-katex';
+// katex.min.css 已移至 main.tsx 全局引入：错题本等不经过 PracticeCard 的页面
+// 也用 renderMathHtml 输出 KaTeX HTML，CSS 必须始终可用
+import katex from 'katex';
 import type { PracticeQuestion, AiExplanation, ContentBlock, ErrorGeneTag, AnswerBehaviorSignals } from '../types';
 import { useQuestionNoteStore } from '../store/useQuestionNoteStore';
 import { useAuthStore } from '../store/useAuthStore';
 import { QuestionNoteEditor } from './QuestionNoteEditor';
 import { checkMultiChoice, checkSingleChoice, isMultiChoice } from '@/utils/answerCheck';
 import { renderMathHtml } from '@/utils/mathHtml';
+import { parseOptionLabel } from '@/utils/optionText';
 import { ScoreDisplay } from './ScoreDisplay';
 import { useScoringStore } from '@/store/useScoringStore';
 import { usePracticeStore } from '@/store/usePracticeStore';
@@ -88,7 +90,7 @@ function BlockRenderer({ block, imageDir, onImageClick }: { block: ContentBlock;
             <thead>
               <tr className="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-800">
                 {block.headers.map((h, i) => (
-                  <th key={i} className="px-4 py-2 font-bold text-gray-700 dark:text-gray-300">{h}</th>
+                  <th key={i} className="px-4 py-2 font-bold text-gray-700 dark:text-gray-300" dangerouslySetInnerHTML={{ __html: renderMathHtml(h) }} />
                 ))}
               </tr>
             </thead>
@@ -96,7 +98,7 @@ function BlockRenderer({ block, imageDir, onImageClick }: { block: ContentBlock;
               {block.rows.map((row, i) => (
                 <tr key={i} className="border-b border-gray-100 dark:border-gray-800 last:border-0 hover:bg-gray-50/50 dark:hover:bg-gray-800/50">
                   {row.map((cell, j) => (
-                    <td key={j} className="px-4 py-2 text-gray-600 dark:text-gray-400">{cell}</td>
+                    <td key={j} className="px-4 py-2 text-gray-600 dark:text-gray-400" dangerouslySetInnerHTML={{ __html: renderMathHtml(cell) }} />
                   ))}
                 </tr>
               ))}
@@ -113,12 +115,21 @@ function BlockRenderer({ block, imageDir, onImageClick }: { block: ContentBlock;
           </pre>
         </div>
       );
-    case 'math':
+    case 'math': {
+      // 直接用 katex 并与 renderMathHtml 同参（throwOnError:false），渲染失败时显示红色原始 LaTeX 而非崩溃
+      let rendered = block.latex;
+      try {
+        rendered = katex.renderToString(block.latex, { displayMode: true, throwOnError: false, strict: 'ignore' });
+      } catch {
+        rendered = block.latex;
+      }
       return (
-        <div className="my-3 flex justify-center overflow-x-auto py-2">
-          <BlockMath math={block.latex} />
-        </div>
+        <div
+          className="my-3 flex justify-center overflow-x-auto py-2 [&_.katex-display]:my-0"
+          dangerouslySetInnerHTML={{ __html: rendered }}
+        />
       );
+    }
     default:
       return null;
   }
@@ -408,7 +419,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
               overflowY: 'auto',
               whiteSpace: 'pre-line'
             }}
-            dangerouslySetInnerHTML={{ __html: question.passageHtml || renderMathHtml(question.passage) }}
+            dangerouslySetInnerHTML={{ __html: renderMathHtml(question.passageHtml || question.passage || '') }}
           />
         </div>
       )}
@@ -517,7 +528,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
       {question.options && question.options.length > 0 && (
         <div className="space-y-2">
           {question.options.map((opt) => {
-            const letter = opt.charAt(0);
+            const { letter, text: optionText } = parseOptionLabel(opt);
             const isMultiSelected = multiSelected.has(letter);
             let borderColor = 'var(--color-hairline-soft)';
             let bgColor = 'transparent';
@@ -600,7 +611,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
                 >
                   {letter}
                 </span>
-                <span className="text-body-sm" dangerouslySetInnerHTML={{ __html: renderMathHtml(opt.substring(2)) }} />
+                <span className="text-body-sm" dangerouslySetInnerHTML={{ __html: renderMathHtml(optionText) }} />
                 {!isExamMode && isAnswered && (multi
                   ? question.answer.split(',').map(s => s.trim()).includes(letter) && <CheckCircle size={16} style={{ color: 'var(--color-success)' }} className="ml-auto shrink-0" />
                   : letter === question.answer && <CheckCircle size={16} style={{ color: 'var(--color-success)' }} className="ml-auto shrink-0" />

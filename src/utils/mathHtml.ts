@@ -20,6 +20,9 @@ const _MATH_ALLOWED_ATTRS = [
   'width', 'height',
 ];
 
+// Step 4 后允许"还原"为真实标签的行内格式标签（其余标签一律剥离/转义为字面文本）
+const _INLINE_FORMAT_TAGS = 'strong|b|em|i|u|sub|sup|ul|ol|li';
+
 // 【H-1】DOMPurify 初始化时统一配置，避免每次调用重复创建 hooks
 let _purifyConfigured = false;
 function _ensurePurifyConfigured() {
@@ -90,11 +93,11 @@ function _sanitizeHtml(html: string, contextTag?: string): string {
  * 公式先提取为占位符，再对文本做 HTML 转义，最后恢复公式并渲染，
  * 避免 >、& 等字符被转义为 &gt;、&amp; 导致 KaTeX 解析失败。
  *
- * 白名单策略保护安全 HTML 标签：
- * - <img> 图片标签
- * - <pre>/<code> 代码块
- * - <table>/<thead>/<tbody>/<tr>/<th>/<td> 表格
- * - <br>/<hr>
+ * 管线顺序（公式提取必须先于 table/details 保护，这样表格内的 $...$ 才能渲染；
+ * 而 pre/code/img 必须在公式提取前保护，防止代码中的 $ 被误当公式）：
+ *   \$ 保护 → 注释剥离 → img 标准化 → 代码围栏 → 保护 pre/code/img
+ *   → <eq> 转换 → 提取公式（行内公式不跨空行）→ 保护 table/div/details
+ *   → 裸 LaTeX 包裹 → 转义 → 还原格式标签 → 还原保护块 → 渲染公式 → 换行
  *
  * 转义规则：
  * - \$ 在公式外 → 字面 $ 符号（不作为公式定界符）
@@ -127,12 +130,19 @@ export function renderMathHtml(text: string): string {
   html = html.replace(/\\n(?![a-zA-Z])/g, '\n');
 
   // ── Step 0.3: 将 markdown 代码围栏 ```lang\ncode``` 转换为 <pre><code> 标签 ──
+  // 代码内容先做 HTML 转义：否则 C 代码中的 `i<n` 会在 DOMPurify 二次解析时被当作标签吞掉
   html = html.replace(/```(\w*)\n?([\s\S]*?)```/g, (_match, lang, code) => {
     const langAttr = lang ? ` data-language="${lang}"` : '';
-    return `<pre${langAttr} class="code-fence"><code>${code.trimEnd()}</code></pre>`;
+    const escaped = code.trimEnd()
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    return `<pre${langAttr} class="code-fence"><code>${escaped}</code></pre>`;
   });
 
-  // ── Step 0.5: 用占位符保护白名单标签 ──
+  // ── Step 0.5a: 优先保护 pre/code/img ──
+  // 这三类容器的内容不参与公式提取：代码里的 $PATH、$var 不能被渲染成公式，
+  // 公式占位符也不能进入代码块破坏原样输出。
   const preserved: string[] = [];
   const preserve = (tagHtml: string) => {
     preserved.push(tagHtml);
@@ -156,6 +166,29 @@ export function renderMathHtml(text: string): string {
   });
   // 【H-1】img 自闭合标签通过 DOMPurify 净化，剥离 onerror 等事件属性，过滤伪协议 src
   html = html.replace(/<img\s+[^>]*\/?>/gi, (match) => preserve(_sanitizeHtml(match)));
+
+  // ── Step 0.6: MinerU <eq> 标签转换为 $...$ ──
+  html = html.replace(/<eq>([\s\S]*?)<\/eq>/gi, (_, content) => `$${content}$`);
+
+  // ── Step 1: 提取公式（先于 table/details 保护，使表格/折叠块内的公式可渲染）──
+  // 行内公式不允许跨越空行：未配对的 $ 只会吞掉同一段落内的文本，
+  // 不会把后续段落整段吞进公式（数据中出现 "$12 billion" 这类字面金额时安全）。
+  const formulas: string[] = [];
+  const formulaPlaceholder = (latex: string, displayMode: boolean) => {
+    formulas.push(latex);
+    return `%%FORMULA_${formulas.length - 1}_${displayMode ? 'D' : 'I'}%%`;
+  };
+
+  html = html.replace(/\$\$([\s\S]*?)\$\$/g, (_, latex) => {
+    const restored = latex.trim().split(ESCAPED_DOLLAR_PH).join('\\$');
+    return formulaPlaceholder(restored, true);
+  });
+  html = html.replace(/\$(?!\$)((?:[^\n]|\n(?!\n))*?)\$/g, (_, latex) => {
+    const restored = latex.trim().split(ESCAPED_DOLLAR_PH).join('\\$');
+    return formulaPlaceholder(restored, false);
+  });
+
+  // ── Step 0.5b: 保护白名单块级标签（其内部的公式此时已是占位符文本）──
   html = html.replace(/<table[^>]*>([\s\S]*?)<\/table>/gi, (_, inner) => {
     // 【H-1】使用 DOMPurify 净化 table 内部内容，传入 table 上下文确保 tr/td 不被 DOM 解析器丢弃
     const safeInner = _sanitizeHtml(inner, 'table');
@@ -180,20 +213,10 @@ export function renderMathHtml(text: string): string {
     return preserve(`<details style="margin:8px 0;padding:4px 8px;border:1px solid var(--color-hairline-soft,#e5e7eb);border-radius:6px;background:var(--color-surface,#f9fafb)"><summary style="cursor:pointer;font-size:12px;color:var(--color-steel,#6b7280)">${summary}</summary>${inner}</details>`);
   });
 
-  // ── Step 0.6: MinerU <eq> 标签转换为 $...$ ──
-  html = html.replace(/<eq>([\s\S]*?)<\/eq>/gi, (_, content) => `$${content}$`);
-
   // ── Step 0.7: 检测裸 LaTeX 模式（无 $ 定界符），自动包装 ──
+  // 公式与保护块此时均为占位符，先保护占位符再包裹，避免破坏其内容
   const protectedZones: string[] = [];
-  html = html.replace(/\$\$([\s\S]*?)\$\$/g, (m) => {
-    protectedZones.push(m);
-    return `%%XZONE${protectedZones.length - 1}X%%`;
-  });
-  html = html.replace(/\$((?!\$)[\s\S]*?)\$/g, (m) => {
-    protectedZones.push(m);
-    return `%%XZONE${protectedZones.length - 1}X%%`;
-  });
-  html = html.replace(/%%PRESERVED_\d+%%/g, (m) => {
+  html = html.replace(/%%PRESERVED_\d+%%|%%FORMULA_\d+_[DI]%%/g, (m) => {
     protectedZones.push(m);
     return `%%XZONE${protectedZones.length - 1}X%%`;
   });
@@ -213,27 +236,13 @@ export function renderMathHtml(text: string): string {
     html = html.replace(`%%XZONE${i}X%%`, () => zone);
   }
 
-  // ── Step 1: 提取公式 ──
-  const formulas: string[] = [];
-  const formulaPlaceholder = (latex: string, displayMode: boolean) => {
-    formulas.push(latex);
-    return `%%FORMULA_${formulas.length - 1}_${displayMode ? 'D' : 'I'}%%`;
-  };
-
-  html = html.replace(/\$\$([\s\S]*?)\$\$/g, (_, latex) => {
-    const restored = latex.trim().split(ESCAPED_DOLLAR_PH).join('\\$');
-    return formulaPlaceholder(restored, true);
-  });
-  html = html.replace(/\$((?!\$)[\s\S]*?)\$/g, (_, latex) => {
-    const restored = latex.trim().split(ESCAPED_DOLLAR_PH).join('\\$');
-    return formulaPlaceholder(restored, false);
-  });
-
   // ── Step 2: 公式外的占位符还原为字面 $ ──
   html = html.split(ESCAPED_DOLLAR_PH).join('$');
 
-  // ── Step 3: 剥除其余 HTML 标签 ──
-  html = html.replace(/<\/?(?:div|p|span|font|strong|b|i|em|u|center|a|ul|ol|li|h[1-6])[^>]*>/gi, '');
+  // ── Step 3: 剥除其余 HTML 标签（内容保留）──
+  // 格式标签（strong/b/em/i/u/sub/sup/ul/ol/li）不在此剥离，
+  // 而是在 Step 4 转义后按白名单还原，从而在题目中保留粗体/列表等格式
+  html = html.replace(/<\/?(?:div|p|span|font|center|a|h[1-6])[^>]*>/gi, '');
 
   // ── Step 4: HTML 转义 ──
   html = html
@@ -241,6 +250,12 @@ export function renderMathHtml(text: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+
+  // ── Step 4.5: 还原白名单行内格式标签（转义后按精确标签名还原，无注入面）──
+  html = html.replace(
+    new RegExp(`&lt;(/?)(${_INLINE_FORMAT_TAGS})((?:\\s[^&<>]*)?)&gt;`, 'gi'),
+    '<$1$2$3>'
+  );
 
   // ── Step 5: 恢复白名单标签（逆序） ──
   // 必须用函数形式替换：replacement 字符串中的 $&、$$、$`、$' 具有特殊语义会被展开，
@@ -277,7 +292,10 @@ export function renderMathHtml(text: string): string {
     }
   });
 
-  // ── Step 7: 换行 ──
-  html = html.replace(/\n/g, '<br/>');
+  // ── Step 7: 换行（<pre> 内部保留真实换行，避免代码被改写为 <br/>）──
+  html = html
+    .split(/(<pre[\s\S]*?<\/pre>)/g)
+    .map((seg, i) => (i % 2 === 1 ? seg : seg.replace(/\n/g, '<br/>')))
+    .join('');
   return html;
 }

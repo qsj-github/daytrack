@@ -6,6 +6,7 @@ import { EXAM_SUBJECTS } from '@/data/questions/subjectsConfig';
 import { useWrongNoteStore } from '@/store/useWrongNoteStore';
 import { inferQuality, type InferenceInput } from '@/utils/reviewInference';
 import { renderMathHtml } from '@/utils/mathHtml';
+import { parseOptionLabel } from '@/utils/optionText';
 import type { AnswerBehaviorSignals, PracticeRecord } from '@/types';
 
 /** 判断题目是否为选择题类型 */
@@ -487,13 +488,18 @@ export default function ReviewFocusView({
                       />
                       {question.options && question.options.length > 0 && (
                         <div className="mt-4 space-y-2">
-                          {question.options.map((opt, idx) => (
-                            <div
-                              key={idx}
-                              className="p-3 rounded-lg bg-gray-50 dark:bg-gray-800 text-sm text-gray-700 dark:text-gray-300"
-                              dangerouslySetInnerHTML={{ __html: renderMathHtml(opt) }}
-                            />
-                          ))}
+                          {question.options.map((opt, idx) => {
+                            const { letter, text: optionText } = parseOptionLabel(opt);
+                            return (
+                              <div
+                                key={idx}
+                                className="p-3 rounded-lg bg-gray-50 dark:bg-gray-800 text-sm text-gray-700 dark:text-gray-300"
+                              >
+                                <span className="font-medium mr-2">{letter}.</span>
+                                <span dangerouslySetInnerHTML={{ __html: renderMathHtml(optionText) }} />
+                              </div>
+                            );
+                          })}
                         </div>
                       )}
                     </div>

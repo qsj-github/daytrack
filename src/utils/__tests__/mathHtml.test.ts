@@ -149,4 +149,67 @@ describe('renderMathHtml', () => {
       expect(result).not.toContain('%%PRESERVED_');
     });
   });
+
+  describe('table formulas (formula extraction before table preservation)', () => {
+    it('should render $...$ formulas inside preserved <table> cells', () => {
+      const result = renderMathHtml('<table><tr><td>面积为 $x^2$</td></tr></table>');
+      expect(result).toContain('katex');
+      expect(result).not.toContain('$x^2$');
+    });
+
+    it('should render formulas inside <details> blocks', () => {
+      const result = renderMathHtml('<details><summary>详情</summary>其中 $a+b=c$</details>');
+      expect(result).toContain('katex');
+      expect(result).not.toContain('$a+b=c$');
+    });
+  });
+
+  describe('code fence HTML escaping', () => {
+    it('should preserve < in code blocks (not swallow as HTML tag)', () => {
+      const result = renderMathHtml('```c\nfor(i=0;i<n;i++) x=i&&y;\n```');
+      expect(result).toContain('<pre');
+      expect(result).toContain('i&lt;n');
+      expect(result).toContain('&amp;&amp;');
+    });
+
+    it('should not render $ inside code blocks as math', () => {
+      const result = renderMathHtml('```bash\necho $HOME $PATH\n```');
+      expect(result).toContain('$HOME');
+      expect(result).not.toContain('katex');
+    });
+  });
+
+  describe('unpaired dollar protection', () => {
+    it('should not pair $ across blank lines', () => {
+      const result = renderMathHtml('段落一含 $ 孤立符号\n\n段落二含 $ 孤立符号');
+      expect(result).not.toContain('katex');
+      // 两段文本都完整保留
+      expect(result).toContain('段落一');
+      expect(result).toContain('段落二');
+    });
+  });
+
+  describe('inline format tags survive', () => {
+    it('should keep <b>/<em>/<ul> tags in output', () => {
+      const result = renderMathHtml('<b>关键点</b>与<em>强调</em>');
+      expect(result).toContain('<b>关键点</b>');
+      expect(result).toContain('<em>强调</em>');
+    });
+
+    it('should strip non-whitelist tags like <div>/<span>', () => {
+      const result = renderMathHtml('<div>内容</div>');
+      expect(result).toContain('内容');
+      expect(result).not.toContain('<div>');
+    });
+  });
+
+  describe('pre line breaks', () => {
+    it('should keep real newlines inside <pre> (no <br/> injection)', () => {
+      const result = renderMathHtml('```c\nint a;\nint b;\n```');
+      const preMatch = result.match(/<pre[\s\S]*?<\/pre>/);
+      expect(preMatch).toBeTruthy();
+      expect(preMatch![0]).toContain('\n');
+      expect(preMatch![0]).not.toContain('<br/>');
+    });
+  });
 });

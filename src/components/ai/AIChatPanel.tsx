@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback, memo } from 'react';
 import { MessageCircle, X, Send, Sparkles, BookOpen } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import katex from 'katex';
 import {
   streamExplain,
   ragExplain,
@@ -38,28 +39,64 @@ interface AIChatMessage {
 
 // ────────────────────────── helpers ──────────────────────────
 
-/** Minimal markdown → HTML (bold, inline code, code blocks, line breaks) */
+/** KaTeX 渲染，失败时回退为原文 */
+function renderKatex(latex: string, displayMode: boolean): string {
+  try {
+    return katex.renderToString(latex, {
+      displayMode,
+      throwOnError: false,
+      strict: 'ignore',
+    });
+  } catch {
+    return displayMode ? `$$${latex}$$` : `$${latex}$`;
+  }
+}
+
+/** Minimal markdown → HTML (math, bold, inline code, code blocks, line breaks) */
 function renderMarkdown(text: string): string {
-  // 1. HTML 实体转义 — 防止 XSS（必须在所有 markdown 转换之前）
-  let html = text
+  const stash: string[] = [];
+  const stashHtml = (html: string) => {
+    stash.push(html);
+    return `%%STASH_${stash.length - 1}%%`;
+  };
+
+  // 1. 先保护代码块/行内代码（其中的 $ 不参与公式提取），内容做 HTML 转义
+  let html = text.replace(
+    /```(\w*)\n?([\s\S]*?)```/g,
+    (_m, lang: string, code: string) => {
+      const escaped = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return stashHtml(
+        `<pre class="rounded-lg p-3 text-xs overflow-x-auto my-2" style="background:var(--color-surface);color:var(--color-ink);border:1px solid var(--color-hairline)">${lang ? `<div class="text-[10px] uppercase tracking-wider opacity-60 mb-1">${lang}</div>` : ''}<code>${escaped}</code></pre>`,
+      );
+    },
+  );
+  html = html.replace(/`([^`\n]+)`/g, (_m, code: string) => {
+    const escaped = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return stashHtml(
+      `<code class="px-1 py-0.5 rounded text-xs" style="background:var(--color-surface);color:var(--color-primary)">${escaped}</code>`,
+    );
+  });
+
+  // 2. 提取公式为占位符（在 HTML 转义前，避免 KaTeX 源码中的 < > & 被转义破坏）
+  html = html.replace(/\$\$([\s\S]*?)\$\$|\$([^\n$]*?)\$/g, (_m, dd?: string, inline?: string) => {
+    const latex = (dd ?? inline ?? '').trim();
+    if (!latex) return _m;
+    return stashHtml(renderKatex(latex, dd !== undefined));
+  });
+
+  // 3. HTML 实体转义 — 防止 XSS（必须在所有 markdown 转换之前）
+  html = html
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
-  // 2. code blocks ```...```
-  html = html.replace(
-    /```(\w*)\n?([\s\S]*?)```/g,
-    '<pre class="rounded-lg p-3 text-xs overflow-x-auto my-2" style="background:var(--color-surface);color:var(--color-ink);border:1px solid var(--color-hairline)"><code>$2</code></pre>',
-  );
-  // inline code `...`
-  html = html.replace(
-    /`([^`]+)`/g,
-    '<code class="px-1 py-0.5 rounded text-xs" style="background:var(--color-surface);color:var(--color-primary)">$1</code>',
-  );
   // bold **...**
   html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   // line breaks
   html = html.replace(/\n/g, '<br/>');
+
+  // 4. 还原代码与公式（用函数形式替换，避免替换串中的 $ 触发展开语义）
+  html = html.replace(/%%STASH_(\d+)%%/g, (_m, i: string) => stash[Number(i)] ?? _m);
   return html;
 }
 
