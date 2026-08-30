@@ -171,6 +171,11 @@ export default defineConfig({
         ]
       },
       workbox: {
+        // 预缓存策略决策（勿轻改）：真题/教材 chunk 虽有 import() 懒加载入口，
+        // 但 HomePage 挂载即 preloadExamCounts() 全量加载 33 份真题（index.ts ensureExamsLoaded），
+        // 预缓存让这 ~10MB 数据走缓存而非网络，实现首页秒开 + 完全离线。
+        // 若改为运行时缓存，首访会变成 10MB 网络突发且离线首访直接失败；
+        // 预缓存按 hash 增量更新（内容不变的 chunk 不重下），重复流量可控。实测 144 条 / ~16.8MB。
         cacheId: 'daytrack-v1',
         skipWaiting: true,
         clientsClaim: true,
