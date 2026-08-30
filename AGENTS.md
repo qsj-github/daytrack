@@ -162,21 +162,24 @@ Endpoints under `backend_rag/main.py` (all require `verify_api_key`):
 
 ### Rendering Layer (`src/utils/mathHtml.ts`)
 
-Pipeline order (strict):
-1. Extract `$$...$$` and `$...$` into placeholders
-2. Protect whitelist HTML tags (`<pre>`, `<code>`, `<img>`, `<table>`, centered `<div>`)
-3. Strip other HTML tags
-4. HTML-escape `&`, `<`, `>`, `"`
-5. Restore whitelist tags
-6. Render KaTeX from placeholders
-7. Convert newlines to `<br/>`
+Pipeline order (strict, 2026-08 重排：公式提取先于 table/details 保护，使表格内公式可渲染):
+1. Protect `\$` escapes; strip HTML comments; normalize `<img>`/`<br>`/literal `\n`; convert code fences to `<pre><code>` (code content HTML-escaped first)
+2. Protect `<pre>`/`<code>`/`<img>` FIRST (code content must not be math-extracted)
+3. Extract `$$...$$` and `$...$` into placeholders — inline `$...$` never crosses a blank line (unpaired `$` cannot swallow following paragraphs)
+4. Protect `<table>`, centered `<div>`, `<details>` (their inner formulas are already placeholders)
+5. Bare-LaTeX auto-wrap (placeholders protected), restore `\$` outside formulas
+6. Strip non-whitelist tags; HTML-escape `&`, `<`, `>`, `"`; restore inline format tags (`strong/b/em/i/u/sub/sup/ul/ol/li`) post-escape
+7. Restore preserved tags (reverse order); render KaTeX from placeholders; `\n` → `<br/>` (skipped inside `<pre>`)
 
 **NEVER** escape before extracting formulas — causes `&gt;`/`&amp;` corruption.
+**NEVER** restore placeholders with plain `String.replace(replacement)` — `$$`/`$&` in the replacement string expand; use function form or `split/join`.
 
 ### Component Layer
 
-- `BlockRenderer` in `PracticeCard.tsx`: `{type:'math'}` → `<BlockMath>` (centered div)
+- `BlockRenderer` in `PracticeCard.tsx`: `{type:'math'}` → direct `katex.renderToString` (same options as `renderMathHtml`: `throwOnError:false, strict:'ignore'`), centered div; `{type:'table'}` cells go through `renderMathHtml`
 - Text blocks: `renderMathHtml()` → inline `$...$` as `<span class="katex">`, block `$$...$$` as centered div
+- Option labels parsed via `parseOptionLabel()` (`src/utils/optionText.ts`) — supports `A. / A、 / A． / A)` prefixes; do not hardcode `substring(2)`
+- `katex.min.css` is imported globally in `main.tsx` (wrong-note pages render KaTeX HTML without importing PracticeCard)
 
 **CRITICAL**: Restoring whitelist placeholders (`%%PRESERVED_*%%`) MUST use reverse order (last→first), otherwise nested placeholders inside restored HTML won't match.
 
