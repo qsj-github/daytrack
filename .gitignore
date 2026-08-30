@@ -46,3 +46,4 @@ public/pdfjs-viewer/
 .coderabbit-cli/
 tsconfig.tsbuildinfo
 daytrack.db
+.zcode/
