@@ -178,6 +178,9 @@ export default defineConfig({
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/^\/api\//],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        // pdfjs-viewer 为部署时才放置的查看器资源（目录已 gitignore），
+        // 排除预缓存，防止其升级出现 .js 产物时整包（~19MB）进入 SW 预缓存
+        globIgnores: ['**/pdfjs-viewer/**'],
         runtimeCaching: [
           {
             urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp|ico|woff2?|ttf|eot)$/,
