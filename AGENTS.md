@@ -278,7 +278,7 @@ Edit `src/data/questions/subjectsConfig.ts`, add to `EXAM_SUBJECTS` array.
 - ESLint: `@typescript-eslint/no-unused-vars` enforced (prefix unused args with `_`)
 - `pdfjs-dist` excluded from Vite optimizeDeps
 - Build target: ES2022
-- No CI/CD configured yet
+- CI: GitHub Actions (`.github/workflows/ci.yml`) — push 到 master / 所有 PR 触发；前端四道门禁（lint / tsc / test / build）+ 双后端 pytest（backend_main 阻塞，backend_rag 非阻塞）
 - `cloudfunctions/` directory: removed (was empty)
 - `scripts/` contains Python/Node utilities for exam PDF parsing (not part of main build)
 - Dexie migrations: new tables/columns require new schema version in `src/lib/db.ts`
