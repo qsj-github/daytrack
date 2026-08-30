@@ -791,11 +791,17 @@ function backfillWangdao(file: string, qs: Q[], docs: MdDoc[]): void {
     const letters = opts.map((o) => (o.match(/^\s*([A-Z])/) || [])[1]).filter(Boolean);
     const answerBroken = q.type === 'choice' && (!ans || (letters.length > 0 && !letters.includes(ans.charAt(0))));
     const explEmpty = !String(q.explanation || '').trim();
-    if (!answerBroken && !explEmpty) continue;
+    const saNoAnswer = q.type === 'short-answer' && !ans;
+    if (!answerBroken && !saNoAnswer && !explEmpty) continue;
 
     const entry = findAnswerEntry(docs, q);
     if (!entry) {
       if (answerBroken) miss(`${file} | ${q.id} | md 中未定位到答案条目`);
+      // md 未命中时，简答题用已有解析兜底作为参考答案（保证评分接口有参考内容）
+      if (saNoAnswer && String(q.explanation || '').trim()) {
+        q.answer = String(q.explanation);
+        log(file, q.id, 'fallback:sa-answer←explanation');
+      }
       continue;
     }
     const mdAnswer = entry.answer
@@ -807,6 +813,19 @@ function backfillWangdao(file: string, qs: Q[], docs: MdDoc[]): void {
     if (answerBroken && answerLetters === 0) {
       miss(`${file} | ${q.id} | md 答案无字母: ${JSON.stringify(mdAnswer.slice(0, 30))}`);
       continue;
+    }
+
+    // 简答题缺参考答案：md 条目正文（【解答】后的完整解答）即为参考答案，
+    // 评分接口 (useScoringStore.scoreEssay) 以 question.answer 作为参考答案传给后端
+    if (saNoAnswer) {
+      if (entry.explanation.trim()) {
+        q.answer = mdToHtml(entry.explanation);
+        log(file, q.id, `backfill:sa-answer ${entry.explanation.length} chars`);
+      } else if (String(q.explanation || '').trim()) {
+        q.answer = String(q.explanation);
+        log(file, q.id, 'fallback:sa-answer←explanation');
+      }
+      continue; // 选项恢复只针对选择题
     }
 
     // 多空题（多个字母）→ short-answer；单选 → choice
@@ -871,6 +890,26 @@ function processFile(file: string, docsCache: Map<string, MdDoc[]>): boolean {
 
   // 专属于王道修复的两处 B 选项（依赖解析文本）
   applyMissingOptions(file, byId);
+
+  // 兜底规则 1：解析为空但答案非空（且答案是一段完整解法而非单个字母）→ 解析回退为答案内容
+  // （2009/2025 年 408 大题导入时未拆分"答案/解析"，答案区已含完整解法）
+  for (const q of qs) {
+    if (!String(q.explanation || '').trim() && String(q.answer || '').trim().length > 30) {
+      q.explanation = String(q.answer);
+      log(file, q.id, 'fallback:explanation←answer');
+    }
+  }
+
+  // 兜底规则 2：408 主观题缺 answer 但解析完整 → 参考答案回退为解析
+  // （评分接口以 answer 作为参考答案；英二写作/翻译无标准答案，不适用）
+  if (/计算机统考/.test(file)) {
+    for (const q of qs) {
+      if (!String(q.answer || '').trim() && String(q.explanation || '').trim()) {
+        q.answer = String(q.explanation);
+        log(file, q.id, 'fallback:answer←explanation');
+      }
+    }
+  }
 
   const after = JSON.stringify(qs);
   if (before === after) return false;
