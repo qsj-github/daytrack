@@ -10,9 +10,9 @@ permissions:
   contents: read # 最小权限：只读仓库内容
 
 jobs:
-  # ==================== 前端 job：Lint / Typecheck / Test 三道门禁 ====================
+  # ==================== 前端 job：Lint / Typecheck / Test / Build 四道门禁 ====================
   frontend:
-    name: 前端 (Lint / Typecheck / Test)
+    name: 前端 (Lint / Typecheck / Test / Build)
     runs-on: ubuntu-latest
     steps:
       - name: 检出代码
@@ -27,7 +27,7 @@ jobs:
       - name: 安装依赖（npm ci，严格按 package-lock.json）
         run: npm ci
 
-      # 三道门禁分步执行：失败时可直接从步骤名定位是哪道门禁未过
+      # 四道门禁分步执行：失败时可直接从步骤名定位是哪道门禁未过
       - name: Lint（ESLint，max-warnings 0）
         run: npm run lint
 
@@ -36,6 +36,9 @@ jobs:
 
       - name: Test（Vitest 单次运行）
         run: npm run test
+
+      - name: Build（tsc && vite build，拦截打包期错误）
+        run: npm run build
 
   # ==================== 后端 job：与前端并行，两个后端分开测试 ====================
   backend:
@@ -55,13 +58,12 @@ jobs:
             backend_rag/requirements.txt
 
       # ---------- backend_main：阻塞门禁（失败即 CI 失败） ----------
-      # 说明：requirements.txt 未声明 pytest；且 config.py 顶层 import dotenv，
-      # 但 requirements.txt 缺 python-dotenv，故此处一并补装。
+      # 说明：requirements.txt 未声明 pytest，故此处一并安装。
       # 测试所需环境变量（ADMIN_PASSWORD / SECRET_KEY / LLM_API_KEY）
       # 由 backend_main/tests/conftest.py 自动注入，CI 无需额外配置。
       - name: backend_main — 安装依赖
         working-directory: backend_main
-        run: pip install -r requirements.txt pytest python-dotenv
+        run: pip install -r requirements.txt pytest
 
       - name: backend_main — 运行 pytest
         working-directory: backend_main
