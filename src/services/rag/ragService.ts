@@ -1,4 +1,5 @@
 import { ragCache } from './ragCache';
+import { getApiBase } from '../authStorage';
 import { mapWithRAG } from '@/services/ragKnowledgeMapper';
 import type { PracticeQuestion } from '@/types';
 import type {
@@ -10,9 +11,8 @@ import type {
 } from './types';
 
 const DEFAULT_CONFIG: RAGConfig = {
-  baseUrl: import.meta.env.VITE_API_URL || (import.meta.env.PROD
-    ? (() => { throw new Error('[DayTrack] VITE_API_URL 未配置，生产环境必须设置此变量'); })()
-    : 'http://localhost:3001'),
+  // 复用统一的 API 基地址解析（含 PROD 缺配置 / 非 HTTPS 抛错校验），单一来源
+  baseUrl: getApiBase(),
   cacheEnabled: true,
   cacheTTL: 5 * 60 * 1000,
   maxRetries: 2,
