@@ -630,8 +630,9 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
         });
       }
 
-      const { token } = useAuthStore.getState();
-      if (token) {
+      // 会话凭证在 HttpOnly Cookie 中，是否同步以登录 UI 态为准（启动时经 /api/auth/me 校验）
+      const { isAuthenticated } = useAuthStore.getState();
+      if (isAuthenticated) {
         api.post('/api/sync/practice', { records: [record] }).catch(() => undefined);
       }
 
@@ -796,8 +797,9 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
 
     if (newRecords.length > 0) {
       await db.practiceRecords.bulkAdd(newRecords);
-      const { token } = useAuthStore.getState();
-      if (token) {
+      // 会话凭证在 HttpOnly Cookie 中，是否同步以登录 UI 态为准（启动时经 /api/auth/me 校验）
+      const { isAuthenticated } = useAuthStore.getState();
+      if (isAuthenticated) {
         api.post('/api/sync/practice', { records: newRecords }).catch(() => undefined);
       }
     }

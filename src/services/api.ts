@@ -1,33 +1,28 @@
 import type { FeedbackTimeRange, FeedbackListResponse, TextbookByNodeResponse } from '@/types';
-import { API_BASE, getStoredAuth, setStoredAuth } from './authStorage';
+import { API_BASE, setStoredAuth } from './authStorage';
 
 let refreshPromise: Promise<boolean> | null = null;
 
-async function tryRefreshToken(): Promise<boolean> {
+async function tryRefreshSession(): Promise<boolean> {
   if (refreshPromise) return refreshPromise;
 
   refreshPromise = (async () => {
-    const { refreshToken } = getStoredAuth();
-    if (!refreshToken) return false;
     try {
+      // refresh token 在 HttpOnly Cookie 中，body 无需携带；
+      // 成功时后端已轮换 refresh token 并重写会话 Cookie
       const res = await fetch(`${API_BASE}/api/auth/refresh`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refresh_token: refreshToken }),
       });
       if (!res.ok) {
-        setStoredAuth({ token: null, refreshToken: null, isAuthenticated: false });
+        setStoredAuth({ isAuthenticated: false });
         return false;
       }
-      const data = await res.json();
-      setStoredAuth({
-        token: data.token,
-        refreshToken: data.refresh_token,
-        isAuthenticated: true,
-      });
+      setStoredAuth({ isAuthenticated: true });
       return true;
     } catch {
-      setStoredAuth({ token: null, refreshToken: null, isAuthenticated: false });
+      setStoredAuth({ isAuthenticated: false });
       return false;
     } finally {
       refreshPromise = null;
@@ -42,18 +37,16 @@ interface RequestOptions {
 }
 
 async function request<T>(method: string, path: string, body?: unknown, _retried = false, options: RequestOptions = {}): Promise<T> {
-  const { token } = getStoredAuth();
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (token) headers['Authorization'] = `Bearer ${token}`;
-
   const res = await fetch(`${API_BASE}${path}`, {
     method,
-    headers,
+    // 会话凭证在 HttpOnly Cookie 中；生产前端与 API 跨站部署，需显式携带凭证
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
   });
 
   if (res.status === 401 && !_retried && path !== '/api/auth/refresh' && path !== '/api/auth/login' && path !== '/api/auth/register') {
-    const refreshed = await tryRefreshToken();
+    const refreshed = await tryRefreshSession();
     if (refreshed) {
       return request<T>(method, path, body, true, options);
     }
@@ -74,6 +67,12 @@ export const api = {
   post: <T>(path: string, body?: unknown, options?: RequestOptions) => request<T>('POST', path, body, false, options),
   put: <T>(path: string, body?: unknown, options?: RequestOptions) => request<T>('PUT', path, body, false, options),
   delete: <T>(path: string, body?: unknown, options?: RequestOptions) => request<T>('DELETE', path, body, false, options),
+  // 启动时校验 Cookie 会话是否仍有效（persist 的 isAuthenticated 只是 UI 态）
+  me: () =>
+    request<{ id: string; username: string; nickname?: string; is_paid: boolean; is_admin: boolean; role?: string }>(
+      'GET',
+      '/api/auth/me',
+    ),
   scoreEssay: (req: ScoringRequest) => request<ScoringResponse>('POST', '/api/score/essay', req),
   submitFeedback: (content: string) =>
     request<{ id: number; created_at: string }>('POST', '/api/feedback', { content }),
@@ -93,12 +92,10 @@ export const api = {
       offset,
       limit: 5,
     }),
-  // 登出：吊销 refresh token
-  logout: async (refreshToken?: string) => {
+  // 登出：服务端吊销 Cookie 中的 refresh token 并清除会话 Cookie
+  logout: async () => {
     try {
-      if (refreshToken) {
-        await request('POST', '/api/auth/logout', { refresh_token: refreshToken }, true);
-      }
+      await request('POST', '/api/auth/logout', undefined, true);
     } catch {
       // 登出失败不影响本地状态清除
     }
@@ -106,10 +103,9 @@ export const api = {
 };
 
 export interface LoginResult {
-  token: string;
-  refresh_token: string;
-  expires_in: number;
+  // token 改由 HttpOnly Cookie 携带，body 只回业务字段
   user: { id: string | number; username: string; is_paid: boolean; role?: string };
+  expires_in: number;
 }
 
 export interface PaymentStatus {
@@ -122,20 +118,13 @@ export interface PaymentStatus {
   };
 }
 
-export function updateStoredTokens(token: string, refreshToken: string): void {
-  setStoredAuth({ token, refreshToken: refreshToken, isAuthenticated: true });
-}
-
 export async function clearStoredAuth(): Promise<void> {
-  const { refreshToken } = getStoredAuth();
-  setStoredAuth({ token: null, refreshToken: null, isAuthenticated: false });
-  // 等待服务器吊销 refresh token，失败不阻塞本地清除
-  if (refreshToken) {
-    try {
-      await api.logout(refreshToken);
-    } catch {
-      // 服务器吊销失败不影响本地清除
-    }
+  setStoredAuth({ isAuthenticated: false });
+  // 请求服务端吊销会话，失败不阻塞本地清除
+  try {
+    await api.logout();
+  } catch {
+    // 服务器吊销失败不影响本地清除
   }
 }
 

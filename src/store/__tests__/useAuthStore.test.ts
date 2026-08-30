@@ -6,6 +6,7 @@ vi.mock('../../services/api', () => ({
   api: {
     post: vi.fn(),
     get: vi.fn(),
+    me: vi.fn(),
     logout: vi.fn(() => Promise.resolve()),
   },
 }));
@@ -43,6 +44,7 @@ import toast from 'react-hot-toast';
 const mockApi = api as unknown as {
   post: ReturnType<typeof vi.fn>;
   get: ReturnType<typeof vi.fn>;
+  me: ReturnType<typeof vi.fn>;
   logout: ReturnType<typeof vi.fn>;
 };
 const mockToast = toast as unknown as { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
@@ -58,8 +60,6 @@ beforeEach(async () => {
     currentUser: null,
     isAuthenticated: false,
     isLoading: false,
-    token: null,
-    refreshToken: null,
     isPaid: false,
     paidUntil: null,
   });
@@ -68,10 +68,8 @@ beforeEach(async () => {
 
 describe('useAuthStore.login', () => {
   describe('后端在线登录', () => {
-    it('后端登录成功：设置 token + 同步用户到 DB + isPaid 正确', async () => {
+    it('后端登录成功：置登录态 + 同步用户到 DB + isPaid 正确', async () => {
       mockApi.post.mockResolvedValueOnce({
-        token: 'jwt-token-abc',
-        refresh_token: 'refresh-abc',
         user: { id: 'u-123', username: 'admin', is_paid: true, role: 'admin' },
       });
 
@@ -80,8 +78,6 @@ describe('useAuthStore.login', () => {
       expect(ok).toBe(true);
       const state = useAuthStore.getState();
       expect(state.isAuthenticated).toBe(true);
-      expect(state.token).toBe('jwt-token-abc');
-      expect(state.refreshToken).toBe('refresh-abc');
       expect(state.isPaid).toBe(true);
       expect(state.currentUser?.id).toBe('u-123');
       expect(state.currentUser?.role).toBe('admin');
@@ -93,8 +89,6 @@ describe('useAuthStore.login', () => {
 
     it('后端登录成功后 passwordHash 为空字符串（不存密码到本地）', async () => {
       mockApi.post.mockResolvedValueOnce({
-        token: 'jwt-token',
-        refresh_token: 'refresh-1',
         user: { id: 'u-1', username: 'alice', is_paid: false, role: 'user' },
       });
 
@@ -113,7 +107,6 @@ describe('useAuthStore.login', () => {
       expect(ok).toBe(false);
       const state = useAuthStore.getState();
       expect(state.isAuthenticated).toBe(false);
-      expect(state.token).toBeNull();
       expect(state.currentUser).toBeNull();
       expect(mockToast.error).toHaveBeenCalledWith('Network error');
     });
@@ -122,8 +115,6 @@ describe('useAuthStore.login', () => {
   describe('isLoading 状态管理', () => {
     it('登录过程开始时 isLoading=true，结束后 isLoading=false', async () => {
       mockApi.post.mockResolvedValueOnce({
-        token: 't',
-        refresh_token: 'rt',
         user: { id: 'u-1', username: 'x', is_paid: false, role: 'user' },
       });
 
@@ -142,24 +133,19 @@ describe('useAuthStore.login', () => {
   });
 
   describe('logout', () => {
-    it('logout 清除所有认证状态 + token/refreshToken + isPaid，并调用 api.logout', async () => {
+    it('logout 清除所有认证状态并调用 api.logout（会话吊销走 Cookie）', async () => {
       mockApi.post.mockResolvedValueOnce({
-        token: 'jwt',
-        refresh_token: 'rt-jwt',
         user: { id: 'u-1', username: 'x', is_paid: true, role: 'user' },
       });
       await useAuthStore.getState().login('x', 'y');
-      expect(useAuthStore.getState().token).toBe('jwt');
-      expect(useAuthStore.getState().refreshToken).toBe('rt-jwt');
+      expect(useAuthStore.getState().isAuthenticated).toBe(true);
 
       await useAuthStore.getState().logout();
 
-      expect(mockApi.logout).toHaveBeenCalledWith('rt-jwt');
+      expect(mockApi.logout).toHaveBeenCalled();
       const state = useAuthStore.getState();
       expect(state.currentUser).toBeNull();
       expect(state.isAuthenticated).toBe(false);
-      expect(state.token).toBeNull();
-      expect(state.refreshToken).toBeNull();
       expect(state.isPaid).toBe(false);
       expect(state.paidUntil).toBeNull();
     });
@@ -168,10 +154,8 @@ describe('useAuthStore.login', () => {
 
 describe('useAuthStore.register', () => {
   describe('后端在线注册（开发环境）', () => {
-    it('后端注册成功：设置 token + refreshToken + 同步用户到 DB', async () => {
+    it('后端注册成功：置登录态 + 同步用户到 DB', async () => {
       mockApi.post.mockResolvedValueOnce({
-        token: 'reg-jwt',
-        refresh_token: 'reg-rt',
         user: { id: 'u-new', username: 'newuser', is_paid: false, role: 'user' },
       });
 
@@ -180,8 +164,6 @@ describe('useAuthStore.register', () => {
       expect(ok).toBe(true);
       const state = useAuthStore.getState();
       expect(state.isAuthenticated).toBe(true);
-      expect(state.token).toBe('reg-jwt');
-      expect(state.refreshToken).toBe('reg-rt');
       expect(state.currentUser?.username).toBe('newuser');
       expect(state.currentUser?.nickname).toBe('新用户');
       const dbUser = await db.users.get('u-new');

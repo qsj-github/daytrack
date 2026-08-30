@@ -9,13 +9,12 @@ import { usePracticeStore } from './usePracticeStore';
 import toast from 'react-hot-toast';
 
 // 本地离线登录（含 IndexedDB 密码哈希校验、seedAdmin）已下线，统一走后端在线鉴权。
+// 会话令牌在 HttpOnly Cookie 中（XSS 不可读），本 store 只保存用户信息与登录 UI 态。
 
 interface AuthState {
   currentUser: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  token: string | null;
-  refreshToken: string | null;
   isPaid: boolean;
   paidUntil: string | null;
 
@@ -23,6 +22,8 @@ interface AuthState {
   login: (username: string, password: string) => Promise<boolean>;
   register: (username: string, password: string, nickname?: string) => Promise<boolean>;
   logout: () => Promise<void>;
+  /** 启动时校验 Cookie 会话是否仍有效（persist 的 isAuthenticated 只是 UI 态） */
+  verifySession: () => Promise<void>;
   checkPaymentStatus: () => Promise<void>;
   syncLogin: (username: string, password: string) => Promise<boolean>;
   syncRegister: (username: string, password: string) => Promise<boolean>;
@@ -35,8 +36,6 @@ export const useAuthStore = create<AuthState>()(
       currentUser: null,
       isAuthenticated: false,
       isLoading: false,
-      token: null,
-      refreshToken: null,
       isPaid: false,
       paidUntil: null,
 
@@ -67,8 +66,6 @@ export const useAuthStore = create<AuthState>()(
           set({
             currentUser: localUser,
             isAuthenticated: true,
-            token: data.token,
-            refreshToken: data.refresh_token,
             isPaid: data.user.is_paid,
           });
           toast.success(`欢迎回来，${localUser.nickname}！`);
@@ -104,8 +101,6 @@ export const useAuthStore = create<AuthState>()(
           set({
             currentUser: localUser,
             isAuthenticated: true,
-            token: data.token,
-            refreshToken: data.refresh_token,
             isPaid: data.user.is_paid,
           });
           toast.success(`注册成功，欢迎你，${localUser.nickname}！`);
@@ -119,26 +114,27 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: async () => {
-        const { refreshToken } = get();
         // 先清除本地状态，确保 UI 立即响应（即使服务器吊销失败也不阻塞登出）
         set({
           currentUser: null,
           isAuthenticated: false,
-          token: null,
-          refreshToken: null,
           isPaid: false,
           paidUntil: null,
         });
         usePracticeStore.getState().reset();
         useQuestionNoteStore.getState().clearNotes();
         toast.success('已退出登录');
-        // 等待服务器吊销 refresh token，失败不阻塞登出流程
-        if (refreshToken) {
-          try {
-            await api.logout(refreshToken);
-          } catch {
-            // 服务器吊销失败不影响本地登出
-          }
+        // 服务端吊销 Cookie 中的 refresh token 并清除会话 Cookie，失败不阻塞登出
+        await api.logout();
+      },
+
+      verifySession: async () => {
+        if (!get().isAuthenticated) return;
+        try {
+          await api.me();
+        } catch {
+          // Cookie 会话已失效（过期/服务端无会话）：静默清态，消除"假登录"
+          set({ currentUser: null, isAuthenticated: false, isPaid: false, paidUntil: null });
         }
       },
 
@@ -168,8 +164,6 @@ export const useAuthStore = create<AuthState>()(
           set({
             currentUser: localUser,
             isAuthenticated: true,
-            token: data.token,
-            refreshToken: data.refresh_token,
             isPaid: data.user.is_paid,
           });
           toast.success('登录成功！');
@@ -199,8 +193,6 @@ export const useAuthStore = create<AuthState>()(
           set({
             currentUser: localUser,
             isAuthenticated: true,
-            token: data.token,
-            refreshToken: data.refresh_token,
             isPaid: data.user.is_paid,
           });
           toast.success('注册成功！');
@@ -226,14 +218,23 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: 'daytrack-auth',
+      version: 1,
+      // v0 → v1：token/refreshToken 迁入 HttpOnly Cookie，从 localStorage 清除残留字段
+      migrate: (persisted) => {
+        const s = (persisted ?? {}) as Partial<AuthState> & Record<string, unknown>;
+        return {
+          currentUser: (s.currentUser ?? null) as AuthState['currentUser'],
+          isAuthenticated: Boolean(s.isAuthenticated),
+          isPaid: Boolean(s.isPaid),
+          paidUntil: (s.paidUntil as string | null) ?? null,
+        };
+      },
       partialize: (state) => ({
         currentUser: state.currentUser ? {
           ...state.currentUser,
           passwordHash: undefined as unknown as string,
         } : null,
         isAuthenticated: state.isAuthenticated,
-        token: state.token,
-        refreshToken: state.refreshToken,
         isPaid: state.isPaid,
         paidUntil: state.paidUntil,
       }),
@@ -241,17 +242,14 @@ export const useAuthStore = create<AuthState>()(
   )
 );
 
-// 【token 刷新内存同步】api.ts 的 tryRefreshToken 通过 setStoredAuth 只写 localStorage；
-// 若不同步内存态，persist 中间件在任意 set 时（如 checkPaymentStatus/updateProfile）会用
-// 内存中的旧 token 覆盖 localStorage 中已刷新的新 token，导致下次刷新使用已被后端
-// 轮换吊销的旧 refreshToken 而被静默登出。此处监听事件将最新认证态同步回内存，
-// 同时保证刷新失败（localStorage 被清空）时 isAuthenticated 同步为 false，避免"假登录"。
+// 【登录 UI 态同步】api.ts 的 tryRefreshSession 通过 setStoredAuth 只写 localStorage；
+// 若刷新失败（isAuthenticated=false），此处监听事件把内存态同步为未登录，避免"假登录"。
 if (typeof window !== 'undefined') {
   window.addEventListener(AUTH_STORAGE_CHANGED_EVENT, () => {
-    const { token, refreshToken, isAuthenticated } = getStoredAuth();
+    const { isAuthenticated } = getStoredAuth();
     const s = useAuthStore.getState();
-    if (s.token !== token || s.refreshToken !== refreshToken || s.isAuthenticated !== isAuthenticated) {
-      useAuthStore.setState({ token, refreshToken, isAuthenticated });
+    if (s.isAuthenticated !== isAuthenticated) {
+      useAuthStore.setState({ isAuthenticated });
     }
   });
 }

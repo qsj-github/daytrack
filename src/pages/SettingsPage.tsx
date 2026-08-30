@@ -8,7 +8,7 @@ import { FEATURE_FLAGS } from '@/config/featureFlags';
 
 export function SettingsPage() {
   const navigate = useNavigate();
-  const { currentUser, isAuthenticated, isPaid, token, isLoading: authLoading, syncLogin, syncRegister, logout, checkPaymentStatus } = useAuthStore();
+  const { currentUser, isAuthenticated, isPaid, isLoading: authLoading, syncLogin, syncRegister, logout, checkPaymentStatus } = useAuthStore();
 
   // Auth form state
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
@@ -104,7 +104,7 @@ export function SettingsPage() {
           </div>
         </div>
 
-        {isAuthenticated && token ? (
+        {isAuthenticated ? (
           <>
             <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800/50 rounded-2xl">
               <div className="flex items-center gap-3">

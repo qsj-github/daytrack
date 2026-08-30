@@ -1,15 +1,13 @@
 // SSE 流式读取服务，调用后端 /api/rag/* 端点
 // 后端编排模式下，前端不再直接调用 AI 提供商，而是通过后端统一处理 RAG 检索与生成
 
-import { API_BASE, getToken } from '../authStorage';
+import { API_BASE, getStoredAuth } from '../authStorage';
 
-/** 确保用户已登录（有 JWT token），否则抛出清晰错误 */
-function requireToken(): string {
-  const token = getToken();
-  if (!token) {
+/** 确保处于登录态（会话凭证在 HttpOnly Cookie 中，此处仅校验前端登录 UI 态） */
+function requireSession(): void {
+  if (!getStoredAuth().isAuthenticated) {
     throw new Error('请先登录后使用 AI 功能');
   }
-  return token;
 }
 
 /** 额度超限错误 — 携带后端返回的真实用量信息 */
@@ -165,13 +163,11 @@ export async function streamChat(
   signal?: AbortSignal,
 ): Promise<void> {
   try {
-    const token = requireToken();
+    requireSession();
     const response = await fetch(`${API_BASE}/api/rag/chat`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
       body: JSON.stringify({ query, subject, history, stream: true }),
       signal,
     });
@@ -202,13 +198,11 @@ export async function streamExplain(
   signal?: AbortSignal,
 ): Promise<void> {
   try {
-    const token = requireToken();
+    requireSession();
     const response = await fetch(`${API_BASE}/api/rag/explain`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
       body: JSON.stringify({
         question,
         subject,
@@ -244,13 +238,11 @@ export async function ragChat(
   subject: string | undefined,
   history: ChatMessage[],
 ): Promise<{ answer: string; sources: RAGSource[] }> {
-  const token = requireToken();
+  requireSession();
   const response = await fetch(`${API_BASE}/api/rag/chat`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
     body: JSON.stringify({ query, subject, history, stream: false }),
   });
 
@@ -274,13 +266,11 @@ export async function ragExplain(
   question: ExplainQuestion,
   subject: string | undefined,
 ): Promise<{ answer: string; sources: RAGSource[] }> {
-  const token = requireToken();
+  requireSession();
   const response = await fetch(`${API_BASE}/api/rag/explain`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
     body: JSON.stringify({ question, subject, stream: false }),
   });
 
@@ -362,13 +352,11 @@ export async function ragExplainDiagnose(question: ExplainQuestion): Promise<{
   confidence: number;
   suggestion: string;
 }> {
-  const token = requireToken();
+  requireSession();
   const response = await fetch(`${API_BASE}/api/rag/explain`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
     body: JSON.stringify({
       question,
       subject: question.subject,

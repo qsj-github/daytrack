@@ -219,6 +219,13 @@ function MasterLayout() {
 }
 
 export default function App() {
+  // Cookie 会话校验：persist 的 isAuthenticated 只是 UI 态，启动时向服务端确认一次，
+  // 会话失效则静默清除，避免带着过期 UI 态渲染出"假登录"界面
+  const verifySession = useAuthStore((s) => s.verifySession);
+  useEffect(() => {
+    void verifySession();
+  }, [verifySession]);
+
   return (
     <ErrorBoundary>
     <BrowserRouter>

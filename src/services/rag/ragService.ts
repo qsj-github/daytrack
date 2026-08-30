@@ -62,17 +62,11 @@ class RAGService {
         'Content-Type': 'application/json',
         ...(init.headers as Record<string, string>),
       };
-      // 通过主后端 JWT 认证，不需要 RAG API Key
-      const token = typeof localStorage !== 'undefined' ? (() => {
-        try {
-          const stored = localStorage.getItem('daytrack-auth');
-          return stored ? JSON.parse(stored).state?.token : null;
-        } catch { return null; }
-      })() : null;
-      if (token) headers['Authorization'] = `Bearer ${token}`;
 
       const res = await fetch(url, {
         ...init,
+        // 会话凭证在 HttpOnly Cookie 中；生产前端与 API 跨站部署，需显式携带
+        credentials: 'include',
         signal: controller.signal,
         headers,
       });

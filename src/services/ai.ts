@@ -1,20 +1,18 @@
 // AI 服务层 — 后端编排模式
 // BYOK 逻辑已移除，所有 AI 调用通过后端 /api/rag/* 端点处理
 import { type AppSettings, type AiError, type AiSummary } from '../types';
-import { API_BASE, getToken } from './authStorage';
+import { API_BASE } from './authStorage';
 
 /** 调用后端 /api/rag/chat（非流式），将 prompt 作为 query 传入 */
 async function callBackendChat(
   query: string,
   history?: { role: 'user' | 'assistant'; content: string }[],
 ): Promise<string> {
-  const token = getToken();
   const response = await fetch(`${API_BASE}/api/rag/chat`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
+    // 会话凭证在 HttpOnly Cookie 中；生产前端与 API 跨站部署，需显式携带
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query, history: history || [], stream: false }),
   });
 

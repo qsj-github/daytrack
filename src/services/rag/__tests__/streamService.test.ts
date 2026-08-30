@@ -95,12 +95,11 @@ describe('无 token 守卫', () => {
   });
 });
 
-describe('有 token 时的网络请求', () => {
-  const mockToken = 'eyJhbGciOiJIUzI1NiJ9.test-token';
-
+describe('登录态下的网络请求', () => {
   beforeEach(() => {
+    // 会话凭证已迁入 HttpOnly Cookie，前端只保留登录 UI 态
     localStorage.setItem('daytrack-auth', JSON.stringify({
-      state: { token: mockToken },
+      state: { isAuthenticated: true },
     }));
   });
 
@@ -262,8 +261,8 @@ const mockQuestion: ExplainQuestion = {
 describe('ragExplainStream', () => {
   beforeEach(() => {
     localStorage.setItem('daytrack-auth', JSON.stringify({
-      state: { token: 'fake-token' },
-      version: 0,
+      state: { isAuthenticated: true },
+      version: 1,
     }));
   });
 
