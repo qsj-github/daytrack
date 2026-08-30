@@ -102,6 +102,18 @@ app.add_middleware(
     allow_headers=["Content-Type", "Authorization"],
 )
 
+
+# CSRF 防护（Cookie 会话的必要补充）：会话令牌迁入 HttpOnly Cookie 后，SameSite=None
+# 场景下恶意站点的跨站写请求会自动携带 Cookie。浏览器对跨站 POST/PUT/DELETE/PATCH
+# 必带 Origin 头，校验其是否在 CORS 白名单即可拦截；无 Origin（curl/测试）放行。
+@app.middleware("http")
+async def csrf_origin_guard(request: Request, call_next):
+    if request.method in {"POST", "PUT", "DELETE", "PATCH"}:
+        origin = request.headers.get("origin")
+        if origin and origin not in ALLOWED_ORIGINS:
+            return JSONResponse(status_code=403, content={"detail": "Origin not allowed"})
+    return await call_next(request)
+
 # 生产环境CORS安全校验
 if _is_production:
     for origin in ALLOWED_ORIGINS:

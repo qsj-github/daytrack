@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 from typing import Optional
 from jose import JWTError, jwt
 from passlib.context import CryptContext
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from models import User, RefreshToken, get_db
@@ -12,6 +12,10 @@ import hashlib
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 security = HTTPBearer(auto_error=False)
+
+# 会话 Cookie 名：body 不再返回 token，前端全量携带 HttpOnly Cookie
+ACCESS_COOKIE = "daytrack_at"
+REFRESH_COOKIE = "daytrack_rt"
 
 
 def _token_hash(token: str) -> str:
@@ -106,14 +110,19 @@ def is_paid_or_admin(user: User) -> bool:
 
 
 def get_current_user(
+    request: Request,
     credentials: HTTPAuthorizationCredentials = Depends(security),
     db: Session = Depends(get_db),
 ) -> User:
-    if not credentials:
-        raise HTTPException(status_code=401, detail="Not authenticated")
+    # 会话优先走 HttpOnly Cookie；Authorization header 保留为兼容路径（脚本/旧客户端/测试）
+    token = request.cookies.get(ACCESS_COOKIE)
+    if not token:
+        if not credentials:
+            raise HTTPException(status_code=401, detail="Not authenticated")
+        token = credentials.credentials
 
     try:
-        payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         user_id_raw = payload.get("sub")
         if user_id_raw is None:
             raise HTTPException(status_code=401, detail="Invalid token")

@@ -1,13 +1,15 @@
 import re
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from pydantic import BaseModel, Field, field_validator
 from models import User, get_db
 from auth import (
+    ACCESS_COOKIE, REFRESH_COOKIE,
     hash_password, verify_password, create_access_token, create_refresh_token,
     verify_refresh_token, revoke_refresh_token, _is_paid_active, get_current_user
 )
+from config import COOKIE_SAMESITE, COOKIE_SECURE
 # 【M-1】使用公共限流器（DB 存储跨 worker 精确一致）
 from db_rate_limit import DBRateLimiter
 
@@ -78,7 +80,8 @@ class LoginRequest(BaseModel):
 
 
 class RefreshRequest(BaseModel):
-    refresh_token: str = Field(..., min_length=32, max_length=256)
+    # Cookie 为主（HttpOnly 会话）；body 传入保留为兼容路径
+    refresh_token: str | None = Field(None, min_length=32, max_length=256)
 
 
 class LogoutRequest(BaseModel):
@@ -86,14 +89,26 @@ class LogoutRequest(BaseModel):
 
 
 class AuthResponse(BaseModel):
-    token: str
-    refresh_token: str
+    # token 改由 HttpOnly Cookie 携带，body 只回业务字段（缩小 XSS 窃取面）
     user: dict
     expires_in: int = 24 * 60 * 60  # 24 hours in seconds
 
 
+def _set_auth_cookies(response: Response, access_token: str, refresh_token: str) -> None:
+    """签发会话 Cookie。max_age 与 config.ACCESS_TOKEN_EXPIRE_MINUTES / REFRESH_TOKEN_EXPIRE_DAYS 对齐。"""
+    common = {"httponly": True, "secure": COOKIE_SECURE, "samesite": COOKIE_SAMESITE, "path": "/"}
+    response.set_cookie(key=ACCESS_COOKIE, value=access_token, max_age=24 * 60 * 60, **common)
+    response.set_cookie(key=REFRESH_COOKIE, value=refresh_token, max_age=7 * 24 * 60 * 60, **common)
+
+
+def _clear_auth_cookies(response: Response) -> None:
+    common = {"httponly": True, "secure": COOKIE_SECURE, "samesite": COOKIE_SAMESITE, "path": "/"}
+    response.delete_cookie(key=ACCESS_COOKIE, **common)
+    response.delete_cookie(key=REFRESH_COOKIE, **common)
+
+
 @router.post("/register", response_model=AuthResponse)
-def register(req: RegisterRequest, request: Request, db: Session = Depends(get_db)):
+def register(req: RegisterRequest, request: Request, response: Response, db: Session = Depends(get_db)):
     client_ip = request.client.host if request.client else "unknown"
     _check_rate_limit(f"register:{client_ip}")
 
@@ -122,15 +137,14 @@ def register(req: RegisterRequest, request: Request, db: Session = Depends(get_d
 
     access_token = create_access_token({"sub": user.id})
     refresh_token = create_refresh_token(db, user.id)
+    _set_auth_cookies(response, access_token, refresh_token)
     return AuthResponse(
-        token=access_token,
-        refresh_token=refresh_token,
         user={"id": user.id, "username": user.username, "is_paid": _is_paid_active(user), "role": "user"},
     )
 
 
 @router.post("/login", response_model=AuthResponse)
-def login(req: LoginRequest, request: Request, db: Session = Depends(get_db)):
+def login(req: LoginRequest, request: Request, response: Response, db: Session = Depends(get_db)):
     client_ip = request.client.host if request.client else "unknown"
     _check_rate_limit(f"login:{client_ip}")
     _check_login_fail_limit(req.username)
@@ -148,36 +162,43 @@ def login(req: LoginRequest, request: Request, db: Session = Depends(get_db)):
 
     access_token = create_access_token({"sub": user.id})
     refresh_token = create_refresh_token(db, user.id)
+    _set_auth_cookies(response, access_token, refresh_token)
     return AuthResponse(
-        token=access_token,
-        refresh_token=refresh_token,
         user={"id": user.id, "username": user.username, "is_paid": _is_paid_active(user), "role": "admin" if user.is_admin else "user"},
     )
 
 
 @router.post("/refresh", response_model=AuthResponse)
-def refresh_token(req: RefreshRequest, db: Session = Depends(get_db)):
-    """使用 refresh token 获取新的 access token。"""
-    user = verify_refresh_token(db, req.refresh_token)
+def refresh_token(req: RefreshRequest, request: Request, response: Response, db: Session = Depends(get_db)):
+    """使用 refresh token 换发新会话。优先读 HttpOnly Cookie，body 传入保留为兼容路径。
+
+    轮换语义：吊销旧 refresh token，签发新的并重写 Cookie。
+    """
+    token = request.cookies.get(REFRESH_COOKIE) or req.refresh_token
+    if not token:
+        raise HTTPException(status_code=401, detail="Missing refresh token")
+
+    user = verify_refresh_token(db, token)
     if not user:
         raise HTTPException(status_code=401, detail="Refresh token 无效或已过期")
 
     # 轮换：吊销旧 refresh token，签发新的
-    revoke_refresh_token(db, req.refresh_token)
+    revoke_refresh_token(db, token)
     new_access = create_access_token({"sub": user.id})
     new_refresh = create_refresh_token(db, user.id)
+    _set_auth_cookies(response, new_access, new_refresh)
     return AuthResponse(
-        token=new_access,
-        refresh_token=new_refresh,
         user={"id": user.id, "username": user.username, "is_paid": _is_paid_active(user), "role": "admin" if user.is_admin else "user"},
     )
 
 
 @router.post("/logout")
-def logout(req: LogoutRequest, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """用户登出，吊销提供的 refresh token。"""
-    if req.refresh_token:
-        revoke_refresh_token(db, req.refresh_token)
+def logout(req: LogoutRequest, request: Request, response: Response, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """用户登出：吊销 refresh token（Cookie 或 body 提供）并清除会话 Cookie。"""
+    token = request.cookies.get(REFRESH_COOKIE) or req.refresh_token
+    if token:
+        revoke_refresh_token(db, token)
+    _clear_auth_cookies(response)
     return {"success": True}
 
 

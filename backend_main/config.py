@@ -23,6 +23,14 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 1440 minutes = 24 hours
 # Refresh Token: 7 days (longer-lived, used to get new access tokens)
 REFRESH_TOKEN_EXPIRE_DAYS = 7
 
+# === 认证 Cookie（HttpOnly 会话）===
+# SameSite：生产默认 None——前端部署在独立 CDN 域名（BytePlus Edge Pages），跨站携带必须 None+Secure；
+# 开发默认 Lax——localhost:5173 → 3001 的端口差异不参与 SameSite 判定（同站点），Lax 即可。
+# 可用 COOKIE_SAMESITE 显式覆盖（lax/strict/none）。
+_IS_PROD_ENV = os.getenv("ENV") == "production"
+COOKIE_SAMESITE = os.getenv("COOKIE_SAMESITE", "none" if _IS_PROD_ENV else "lax").lower()
+COOKIE_SECURE = os.getenv("COOKIE_SECURE", "true" if _IS_PROD_ENV else "false").lower() == "true"
+
 # LLM 用量限制
 FREE_RATE_LIMIT_PER_MINUTE = int(os.getenv("FREE_RATE_LIMIT_PER_MINUTE", "5"))
 PAID_RATE_LIMIT_PER_MINUTE = int(os.getenv("PAID_RATE_LIMIT_PER_MINUTE", "20"))
