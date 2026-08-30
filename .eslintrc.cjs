@@ -65,6 +65,7 @@ module.exports = {
         'src/data/questions/ExamMineruImporter.ts',
         'src/data/questions/extractAnswersFromMd.ts',
         'src/data/questions/mineruPatternLibrary.ts',
+        'src/data/questions/repairExamData.ts',
         'vite.config.ts',
       ],
       rules: {

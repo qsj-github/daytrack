@@ -166,6 +166,12 @@ export interface PracticeQuestion {
   referenceAnswer?: string; // 翻译题参考译文 / 写作题参考范文
   maxScore?: number;        // 题目满分（简答题必填，选择题不需要）
   status?: 'needs_review'; // OCR 数据质量问题标记，需人工复核
+  /** 图片加载状态（王道/408 导入器写入）：no_image / has_image / loaded */
+  imageStatus?: 'no_image' | 'has_image' | 'loaded' | string;
+  /** 关联的知识点标签 id 列表（如 ["ds-3-1","ds-6-5"]，见 *_knowledge_tags.json） */
+  knowledgeNodeIds?: string[];
+  /** 按小问的评分点（综合题导入时生成，如 [{point, score}]） */
+  scoringPoints?: { point: string; score: number }[];
 }
 
 export interface PracticeRecord {
