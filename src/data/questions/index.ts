@@ -31,9 +31,9 @@ function cleanText(text: unknown): string {
   // 将 <br> / <br/> 转为换行
   s = s.replace(/<br\s*\/?>/gi, '\n');
   // 剥除排版/样式标签，保留内容；<img>/<pre>/<code>/<table> 由 parseRawContentBlocks 处理
-  // 保留 <a> <ul> <ol> <li> <h1-6> 等结构化标签
+  // 保留 <a> <ul> <ol> <li> <h1-6> 等结构化标签；strong/b/em/i/u 与渲染层白名单对齐（保留粗体等格式）
   // 注意：使用 \b 词边界防止 i 匹配 <img>、a 匹配 <article> 等
-  s = s.replace(/<\/?(?:div|p|span|font|strong|b|i|em|u|center)\b[^>]*>/gi, '');
+  s = s.replace(/<\/?(?:div|p|span|font|center)\b[^>]*>/gi, '');
   // 只移除独占一行的孤立 ( 或 （（OCR 扫描残留）
   s = s.replace(/\n\s*[（(]\s*(?=\n|$)/g, '');
   // 去除末尾多余换行
@@ -231,7 +231,8 @@ function unwrapNestedRaw(raw: Record<string, unknown>): Record<string, unknown> 
  */
 function resolveRelativeImgPaths(html: string | undefined, imageDir: string): string | undefined {
   if (!html || !imageDir) return html;
-  return html.replace(/<img\s+([^>]*?)src=["'](imgs\/[^"']+)["']/gi, (_match, attrs, src) => {
+  // 兼容 imgs/ 与 images/ 两种相对前缀（MinerU 导入器使用 images/，渲染层 src 白名单只放行 / 开头路径）
+  return html.replace(/<img\s+([^>]*?)src=["'](?:imgs|images)\/([^"']+)["']/gi, (_match, attrs, src) => {
     return `<img ${attrs}src="${imageDir}/${src}"`;
   });
 }

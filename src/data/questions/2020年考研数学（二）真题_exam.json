@@ -136,7 +136,7 @@
       "D. $ (\\alpha_{1}+\\alpha_{2},-\\alpha_{3},\\alpha_{2}) $"
     ],
     "answer": "D",
-    "explanation": "由 $ A\\alpha_{1}=\\alpha_{1},A\\alpha_{2}=\\alpha_{2},A\\alpha_{3}=-\\alpha_{3} $得\n\n $$ \\mathbf{A}\\left(\\boldsymbol{\\alpha}_{1}+\\boldsymbol{\\alpha}_{2}\\right)=\\boldsymbol{\\alpha}_{1}+\\boldsymbol{\\alpha}_{2},\\mathbf{A}\\left(-\\boldsymbol{\\alpha}_{3}\\right)=-\\left(-\\boldsymbol{\\alpha}_{3}\\right),\\mathbf{A}\\boldsymbol{\\alpha}_{2}=\\boldsymbol{\\alpha}_{2}. $$ \n\n令  $ \\boldsymbol{P}=(\\boldsymbol{\\alpha}_{1}+\\boldsymbol{\\alpha}_{2},-\\boldsymbol{\\alpha}_{3},\\boldsymbol{\\alpha}_{2}) $，则  $ \\boldsymbol{A}\\boldsymbol{P}=\\boldsymbol{P}\\begin{pmatrix}1&0&0\\\\0&-1&0\\\\0&0&1\\end{pmatrix} $，即  $ \\boldsymbol{P}^{-1}\\boldsymbol{A}\\boldsymbol{P}=\\begin{pmatrix}1&0&0\\\\0&-1&0\\\\0&0&1\\end{pmatrix} $，应选(D).\n\n## 二、 填空题",
+    "explanation": "由 $ A\\alpha_{1}=\\alpha_{1},A\\alpha_{2}=\\alpha_{2},A\\alpha_{3}=-\\alpha_{3} $得\n\n $$ \\mathbf{A}\\left(\\boldsymbol{\\alpha}_{1}+\\boldsymbol{\\alpha}_{2}\\right)=\\boldsymbol{\\alpha}_{1}+\\boldsymbol{\\alpha}_{2},\\mathbf{A}\\left(-\\boldsymbol{\\alpha}_{3}\\right)=-\\left(-\\boldsymbol{\\alpha}_{3}\\right),\\mathbf{A}\\boldsymbol{\\alpha}_{2}=\\boldsymbol{\\alpha}_{2}. $$ \n\n令  $ \\boldsymbol{P}=(\\boldsymbol{\\alpha}_{1}+\\boldsymbol{\\alpha}_{2},-\\boldsymbol{\\alpha}_{3},\\boldsymbol{\\alpha}_{2}) $，则  $ \\boldsymbol{A}\\boldsymbol{P}=\\boldsymbol{P}\\begin{pmatrix}1&0&0\\\\0&-1&0\\\\0&0&1\\end{pmatrix} $，即  $ \\boldsymbol{P}^{-1}\\boldsymbol{A}\\boldsymbol{P}=\\begin{pmatrix}1&0&0\\\\0&-1&0\\\\0&0&1\\end{pmatrix} $，应选(D).\n\n二、 填空题",
     "relatedImages": [],
     "subject": "考研数学",
     "chapter": "2020年真题",
@@ -226,7 +226,7 @@
     "answer": [
       "a^{4}-4a^{2}"
     ],
-    "explanation": "$$ \\begin{aligned}\\left|\\begin{matrix}{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{}\\end{matrix}\\right|=&-\\left|\\begin{matrix}{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{}\\end{matrix}\\right|=-\\left|\\begin{matrix}{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{1-a^{2}}\\end{matrix}\\right|\\\\=&-\\left|\\begin{matrix}{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{1-a^{2}}\\end{matrix}\\right|=-a\\left|\\begin{matrix}{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{1-a^{2}}\\end{matrix}\\right|\\\\=&-a\\left|\\begin{matrix}{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{2-a^{2}}\\end{matrix}\\right|=-4a^{2}+a^{4}.\\end{aligned} $$ \n\n## 三、 解答题",
+    "explanation": "$$ \\begin{aligned}\\left|\\begin{matrix}{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{}\\end{matrix}\\right|=&-\\left|\\begin{matrix}{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{}\\end{matrix}\\right|=-\\left|\\begin{matrix}{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{1-a^{2}}\\end{matrix}\\right|\\\\=&-\\left|\\begin{matrix}{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{1-a^{2}}\\end{matrix}\\right|=-a\\left|\\begin{matrix}{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{1-a^{2}}\\end{matrix}\\right|\\\\=&-a\\left|\\begin{matrix}{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{2-a^{2}}\\end{matrix}\\right|=-4a^{2}+a^{4}.\\end{aligned} $$ \n\n三、 解答题",
     "relatedImages": [],
     "subject": "考研数学",
     "chapter": "2020年真题",

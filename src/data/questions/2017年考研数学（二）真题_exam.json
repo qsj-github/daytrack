@@ -2,14 +2,14 @@
   {
     "id": "exam-2017年考研数学（二）真题-001",
     "type": "choice",
-    "question": "$f(x) = \\left\\{ \\begin{array}{ll}\\frac{1 - \\cos\\sqrt{x}}{ax}, & x > 0\\\\ b, & x\\leq 0 \\end{array} \\right.$ 在 $x = 0$ 处连续，则若函数",
+    "question": "$f(x) = \\left\\{ \\begin{array}{ll}\\frac{1 - \\cos\\sqrt{x}}{ax}, & x > 0\\\\ b, & x\\leq 0 \\end{array} \\right.$ 在 $x = 0$ 处连续，则（）。",
     "options": [
       "A. $ab = \\frac{1}{2}$",
       "B. $ab=-\\frac{1}{2}$",
       "C. $ab = 0$",
       "D. $ab = 2$"
     ],
-    "answer": "极大值: $y(0) = 1$ . 极小值: $y(-1) = 0$",
+    "answer": "A",
     "explanation": "极大值: $y(0) = 1$ . 极小值: $y(-1) = 0$",
     "relatedImages": [],
     "subject": "考研数学",
@@ -100,7 +100,8 @@
     "subject": "考研数学",
     "chapter": "2017年真题",
     "difficulty": "medium",
-    "imageStatus": "no_image"
+    "imageStatus": "no_image",
+    "status": "needs_review"
   },
   {
     "id": "exam-2017年考研数学（二）真题-007",

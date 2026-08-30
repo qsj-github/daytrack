@@ -74,14 +74,14 @@
   },
   {
     "id": "exam-2015年考研数学（二）真题-005",
-    "type": "choice",
+    "type": "short-answer",
     "question": "设函数 $f(u,v)$ 满足 $f(x + y,\\frac{y}{x}) = x^2 -y^2$ ，则 $\\left.\\frac{\\partial f}{\\partial u}\\right|_{u = 1,v = 1}$ 与 $\\left.\\frac{\\partial f}{\\partial v}\\right|_{u = 1,v = 1}$ 依次是（）。",
     "options": [
       "A. $\\frac{1}{2}$ , 0",
       "B. $\\frac{1}{2}$"
     ],
-    "answer": "D",
-    "explanation": "D",
+    "answer": "$\\left.\\frac{\\partial f}{\\partial u}\\right|_{(1,1)} = 0$，$\\left.\\frac{\\partial f}{\\partial v}\\right|_{(1,1)} = -\\frac{1}{2}$",
+    "explanation": "令 $u = x + y$，$v = \\frac{y}{x}$，解得 $x = \\frac{u}{1+v}$，$y = \\frac{uv}{1+v}$，代入得 $f(u,v) = x^2 - y^2 = \\frac{u^2(1-v)}{1+v}$。故 $\\frac{\\partial f}{\\partial u} = \\frac{2u(1-v)}{1+v}$，在 $(u,v)=(1,1)$ 处为 $0$；$\\frac{\\partial f}{\\partial v} = -\\frac{2u^2}{(1+v)^2}$，在 $(u,v)=(1,1)$ 处为 $-\\frac{1}{2}$。",
     "relatedImages": [],
     "subject": "考研数学",
     "chapter": "2015年真题",

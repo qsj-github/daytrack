@@ -100,13 +100,14 @@
       "D. $(V_{3},V_{4})$"
     ],
     "answer": "C",
-    "explanation": "从$\\mathrm{V}_{4}$开始, Kruskal 算法选中的第一条边一定是权值最小的$\\mathrm{VV}$$_{4})\\mathrm{V}_{1}$和$V_{4}$已经可达，第二条边含有$V_{1}$和$V_{4}$的权值为8的一定符合Prim算法，排除A、D。",
+    "explanation": "从$\\mathrm{V}_{4}$开始, Prim 算法选中的第一条边一定是权值最小的边 $(\\mathrm{V}_{4}, \\mathrm{V}_{1})$，此时$\\mathrm{V}_{1}$和$V_{4}$已经可达，第二条边含有$V_{1}$和$V_{4}$的权值为8的一定符合Prim算法，排除A、D。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2015年真题",
     "difficulty": "medium",
     "imageStatus": "no_image",
-    "imageDir": "/data/exams/exam-408-2015/imgs"
+    "imageDir": "/data/exams/exam-408-2015/imgs",
+    "status": "needs_review"
   },
   {
     "id": "exam-2015年计算机统考真题及解析-007",
@@ -626,7 +627,7 @@
       "D. 8"
     ],
     "answer": "B",
-    "explanation": "不考虑确认帧的开销，一个帧发送完后经过一个单程传播时延到达接收方，再经过一个单程传播时延发送方收到应答，从而继续发送。要使得传输效率最大化，就是不用等确认也可以连续发送多个帧。设连续发送$n$个帧，一个帧的发送时延为$\\mathrm{Bkbps}$$ = 62.5\\mathrm{ms}$。对于采用滑动窗口协议的流水线机制，我们有如下公式：链路利用率$= (n \\times$发送时延)/(RTT + 发送时延)。\n依题意，有$(n$\\times$\\mathrm{ms}\\mathrm{ms}\\mathrm{ms}$\\times$2)\\geqslant80\\%$，得$n\\geqslant7.2$，帧序号的比特数k需要满足$2^{k}\\geqslant n+1$。从而，帧序号的比特数至少为4。",
+    "explanation": "不考虑确认帧的开销，一个帧发送完后经过一个单程传播时延到达接收方，再经过一个单程传播时延发送方收到应答，从而继续发送。要使得传输效率最大化，就是不用等确认也可以连续发送多个帧。设连续发送$n$个帧，一个帧的发送时延为 $1000 \\times 8\\,\\mathrm{bit} / 128\\,\\mathrm{kbps} = 62.5\\mathrm{ms}$。对于采用滑动窗口协议的流水线机制，我们有如下公式：链路利用率$= (n \\times$发送时延)/(RTT + 发送时延)。\n依题意，有 $(n \\times 62.5\\mathrm{ms})/(250\\mathrm{ms} \\times 2 + 62.5\\mathrm{ms}) \\geqslant 80\\%$，得 $n \\geqslant 7.2$，帧序号的比特数k需要满足$2^{k}\\geqslant n+1$。从而，帧序号的比特数至少为4。",
     "relatedImages": [],
     "subject": "408计算机统考",
     "chapter": "2015年真题",
@@ -728,7 +729,7 @@
     "type": "essay",
     "question": "(15 分) 用单链表保存$m$个整数, 结点的结构为 [data][link], 且$|\\mathrm{data}| \\leqslant n$($n$为正整数)。现要求设计一个时间复杂度尽可能高效的算法, 对于链表中 data 的绝对值相等的结点, 仅保留第一次出现的结点而删除其余绝对值相等的结点。例如, 若给定的单链表 HEAD 如下:\n则删除结点后的 HEAD 为\n要求：\n1）给出算法的基本设计思想。\n2）使用 C 或 C++ 语言，给出单链表结点的数据类型定义。\n3）根据设计思想，采用 C 或 C++ 语言描述算法，关键之处给出注释。\n4）说明你所设计算法的时间复杂度和空间复杂度。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2015/imgs/img_q41_1.jpg\" alt=\"Image\" width=\"40%\" /></div>\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2015/imgs/img_q41_2.jpg\" alt=\"Image\" width=\"40%\" /></div>\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2015/imgs/img_q41_3.jpg\" alt=\"Image\" width=\"40%\" /></div>\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2015/imgs/img_q41_4.jpg\" alt=\"Image\" width=\"40%\" /></div>\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2015/imgs/img_q41_5.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": null,
-    "answer": "## 1）算法的基本设计思想\n\n算法的核心思想是用空间换时间。使用辅助数组记录链表中已出现的数值，从而只需对链表进行一趟扫描。 \n\n因为 $|\\mathrm{data}| \\leqslant n$ ，故辅助数组 $q$ 的大小为 $n + 1$ ，各元素的初值均为0。依次扫描链表中的各结点，同时检查 $q[|data|]$ 的值，如果为0，则保留该结点，并令 $q[|data|] = 1$ ；否则，将该结点从链表中删除。 \n\n## 2）使用 C 语言描述的单链表结点的数据类型定义\n\n```c\ntypedef struct node {\n    int data;\n    struct node *link;\n}NODE;\ntypedef NODE *PNODE; \n```\n\n## 3）算法实现\n\n```c\nvoid func (PNODE h, int n)\n{\n    PNODE p = h, r;\n    int *q, m;\n    q = (int *)malloc(sizeof(int) * (n + 1)); // 申请 n + 1 个位置的辅助空间\n    for (int i = 0; i < n + 1; i++) // 数组元素初值置 0\n    *(q + i) = 0;\n    while (p->link != NULL)\n    {\n    m = p->link->data > 0? p->link->data: -p->link->data;\n    if (* (q + m) == 0) // 判断该结点的 data 是否已出现过\n    {\n    *(q + m) = 1; // 首次出现\n    p = p->link; // 保留\n    }\n    else // 重复出现\n    { r = p->link; // 删除\n    p->link = r->link\n    free(r);\n    }\n    }\n    free(q);\n} \n```\n\n【评分说明】若考生设计的算法满足题目的功能要求且正确，则酌情给分。 \n\n4）参考答案所给算法的时间复杂度为 $O(m)$ ，空间复杂度为 $O(n)$ 。 \n\n【评分说明】若考生所估计的时间复杂度和空间复杂度与考生实现的算法一致，可给分。",
+    "answer": "1）算法的基本设计思想\n\n算法的核心思想是用空间换时间。使用辅助数组记录链表中已出现的数值，从而只需对链表进行一趟扫描。 \n\n因为 $|\\mathrm{data}| \\leqslant n$ ，故辅助数组 $q$ 的大小为 $n + 1$ ，各元素的初值均为0。依次扫描链表中的各结点，同时检查 $q[|data|]$ 的值，如果为0，则保留该结点，并令 $q[|data|] = 1$ ；否则，将该结点从链表中删除。 \n\n2）使用 C 语言描述的单链表结点的数据类型定义\n\n```c\ntypedef struct node {\n    int data;\n    struct node *link;\n}NODE;\ntypedef NODE *PNODE; \n```\n\n3）算法实现\n\n```c\nvoid func (PNODE h, int n)\n{\n    PNODE p = h, r;\n    int *q, m;\n    q = (int *)malloc(sizeof(int) * (n + 1)); // 申请 n + 1 个位置的辅助空间\n    for (int i = 0; i < n + 1; i++) // 数组元素初值置 0\n    *(q + i) = 0;\n    while (p->link != NULL)\n    {\n    m = p->link->data > 0? p->link->data: -p->link->data;\n    if (* (q + m) == 0) // 判断该结点的 data 是否已出现过\n    {\n    *(q + m) = 1; // 首次出现\n    p = p->link; // 保留\n    }\n    else // 重复出现\n    { r = p->link; // 删除\n    p->link = r->link\n    free(r);\n    }\n    }\n    free(q);\n} \n```\n\n【评分说明】若考生设计的算法满足题目的功能要求且正确，则酌情给分。 \n\n4）参考答案所给算法的时间复杂度为 $O(m)$ ，空间复杂度为 $O(n)$ 。 \n\n【评分说明】若考生所估计的时间复杂度和空间复杂度与考生实现的算法一致，可给分。",
     "explanation": null,
     "relatedImages": [
       "/data/exams/exam-408-2015/imgs/img_q41_1.jpg",
@@ -796,7 +797,7 @@
     "type": "essay",
     "question": "（9分）有 A、B 两人通过信箱进行辩论，每个人都从自己的信箱中取得对方的问题。将答案和向对方提出的新问题组成一个邮件放入对方的邮箱中。假设 A 的信箱最多放 M 个邮件，B 的信箱最多放 N 个邮件。初始时 A 的信箱中有 x 个邮件$(0 < x < M)$，B 的信箱中有 y 个$(0 < y < N)$。辩论者每取出一个邮件，邮件数减 1。A 和 B 两人的操作过程描述如下：\nCoBegin\n<table><tr><td>A{while(TRUE){从A的信箱中取出一个邮件;回答问题并提出一个新问题;将新邮件放入B的信箱;} }</td><td>B{while(TRUE){从B的信箱中取出一个邮件;回答问题并提出一个新问题;将新邮件放入A的信箱;} }</td></tr></table>\nCoEnd\n当信箱不为空时，辩论者才能从信箱中取邮件，否则需要等待。当信箱不满时，辩论者才能将新邮件放入信箱，否则需要等待。请添加必要的信号量和 P、V（或 wait、signal）操作，以实现上述过程的同步。要求写出完整过程，并说明信号量的含义和初值。",
     "options": null,
-    "answer": "semaphore Full_A = x; \n\n//Full_A表示A的信箱中的邮件数量 \n\n```txt\nsemaphore Empty_A = M-x; //Empty_A表示A的信箱中还可存放的邮件数量  \nsemaphore Full_B = y; //Full_B表示B的信箱中的邮件数量  \nsemaphore Empty_B = N-y; //Empty_B表示B的信箱中还可存放的邮件数量  \nsemaphore mutex_A = 1; //mutex_A用于A的信箱互斥  \nsemaphore mutex_B = 1; //mutex_B用于B的信箱互斥 \n```\n\nCobegin\n\n```c\nA{\nwhile(TRUE){\nP(Full_A);\nP(mutex_A);\n从A的信箱中取出一个邮件；\nV(mutex_A);\nV(Empty_A);\n回答问题并提出一个新问题；\nP(Empty_B);\nP(mutex_B);\n将新邮件放入B的信箱；\nV(mutex_B);\nV(Full_B);\n}\n}\nB{\nwhile(TRUE){\nP(Full_B);\nP(mutex_B);\n从B的信箱中取出一个邮件；\nV(mutex_B);\nV(Empty_B);\n回答问题并提出一个新问题；\nP(Empty_A);\nP(mutex_A);\n将新邮件放入A的信箱；\nV(mutex_A);\nV(Full_A);\n}\n} \n```\n\n## 【评分说明】\n\n1）每对信号量的定义及初值正确，给分。 \n\n2）每个互斥信号量的 P、V 操作使用正确，各给分。 \n\n3）每个同步信号量的 P、V 操作使用正确，各给分。 \n\n4）其他答案酌情给分。",
+    "answer": "semaphore Full_A = x; \n\n//Full_A表示A的信箱中的邮件数量 \n\n```txt\nsemaphore Empty_A = M-x; //Empty_A表示A的信箱中还可存放的邮件数量  \nsemaphore Full_B = y; //Full_B表示B的信箱中的邮件数量  \nsemaphore Empty_B = N-y; //Empty_B表示B的信箱中还可存放的邮件数量  \nsemaphore mutex_A = 1; //mutex_A用于A的信箱互斥  \nsemaphore mutex_B = 1; //mutex_B用于B的信箱互斥 \n```\n\nCobegin\n\n```c\nA{\nwhile(TRUE){\nP(Full_A);\nP(mutex_A);\n从A的信箱中取出一个邮件；\nV(mutex_A);\nV(Empty_A);\n回答问题并提出一个新问题；\nP(Empty_B);\nP(mutex_B);\n将新邮件放入B的信箱；\nV(mutex_B);\nV(Full_B);\n}\n}\nB{\nwhile(TRUE){\nP(Full_B);\nP(mutex_B);\n从B的信箱中取出一个邮件；\nV(mutex_B);\nV(Empty_B);\n回答问题并提出一个新问题；\nP(Empty_A);\nP(mutex_A);\n将新邮件放入A的信箱；\nV(mutex_A);\nV(Full_A);\n}\n} \n```\n\n【评分说明】\n\n1）每对信号量的定义及初值正确，给分。 \n\n2）每个互斥信号量的 P、V 操作使用正确，各给分。 \n\n3）每个同步信号量的 P、V 操作使用正确，各给分。 \n\n4）其他答案酌情给分。",
     "explanation": null,
     "relatedImages": [],
     "subject": "408计算机统考",

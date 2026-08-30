@@ -57,14 +57,20 @@
     "id": "exam-2016年考研数学（二）真题-004",
     "type": "choice",
     "question": "设函数 $f(x)$ 在 $(-∞,+∞)$ 内连续，其导数的图像如图所示，则（）。",
-    "options": null,
+    "options": [
+      "A.一个极小值点和两个极大值点",
+      "B.两个极小值点和一个极大值点",
+      "C.两个极小值点和两个极大值点",
+      "D.三个极小值点和一个极大值点"
+    ],
     "answer": "B",
     "explanation": "B",
     "relatedImages": [],
     "subject": "考研数学",
     "chapter": "2016年真题",
     "difficulty": "medium",
-    "imageStatus": "no_image"
+    "imageStatus": "no_image",
+    "status": "needs_review"
   },
   {
     "id": "exam-2016年考研数学（二）真题-005",
