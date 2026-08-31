@@ -6,6 +6,7 @@
 import { useState, useEffect } from 'react';
 import type { PracticeQuestion } from '@/types';
 import { processQueue, getQueueStats } from '@/services/aiOfflineQueue';
+import { flushPendingSync } from '@/services/sync/practiceSync';
 import { useSettingsStore } from '@/store/useSettingsStore';
 
 export interface NetworkStatus {
@@ -16,6 +17,22 @@ export interface NetworkStatus {
 
 /** 队列消费处理器（按请求类型分发） */
 async function defaultQueueHandler(type: string, payload: Record<string, unknown>): Promise<unknown> {
+  // 错因诊断重试:记录已删除则视为完成,否则重跑诊断(内部按 recordId 幂等)
+  if (type === 'errorGeneDiagnosis') {
+    const recordId = payload.recordId as string;
+    const { db } = await import('@/lib/db');
+    const { useWrongNoteStore } = await import('@/store/useWrongNoteStore');
+    const record = await db.practiceRecords.get(recordId);
+    if (!record) return null;
+    const ok = await useWrongNoteStore.getState().processWrongAnswer(record);
+    if (!ok) throw new Error('error gene diagnosis failed, will retry');
+    return ok;
+  }
+  // 历史遗留类型:无入队方,标记完成避免占用重试次数
+  if (type === 'analysis') {
+    return null;
+  }
+
   const { getExplanation } = await import('@/services/aiExplanationService');
   const { settings } = useSettingsStore.getState();
   if (!settings) throw new Error('AI settings not configured');
@@ -47,10 +64,11 @@ export function useNetworkStatus(): NetworkStatus {
       setIsOnline(true);
       setWasOffline(true);
 
-      // 恢复网络后自动消费队列
+      // 恢复网络后自动消费队列 + 冲刷同步 outbox
       processQueue(defaultQueueHandler).then(() => {
         setQueueStats(getQueueStats());
       });
+      void flushPendingSync();
     };
 
     const handleOffline = () => {
@@ -61,12 +79,22 @@ export function useNetworkStatus(): NetworkStatus {
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
 
+    // 启动即冲刷一次同步 outbox + 消费 AI 重试队列，之后每 60s 一次
+    // （同步幂等且受服务端限流约束分批；队列消费内部有并发守卫与重试上限）
+    void flushPendingSync();
+    processQueue(defaultQueueHandler).then(() => setQueueStats(getQueueStats()));
+    const syncIntervalId = window.setInterval(() => {
+      void flushPendingSync();
+      processQueue(defaultQueueHandler).then(() => setQueueStats(getQueueStats()));
+    }, 60_000);
+
     // 初始检查队列
     setQueueStats(getQueueStats());
 
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
+      window.clearInterval(syncIntervalId);
     };
   }, []);
 

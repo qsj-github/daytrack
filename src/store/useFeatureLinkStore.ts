@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { db } from '@/lib/db';
+import { safeId } from '@/utils/uuid';
 import type { FeatureLink } from '@/types';
 
 interface FeatureLinkState {
@@ -36,7 +37,7 @@ export const useFeatureLinkStore = create<FeatureLinkState>()((set) => ({
   addLink: async (linkData) => {
     const link: FeatureLink = {
       ...linkData,
-      id: crypto.randomUUID(),
+      id: safeId(),
       createdAt: Date.now(),
     };
     await db.featureLinks.add(link);

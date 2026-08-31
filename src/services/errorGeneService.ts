@@ -101,7 +101,10 @@ export function createWeaknessPlan(
   userId: string,
 ): WeaknessPlan[] {
   return result.genes.map((g) => ({
-    id: `${record.subject}-${g.knowledgePoint}-${g.category}`.replace(/\s+/g, '-').toLowerCase(),
+    // id 含 userId 前缀:多账号同浏览器不共用补弱计划(与 v23 迁移/登录合并同一命名规则)
+    id: `${userId}:${record.subject}-${g.knowledgePoint}-${g.category}`
+      .replace(/\s+/g, '-')
+      .toLowerCase(),
     userId,
     subject: record.subject,
     knowledgePoint: g.knowledgePoint,

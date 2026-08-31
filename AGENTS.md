@@ -58,12 +58,13 @@ Browser ──HTTPS──> Nginx ──> uvicorn:3001 (backend_main)
 **Critical**: Frontend never talks to `backend_rag` directly — all RAG requests are proxied through `backend_main/routers/rag_proxy.py` to keep `RAG_API_KEY` off the client.
 
 **Frontend data flow**: `Zustand (State) → Dexie.js (IndexedDB) → React (UI)`
-- Offline cache layer (`src/services/rag/ragCache.ts`): RAG retrieval 5min TTL, LLM responses 30min TTL, 教材知识点 24h TTL
+- Offline cache layer (`src/services/rag/ragCache.ts`): RAG 检索结果 5min TTL（独立 Dexie 库 `DayTrackRAGCache`）; AI 解析缓存在主库 `aiExplanations` 表，TTL 7 天
 
 **Path alias**: `@/` maps to `./src/`
 
-**Database**: IndexedDB via Dexie.js with 20 schema versions, ~23 tables (see `src/lib/db.ts`)
+**Database**: IndexedDB via Dexie.js with 23 schema versions, ~25 tables (see `src/lib/db.ts`)
 - Schema migrations are versioned - new tables/columns require new version
+- v23: `practiceRecords.syncStatus` 同步 outbox 状态 + `weakPlans.id` 加入 `userId:` 前缀（多账号隔离）
 - Types defined in `src/types/index.ts`
 
 **Testing**: Vitest + jsdom + fake-indexeddb
@@ -85,12 +86,28 @@ Browser ──HTTPS──> Nginx ──> uvicorn:3001 (backend_main)
 
 **API layer**: `src/services/api.ts`
 - Base URL: `VITE_API_URL` env var (defaults to `http://localhost:3001`)
-- Auth token from localStorage `daytrack-auth`
+- 会话凭证在 HttpOnly Cookie 中（`credentials: 'include'`）；`daytrack-auth` localStorage 只保留 `isAuthenticated` UI 态
+- 请求失败抛出的 Error 携带 `status` 属性（practiceSync 等需要区分 401 与不可重试 4xx）
 
-**Auth**: JWT-based (Zustand-persisted to `localStorage` key `daytrack-auth`). `AuthGuard` wraps routes.
-- Local fallback: `admin` / `admin123` (SHA-256 via Web Crypto, seeded on first run)
+**Auth**: 基于 HttpOnly Cookie 的 JWT 会话（`backend_main/routers/auth.py` 签发 `daytrack_at`/`daytrack_rt`，本地不落盘）。`AuthGuard` wraps routes.
+- 本地离线登录（IndexedDB 密码哈希/admin 种子）已下线，统一走后端在线鉴权
 - Backend requires `ADMIN_PASSWORD` env (≥8 chars) or app exits
 - Login lockout: 5 failed attempts per username → 10-min lock
+- SameSite: 生产默认 None+Secure（前端 CDN 跨站），开发默认 Lax；`/api/auth/refresh` 与 `/logout` 的 body 可选（Cookie 会话不带 body）
+
+**同步 outbox（练习记录上行同步）**: `src/services/sync/practiceSync.ts`
+- 本地记录 `syncStatus='pending'` → 按 100 条/批、6.5s 间隔上报（服务端限流 10 次/60s）→ 成功置 `synced`
+- 线格式转换在 `src/services/sync/syncPayload.ts`：`client_id` 必须是本地记录 id（服务端 `(user_id, client_id)` 部分唯一索引幂等去重）
+- 触发点：App 启动 / `online` 事件 / 60s 定时器（`useNetworkStatus`）；Profile 页展示 pending/failed 计数
+- 未登录（`userId='main'`）的记录不冲刷，登录后在 LoginPage 提示合并（`src/services/localDataMerge.ts`）
+
+**错因诊断重试队列**: `aiOfflineQueue`（localStorage 队列）新增 `errorGeneDiagnosis` 类型
+- `processWrongAnswer` 失败时入队（按 recordId 去重）；`useNetworkStatus.defaultQueueHandler` 消费并重跑诊断
+- `ragExplainDiagnose` 自带 45s 超时；错题本管理页对缺失错因标签的选择型题显示手动重试入口
+
+**ID 生成**: 一律使用 `safeId()`（`src/utils/uuid.ts`），禁止直接调用 `crypto.randomUUID()`（非安全上下文会抛 TypeError）
+
+**weakPlans id 规则**: `${userId}:${subject}-${knowledgePoint}-${errorCategory}`（replace 空格 + lowercase）；`createWeaknessPlan` 与 `processCorrectAnswer` 必须保持一致
 
 ## Backend Modules
 

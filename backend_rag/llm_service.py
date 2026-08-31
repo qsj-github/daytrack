@@ -47,14 +47,19 @@ class LLMService:
             messages=messages,
             stream=True,
         )
-        # 将同步迭代器转为异步迭代器
-        sentinel = object()
-        while True:
-            chunk = await asyncio.to_thread(next, stream, sentinel)
-            if chunk is sentinel:
-                break
-            if chunk.choices and chunk.choices[0].delta.content:
-                yield chunk.choices[0].delta.content
+        try:
+            # 将同步迭代器转为异步迭代器
+            sentinel = object()
+            while True:
+                chunk = await asyncio.to_thread(next, stream, sentinel)
+                if chunk is sentinel:
+                    break
+                if chunk.choices and chunk.choices[0].delta.content:
+                    yield chunk.choices[0].delta.content
+        finally:
+            # 客户端断连时 Starlette 会 aclose 本生成器：必须显式关闭同步迭代器，
+            # 否则在途的 next() 工作线程最长阻塞至 SDK 超时(60s)，反复断连会耗尽线程池
+            await asyncio.to_thread(_close_sync_stream, stream)
 
     async def rewrite_query(self, query: str, subject: str | None = None) -> str:
         """查询改写：将短查询扩展为更丰富的检索查询。"""
@@ -298,3 +303,17 @@ class LLMService:
             {"role": "user", "content": user_content},
         ]
         return await self.chat(messages, stream=False)
+
+
+def _close_sync_stream(stream) -> None:
+    """关闭同步流式迭代器；不同 SDK 版本的返回对象不保证提供 close，静默兜底。
+
+    必须放在模块级（而非类方法间）：zhipuai 同步流在客户端断连后只能由
+    _chat_stream 的 finally 显式关闭，否则在途 next() 线程阻塞至 SDK 超时。
+    """
+    try:
+        close = getattr(stream, "close", None)
+        if callable(close):
+            close()
+    except Exception:
+        logger.debug("close sync stream failed", exc_info=True)

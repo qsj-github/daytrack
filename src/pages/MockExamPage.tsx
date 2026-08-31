@@ -10,6 +10,8 @@ import {
   ChevronDown, ChevronUp,
 } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { safeId } from '@/utils/uuid';
+import toast from 'react-hot-toast';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { useWrongNoteStore } from '@/store/useWrongNoteStore';
@@ -23,7 +25,7 @@ import { checkAnswer, isChoiceLike } from '@/utils/answerCheck';
 import { computeAdaptiveReviewForQuestion } from '@/services/adaptiveReviewService';
 import { useScoringStore } from '@/store/useScoringStore';
 import { ScoreDisplay } from '@/components/ScoreDisplay';
-import { api } from '@/services/api';
+import { flushPendingSync } from '@/services/sync/practiceSync';
 import type { PracticeQuestion, AiExplanation, PracticeRecord, AnswerBehaviorSignals } from '@/types';
 import { ROUTES } from '@/constants/routes';
 
@@ -104,7 +106,7 @@ export const MockExamPage: React.FC = () => {
         }
 
         records.push({
-          id: crypto.randomUUID(),
+          id: safeId(),
           questionId: q.id,
           userId,
           userAnswer,
@@ -118,6 +120,7 @@ export const MockExamPage: React.FC = () => {
           answeredAt: Date.now(),
           reviewedCount: 0,
           lastReviewedAt: Date.now(),
+          syncStatus: 'pending',
           sm2EfFactor: adaptiveResult?.sm2.efFactor,
           sm2Interval: adaptiveResult?.sm2.interval,
           sm2Repetitions: adaptiveResult?.sm2.repetitions ?? 0,
@@ -133,8 +136,8 @@ export const MockExamPage: React.FC = () => {
       await db.practiceRecords.bulkAdd(records);
       recordsRef.current = records;
 
-      // 同步到服务器（fire-and-forget）
-      api.post('/api/sync/practice', { records }).catch(() => undefined);
+      // outbox 模式:practiceSync 统一分批上报,幂等且失败自动重试
+      void flushPendingSync();
 
       // 记录模拟考试成绩到学习进度
       useStudyProgressStore.getState().recordMockExamScore(
@@ -144,9 +147,10 @@ export const MockExamPage: React.FC = () => {
       // 结束练习会话
       useWrongNoteStore.getState().endSession();
 
-      // 触发错误基因分析 + SM-2 复习调度
+      // 触发错误基因分析 + SM-2 复习调度（逐题隔离失败：单题失败不中断其余诊断）
       const wrongStore = useWrongNoteStore.getState();
       const questionById = new Map(questions.map(q => [q.id, q]));
+      let diagnosisFailed = 0;
       for (const record of records) {
         const q = questionById.get(record.questionId);
         const isSubj = q ? ['essay', 'short-answer', 'translation', 'writing'].includes(q.type) : false;
@@ -162,8 +166,13 @@ export const MockExamPage: React.FC = () => {
             }
           }
         } else if (!isSubj && q && isChoiceLike(q)) {
-          await wrongStore.processWrongAnswer(record);
+          // false=诊断失败(已入重试队列),throw=本地异常,同样按失败计数
+          const ok = await wrongStore.processWrongAnswer(record).catch(() => false);
+          if (!ok) diagnosisFailed++;
         }
+      }
+      if (diagnosisFailed > 0) {
+        toast.error(`${diagnosisFailed} 道错题的 AI 诊断未完成，已加入重试队列`);
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : '分析失败');

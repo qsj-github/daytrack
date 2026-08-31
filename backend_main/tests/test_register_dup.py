@@ -50,6 +50,8 @@ def test_concurrent_same_username_never_500(client):
     from routers.auth import RegisterRequest
     from routers.auth import register
     from models import get_db
+    # Cookie 会话迁移后 register 需要真实 Response 对象签发 HttpOnly Cookie
+    from fastapi import Response as FastAPIResponse
 
     class _FakeRequest:
         class client:
@@ -64,7 +66,12 @@ def test_concurrent_same_username_never_500(client):
         db = next(db_gen)
         try:
             try:
-                register(RegisterRequest(username=username, password="Abcd1234"), _FakeRequest(), db)
+                register(
+                    RegisterRequest(username=username, password="Abcd1234"),
+                    _FakeRequest(),
+                    FastAPIResponse(),
+                    db,
+                )
                 results.append(("ok", 200))
             except Exception as e:
                 # HTTPException 携带状态码；IntegrityError 未捕获则表现为 500 路径

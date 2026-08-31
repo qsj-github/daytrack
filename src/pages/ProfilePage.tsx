@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { cn } from '@/utils/cn';
 import { getStudySummary } from '@/services/statsService';
+import { SyncStatusCard } from '@/components/SyncStatusCard';
 
 /** 计算剩余天数 */
 function daysUntil(dateStr: string): number {
@@ -112,6 +113,9 @@ export default function ProfilePage() {
           <p className="text-xs text-emerald-500 mt-2">🎉 今日目标已达成！</p>
         )}
       </div>
+
+      {/* 数据同步状态 */}
+      <SyncStatusCard />
 
       {/* 资料表单 */}
       <div

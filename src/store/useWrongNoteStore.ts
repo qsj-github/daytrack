@@ -2,11 +2,13 @@ import { create } from 'zustand';
 import { db } from '../lib/db';
 import { useAuthStore } from './useAuthStore';
 import { analyzeErrorGenes, createErrorGeneTags, createWeaknessPlan } from '../services/errorGeneService';
+import { enqueueAiRequest } from '../services/aiOfflineQueue';
 import { calculateNextReview, mapToQuality, type SM2Quality } from '../services/sm2Service';
 import { getCurrentExamDday } from '../services/adaptiveReviewService';
 import { adjustInterval } from '../services/intervalService';
 import toast from 'react-hot-toast';
 import { getQuestionById } from '../data/questions';
+import { safeId } from '../utils/uuid';
 import type { PracticeRecord, WeaknessPlan, ErrorGeneTag, PracticeSession, RepairPhase, ErrorGeneCategory, MasteryLevel } from '../types';
 
 function getUserId(): string {
@@ -332,7 +334,12 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     // AI 调用由后端编排，无需本地设置守卫（BYOK API Key 检查已随 d3991bf8 下线）
     const question = getQuestionById(record.questionId);
     const result = await analyzeErrorGenes(record, question);
-    if (!result) return false;
+    if (!result) {
+      // 诊断失败(429/网络/输出不合法):入离线队列待重试,避免错题永远缺失错因标签。
+      // 重试复用本方法(队列 handler 调用),按 recordId 去重防止重试风暴
+      await enqueueAiRequest('errorGeneDiagnosis', { recordId: record.id });
+      return false;
+    }
 
     const primaryGene = result.genes[0];
     if (primaryGene) {
@@ -386,7 +393,10 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
   },
 
   processCorrectAnswer: async (subject, knowledgePoint, errorCategory) => {
-    const planId = `${subject}-${knowledgePoint}-${errorCategory}`.replace(/\s+/g, '-').toLowerCase();
+    // planId 必须与 createWeaknessPlan 的 id 规则一致(userId 前缀,多账号隔离)
+    const planId = `${getUserId()}:${subject}-${knowledgePoint}-${errorCategory}`
+      .replace(/\s+/g, '-')
+      .toLowerCase();
     const existing = await db.weakPlans.get(planId);
     if (!existing) return;
 
@@ -559,7 +569,7 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
       await db.practiceSessions.delete(existing.id);
     }
     const session: PracticeSession = {
-      id: crypto.randomUUID(),
+      id: safeId(),
       userId: getUserId(),
       subject,
       startedAt: Date.now(),
@@ -598,6 +608,12 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     }
     updated.currentDifficulty = newDifficulty;
 
+    // 会话行可能已被并发 startSession 删除(双标签页):不再 put 回僵尸行
+    const exists = await db.practiceSessions.get(activeSession.id);
+    if (!exists) {
+      set({ activeSession: null });
+      return;
+    }
     await db.practiceSessions.put(updated);
     set({ activeSession: updated });
   },

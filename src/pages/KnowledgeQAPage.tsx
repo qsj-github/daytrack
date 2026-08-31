@@ -1,17 +1,12 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MessageCircle, BookOpen, Search, Loader2, ArrowRight, Sparkles, ArrowLeft } from 'lucide-react';
+import { MessageCircle, BookOpen, Search, Loader2, ArrowRight, Sparkles, ArrowLeft, Trash2 } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { ROUTES } from '@/constants/routes';
 import { useSettingsStore } from '@/store/useSettingsStore';
-
-interface QARecord {
-  id: string;
-  question: string;
-  answer: string;
-  sources: string[];
-  timestamp: number;
-}
+import { qaHistoryService } from '@/services/qaHistoryService';
+import { safeId } from '@/utils/uuid';
+import type { QARecord } from '@/types';
 
 const KNOWLEDGE_TOPICS = [
   { id: 'ds', name: '数据结构', icon: '🌳' },
@@ -34,6 +29,14 @@ export const KnowledgeQAPage: React.FC = () => {
     fetchSettings();
   }, [fetchSettings]);
 
+  // 历史持久化在 qaHistory 表（v19）；切换科目时按 subject 过滤重载
+  useEffect(() => {
+    qaHistoryService
+      .getAll(selectedSubject)
+      .then(setHistory)
+      .catch(() => setHistory([]));
+  }, [selectedSubject]);
+
   const handleAsk = useCallback(async () => {
     if (!question.trim()) return;
     if (!appSettings) {
@@ -49,14 +52,22 @@ export const KnowledgeQAPage: React.FC = () => {
         appSettings,
         selectedSubject
       );
-      const newRecord: QARecord = {
-        id: `qa-${Date.now()}`,
-        question,
+      const record: QARecord = {
+        id: safeId(),
+        query: question,
         answer: result.answer,
-        sources: result.sources,
-        timestamp: Date.now(),
+        sources: (result.sources ?? []).map(text => ({
+          text,
+          score: 0,
+          collection: '',
+          metadata: {},
+        })),
+        subject: selectedSubject,
+        createdAt: Date.now(),
       };
-      setHistory(prev => [newRecord, ...prev]);
+      // 持久化失败不阻塞展示（下次进入历史会少这一条，但不影响本次会话）
+      await qaHistoryService.add(record).catch(() => undefined);
+      setHistory(prev => [record, ...prev]);
       setQuestion('');
     } catch (err) {
       setError(err instanceof Error ? err.message : '请求失败');
@@ -65,12 +76,17 @@ export const KnowledgeQAPage: React.FC = () => {
     }
   }, [question, selectedSubject, appSettings]);
 
+  const handleClearHistory = useCallback(async () => {
+    await qaHistoryService.clearBySubject(selectedSubject);
+    setHistory([]);
+  }, [selectedSubject]);
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className="max-w-4xl mx-auto px-4 py-8">
         <button
           onClick={() => navigate(ROUTES.LEARNING_HUB)}
-          className="flex items-center gap-1.5 text-caption-bold transition-colors hover:opacity-70 mb-4"
+          className="flex items-center gap-1 text-caption-bold transition-colors hover:opacity-70 mb-4"
           style={{ color: 'var(--color-steel)' }}
         >
           <ArrowLeft size={16} />
@@ -143,13 +159,25 @@ export const KnowledgeQAPage: React.FC = () => {
           </div>
         )}
 
+        {history.length > 0 && (
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-medium text-gray-500">问答记录（{history.length}）</h3>
+            <button
+              onClick={() => void handleClearHistory()}
+              className="flex items-center gap-1 text-xs text-gray-400 hover:text-red-500 transition-colors"
+            >
+              <Trash2 size={14} /> 清空记录
+            </button>
+          </div>
+        )}
+
         <div className="space-y-6">
           {history.map(record => (
             <div key={record.id} className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
               <div className="p-4 bg-blue-50 dark:bg-blue-900/20 border-b border-blue-100 dark:border-blue-800">
                 <div className="flex items-start gap-3">
                   <MessageCircle className="w-5 h-5 text-blue-500 mt-0.5" />
-                  <p className="text-gray-900 dark:text-white font-medium">{record.question}</p>
+                  <p className="text-gray-900 dark:text-white font-medium">{record.query}</p>
                 </div>
               </div>
               <div className="p-4">
@@ -164,7 +192,7 @@ export const KnowledgeQAPage: React.FC = () => {
                         </div>
                         <ul className="mt-1 space-y-1">
                           {record.sources.map((source, idx) => (
-                            <li key={idx} className="text-xs text-gray-500 pl-4">• {source}</li>
+                            <li key={idx} className="text-xs text-gray-500 pl-4">• {source.text}</li>
                           ))}
                         </ul>
                       </div>
@@ -173,7 +201,7 @@ export const KnowledgeQAPage: React.FC = () => {
                 </div>
               </div>
               <div className="px-4 py-2 bg-gray-50 dark:bg-gray-700 text-xs text-gray-500">
-                {new Date(record.timestamp).toLocaleString()}
+                {new Date(record.createdAt).toLocaleString()}
               </div>
             </div>
           ))}

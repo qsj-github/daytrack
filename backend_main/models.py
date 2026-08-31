@@ -1,4 +1,4 @@
-from typing import Tuple
+from typing import Optional, Tuple
 import hashlib
 import re
 from sqlalchemy import create_engine, Column, Integer, String, Boolean, DateTime, Text, JSON, func, text
@@ -115,6 +115,11 @@ def init_db():
             "CREATE UNIQUE INDEX IF NOT EXISTS ix_uq_practice_user_client "
             "ON practice_records (user_id, client_id) "
             "WHERE client_id IS NOT NULL;"
+        ))
+        # llm_usage 窗口计数索引:配额原子扣减(try_consume_quota)的子查询走此索引
+        conn.execute(text(
+            "CREATE INDEX IF NOT EXISTS ix_llm_usage_user_endpoint_created "
+            "ON llm_usage (user_id, endpoint, created_at);"
         ))
 
 
@@ -441,6 +446,111 @@ def check_rate_limit(db: Session, user_id: int, endpoint: str, is_paid: bool) ->
         }
 
     return True, "", {"used": used, "limit": daily_limit, "reset_at": reset_at}
+
+
+def try_consume_quota(
+    db: Session, user_id: int, endpoint: str, is_paid: bool
+) -> Tuple[bool, str, dict, Optional[int]]:
+    """RAG 端点配额的原子扣减：单条 INSERT...SELECT 同时完成窗口检查与用量记录。
+
+    SQLite 写操作串行执行，语句内子查询的窗口计数与插入之间不存在可插入的并发
+    窗口，消除旧实现"先 count 后 insert"两步之间的超发。
+    返回 (allowed, msg, info, usage_id)；usage_id 供调用失败时退款(refund_usage)。
+    """
+    cost = ENDPOINT_COST.get(endpoint, 1)
+    rate_limit = PAID_RATE_LIMIT_PER_MINUTE if is_paid else FREE_RATE_LIMIT_PER_MINUTE
+    daily_limit = PAID_DAILY_LIMIT if is_paid else FREE_DAILY_LIMIT
+    now = datetime.utcnow()
+    one_min_ago = now - timedelta(seconds=60)
+    today_start = _beijing_today_start_utc()
+    reset_at = _beijing_tomorrow_start().isoformat()
+
+    result = db.execute(
+        text(
+            """
+            INSERT INTO llm_usage (user_id, endpoint, created_at)
+            SELECT :user_id, :endpoint, :now
+            WHERE
+              (SELECT COUNT(*) FROM llm_usage
+                WHERE user_id = :user_id
+                  AND endpoint IN ('chat', 'explain', 'questions')
+                  AND created_at >= :one_min_ago) < :rate_limit
+              AND COALESCE((SELECT SUM(CASE WHEN endpoint = 'questions' THEN 2 ELSE 1 END)
+                              FROM llm_usage
+                             WHERE user_id = :user_id
+                               AND endpoint IN ('chat', 'explain', 'questions')
+                               AND created_at >= :today_start), 0) + :cost <= :daily_limit
+            """
+        ),
+        {
+            "user_id": user_id,
+            "endpoint": endpoint,
+            "now": now,
+            "one_min_ago": one_min_ago,
+            "today_start": today_start,
+            "rate_limit": rate_limit,
+            "cost": cost,
+            "daily_limit": daily_limit,
+        },
+    )
+    rowcount = result.rowcount
+    usage_id = result.lastrowid
+    db.commit()
+
+    if rowcount == 1 and usage_id:
+        return True, "", {"limit": daily_limit, "reset_at": reset_at}, int(usage_id)
+    # 未插入(超限)：读取当前用量生成 429 明细。极小概率与退款竞争读到 allowed，
+    # 此时按允许放行但没有 usage_id —— 退款路径会跳过，仅损失该次失败退款。
+    allowed, msg, info = check_rate_limit(db, user_id, endpoint, is_paid)
+    if allowed:
+        return True, "", info, None
+    return False, msg, info, None
+
+
+def try_consume_scoring_quota(
+    db: Session, user_id: int, is_paid: bool
+) -> Tuple[bool, str, dict, Optional[int]]:
+    """评分独立配额的原子扣减（窗口内只统计 scoring 端点，成本固定 1）。"""
+    rate_limit = SCORING_RATE_LIMIT_PER_MINUTE
+    daily_limit = SCORING_DAILY_LIMIT_PAID if is_paid else SCORING_DAILY_LIMIT_FREE
+    now = datetime.utcnow()
+    one_min_ago = now - timedelta(seconds=60)
+    today_start = _beijing_today_start_utc()
+    reset_at = _beijing_tomorrow_start().isoformat()
+
+    result = db.execute(
+        text(
+            """
+            INSERT INTO llm_usage (user_id, endpoint, created_at)
+            SELECT :user_id, 'scoring', :now
+            WHERE
+              (SELECT COUNT(*) FROM llm_usage
+                WHERE user_id = :user_id AND endpoint = 'scoring'
+                  AND created_at >= :one_min_ago) < :rate_limit
+              AND (SELECT COUNT(*) FROM llm_usage
+                    WHERE user_id = :user_id AND endpoint = 'scoring'
+                      AND created_at >= :today_start) + 1 <= :daily_limit
+            """
+        ),
+        {
+            "user_id": user_id,
+            "now": now,
+            "one_min_ago": one_min_ago,
+            "today_start": today_start,
+            "rate_limit": rate_limit,
+            "daily_limit": daily_limit,
+        },
+    )
+    rowcount = result.rowcount
+    usage_id = result.lastrowid
+    db.commit()
+
+    if rowcount == 1 and usage_id:
+        return True, "", {"limit": daily_limit, "reset_at": reset_at}, int(usage_id)
+    allowed, msg, info = check_scoring_rate_limit(db, user_id, is_paid)
+    if allowed:
+        return True, "", info, None
+    return False, msg, info, None
 
 
 def check_scoring_rate_limit(db: Session, user_id: int, is_paid: bool) -> Tuple[bool, str, dict]:

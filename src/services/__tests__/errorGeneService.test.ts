@@ -172,11 +172,11 @@ describe('createWeaknessPlan', () => {
     weakPlan: { learningMaterial: '操作系统第3章', practiceStrategy: '做10道PV题' },
   };
 
-  it('生成 WeaknessPlan，id 由 subject+knowledgePoint+category 拼接并小写化', () => {
+  it('生成 WeaknessPlan，id 为 userId 前缀 + subject+knowledgePoint+category 拼接并小写化', () => {
     const plans = createWeaknessPlan(analysisResult, record, 'user-1');
     expect(plans).toHaveLength(1);
-    // 空格被替换为 '-'，整体小写
-    expect(plans[0]!.id).toBe('os-进程同步-信号量-concept-forgotten');
+    // userId 前缀（多账号隔离）+ 空格被替换为 '-'，整体小写
+    expect(plans[0]!.id).toBe('user-1:os-进程同步-信号量-concept-forgotten');
   });
 
   it('plan 关联当前 record.id', () => {

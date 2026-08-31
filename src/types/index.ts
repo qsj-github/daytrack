@@ -232,6 +232,10 @@ export interface PracticeRecord {
   urgencyMultiplier?: number;      // 考期紧迫系数
   errorCompression?: number;       // 错因压缩系数
   difficultyAtAnswer?: 'easy' | 'medium' | 'hard'; // 答题时难度
+
+  // —— 同步 outbox 状态 ——
+  // undefined 视为 synced;新建记录固定 'pending',由 practiceSync 统一分批上报
+  syncStatus?: 'pending' | 'synced' | 'failed';
 }
 
 export interface AnswerBehaviorSignals {

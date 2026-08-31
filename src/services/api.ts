@@ -53,12 +53,21 @@ async function request<T>(method: string, path: string, body?: unknown, _retried
   }
 
   if (options.responseType === 'blob') {
-    if (!res.ok) throw new Error('请求失败');
+    if (!res.ok) {
+      const err = new Error('请求失败') as Error & { status?: number };
+      err.status = res.status;
+      throw err;
+    }
     return res.blob() as Promise<T>;
   }
 
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.detail || data.error || '请求失败');
+  if (!res.ok) {
+    // 携带状态码:调用方(如 practiceSync)需要区分 401 会话失效与不可重试的 4xx
+    const err = new Error(data.detail || data.error || '请求失败') as Error & { status?: number };
+    err.status = res.status;
+    throw err;
+  }
   return data as T;
 }
 

@@ -26,10 +26,26 @@ const SCORE_PASS_THRESHOLD = 0.6;
  */
 export async function computeCacheId(questionId: string, userAnswer: string): Promise<string> {
   const text = `${questionId}\0${userAnswer}`;
-  const buf = new TextEncoder().encode(text);
-  const hashBuf = await crypto.subtle.digest('SHA-256', buf);
-  const arr = Array.from(new Uint8Array(hashBuf));
-  return arr.slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
+  // crypto.subtle 仅安全上下文可用;不可用时降级 FNV-1a(缓存 id 只要求确定性,
+  // 不要求加密强度;两种路径输出同为 16 hex 字符,切换环境仅导致一次缓存未命中)
+  if (typeof crypto !== 'undefined' && crypto.subtle) {
+    const buf = new TextEncoder().encode(text);
+    const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+    const arr = Array.from(new Uint8Array(hashBuf));
+    return arr.slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  return fnv1aHex16(text);
+}
+
+function fnv1aHex16(text: string): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b) >>> 0;
+  }
+  return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
 }
 
 interface ScoreResult {

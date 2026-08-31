@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { db } from '../lib/db';
 import { type StudyMaterial, type MaterialStatus, type MaterialDifficulty, type LearningPath } from '../types';
 import toast from 'react-hot-toast';
+import { safeId } from '../utils/uuid';
 
 interface MaterialState {
   materials: StudyMaterial[];
@@ -60,7 +61,7 @@ export const useMaterialStore = create<MaterialState>((set, get) => ({
 
   addMaterial: async (data) => {
     const now = Date.now();
-    const id = crypto.randomUUID();
+    const id = safeId();
     const material: StudyMaterial = {
       ...data,
       id,
@@ -98,7 +99,7 @@ export const useMaterialStore = create<MaterialState>((set, get) => ({
 
   addLearningPath: async (data) => {
     const now = Date.now();
-    const id = crypto.randomUUID();
+    const id = safeId();
     const path: LearningPath = { ...data, id, createdAt: now, updatedAt: now };
     await db.learningPaths.add(path);
     await get().fetchLearningPaths();

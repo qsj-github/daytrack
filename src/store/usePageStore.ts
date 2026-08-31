@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { db } from '../lib/db';
 import { withDbError } from '../utils/dbErrorToast';
+import { safeId } from '../utils/uuid';
 import { type Page } from '../types';
 
 interface PageStore {
@@ -54,7 +55,7 @@ export const usePageStore = create<PageStore>((set, get) => ({
   }),
 
   addPage: withDbError(async (page) => {
-    const id = crypto.randomUUID();
+    const id = safeId();
     const now = Date.now();
 
     await db.pages.add({

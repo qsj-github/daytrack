@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { X, Send, Loader2, MessageCircle, PanelRightClose } from 'lucide-react';
-import { streamChat, QuotaError, type RAGSource } from '@/services/rag/streamService';
+import { streamChat, ragChat, QuotaError, type RAGSource } from '@/services/rag/streamService';
 import { renderMathHtml } from '@/utils/mathHtml';
 
 interface DrawerMessage {
@@ -56,6 +56,21 @@ export function ChapterQADrawer({ subject, nodeId, onClose, collapsed = false, o
     const controller = new AbortController();
     abortRef.current = controller;
 
+    // 中断提示的统一落点:保留已生成内容追加提示,否则插入独立错误消息
+    const appendError = (errorMsg: string) => {
+      setMessages((m) => {
+        const last = m[m.length - 1];
+        if (last?.role === 'assistant' && last.streaming && last.content) {
+          return [...m.slice(0, -1), {
+            ...last,
+            streaming: false,
+            content: last.content + '\n\n[回答中断：' + errorMsg + ']',
+          }];
+        }
+        return [...m, { role: 'assistant', content: errorMsg, error: true }];
+      });
+    };
+
     await streamChat(
       query,
       subject,
@@ -81,23 +96,40 @@ export function ChapterQADrawer({ subject, nodeId, onClose, collapsed = false, o
           abortRef.current = null;
         },
         onError: (err) => {
-          const errorMsg = err instanceof QuotaError
-            ? `今日 AI 问答次数已用尽（${err.used}/${err.limit}），明日重置`
-            : '请求失败，请稍后重试';
-          setMessages((m) => {
-            const last = m[m.length - 1];
-            if (last?.role === 'assistant' && last.streaming && last.content) {
-              // 保留已生成内容，追加中断提示
-              return [...m.slice(0, -1), {
-                ...last,
-                streaming: false,
-                content: last.content + '\n\n[回答中断：' + errorMsg + ']',
-              }];
+          // 429 额度错误不降级重试,直接提示
+          if (err instanceof QuotaError) {
+            appendError(`今日 AI 问答次数已用尽（${err.used}/${err.limit}），明日重置`);
+            setStreaming(false);
+            abortRef.current = null;
+            return;
+          }
+          // 流式失败降级为非流式 ragChat（与 AIChatPanel 行为一致）
+          (async () => {
+            try {
+              const result = await ragChat(query, subject, messages.slice(-3).map((m) => ({ role: m.role, content: m.content })));
+              setMessages((m) => {
+                const last = m[m.length - 1];
+                if (last?.role === 'assistant' && last.streaming) {
+                  return [...m.slice(0, -1), {
+                    ...last,
+                    streaming: false,
+                    content: result.answer || '（AI 未返回内容）',
+                    sources: result.sources,
+                  }];
+                }
+                return m;
+              });
+            } catch (fallbackErr) {
+              appendError(
+                fallbackErr instanceof QuotaError
+                  ? `今日 AI 问答次数已用尽（${fallbackErr.used}/${fallbackErr.limit}），明日重置`
+                  : '请求失败，请稍后重试'
+              );
+            } finally {
+              setStreaming(false);
+              abortRef.current = null;
             }
-            return [...m, { role: 'assistant', content: errorMsg, error: true }];
-          });
-          setStreaming(false);
-          abortRef.current = null;
+          })();
         },
       },
       controller.signal,

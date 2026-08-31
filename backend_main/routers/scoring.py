@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
 from auth import get_current_user, User, is_paid_or_admin
-from models import get_db, check_scoring_rate_limit, record_usage, refund_usage
+from models import get_db, refund_usage, try_consume_scoring_quota
 from services.llm_scorer import LLMScorer, ScoringRequest, ScoringResult, ScoringParseError
 from config import LLM_API_KEY, LLM_MODEL, ENABLE_AI
 
@@ -70,15 +70,8 @@ async def score_essay(
             status_code=503,
             content={"error": "AI 评分维护中", "detail": "AI 评分功能暂时关闭进行维护，请稍后重试"},
         )
-    allowed, err_msg, info = check_scoring_rate_limit(db, user.id, is_paid_or_admin(user))
-    if not allowed:
-        return JSONResponse(
-            status_code=429,
-            content={"error": err_msg, "detail": info},
-        )
-
-    # 短答案短路：极短答案直接 0 分，不调 LLM 也不预扣配额
-    # （与 llm_scorer.score 内的短路逻辑一致，提前到预扣之前，避免"白扣额度"）
+    # 短答案短路：极短答案直接 0 分，不调 LLM 也不消耗配额
+    # （与 llm_scorer.score 内的短路逻辑一致）
     if len(body.userAnswer.strip()) < 5:
         return ScoringResponse(
             score=0,
@@ -86,7 +79,15 @@ async def score_essay(
             subScores=[SubScoreDTO(subId="1", label="整题", maxScore=body.maxScore, score=0)],
         )
 
-    usage = record_usage(db, user.id, "scoring")
+    # 原子额度扣减：单条语句同时完成窗口检查与用量记录（见 models.try_consume_scoring_quota）
+    allowed, err_msg, info, usage_id = try_consume_scoring_quota(
+        db, user.id, is_paid_or_admin(user)
+    )
+    if not allowed:
+        return JSONResponse(
+            status_code=429,
+            content={"error": err_msg, "detail": info},
+        )
 
     req = ScoringRequest(
         questionId=body.questionId,
@@ -111,8 +112,8 @@ async def score_essay(
             continue
         except Exception as e:
             logger.error("Scoring failed for user=%s question=%s: %s", user.id, body.questionId, e, exc_info=True)
-            refund_usage(db, usage.id)
+            refund_usage(db, usage_id)
             raise HTTPException(status_code=503, detail="LLM 评分服务暂时不可用")
 
-    refund_usage(db, usage.id)
+    refund_usage(db, usage_id)
     raise HTTPException(status_code=502, detail="LLM 评分解析失败，请稍后重试")

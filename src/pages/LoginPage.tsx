@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { GraduationCap, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { validatePassword } from '@/services/api';
+import { checkUnclaimedLocalData, mergeLocalDataIntoCurrentUser } from '@/services/localDataMerge';
 
 export function LoginPage() {
   const { login, register, isAuthenticated, isLoading } = useAuthStore();
@@ -14,12 +15,14 @@ export function LoginPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [nickname, setNickname] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  // 非null 时展示"并入未登录数据"对话框,并暂缓登录成功后的自动跳转
+  const [mergePromptCount, setMergePromptCount] = useState<number | null>(null);
 
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && mergePromptCount === null) {
       navigate('/', { replace: true });
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, mergePromptCount, navigate]);
 
   const pwdError = isRegisterMode && password ? validatePassword(password) : null;
   const confirmError = isRegisterMode && confirmPassword && password !== confirmPassword ? '两次密码不一致' : null;
@@ -34,6 +37,31 @@ export function LoginPage() {
     } else {
       await login(username.trim(), password);
     }
+
+    // 登录/注册成功后检查是否存在未登录期间产生的本地数据,由用户决定是否并入
+    if (useAuthStore.getState().isAuthenticated) {
+      try {
+        const count = await checkUnclaimedLocalData();
+        if (count > 0) {
+          setMergePromptCount(count);
+          return;
+        }
+      } catch {
+        // 检查失败不阻塞登录流程
+      }
+    }
+  };
+
+  const handleMerge = async () => {
+    const userId = String(useAuthStore.getState().currentUser?.id ?? '');
+    if (userId) {
+      try {
+        await mergeLocalDataIntoCurrentUser(userId);
+      } catch {
+        // 合并失败也继续进入应用,数据留在 'main' 名下下次再问
+      }
+    }
+    setMergePromptCount(null); // 触发 useEffect 跳转
   };
 
   return (
@@ -170,6 +198,37 @@ export function LoginPage() {
           </div>
         </div>
       </div>
+
+      {mergePromptCount !== null && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+          <div className="card-base !p-6 w-full max-w-sm" style={{ boxShadow: 'var(--shadow-card-hover)' }}>
+            <h3 className="text-h5 mb-2" style={{ color: 'var(--color-ink)' }}>
+              发现未登录期间的练习记录
+            </h3>
+            <p className="text-body-sm mb-5" style={{ color: 'var(--color-steel)' }}>
+              本机检测到 {mergePromptCount} 条未登录期间产生的练习/错题记录，
+              是否并入当前账号？并入后会自动同步到服务器。
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setMergePromptCount(null)}
+                className="rounded-lg px-4 py-2 text-sm"
+                style={{ color: 'var(--color-steel)' }}
+              >
+                不合并
+              </button>
+              <button
+                type="button"
+                onClick={handleMerge}
+                className="btn-primary rounded-lg px-4 py-2 text-sm !justify-center"
+              >
+                并入当前账号
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

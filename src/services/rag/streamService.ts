@@ -299,8 +299,10 @@ export async function ragExplainStream(question: ExplainQuestion, signal?: Abort
     let sources: RAGSource[] = [];
     let settled = false;
 
-    // abort 时静默结束：已收集内容则返回，否则 reject AbortError
-    signal?.addEventListener('abort', () => {
+    // abort 时静默结束：已收集内容则返回，否则 reject AbortError。
+    // onAbort 须自移除：调用方可能传长生命周期 signal,不清理会累积 listener
+    const onAbort = () => {
+      signal?.removeEventListener('abort', onAbort);
       if (!settled) {
         settled = true;
         if (explanation) {
@@ -309,11 +311,13 @@ export async function ragExplainStream(question: ExplainQuestion, signal?: Abort
           reject(new DOMException('Aborted', 'AbortError'));
         }
       }
-    });
+    };
+    signal?.addEventListener('abort', onAbort);
 
     // 流结束但既没触发 onDone 也没触发 onError（如后端未发 done 事件就关闭连接）时
     // 兜底结算已收集内容，避免 Promise 永久悬挂
     const settleIfPending = () => {
+      signal?.removeEventListener('abort', onAbort);
       if (!settled) {
         settled = true;
         resolve({ explanation, sources });
@@ -345,6 +349,10 @@ export async function ragExplainStream(question: ExplainQuestion, signal?: Abort
 }
 
 // 非流式错因诊断：返回结构化 JSON
+// 无前端超时的请求会挂到后端/网关超时为止;诊断在练习主流程中以 fire-and-forget
+// 方式调用,必须自带上限,避免用户长时间无反馈
+const DIAGNOSE_TIMEOUT_MS = 45_000;
+
 export async function ragExplainDiagnose(question: ExplainQuestion): Promise<{
   category: string;
   knowledge_point: string;
@@ -353,27 +361,34 @@ export async function ragExplainDiagnose(question: ExplainQuestion): Promise<{
   suggestion: string;
 }> {
   requireSession();
-  const response = await fetch(`${API_BASE}/api/rag/explain`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
-    body: JSON.stringify({
-      question,
-      subject: question.subject,
-      mode: 'diagnose',
-      stream: false,
-      user_answer: question.userAnswer,
-      chapter: question.chapter,
-    }),
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), DIAGNOSE_TIMEOUT_MS);
+  try {
+    const response = await fetch(`${API_BASE}/api/rag/explain`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        question,
+        subject: question.subject,
+        mode: 'diagnose',
+        stream: false,
+        user_answer: question.userAnswer,
+        chapter: question.chapter,
+      }),
+      signal: controller.signal,
+    });
 
-  if (response.status === 429) {
-    throw await handle429(response);
+    if (response.status === 429) {
+      throw await handle429(response);
+    }
+
+    if (!response.ok) {
+      throw new Error(`请求失败: ${response.status}`);
+    }
+
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
   }
-
-  if (!response.ok) {
-    throw new Error(`请求失败: ${response.status}`);
-  }
-
-  return await response.json();
 }

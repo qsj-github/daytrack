@@ -161,4 +161,63 @@ db.version(22).stores({
 });
 // v22 升级无需数据迁移：旧资料 nodeIds 为 undefined，查询时用 ?.includes() 兼容
 
+// v23: ① practiceRecords 增加同步 outbox 状态;② weakPlans id 加入 userId 前缀(多账号隔离)
+interface TaskWithPlanLinks {
+  id: string;
+  linkedWeaknessPlanIds?: string[];
+}
+
+db.version(23).stores({
+  practiceRecords: 'id, questionId, userId, subject, isCorrect, answeredAt, nextReviewAt, reviewedCount, syncStatus',
+  weakPlans: 'id, userId, subject, knowledgePoint, errorCategory, phase, nextReviewAt, *linkedTaskIds',
+}).upgrade(async (tx) => {
+  // 存量练习记录从未成功同步(历史上 payload 字段格式不匹配全部 422),全部标记 pending
+  // 交由 practiceSync 回填;回填幂等:服务端按 (user_id, client_id) 部分唯一索引去重
+  await tx.table('practiceRecords').toCollection().modify((record: { syncStatus?: string }) => {
+    if (!record.syncStatus) record.syncStatus = 'pending';
+  });
+
+  // weakPlans 旧 id 无 userId 前缀 → 重写为 `${userId}:${业务键}`,多账号不再共用计划;
+  // tasks.linkedWeaknessPlanIds 中的旧 id 同步重映射,否则任务关联悬空
+  const plansTable = tx.table('weakPlans');
+  const plans = (await plansTable.toArray()) as WeaknessPlan[];
+  const idMap = new Map<string, string>();
+  const merged = new Map<string, WeaknessPlan>();
+  for (const plan of plans) {
+    const newId = `${plan.userId}:${plan.subject}-${plan.knowledgePoint}-${plan.errorCategory}`
+      .replace(/\s+/g, '-')
+      .toLowerCase();
+    if (plan.id === newId) continue;
+    idMap.set(plan.id, newId);
+    try {
+      const existing = merged.get(newId);
+      if (existing) {
+        // 理论上旧 id 全局唯一不会撞新键,防御性合并:recordIds 取并集,计数取较大值
+        existing.recordIds = [...new Set([...existing.recordIds, ...plan.recordIds])];
+        existing.practiceCount = Math.max(existing.practiceCount, plan.practiceCount);
+        existing.correctCount = Math.max(existing.correctCount, plan.correctCount);
+        existing.consecutiveCorrect = Math.max(existing.consecutiveCorrect, plan.consecutiveCorrect);
+      } else {
+        merged.set(newId, { ...plan, id: newId });
+      }
+    } catch {
+      // 单行坏数据跳过,不阻塞整个升级事务
+    }
+  }
+  for (const plan of merged.values()) await plansTable.put(plan);
+  // 删除全部旧 id 行(新 id 行已写入;碰撞合并的旧行也在 idMap 中)
+  for (const oldId of idMap.keys()) await plansTable.delete(oldId);
+
+  const tasksTable = tx.table('tasks');
+  const tasks = (await tasksTable.toArray()) as TaskWithPlanLinks[];
+  for (const task of tasks) {
+    const linked = task.linkedWeaknessPlanIds;
+    if (!Array.isArray(linked) || linked.length === 0) continue;
+    const remapped = linked.map((id) => idMap.get(id) ?? id);
+    if (remapped.some((id, i) => linked[i] !== id)) {
+      await tasksTable.update(task.id, { linkedWeaknessPlanIds: [...new Set(remapped)] });
+    }
+  }
+});
+
 export { db };

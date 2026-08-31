@@ -39,20 +39,21 @@ def client(monkeypatch):
         yield c
 
 
-def _auth_headers(client):
-    """登录获取 JWT token。"""
+def _login(client):
+    """登录建立 Cookie 会话（HttpOnly Cookie 由 TestClient 自动持久化）。
+
+    Cookie 会话迁移后 login 响应体不再返回 token，鉴权依赖客户端自动携带的 Cookie。
+    """
     resp = client.post(
         "/api/auth/login",
         json={"username": "admin", "password": "testpassword"},
     )
     assert resp.status_code == 200, f"login failed: {resp.text}"
-    token = resp.json()["token"]
-    return {"Authorization": f"Bearer {token}"}
 
 
 def test_textbook_proxy_forwards_request(client):
     """代理路由转发请求到 RAG 后端。"""
-    headers = _auth_headers(client)
+    _login(client)
     with patch("routers.rag_proxy.httpx.AsyncClient") as mock_client_cls:
         # httpx.Response.json() 是同步方法 → 用 MagicMock 而非 AsyncMock
         mock_resp = MagicMock()
@@ -72,7 +73,6 @@ def test_textbook_proxy_forwards_request(client):
         resp = client.post(
             "/api/rag/textbook/by-node",
             json={"subject": "wangdao-structures", "node_id": "ds-1.1-concept"},
-            headers=headers,
         )
         assert resp.status_code == 200
         assert resp.json()["node_id"] == "x"
@@ -89,7 +89,7 @@ def test_textbook_proxy_requires_auth(client):
 
 def test_textbook_proxy_handles_backend_unavailable(client):
     """RAG 后端不可用时返回 503。"""
-    headers = _auth_headers(client)
+    _login(client)
     with patch("routers.rag_proxy.httpx.AsyncClient") as mock_client_cls:
         import httpx
         mock_client = AsyncMock()
@@ -101,6 +101,5 @@ def test_textbook_proxy_handles_backend_unavailable(client):
         resp = client.post(
             "/api/rag/textbook/by-node",
             json={"subject": "wangdao-structures", "node_id": "ds-1.1-concept"},
-            headers=headers,
         )
         assert resp.status_code == 503

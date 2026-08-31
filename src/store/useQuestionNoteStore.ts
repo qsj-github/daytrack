@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { db } from '../lib/db';
+import { safeId } from '../utils/uuid';
 import { useAuthStore } from './useAuthStore';
 import type { QuestionNote } from '../types';
 
@@ -49,7 +50,7 @@ export const useQuestionNoteStore = create<QuestionNoteState>((set, get) => ({
       await db.questionNotes.put(note);
     } else {
       note = {
-        id: crypto.randomUUID(),
+        id: safeId(),
         questionId,
         userId,
         content,

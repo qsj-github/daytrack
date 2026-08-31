@@ -169,12 +169,18 @@ def login(req: LoginRequest, request: Request, response: Response, db: Session =
 
 
 @router.post("/refresh", response_model=AuthResponse)
-def refresh_token(req: RefreshRequest, request: Request, response: Response, db: Session = Depends(get_db)):
+def refresh_token(
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+    req: RefreshRequest | None = None,
+):
     """使用 refresh token 换发新会话。优先读 HttpOnly Cookie，body 传入保留为兼容路径。
 
     轮换语义：吊销旧 refresh token，签发新的并重写 Cookie。
+    body 为可选：Cookie 会话刷新时前端不携带 body（缺失时 FastAPI 不可返回 422）。
     """
-    token = request.cookies.get(REFRESH_COOKIE) or req.refresh_token
+    token = request.cookies.get(REFRESH_COOKIE) or (req.refresh_token if req else None)
     if not token:
         raise HTTPException(status_code=401, detail="Missing refresh token")
 
@@ -193,9 +199,18 @@ def refresh_token(req: RefreshRequest, request: Request, response: Response, db:
 
 
 @router.post("/logout")
-def logout(req: LogoutRequest, request: Request, response: Response, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """用户登出：吊销 refresh token（Cookie 或 body 提供）并清除会话 Cookie。"""
-    token = request.cookies.get(REFRESH_COOKIE) or req.refresh_token
+def logout(
+    request: Request,
+    response: Response,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    req: LogoutRequest | None = None,
+):
+    """用户登出：吊销 refresh token（Cookie 或 body 提供）并清除会话 Cookie。
+
+    body 为可选：前端登出不携带 body（缺失时 FastAPI 不可返回 422，否则 Cookie 无法清除）。
+    """
+    token = request.cookies.get(REFRESH_COOKIE) or (req.refresh_token if req else None)
     if token:
         revoke_refresh_token(db, token)
     _clear_auth_cookies(response)

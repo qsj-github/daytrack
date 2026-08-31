@@ -11,7 +11,7 @@ from pydantic import BaseModel, field_validator
 from typing import Optional
 from sqlalchemy.orm import Session
 from auth import get_current_user, is_paid_or_admin
-from models import get_db, check_rate_limit, record_usage, refund_usage
+from models import get_db, refund_usage, try_consume_quota
 from config import ENABLE_AI
 
 logger = logging.getLogger("daytrack.rag")
@@ -194,15 +194,16 @@ def _parse_stream_flag(body: bytes) -> bool:
         return False
 
 
-# _check_quota 做速率限制/配额检查并在通过后立即预扣配额（防止并发超发）
+# 原子额度检查：单条 INSERT...SELECT 同时完成窗口检查与预扣（见 models.try_consume_quota），
+# 消除旧实现"先 count 后 insert"两步之间的并发超发窗口
 def _check_quota(endpoint: str, user, db: Session):
-    """统一的额度检查（L1 速率限制 + L2 每日额度），检查通过后立即预扣配额。
+    """统一的额度检查（L1 速率限制 + L2 每日额度），检查通过即已原子预扣配额。
 
-    返回 (allowed, error_response_or_None, usage_or_None)。若 allowed 为 False，
-    error_response 为可直接返回的 JSONResponse(429)，usage 为 None。
-    预扣的 usage 在调用失败时由 _refund 回滚，避免“扣费但未消费”。
+    返回 (allowed, error_response_or_None, usage_id_or_None)。若 allowed 为 False，
+    error_response 为可直接返回的 JSONResponse(429)，usage_id 为 None。
+    预扣的 usage_id 在调用失败时由 _refund 回滚，避免"扣费但未消费"。
     """
-    allowed, msg, info = check_rate_limit(
+    allowed, msg, info, usage_id = try_consume_quota(
         db, user.id, endpoint, is_paid_or_admin(user)
     )
     if not allowed:
@@ -210,15 +211,13 @@ def _check_quota(endpoint: str, user, db: Session):
             status_code=429,
             content={"error": msg, "detail": info},
         ), None
-    # 预扣：检查通过立即记录用量，防止并发请求超额
-    usage = record_usage(db, user.id, endpoint)
-    return True, None, usage
+    return True, None, usage_id
 
 
-def _safe_refund(db: Session, usage) -> None:
+def _safe_refund(db: Session, usage_id) -> None:
     """安全回滚预扣用量，失败不影响错误响应流程。"""
-    if usage is not None:
-        refund_usage(db, usage.id)
+    if usage_id is not None:
+        refund_usage(db, usage_id)
 
 
 @router.post("/search")

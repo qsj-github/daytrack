@@ -1,15 +1,17 @@
 import { create } from 'zustand';
 import { db } from '../lib/db';
 import { useAuthStore } from './useAuthStore';
-import { api } from '../services/api';
 import { useWrongNoteStore } from './useWrongNoteStore';
 import { useStudyProgressStore } from './useStudyProgressStore';
 import { useQuestionMarkStore } from './useQuestionMarkStore';
+import { flushPendingSync } from '../services/sync/practiceSync';
 import type { PracticeQuestion, PracticeRecord, LastSessionSnapshot, AnswerBehaviorSignals } from '../types';
 import type { AdaptiveReviewResult } from '@/services/adaptiveReviewService';
 import { getTextbookQuestions, getQuestionById, loadExamQuestionsById } from '../data/questions';
 import { checkAnswer, isChoiceLike } from '@/utils/answerCheck';
 import { computeAdaptiveReviewForQuestion } from '@/services/adaptiveReviewService';
+import { safeId } from '../utils/uuid';
+import toast from 'react-hot-toast';
 
 type PracticeMode = 'chapter' | 'exam' | 'wrong-questions' | 'weak-spot' | null;
 
@@ -590,10 +592,10 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       }
 
       const record: PracticeRecord = {
-        id: crypto.randomUUID(), questionId: question.id, userId, userAnswer,
+        id: safeId(), questionId: question.id, userId, userAnswer,
         correctAnswer: question.answer, isCorrect: isSubjective ? false : isCorrect, subject: question.subject, chapter: question.chapter,
         nodeId: question.nodeId, source: question.source, sourceLabel: question.sourceLabel,
-        answeredAt: now, reviewedCount: 0, lastReviewedAt: now,
+        answeredAt: now, reviewedCount: 0, lastReviewedAt: now, syncStatus: 'pending',
         sm2EfFactor: adaptive?.sm2.efFactor, sm2Interval: adaptive?.sm2.interval,
         sm2Repetitions: adaptive?.sm2.repetitions, sm2LastQuality: adaptive?.sm2.lastQuality,
         nextReviewAt: adaptive?.sm2.nextReviewAt,
@@ -630,11 +632,8 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
         });
       }
 
-      // 会话凭证在 HttpOnly Cookie 中，是否同步以登录 UI 态为准（启动时经 /api/auth/me 校验）
-      const { isAuthenticated } = useAuthStore.getState();
-      if (isAuthenticated) {
-        api.post('/api/sync/practice', { records: [record] }).catch(() => undefined);
-      }
+      // outbox 模式:practiceSync 统一分批上报,幂等且失败自动重试
+      void flushPendingSync();
 
       const isExamMode = get().mode === 'exam';
       set((state) => {
@@ -652,6 +651,7 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       });
     } catch (err) {
       console.error('[submitAnswer] failed:', err);
+      toast.error('答题记录保存失败，请重试');
       set((state) => ({
         submittingAnswers: new Set([...state.submittingAnswers].filter(id => id !== questionId)),
       }));
@@ -766,10 +766,10 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
             now: ts,
           });
           const record: PracticeRecord = {
-            id: crypto.randomUUID(), questionId: q.id, userId, userAnswer: '(未作答)',
+            id: safeId(), questionId: q.id, userId, userAnswer: '(未作答)',
             correctAnswer: q.answer, isCorrect, subject: q.subject, chapter: q.chapter,
             nodeId: q.nodeId, source: q.source, sourceLabel: q.sourceLabel,
-            answeredAt: ts, reviewedCount: 0, lastReviewedAt: ts,
+            answeredAt: ts, reviewedCount: 0, lastReviewedAt: ts, syncStatus: 'pending',
             sm2EfFactor: adaptive.sm2.efFactor, sm2Interval: adaptive.sm2.interval,
             sm2Repetitions: adaptive.sm2.repetitions, sm2LastQuality: adaptive.sm2.lastQuality,
             nextReviewAt: adaptive.sm2.nextReviewAt,
@@ -785,10 +785,10 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
           });
         } else {
           const record: PracticeRecord = {
-            id: crypto.randomUUID(), questionId: q.id, userId, userAnswer: '(未作答)',
+            id: safeId(), questionId: q.id, userId, userAnswer: '(未作答)',
             correctAnswer: q.answer, isCorrect, subject: q.subject, chapter: q.chapter,
             nodeId: q.nodeId, source: q.source, sourceLabel: q.sourceLabel,
-            answeredAt: ts, reviewedCount: 0, lastReviewedAt: ts,
+            answeredAt: ts, reviewedCount: 0, lastReviewedAt: ts, syncStatus: 'pending',
           };
           newRecords.push(record);
         }
@@ -797,14 +797,13 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
 
     if (newRecords.length > 0) {
       await db.practiceRecords.bulkAdd(newRecords);
-      // 会话凭证在 HttpOnly Cookie 中，是否同步以登录 UI 态为准（启动时经 /api/auth/me 校验）
-      const { isAuthenticated } = useAuthStore.getState();
-      if (isAuthenticated) {
-        api.post('/api/sync/practice', { records: newRecords }).catch(() => undefined);
-      }
+      void flushPendingSync();
     }
 
     get().finishPractice();
+    } catch (err) {
+      console.error('[forceSubmit] failed:', err);
+      toast.error('强制作答保存失败，请重试');
     } finally {
       set({ isSubmitting: false });
     }

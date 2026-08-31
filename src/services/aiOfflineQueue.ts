@@ -3,9 +3,11 @@
  * 离线时将 AI 请求存入 IndexedDB，恢复网络后自动批量处理
  */
 
+import { safeId } from '../utils/uuid';
+
 export interface QueuedAiRequest {
   id: string;
-  type: 'explanation' | 'analysis';
+  type: 'explanation' | 'analysis' | 'errorGeneDiagnosis';
   payload: Record<string, unknown>;
   createdAt: number;
   retries: number;
@@ -32,13 +34,27 @@ let processing = false;
 })();
 
 /**
- * 入队：离线时调用
+ * 入队：AI 请求失败/离线时调用。
+ * 带 payload.recordId 的类型按 (type, recordId) 去重——同一错题的待重试诊断
+ * 只保留一条，避免诊断重试风暴。
  */
 export async function enqueueAiRequest(
   type: QueuedAiRequest['type'],
   payload: Record<string, unknown>,
 ): Promise<string> {
-  const id = crypto.randomUUID();
+  const queue = getQueue();
+  const recordId = typeof payload.recordId === 'string' ? payload.recordId : null;
+  if (recordId) {
+    const dup = queue.find(
+      r =>
+        r.type === type &&
+        r.status !== 'done' &&
+        (r.payload as { recordId?: unknown }).recordId === recordId
+    );
+    if (dup) return dup.id;
+  }
+
+  const id = safeId();
   const request: QueuedAiRequest = {
     id,
     type,
@@ -49,7 +65,6 @@ export async function enqueueAiRequest(
   };
 
   // 存入 localStorage（IndexedDB 需要表定义，用 localStorage 简化）
-  const queue = getQueue();
   queue.push(request);
   saveQueue(queue);
 

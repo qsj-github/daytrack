@@ -1,11 +1,12 @@
 import { useState, useMemo, useCallback } from 'react';
 import {
   Search, Filter,
-  Download, RotateCcw, Square, CheckSquare,
+  Download, RotateCcw, Square, CheckSquare, Sparkles,
 } from 'lucide-react';
 import WrongRecordCard from '@/components/WrongRecordCard';
 import { deriveMasteryLevel, useWrongNoteStore } from '@/store/useWrongNoteStore';
 import { getQuestionById } from '@/data/questions';
+import { isChoiceLike } from '@/utils/answerCheck';
 import type { PracticeRecord } from '@/types';
 
 interface Props {
@@ -37,6 +38,17 @@ export default function SearchManageView({
   const [masteryFilter, setMasteryFilter] = useState(initialFilter ?? 'all');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [retryingId, setRetryingId] = useState<string | null>(null);
+
+  // 诊断失败自动入重试队列;此处对"选择型题但无错因标签"的记录提供手动重试入口
+  const handleRetryDiagnosis = useCallback(async (record: PracticeRecord) => {
+    setRetryingId(record.id);
+    try {
+      await useWrongNoteStore.getState().processWrongAnswer(record);
+    } finally {
+      setRetryingId(null);
+    }
+  }, []);
 
   // 过滤 + 搜索
   const filteredRecords = useMemo(() => {
@@ -225,6 +237,8 @@ export default function SearchManageView({
                   const plan = plans.find(p => p.recordIds.includes(r.id));
                   const mastery = deriveMasteryLevel(r, plan);
                   const isSelected = selectedIds.has(r.id);
+                  const question = getQuestionById(r.questionId);
+                  const needsDiagnosis = !r.errorGene && !!question && isChoiceLike(question);
 
                   return (
                     <div key={r.id} className="flex items-start gap-2">
@@ -239,6 +253,20 @@ export default function SearchManageView({
 
                       {/* 卡片 */}
                       <div className="flex-1 min-w-0">
+                        {needsDiagnosis && (
+                          <button
+                            onClick={() => void handleRetryDiagnosis(r)}
+                            disabled={retryingId === r.id}
+                            className="mb-1 inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md transition-colors disabled:opacity-60"
+                            style={{
+                              background: 'var(--color-surface)',
+                              color: 'var(--color-error)',
+                            }}
+                          >
+                            <Sparkles size={12} />
+                            {retryingId === r.id ? '诊断中…' : 'AI 诊断待重试，点击重试'}
+                          </button>
+                        )}
                         <WrongRecordCard
                           record={r}
                           errorGenes={genesByRecordId.get(r.id)?.map(g => g.category)}

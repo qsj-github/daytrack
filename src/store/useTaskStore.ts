@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { db } from '../lib/db';
 import { withDbError } from '../utils/dbErrorToast';
+import { safeId } from '../utils/uuid';
 import { type Task, type TaskTag } from '../types';
 
 interface TaskStore {
@@ -57,7 +58,7 @@ export const useTaskStore = create<TaskStore>((set, _get) => ({
   }),
 
   addTask: withDbError(async (task: Omit<Task, 'id' | 'totalFocusTime' | 'createdAt' | 'updatedAt'>) => {
-    const id = crypto.randomUUID();
+    const id = safeId();
     await db.tasks.add({
       ...task,
       id,
@@ -101,7 +102,7 @@ export const useTaskStore = create<TaskStore>((set, _get) => ({
   }),
 
   createTag: withDbError(async (name: string, color: string) => {
-    const id = crypto.randomUUID();
+    const id = safeId();
     await db.tags.add({
       id,
       name,
