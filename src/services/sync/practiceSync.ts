@@ -2,10 +2,12 @@ import { db } from '@/lib/db';
 import { api } from '@/services/api';
 import { useAuthStore } from '@/store/useAuthStore';
 import { toSyncPayload } from './syncPayload';
+import type { PracticeRecord } from '@/types';
 
 const BATCH_SIZE = 100;         // 服务端 SyncRequest 单次上限
 const BATCH_INTERVAL_MS = 6500; // 服务端 sync 限流 10 次/60s
 const MAX_BATCHES_PER_FLUSH = 10;
+const MAX_PROBES_PER_BATCH = 12; // 单批毒丸二分的探测请求预算(与服务端限流共用窗口)
 
 export interface SyncStats {
   pending: number;
@@ -24,18 +26,102 @@ export async function getSyncStats(): Promise<SyncStats> {
   return { pending, failed };
 }
 
+type PostResult = 'synced' | 'failed' | 'transient';
+
+/**
+ * 上报一批记录。
+ * 'failed' 仅代表请求体不可重试(422/413/400 等,与记录内容相关);
+ * 'transient' = 429 限流 / 401/403 会话失效 / 网络错误 / 5xx,
+ * 与记录内容无关,重试同一批大概率同样失败,应保持 pending。
+ */
+async function postRecords(records: PracticeRecord[]): Promise<PostResult> {
+  try {
+    await api.post('/api/sync/practice', { records: records.map(toSyncPayload) });
+  } catch (err) {
+    const status = (err as { status?: number }).status;
+    const permanent4xx =
+      typeof status === 'number' &&
+      status >= 400 && status < 500 &&
+      status !== 401 && status !== 403 && status !== 429;
+    return permanent4xx ? 'failed' : 'transient';
+  }
+  return 'synced';
+}
+
+async function markRecords(records: PracticeRecord[], status: 'synced' | 'failed'): Promise<void> {
+  await Promise.all(records.map(r => db.practiceRecords.update(r.id, { syncStatus: status })));
+}
+
+interface IsolateCounts {
+  synced: number;
+  failed: number;
+  pending: number;
+}
+
+/**
+ * 对 4xx 批次二分隔离毒丸记录:对半上报,成功半置 synced,失败半继续二分,
+ * 单片 4xx 即定位到具体记录置 failed(服务端 SyncRequest 是整批校验,
+ * 一条非法记录会导致整批 422,二分是唯一不动服务端契约的隔离手段)。
+ *
+ * 预算耗尽或遇瞬态(429/401/网络错)即中止并把剩余保持 pending——
+ * 瞬态意味着继续探测只会继续失败;预算外的剩余由冲刷循环下一轮迭代
+ * (新预算)继续收敛。每次探测都计入服务端限流窗口,故预算必须有限。
+ */
+async function isolatePoisonRecords(
+  records: PracticeRecord[],
+  budget: { left: number },
+  knownResult?: PostResult,
+): Promise<IsolateCounts> {
+  if (records.length === 0) return { synced: 0, failed: 0, pending: 0 };
+  if (budget.left <= 0) return { synced: 0, failed: 0, pending: records.length };
+
+  // 调用方(冲刷循环)刚探过整批时复用其结果,不为同一批重复消耗限流预算
+  let result: PostResult;
+  if (knownResult) {
+    result = knownResult;
+  } else {
+    budget.left -= 1;
+    result = await postRecords(records);
+  }
+  if (result === 'synced') {
+    await markRecords(records, 'synced');
+    return { synced: records.length, failed: 0, pending: 0 };
+  }
+  if (result === 'transient') {
+    budget.left = 0; // 瞬态:中止其余分支,剩余保持 pending
+    return { synced: 0, failed: 0, pending: records.length };
+  }
+  if (records.length === 1) {
+    await markRecords(records, 'failed');
+    return { synced: 0, failed: 1, pending: 0 };
+  }
+
+  const mid = Math.ceil(records.length / 2);
+  const left = await isolatePoisonRecords(records.slice(0, mid), budget);
+  const right = await isolatePoisonRecords(records.slice(mid), budget);
+  return {
+    synced: left.synced + right.synced,
+    failed: left.failed + right.failed,
+    pending: left.pending + right.pending,
+  };
+}
+
 /**
  * 把 pending 状态的练习记录分批上报服务端(outbox 冲刷)。
  *
  * 只冲刷当前登录用户名下的记录:未登录期间产生的(userId='main')记录在用户
- * 确认合并归属之前不上传,避免错挂到其他账号。服务端按 client_id 幂等去重,
- * 网络错误/5xx 保持 pending 等下轮,401/403 中止本轮,其余 4xx 标记 failed。
- * 未登录或已有冲刷在进行时返回 null。
+ * 确认合并归属之前不上传,避免错挂到其他账号。服务端按 client_id 幂等去重。
+ * 失败语义:429/401/403/网络/5xx = 瞬态,保持 pending 等下轮;其余 4xx =
+ * 请求体问题,二分隔离后仅毒丸单条置 failed。未登录或已有冲刷在进行时返回 null。
  */
-export async function flushPendingSync(): Promise<{ synced: number; failed: number } | null> {
+export async function flushPendingSync(
+  opts?: { batchDelayMs?: number; maxProbesPerBatch?: number },
+): Promise<{ synced: number; failed: number } | null> {
   const { isAuthenticated, currentUser } = useAuthStore.getState();
   if (!isAuthenticated || !currentUser || flushing) return null;
   const userId = String(currentUser.id);
+  const batchDelayMs = opts?.batchDelayMs ?? BATCH_INTERVAL_MS;
+  const maxProbesPerBatch = opts?.maxProbesPerBatch ?? MAX_PROBES_PER_BATCH;
 
   flushing = true;
   let synced = 0;
@@ -49,23 +135,18 @@ export async function flushPendingSync(): Promise<{ synced: number; failed: numb
         .toArray();
       if (batch.length === 0) break;
 
-      try {
-        await api.post('/api/sync/practice', { records: batch.map(toSyncPayload) });
-        await Promise.all(batch.map(r => db.practiceRecords.update(r.id, { syncStatus: 'synced' })));
+      const result = await postRecords(batch);
+      if (result === 'synced') {
+        await markRecords(batch, 'synced');
         synced += batch.length;
-      } catch (err) {
-        const status = (err as { status?: number }).status;
-        if (status === 401 || status === 403) {
-          // 会话失效且刷新已重试过:留下次冲刷处理,本轮立即中止
-          break;
-        }
-        if (typeof status === 'number' && status >= 400 && status < 500) {
-          // 请求体不可重试(校验失败等):标记 failed 待人工排查/手动重试
-          await Promise.all(batch.map(r => db.practiceRecords.update(r.id, { syncStatus: 'failed' })));
-          failed += batch.length;
-          continue;
-        }
-        // 网络错误/5xx:保持 pending,等下一轮触发
+      } else if (result === 'failed') {
+        // 请求体不可重试:二分隔离毒丸(复用刚探测的整批结果),其余照常上报;
+        // 预算外剩余由下轮迭代收敛
+        const isolated = await isolatePoisonRecords(batch, { left: maxProbesPerBatch }, result);
+        synced += isolated.synced;
+        failed += isolated.failed;
+      } else {
+        // 429 限流 / 会话失效 / 网络错误 / 5xx:瞬态,保持 pending,本轮中止
         break;
       }
 
@@ -75,7 +156,7 @@ export async function flushPendingSync(): Promise<{ synced: number; failed: numb
         .limit(1)
         .count();
       if (remaining === 0) break;
-      await sleep(BATCH_INTERVAL_MS);
+      await sleep(batchDelayMs);
     }
   } finally {
     flushing = false;

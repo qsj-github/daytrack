@@ -97,6 +97,8 @@ Browser ──HTTPS──> Nginx ──> uvicorn:3001 (backend_main)
 
 **同步 outbox（练习记录上行同步）**: `src/services/sync/practiceSync.ts`
 - 本地记录 `syncStatus='pending'` → 按 100 条/批、6.5s 间隔上报（服务端限流 10 次/60s）→ 成功置 `synced`
+- 失败语义：429 限流 / 401/403 / 网络错 / 5xx 均为瞬态——保持 `pending` 并中止本轮，绝不标 `failed`
+- 其余 4xx（422/413/400，请求体不可重试）触发批次毒丸二分隔离：对半上报定位非法单条置 `failed`、其余置 `synced`；每批最多 12 次探测请求（与服务端限流共用窗口），预算耗尽的剩余留 `pending` 由下轮收敛
 - 线格式转换在 `src/services/sync/syncPayload.ts`：`client_id` 必须是本地记录 id（服务端 `(user_id, client_id)` 部分唯一索引幂等去重）
 - 触发点：App 启动 / `online` 事件 / 60s 定时器（`useNetworkStatus`）；Profile 页展示 pending/failed 计数
 - 未登录（`userId='main'`）的记录不冲刷，登录后在 LoginPage 提示合并（`src/services/localDataMerge.ts`）
