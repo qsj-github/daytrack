@@ -50,3 +50,7 @@ daytrack.db
 
 # 题库修复快照（修复前的 JSON 副本，git 历史已含原版本，无需入库）
 src/data/questions/_backup/
+
+# Playwright E2E 产物（失败 trace 与报告）
+test-results/
+playwright-report/

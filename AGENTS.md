@@ -158,6 +158,7 @@ Endpoints under `backend_rag/main.py` (all require `verify_api_key`):
 - Tests use `fake-indexeddb` for DB operations
 - Store tests: clear state with `useXxxStore.setState({...})` + `localStorage.clear()`
 - Utils tests: pure functions, no mocks needed
+- E2E: `npm run test:e2e`（Playwright, `e2e/` 目录）——起 Vite dev server, 后端 API 全部由 `page.route` mock（`e2e/utils.ts` `mockBackend`）,不依赖真实 uvicorn;种子数据经原生 IndexedDB API 写入 `DayTrackDB`,写入后 reload 触发挂载期冲刷;vitest 与 ESLint 已排除/放宽 `e2e/**`
 
 ## Build & Deploy
 

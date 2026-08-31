@@ -60,6 +60,14 @@ module.exports = {
       },
     },
     {
+      // Playwright E2E:与单测同等的宽松规则;playwright.config.ts 一并覆盖
+      files: ['e2e/**', 'playwright.config.ts'],
+      rules: {
+        '@typescript-eslint/no-empty-function': 'off',
+        '@typescript-eslint/no-non-null-assertion': 'off',
+      },
+    },
+    {
       // CLI 脚本与构建配置：console 是合法输出方式；一次性数据管道脚本索引语义可信，允许非空断言
       files: [
         'src/data/questions/ExamMineruImporter.ts',
