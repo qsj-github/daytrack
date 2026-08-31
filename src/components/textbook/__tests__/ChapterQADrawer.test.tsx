@@ -3,13 +3,10 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 // 使用 vi.hoisted 确保 mock 函数在 vi.mock 工厂执行前已初始化
 // （vi.mock 会被提升到文件顶部，普通 const 会被视为 "used before initialization"）
-const { mockStreamChat } = vi.hoisted(() => ({
+const { mockStreamChat, mockRagChat, MockQuotaError } = vi.hoisted(() => ({
   mockStreamChat: vi.fn(),
-}));
-
-vi.mock('@/services/rag/streamService', () => ({
-  streamChat: mockStreamChat,
-  QuotaError: class QuotaError extends Error {
+  mockRagChat: vi.fn(),
+  MockQuotaError: class MockQuotaError extends Error {
     used = 0;
     limit = 0;
     resetAt = '';
@@ -18,6 +15,12 @@ vi.mock('@/services/rag/streamService', () => ({
       return '额度已用尽';
     }
   },
+}));
+
+vi.mock('@/services/rag/streamService', () => ({
+  streamChat: mockStreamChat,
+  ragChat: mockRagChat,
+  QuotaError: MockQuotaError,
 }));
 
 vi.mock('@/utils/mathHtml', () => ({
@@ -93,5 +96,63 @@ describe('ChapterQADrawer', () => {
     expect(screen.getByPlaceholderText('问与本节相关的问题...')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '收起 AI 问答' }));
     expect(toggle).toHaveBeenCalled();
+  });
+});
+
+describe('ChapterQADrawer 流式失败降级', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  async function sendQuery(): Promise<void> {
+    const input = screen.getByPlaceholderText('问与本节相关的问题...');
+    fireEvent.change(input, { target: { value: '什么是二叉树？' } });
+    fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
+    await waitFor(() => {
+      expect(mockStreamChat).toHaveBeenCalledTimes(1);
+    });
+  }
+
+  it('onError(普通错误) → 降级非流式 ragChat 并渲染兜底内容', async () => {
+    mockStreamChat.mockImplementation(
+      (_q, _s, _h, callbacks: { onToken: (t: string) => void; onError: (e: Error) => void }) => {
+        callbacks.onToken('流式部分内容');
+        callbacks.onError(new Error('network down'));
+      },
+    );
+    mockRagChat.mockResolvedValue({ answer: '非流式兜底回答', sources: [] });
+
+    render(
+      <ChapterQADrawer subject="wangdao-structures" nodeId="ds-1.1-concept" onClose={vi.fn()} />,
+    );
+    await sendQuery();
+
+    await waitFor(() => {
+      expect(screen.getByText('非流式兜底回答')).toBeInTheDocument();
+    });
+    expect(mockRagChat).toHaveBeenCalledTimes(1);
+    // ragChat 参数:query + subject + 最近 3 轮 history
+    expect(mockRagChat).toHaveBeenCalledWith('什么是二叉树？', 'wangdao-structures', []);
+  });
+
+  it('onError(QuotaError) → 不降级,渲染额度提示', async () => {
+    mockStreamChat.mockImplementation(
+      (_q, _s, _h, callbacks: { onToken: (t: string) => void; onError: (e: Error) => void }) => {
+        const err = new MockQuotaError('quota exceeded');
+        err.used = 30;
+        err.limit = 30;
+        callbacks.onError(err);
+      },
+    );
+
+    render(
+      <ChapterQADrawer subject="wangdao-structures" nodeId="ds-1.1-concept" onClose={vi.fn()} />,
+    );
+    await sendQuery();
+
+    await waitFor(() => {
+      expect(screen.getByText('今日 AI 问答次数已用尽（30/30），明日重置')).toBeInTheDocument();
+    });
+    expect(mockRagChat).not.toHaveBeenCalled();
   });
 });
