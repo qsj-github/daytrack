@@ -204,9 +204,26 @@ db.version(23).stores({
       // 单行坏数据跳过,不阻塞整个升级事务
     }
   }
-  for (const plan of merged.values()) await plansTable.put(plan);
-  // 删除全部旧 id 行(新 id 行已写入;碰撞合并的旧行也在 idMap 中)
-  for (const oldId of idMap.keys()) await plansTable.delete(oldId);
+  // 单行磁盘级失败(配额耗尽等)不阻断整个升级事务:失败行保持旧格式并留日志
+  const putOk = new Set<string>();
+  for (const plan of merged.values()) {
+    try {
+      await plansTable.put(plan);
+      putOk.add(plan.id);
+    } catch (err) {
+      console.warn('[db v23] weakPlans 行迁移失败,保持旧格式:', plan.id, err);
+    }
+  }
+  // 删除旧 id 行(新 id 行已写入;碰撞合并的旧行也在 idMap 中);
+  // 新行未写入成功时跳过删除,避免旧行被清掉造成数据丢失
+  for (const [oldId, newId] of idMap) {
+    if (!putOk.has(newId)) continue;
+    try {
+      await plansTable.delete(oldId);
+    } catch (err) {
+      console.warn('[db v23] weakPlans 旧行删除失败,保持原样:', oldId, err);
+    }
+  }
 
   const tasksTable = tx.table('tasks');
   const tasks = (await tasksTable.toArray()) as TaskWithPlanLinks[];

@@ -24,6 +24,9 @@ export function ChapterQADrawer({ subject, nodeId, onClose, collapsed = false, o
   const [input, setInput] = useState('');
   const [streaming, setStreaming] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  // 降级兜底序号守卫:章节切换/组件重置时递增,迟到的 ragChat 兜底结果
+  // 按过期丢弃,不写入已清空的消息列表,也不触碰新请求的 streaming/abortRef
+  const fallbackSeqRef = useRef(0);
 
   // 章节切换时清空当前抽屉 state（不删 IndexedDB 历史）
   // 关闭抽屉时组件卸载，state 自动销毁（B7 决策：章节 QA 是临时辅导）
@@ -37,6 +40,7 @@ export function ChapterQADrawer({ subject, nodeId, onClose, collapsed = false, o
     // abort 后 streamChat 走 signal.aborted 静默返回路径，不会触发 onError，
     // 必须手动重置 streaming，否则抽屉永久转圈、输入框锁死。
     setStreaming(false);
+    fallbackSeqRef.current += 1;
   }, [nodeId]);
 
   // 关闭时取消进行中的请求
@@ -104,9 +108,12 @@ export function ChapterQADrawer({ subject, nodeId, onClose, collapsed = false, o
             return;
           }
           // 流式失败降级为非流式 ragChat（与 AIChatPanel 行为一致）
+          const fallbackSeq = fallbackSeqRef.current;
+          const isStale = () => fallbackSeqRef.current !== fallbackSeq;
           (async () => {
             try {
               const result = await ragChat(query, subject, messages.slice(-3).map((m) => ({ role: m.role, content: m.content })));
+              if (isStale()) return; // 章节已切换/抽屉已重置:丢弃迟到结果
               setMessages((m) => {
                 const last = m[m.length - 1];
                 if (last?.role === 'assistant' && last.streaming) {
@@ -120,14 +127,19 @@ export function ChapterQADrawer({ subject, nodeId, onClose, collapsed = false, o
                 return m;
               });
             } catch (fallbackErr) {
+              if (isStale()) return;
               appendError(
                 fallbackErr instanceof QuotaError
                   ? `今日 AI 问答次数已用尽（${fallbackErr.used}/${fallbackErr.limit}），明日重置`
                   : '请求失败，请稍后重试'
               );
             } finally {
-              setStreaming(false);
-              abortRef.current = null;
+              if (!isStale()) {
+                // 过期时不重置:streaming 已由 [nodeId] effect 复位,
+                // 且 abortRef 可能已指向新请求的 controller
+                setStreaming(false);
+                abortRef.current = null;
+              }
             }
           })();
         },

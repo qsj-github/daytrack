@@ -65,9 +65,11 @@ export function useNetworkStatus(): NetworkStatus {
       setWasOffline(true);
 
       // 恢复网络后自动消费队列 + 冲刷同步 outbox
-      processQueue(defaultQueueHandler).then(() => {
-        setQueueStats(getQueueStats());
-      });
+      processQueue(defaultQueueHandler)
+        .then(() => {
+          setQueueStats(getQueueStats());
+        })
+        .catch(() => undefined); // 队列消费异常不冒泡成 unhandled rejection
       void flushPendingSync();
     };
 
@@ -82,10 +84,14 @@ export function useNetworkStatus(): NetworkStatus {
     // 启动即冲刷一次同步 outbox + 消费 AI 重试队列，之后每 60s 一次
     // （同步幂等且受服务端限流约束分批；队列消费内部有并发守卫与重试上限）
     void flushPendingSync();
-    processQueue(defaultQueueHandler).then(() => setQueueStats(getQueueStats()));
+    processQueue(defaultQueueHandler)
+      .then(() => setQueueStats(getQueueStats()))
+      .catch(() => undefined);
     const syncIntervalId = window.setInterval(() => {
       void flushPendingSync();
-      processQueue(defaultQueueHandler).then(() => setQueueStats(getQueueStats()));
+      processQueue(defaultQueueHandler)
+        .then(() => setQueueStats(getQueueStats()))
+        .catch(() => undefined);
     }, 60_000);
 
     // 初始检查队列
