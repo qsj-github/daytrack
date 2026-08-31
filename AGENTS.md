@@ -141,7 +141,7 @@ Endpoints under `backend_rag/main.py` (all require `verify_api_key`):
 | Module | Store | Key Service | Description |
 |--------|-------|-------------|-------------|
 | Practice | `usePracticeStore` | `sm2Service` | Question drill with SM-2 spaced repetition |
-| Wrong Notes | `useWrongNoteStore` | `errorGeneService` | 错题基因诊断 — AI error root-cause analysis |
+| Wrong Notes | `useWrongNoteStore` | `errorGeneService` | 错题基因诊断 — AI error root-cause analysis；管理页卡片删除走 `deleteRecord` 事务并支持 6s 内 toast 撤销（`undoDelete`，快照栈深 5） |
 | Knowledge Graph | `useStudyProgressStore` | `knowledgeGraphService` | Chapter/topic mastery with @antv/g6 |
 | Mock Exam | — | `mockExamService` | Timed exam (objective questions only — subjective filtered via `isChoiceLike`) |
 | AI Scoring | `useScoringStore` | `api.scoreEssay` | 简答题/翻译/写作 AI 评分 via `/api/score/essay` |

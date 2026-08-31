@@ -3,6 +3,7 @@ import {
   Search, Filter,
   Download, RotateCcw, Square, CheckSquare, Sparkles,
 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import WrongRecordCard from '@/components/WrongRecordCard';
 import { deriveMasteryLevel, useWrongNoteStore } from '@/store/useWrongNoteStore';
 import { getQuestionById } from '@/data/questions';
@@ -47,6 +48,41 @@ export default function SearchManageView({
       await useWrongNoteStore.getState().processWrongAnswer(record);
     } finally {
       setRetryingId(null);
+    }
+  }, []);
+
+  // 删除走 store 事务(记录+错因+计划联动),成功后 toast 提供 6s 内撤销入口
+  const handleDeleteRecord = useCallback(async (record: PracticeRecord) => {
+    try {
+      await useWrongNoteStore.getState().deleteRecord(record.id);
+      toast(
+        (t) => (
+          <span className="flex items-center gap-3">
+            已删除 1 条错题记录
+            <button
+              type="button"
+              onClick={() => {
+                void (async () => {
+                  try {
+                    const ok = await useWrongNoteStore.getState().undoDelete();
+                    if (!ok) toast.error('撤销失败：删除快照已失效');
+                  } catch {
+                    toast.error('撤销失败，请稍后重试');
+                  }
+                })();
+                toast.dismiss(t.id);
+              }}
+              className="font-medium underline underline-offset-2"
+              style={{ color: 'var(--color-primary)' }}
+            >
+              撤销
+            </button>
+          </span>
+        ),
+        { duration: 6000 },
+      );
+    } catch {
+      toast.error('删除失败，请稍后重试');
     }
   }, []);
 
@@ -272,7 +308,7 @@ export default function SearchManageView({
                           errorGenes={genesByRecordId.get(r.id)?.map(g => g.category)}
                           isExpanded={expandedId === r.id}
                           onToggleExpand={() => setExpandedId(expandedId === r.id ? null : r.id)}
-                          onDelete={() => undefined}
+                          onDelete={() => void handleDeleteRecord(r)}
                           masteryLevel={mastery}
                         />
                       </div>
