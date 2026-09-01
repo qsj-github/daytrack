@@ -7,6 +7,7 @@ import {
 import DashboardOverviewView from '@/components/wrong-note/DashboardOverviewView';
 import SearchManageView from '@/components/wrong-note/SearchManageView';
 import WrongNoteReviewEntry from '@/components/wrong-note/WrongNoteReviewEntry';
+import LoopHealthPanel from '@/components/wrong-note/LoopHealthPanel';
 import { useWrongNoteStore } from '@/store/useWrongNoteStore';
 import { usePracticeStore } from '@/store/usePracticeStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
@@ -176,6 +177,7 @@ export function WrongNoteSummaryPage() {
                   onStartRedoByIds={handleStartReviewByIds}
                   reviewQueue={reviewQueue}
                 />
+                <LoopHealthPanel records={records} />
                 <WrongNoteReviewEntry
                   onStartReview={handleStartReviewByIds}
                 />
