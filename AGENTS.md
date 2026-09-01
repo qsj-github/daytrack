@@ -164,6 +164,7 @@ Endpoints under `backend_rag/main.py` (all require `verify_api_key`):
 
 - **Web**: `npm run build` → `dist/` → CDN (BytePlus Edge Pages or Tencent Cloud)
 - **PWA**: Configured via `vite-plugin-pwa` (auto-update, offline support)
+  - 预缓存实测（2026-08 重估）：145 条 / ~17.1 MiB = 真题 chunk 38 个 8.4 MiB + vendor 7 个 4.2 MiB + mermaid 周边依赖 1.4 MiB + main 1.0 MiB + 路由懒加载/共享 chunk ~2.0 MiB；图片（792 张题图 14.1MB，.jpg 不匹配 glob）/PDF/原始 JSON 贡献为 0，题图走 CacheFirst 运行时缓存。决策：维持全量预缓存（hash 增量更新，HomePage 挂载即全量加载真题依赖秒开+离线）
 - **Static serve**: `npx serve -s dist -l 3000` (see `DayTrack.bat`)
 - **Systemd services**: `daytrack-main.service`, `daytrack-rag.service` (configs in `deploy/systemd/`)
 - **Nginx**: `deploy/nginx/daytrack.conf` reverse proxy

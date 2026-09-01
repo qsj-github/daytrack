@@ -183,7 +183,17 @@ export default defineConfig({
         // 但 HomePage 挂载即 preloadExamCounts() 全量加载 33 份真题（index.ts ensureExamsLoaded），
         // 预缓存让这 ~10MB 数据走缓存而非网络，实现首页秒开 + 完全离线。
         // 若改为运行时缓存，首访会变成 10MB 网络突发且离线首访直接失败；
-        // 预缓存按 hash 增量更新（内容不变的 chunk 不重下），重复流量可控。实测 144 条 / ~16.8MB。
+        // 预缓存按 hash 增量更新（内容不变的 chunk 不重下），重复流量可控。
+        //
+        // 预缓存重估实测（2026-08，npm run build + sw.js manifest 解析）：
+        // 145 条 / 17.1 MiB（17482 KiB）——真题 chunk 38 个 8.4 MiB + vendor 7 个
+        // 4.2 MiB（g6/blocknote/mermaid/recharts/pdfjs/react/motion）+ mermaid 周边
+        // 依赖 5 个 1.4 MiB + main 1.0 MiB + 路由懒加载 11 个 0.4 MiB + 共享/杂项
+        // ~1.6 MiB + html/css/字体/图标若干小项。图片/PDF/原始 JSON 贡献为 0：
+        // 题图 792 张 14.1MB 是 .jpg 不匹配 glob，走下方 CacheFirst 运行时缓存；
+        // 题库 JSON 已编译进 exam chunk（JS 模块）；pdfjs-viewer 被 globIgnores 排除；
+        // pdf.worker 的 .mjs 不匹配 glob。结论：维持全量预缓存——重估确认现有
+        // 设计按预期工作，构成以真题 chunk + vendor 为主，无失控面。
         cacheId: 'daytrack-v1',
         skipWaiting: true,
         clientsClaim: true,
