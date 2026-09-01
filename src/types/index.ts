@@ -619,6 +619,30 @@ export interface FeedbackListResponse {
 
 export type FeedbackTimeRange = 'today' | '7d' | '30d' | 'all';
 
+// ==================== 前端错误上报 ====================
+
+export type ErrorReportKind = 'window-error' | 'unhandledrejection' | 'errorboundary';
+
+export interface AdminErrorReport {
+  id: number;
+  user_id: number | null;
+  username: string | null;
+  kind: ErrorReportKind;
+  message: string;
+  stack: string | null;
+  page_url: string | null;
+  user_agent: string | null;
+  app_version: string | null;
+  created_at: string | null;  // ISO 8601
+}
+
+export interface ErrorReportListResponse {
+  items: AdminErrorReport[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
 // ==================== 阶段二：自适应学习算法类型 ====================
 
 /** 考期上下文 */

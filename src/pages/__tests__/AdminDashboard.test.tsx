@@ -33,7 +33,7 @@ describe('AdminDashboard', () => {
     expect(screen.getByText('权限不足')).toBeTruthy();
   });
 
-  it('admin 用户显示反馈管理标题', () => {
+  it('admin 用户显示管理后台标题与反馈/错误上报 tab', () => {
     useAuthStore.setState({
       currentUser: { id: '1', username: 'admin', role: 'admin' } as unknown as User,
     });
@@ -48,7 +48,9 @@ describe('AdminDashboard', () => {
         <AdminDashboard />
       </MemoryRouter>
     );
-    expect(screen.getByText(/反馈管理/)).toBeTruthy();
+    expect(screen.getByText(/管理后台/)).toBeTruthy();
+    expect(screen.getByText('用户反馈')).toBeTruthy();
+    expect(screen.getByText('错误上报')).toBeTruthy();
   });
 
   it('显示反馈列表', async () => {
@@ -119,5 +121,54 @@ describe('AdminDashboard', () => {
     await waitFor(() => {
       expect(api.getFeedbacks).toHaveBeenCalledWith({ range: 'today' });
     });
+  });
+
+  it('切换错误上报 tab → 拉取错误列表并渲染卡片', async () => {
+    useAuthStore.setState({
+      currentUser: { id: '1', username: 'admin', role: 'admin' } as unknown as User,
+    });
+    vi.mocked(api.getFeedbacks).mockResolvedValueOnce({
+      items: [],
+      total: 0,
+      page: 1,
+      pageSize: 20,
+    });
+    vi.mocked(api.getErrorReports).mockResolvedValueOnce({
+      items: [
+        {
+          id: 1,
+          user_id: 2,
+          username: 'alice',
+          kind: 'errorboundary',
+          message: 'TypeError: x is undefined',
+          stack: 'at foo (bar.tsx:1:1)',
+          page_url: 'http://localhost:5173/home',
+          user_agent: 'test-agent',
+          app_version: '0.1.0',
+          created_at: '2026-08-31T10:00:00Z',
+        },
+      ],
+      total: 1,
+      page: 1,
+      pageSize: 20,
+    });
+    render(
+      <MemoryRouter>
+        <AdminDashboard />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByText('错误上报'));
+
+    await waitFor(() => {
+      expect(api.getErrorReports).toHaveBeenCalledWith({ range: '7d' });
+    });
+    // 卡片:message + kind 标签 + 版本 + 归因用户 + 可折叠堆栈入口
+    expect(await screen.findByText('TypeError: x is undefined')).toBeTruthy();
+    expect(screen.getByText('渲染崩溃')).toBeTruthy();
+    expect(screen.getByText('v0.1.0')).toBeTruthy();
+    expect(screen.getByText(/alice/)).toBeTruthy();
+    fireEvent.click(screen.getByText('展开堆栈'));
+    expect(screen.getByText(/at foo \(bar\.tsx:1:1\)/)).toBeTruthy();
   });
 });

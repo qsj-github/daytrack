@@ -24,6 +24,7 @@ import { useAuthStore } from './store/useAuthStore';
 import { checkAndNotify, requestNotificationPermission } from './services/reminderService';
 import { OfflineBanner } from './components/OfflineBanner';
 import { AuthGuard } from './components/AuthGuard';
+import { reportError } from './services/errorReporter';
 
 // ─── Lazy-loaded heavy pages (split vendor chunks) ───
 const MaterialsPage = lazy(() => import('./pages/MaterialsPage').then(m => ({ default: m.MaterialsPage })));
@@ -51,6 +52,8 @@ class ErrorBoundary extends Component<
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('[ErrorBoundary]', error, info.componentStack);
+    // 渲染错误上报（window error 捕不到渲染期异常，此处补齐采集缺口）
+    reportError('errorboundary', error.message, info.componentStack ?? error.stack);
   }
 
   render() {

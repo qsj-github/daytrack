@@ -629,6 +629,22 @@ class Feedback(Base):
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
 
 
+class ErrorReport(Base):
+    """前端错误上报记录（window error / unhandledrejection / ErrorBoundary）。"""
+    __tablename__ = "error_reports"
+
+    id = Column(Integer, primary_key=True, index=True)
+    # nullable：未登录用户也能上报（归因可选），登录则关联 users.id
+    user_id = Column(Integer, nullable=True, index=True)
+    kind = Column(String(32), nullable=False)  # 'window-error' | 'unhandledrejection' | 'errorboundary'
+    message = Column(String(500), nullable=False)
+    stack = Column(Text)  # 上限 4000 字符，前端截断后入库
+    page_url = Column(String(500))
+    user_agent = Column(String(300))
+    app_version = Column(String(40))  # 前端 __APP_VERSION__，用于版本归因
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+
 class RefreshToken(Base):
     """Refresh Token 存储 - 支持token轮换和吊销。"""
     __tablename__ = "refresh_tokens"

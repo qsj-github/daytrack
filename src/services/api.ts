@@ -1,4 +1,4 @@
-import type { FeedbackTimeRange, FeedbackListResponse, TextbookByNodeResponse } from '@/types';
+import type { FeedbackTimeRange, FeedbackListResponse, TextbookByNodeResponse, ErrorReportListResponse } from '@/types';
 import { API_BASE, setStoredAuth } from './authStorage';
 
 let refreshPromise: Promise<boolean> | null = null;
@@ -92,6 +92,14 @@ export const api = {
       pageSize: String(params.pageSize ?? 20),
     });
     return request<FeedbackListResponse>('GET', `/api/admin/feedback?${qs.toString()}`);
+  },
+  getErrorReports: (params: { range: FeedbackTimeRange; page?: number; pageSize?: number }) => {
+    const qs = new URLSearchParams({
+      range: params.range,
+      page: String(params.page ?? 1),
+      pageSize: String(params.pageSize ?? 20),
+    });
+    return request<ErrorReportListResponse>('GET', `/api/admin/errors?${qs.toString()}`);
   },
   // 教材章节内容拉取（不消耗 LLM 配额）
   textbookByNode: (subject: string, nodeId: string, offset = 0) =>

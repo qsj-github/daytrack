@@ -2,8 +2,11 @@ import { defineConfig, type Plugin, type ViteDevServer } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { fileURLToPath, URL } from 'node:url'
-import { createReadStream, statSync } from 'node:fs'
+import { createReadStream, readFileSync, statSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
+
+// 构建期注入应用版本（错误上报版本归因用），声明见 src/vite-env.d.ts
+const appVersion = (JSON.parse(readFileSync('package.json', 'utf-8')) as { version: string }).version
 
 // Vite plugin to stream large PDF files directly via Node.js fs.createReadStream.
 // Sandbox environments kill standalone Python servers; integrating PDF serving
@@ -126,6 +129,11 @@ function pdfServerPlugin(): Plugin {
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  // __APP_VERSION__：错误上报版本归因（src/services/errorReporter.ts），
+  // dev 与 build 均从 package.json version 注入；类型声明见 src/vite-env.d.ts
+  define: {
+    __APP_VERSION__: JSON.stringify(appVersion),
+  },
   plugins: [
     react(),
     pdfServerPlugin(),

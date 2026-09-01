@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Inbox } from 'lucide-react';
+import { ArrowLeft, Inbox, ChevronDown, ChevronRight, MessageSquare, Bug } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { api } from '@/services/api';
-import type { BugFeedback, FeedbackTimeRange } from '@/types';
+import type { BugFeedback, FeedbackTimeRange, AdminErrorReport } from '@/types';
 
 const TIME_RANGES: { key: FeedbackTimeRange; label: string }[] = [
   { key: 'today', label: '今天' },
@@ -12,10 +12,85 @@ const TIME_RANGES: { key: FeedbackTimeRange; label: string }[] = [
   { key: 'all', label: '全部' },
 ];
 
+type AdminTab = 'feedback' | 'errors';
+
+const KIND_LABELS: Record<string, string> = {
+  'window-error': 'JS 异常',
+  'unhandledrejection': '未捕获 Promise',
+  'errorboundary': '渲染崩溃',
+};
+
+/** 错误上报卡片：message + 可折叠 stack + kind/版本/用户/时间 */
+function ErrorReportCard({ report }: { report: AdminErrorReport }) {
+  const [stackOpen, setStackOpen] = useState(false);
+
+  return (
+    <div
+      className="p-4 rounded-xl border"
+      style={{
+        backgroundColor: 'var(--color-background)',
+        borderColor: 'var(--color-hairline)',
+      }}
+    >
+      <p
+        className="whitespace-pre-wrap break-words font-medium"
+        style={{ color: 'var(--color-error)' }}
+      >
+        {report.message}
+      </p>
+
+      {report.stack && (
+        <button
+          onClick={() => setStackOpen((v) => !v)}
+          className="mt-2 inline-flex items-center gap-1 text-caption"
+          style={{ color: 'var(--color-steel)' }}
+        >
+          {stackOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+          {stackOpen ? '收起堆栈' : '展开堆栈'}
+        </button>
+      )}
+      {report.stack && stackOpen && (
+        <pre
+          className="mt-2 p-3 rounded-lg overflow-x-auto text-caption whitespace-pre-wrap break-all max-h-64"
+          style={{
+            backgroundColor: 'var(--color-canvas)',
+            color: 'var(--color-steel)',
+          }}
+        >
+          {report.stack}
+        </pre>
+      )}
+
+      <div
+        className="flex flex-wrap items-center gap-3 mt-3 pt-3 border-t text-caption"
+        style={{
+          borderColor: 'var(--color-hairline)',
+          color: 'var(--color-steel)',
+        }}
+      >
+        <span className="px-1.5 py-0.5 rounded font-medium" style={{ backgroundColor: 'var(--card-tint-rose)', color: 'var(--color-error)' }}>
+          {KIND_LABELS[report.kind] ?? report.kind}
+        </span>
+        <span>v{report.app_version ?? '—'}</span>
+        <span>user: {report.username ?? '匿名'}</span>
+        <span>·</span>
+        <span>{report.created_at ? new Date(report.created_at).toLocaleString('zh-CN') : '—'}</span>
+      </div>
+      {report.page_url && (
+        <p className="mt-1 truncate text-caption" style={{ color: 'var(--color-muted)' }} title={report.page_url}>
+          {report.page_url}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function AdminDashboard() {
   const navigate = useNavigate();
   const currentUser = useAuthStore((s) => s.currentUser);
+  const [tab, setTab] = useState<AdminTab>('feedback');
   const [feedbacks, setFeedbacks] = useState<BugFeedback[]>([]);
+  const [errorReports, setErrorReports] = useState<AdminErrorReport[]>([]);
   const [total, setTotal] = useState(0);
   const [range, setRange] = useState<FeedbackTimeRange>('7d');
   const [loading, setLoading] = useState(true);
@@ -26,18 +101,23 @@ export function AdminDashboard() {
   useEffect(() => {
     if (!isAdmin) return;
     setLoading(true);
-    api
-      .getFeedbacks({ range })
-      .then((res) => {
-        setFeedbacks(res.items);
+    const onDone =
+      <T,>(setter: (items: T[]) => void, res: { items: T[]; total: number }) => {
+        setter(res.items);
         setTotal(res.total);
-      })
-      .catch(() => {
-        setFeedbacks([]);
-        setTotal(0);
-      })
-      .finally(() => setLoading(false));
-  }, [isAdmin, range]);
+      };
+    const request: Promise<void> =
+      tab === 'feedback'
+        ? api
+            .getFeedbacks({ range })
+            .then((res) => onDone(setFeedbacks, res))
+            .catch(() => { setFeedbacks([]); setTotal(0); })
+        : api
+            .getErrorReports({ range })
+            .then((res) => onDone(setErrorReports, res))
+            .catch(() => { setErrorReports([]); setTotal(0); });
+    request.finally(() => setLoading(false));
+  }, [isAdmin, range, tab]);
 
   // 非 admin 显示权限不足
   if (!isAdmin) {
@@ -85,7 +165,7 @@ export function AdminDashboard() {
           <div className="flex items-center gap-3">
             <span className="text-2xl">👑</span>
             <h1 className="text-xl font-bold" style={{ color: 'var(--color-ink)' }}>
-              管理后台 — 反馈管理
+              管理后台
             </h1>
           </div>
           <button
@@ -98,6 +178,32 @@ export function AdminDashboard() {
           </button>
         </div>
       </header>
+
+      {/* Tab 切换：反馈 / 错误上报 */}
+      <div className="max-w-5xl mx-auto px-6 pt-4 flex items-center gap-2">
+        <button
+          onClick={() => setTab('feedback')}
+          className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md transition-colors"
+          style={{
+            backgroundColor: tab === 'feedback' ? 'var(--color-primary)' : 'transparent',
+            color: tab === 'feedback' ? '#fff' : 'var(--color-steel)',
+          }}
+        >
+          <MessageSquare size={13} />
+          用户反馈
+        </button>
+        <button
+          onClick={() => setTab('errors')}
+          className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md transition-colors"
+          style={{
+            backgroundColor: tab === 'errors' ? 'var(--color-primary)' : 'transparent',
+            color: tab === 'errors' ? '#fff' : 'var(--color-steel)',
+          }}
+        >
+          <Bug size={13} />
+          错误上报
+        </button>
+      </div>
 
       {/* 筛选栏 */}
       <div className="max-w-5xl mx-auto px-6 py-4 flex items-center gap-2">
@@ -131,46 +237,60 @@ export function AdminDashboard() {
               />
             ))}
           </div>
-        ) : feedbacks.length === 0 ? (
+        ) : tab === 'feedback' ? (
+          feedbacks.length === 0 ? (
+            <div
+              className="flex flex-col items-center justify-center py-20 rounded-xl border"
+              style={{ borderColor: 'var(--color-hairline)' }}
+            >
+              <Inbox size={48} style={{ color: 'var(--color-steel)' }} />
+              <p className="mt-3" style={{ color: 'var(--color-steel)' }}>
+                暂无反馈
+              </p>
+            </div>
+          ) : (
+            feedbacks.map((fb) => (
+              <div
+                key={fb.id}
+                className="p-4 rounded-xl border"
+                style={{
+                  backgroundColor: 'var(--color-background)',
+                  borderColor: 'var(--color-hairline)',
+                }}
+              >
+                <p
+                  className="whitespace-pre-wrap break-words"
+                  style={{ color: 'var(--color-ink)' }}
+                >
+                  {fb.content}
+                </p>
+                <div
+                  className="flex items-center gap-3 mt-3 pt-3 border-t text-caption"
+                  style={{
+                    borderColor: 'var(--color-hairline)',
+                    color: 'var(--color-steel)',
+                  }}
+                >
+                  <span>user:</span>
+                  <span>{fb.username}</span>
+                  <span>·</span>
+                  <span>{new Date(fb.created_at).toLocaleString('zh-CN')}</span>
+                </div>
+              </div>
+            ))
+          )
+        ) : errorReports.length === 0 ? (
           <div
             className="flex flex-col items-center justify-center py-20 rounded-xl border"
             style={{ borderColor: 'var(--color-hairline)' }}
           >
             <Inbox size={48} style={{ color: 'var(--color-steel)' }} />
             <p className="mt-3" style={{ color: 'var(--color-steel)' }}>
-              暂无反馈
+              暂无错误上报
             </p>
           </div>
         ) : (
-          feedbacks.map((fb) => (
-            <div
-              key={fb.id}
-              className="p-4 rounded-xl border"
-              style={{
-                backgroundColor: 'var(--color-background)',
-                borderColor: 'var(--color-hairline)',
-              }}
-            >
-              <p
-                className="whitespace-pre-wrap break-words"
-                style={{ color: 'var(--color-ink)' }}
-              >
-                {fb.content}
-              </p>
-              <div
-                className="flex items-center gap-3 mt-3 pt-3 border-t text-caption"
-                style={{
-                  borderColor: 'var(--color-hairline)',
-                  color: 'var(--color-steel)',
-                }}
-              >
-                <span>user:</span>
-                <span>{fb.username}</span>
-                <span>·</span>
-                <span>{new Date(fb.created_at).toLocaleString('zh-CN')}</span>
-              </div>
-            </div>
-          ))
+          errorReports.map((report) => <ErrorReportCard key={report.id} report={report} />)
         )}
       </main>
     </div>

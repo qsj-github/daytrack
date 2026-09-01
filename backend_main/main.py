@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from dotenv import load_dotenv
 from models import init_db, User, SessionLocal, cleanup_expired_tokens
 from auth import hash_password
-from routers import auth, admin, sync, rag_proxy, scoring, feedback, payment, user
+from routers import auth, admin, sync, rag_proxy, scoring, feedback, payment, user, errors
 from config import ENABLE_AI, ENABLE_PAYMENT, ENABLE_DATA_EXPORT, ENABLE_ACCOUNT_DELETION
 
 load_dotenv()
@@ -141,6 +141,7 @@ app.include_router(scoring.router)
 app.include_router(feedback.router)
 app.include_router(payment.router)
 app.include_router(user.router)
+app.include_router(errors.router)
 
 
 @app.get("/health")
