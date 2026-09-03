@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from dotenv import load_dotenv
 from models import init_db, User, SessionLocal, cleanup_expired_tokens
 from auth import hash_password
-from routers import auth, admin, sync, rag_proxy, scoring, feedback, payment, user, errors
+from routers import auth, admin, sync, rag_proxy, scoring, feedback, payment, user, errors, mock_exam
 from routers.rag_proxy import close_rag_http_client
 from routers.scoring import scorer
 from config import ENABLE_AI, ENABLE_PAYMENT, ENABLE_DATA_EXPORT, ENABLE_ACCOUNT_DELETION
@@ -146,6 +146,7 @@ app.include_router(feedback.router)
 app.include_router(payment.router)
 app.include_router(user.router)
 app.include_router(errors.router)
+app.include_router(mock_exam.router)
 
 
 @app.get("/health")

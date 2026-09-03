@@ -1,7 +1,7 @@
 from typing import Optional, Tuple
 import hashlib
 import re
-from sqlalchemy import create_engine, Column, Integer, String, Boolean, DateTime, Text, JSON, func, text, event
+from sqlalchemy import create_engine, Column, Integer, String, Boolean, DateTime, Text, JSON, func, text, event, UniqueConstraint
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session
 from datetime import datetime, timedelta, timezone
@@ -78,6 +78,24 @@ class PracticeRecord(Base):
     data = Column(JSON, default=dict)
     # 单列普通索引去掉，去重由 (user_id, client_id) 部分唯一索引负责（见 init_db）
     client_id = Column(String, nullable=True, index=False)
+
+
+class MockExamResult(Base):
+    """真题整卷模考成绩（云同步副本，payload 存前端 MockExamResult 全量）。"""
+
+    __tablename__ = "mock_exam_results"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, index=True, nullable=False)
+    result_id = Column(String, nullable=False)  # 前端 safeId，客户端幂等键
+    year = Column(Integer, nullable=False)
+    payload = Column(JSON, default=dict)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "result_id", name="uq_mock_exam_user_result"),
+    )
 
 
 class LLMUsage(Base):

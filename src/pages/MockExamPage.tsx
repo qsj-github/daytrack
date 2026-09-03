@@ -36,7 +36,7 @@ import {
   applySelfScore, recalcScores, getRealExamMaxScore,
   type ExamConfig, type ExamResult,
 } from '@/services/mockExamService';
-import { getExamHistory, saveExamResult, deleteExamResult } from '@/services/mockExamResultService';
+import { getExamHistory, saveExamResult, deleteExamResult, syncMockExamResultsWithCloud } from '@/services/mockExamResultService';
 import { getExplanation, getCachedExplanationLegacy } from '@/services/aiExplanationService';
 import { db } from '@/lib/db';
 import { checkAnswer, isChoiceLike } from '@/utils/answerCheck';
@@ -495,6 +495,17 @@ export const MockExamPage: React.FC = () => {
   useEffect(() => {
     if (activeTab === 'history') void loadHistory();
   }, [activeTab, loadHistory]);
+
+  // 进入模考页即云同步整卷成绩：push 本地 → pull 远端补缺失（换设备恢复历史/续评进度）
+  // 失败（离线/未登录）静默降级，本地体验不受影响
+  useEffect(() => {
+    if (!currentUser) return;
+    syncMockExamResultsWithCloud(currentUser.id)
+      .then((added) => {
+        if (added > 0) void loadHistory();
+      })
+      .catch(() => { /* 网络错误静默：本地数据照常可用 */ });
+  }, [currentUser, loadHistory]);
 
   const handleDeleteHistory = useCallback(async (id: string) => {
     try {
