@@ -6,6 +6,23 @@ from zhipuai import ZhipuAI
 from config import ZHIPU_API_KEY, EMBEDDING_MODEL, MAX_INPUT_LENGTH, RATE_LIMIT_PER_SECOND
 
 
+class LLMProviderError(RuntimeError):
+    """模型/embedding 供应商级错误（余额不足、密钥无效、被限流拒绝）。
+
+    与网络抖动/临时失败区分：这类错误重试无用，端点上应映射为
+    503 + 用户可读文案，而不是笼统的 500。
+    """
+
+
+# 余额/密钥类错误的典型特征（出现在错误文本中即判定为供应商级）
+_PROVIDER_HINTS = ("429", "401", "403", "余额不足", "充值", "invalid api key", "unauthorized", "资源包")
+
+
+def is_provider_error(err: Exception) -> bool:
+    text = str(err).lower()
+    return any(h in text for h in _PROVIDER_HINTS)
+
+
 class EmbeddingService:
     def __init__(self):
         if not ZHIPU_API_KEY:
@@ -79,6 +96,8 @@ class EmbeddingService:
             [len(t) for t in texts[:10]],
             [repr(t[:80]) for t in texts[:3]],
         )
+        if is_provider_error(last_error):
+            raise LLMProviderError(f"Embedding API provider error: {last_error}")
         raise RuntimeError(f"Embedding API failed after {self.max_retries} retries: {last_error}")
 
     def embed_texts(self, texts: list[str]) -> list[list[float]]:

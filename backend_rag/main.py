@@ -18,7 +18,7 @@ from config import (
     ENABLE_QUERY_REWRITING, ENABLE_RERANKING, JINA_API_KEY,
     RERANK_TOP_K, RERANK_TOP_N,
 )
-from embedding_service import EmbeddingService
+from embedding_service import EmbeddingService, LLMProviderError, is_provider_error
 from chroma_service import ChromaService
 from llm_service import LLMService
 from reranker_service import RerankerService
@@ -360,7 +360,9 @@ async def rag_search(request: RAGSearchRequest, req: Request, _auth: None = Depe
         return results
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception:
+    except Exception as e:
+        if _is_provider_failure(e):
+            raise _provider_http_error(e)
         logger.error("RAG search failed", exc_info=True)
         raise HTTPException(status_code=500, detail="Search request failed")
 
@@ -393,7 +395,9 @@ async def rag_batch_search(request: RAGBatchSearchRequest, req: Request, _auth: 
         return all_results
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception:
+    except Exception as e:
+        if _is_provider_failure(e):
+            raise _provider_http_error(e)
         logger.error("RAG batch search failed", exc_info=True)
         raise HTTPException(status_code=500, detail="Batch search request failed")
 
@@ -626,6 +630,18 @@ def _format_sources(sources: list[dict]) -> list[dict]:
     ]
 
 
+def _is_provider_failure(exc: Exception) -> bool:
+    """供应商级失败（余额不足/密钥无效/被限流拒绝）：重试无用，映射 503 友好提示。"""
+    return isinstance(exc, LLMProviderError) or is_provider_error(exc)
+
+
+def _provider_http_error(exc: Exception) -> HTTPException:
+    return HTTPException(
+        status_code=503,
+        detail="AI 服务暂时不可用（模型接口额度或密钥问题），请稍后重试或联系管理员",
+    )
+
+
 @app.post("/api/rag/chat")
 async def rag_chat(request: ChatRequest, req: Request, _auth: None = Depends(verify_api_key)):
     """知识问答：检索 → LLM 生成回答，支持流式 SSE。"""
@@ -653,7 +669,9 @@ async def rag_chat(request: ChatRequest, req: Request, _auth: None = Depends(ver
         return {"answer": answer, "sources": formatted_sources}
     except HTTPException:
         raise
-    except Exception:
+    except Exception as e:
+        if _is_provider_failure(e):
+            raise _provider_http_error(e)
         logger.error("RAG chat failed", exc_info=True)
         raise HTTPException(status_code=500, detail="RAG chat request failed")
 
@@ -722,7 +740,9 @@ async def rag_explain(request: ExplainRequest, req: Request, _auth: None = Depen
         return {"answer": answer, "sources": formatted_sources}
     except HTTPException:
         raise
-    except Exception:
+    except Exception as e:
+        if _is_provider_failure(e):
+            raise _provider_http_error(e)
         logger.error("RAG explain failed", exc_info=True)
         raise HTTPException(status_code=500, detail="RAG explain request failed")
 
