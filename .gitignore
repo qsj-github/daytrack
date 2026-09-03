@@ -46,6 +46,8 @@ public/pdfjs-viewer/
 .coderabbit-cli/
 tsconfig.tsbuildinfo
 daytrack.db
+daytrack.db-wal
+daytrack.db-shm
 .zcode/
 
 # 题库修复快照（修复前的 JSON 副本，git 历史已含原版本，无需入库）
