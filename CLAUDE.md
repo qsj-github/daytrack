@@ -425,7 +425,7 @@ See `deploy/README.md` for full guide. Summary:
 
 - Build target: ES2022
 
-- No CI/CD configured yet
+- CI: GitHub Actions (`.github/workflows/ci.yml`) — 前端 lint/tsc/test/build 四道门禁 + 双后端 pytest（backend_main 阻塞，backend_rag 非阻塞）
 
 - `cloudfunctions/` directory: removed (was empty)
 

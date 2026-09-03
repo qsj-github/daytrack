@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   Plus, GraduationCap, Search,
   Brain, Sparkles, LayoutDashboard,
-  BookOpen,
+  BookOpen, Repeat, BarChart3, ListTodo,
   type LucideIcon,
 } from 'lucide-react';
 import { ROUTES } from '@/constants/routes';
@@ -26,8 +26,15 @@ interface NavItemDef {
 const learningItems: NavItemDef[] = [
   { path: ROUTES.DASHBOARD, icon: LayoutDashboard, label: '我的数据' },
   { path: ROUTES.PRACTICE, icon: Brain, label: '刷题中心' },
+  { path: ROUTES.FLASHCARD, icon: Repeat, label: '闪卡复习' },
   { path: ROUTES.WRONG_NOTE_SUMMARY, icon: Sparkles, label: '错题复盘' },
   { path: ROUTES.LEARNING_HUB, icon: BookOpen, label: '学习资源' },
+];
+
+// 学习辅助工具：数据统计页与任务看板此前仅有路由无入口（孤儿页面），补挂到工具分组
+const toolItems: NavItemDef[] = [
+  { path: ROUTES.STATS, icon: BarChart3, label: '数据统计' },
+  { path: ROUTES.TASKS, icon: ListTodo, label: '任务看板' },
 ];
 
 export function Sidebar() {
@@ -109,6 +116,12 @@ export function Sidebar() {
         <div className="flex-1 overflow-y-auto px-3 py-1 scrollbar-thin">
           <NavGroup label="学习">
             {learningItems.map(({ path, icon, label }) => (
+              <NavItem key={path} path={path} icon={icon} label={label} />
+            ))}
+          </NavGroup>
+
+          <NavGroup label="工具">
+            {toolItems.map(({ path, icon, label }) => (
               <NavItem key={path} path={path} icon={icon} label={label} />
             ))}
           </NavGroup>
