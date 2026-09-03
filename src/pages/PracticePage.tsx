@@ -301,6 +301,8 @@ export function PracticePage() {
         answer: question.answer,
         subject: question.subject,
         chapter: question.chapter,
+        // L0 降本：题库自带解析优先，缺失才调 LLM
+        explanation: question.explanation,
       });
       if (!result.failed) {
         setAiExplanation({

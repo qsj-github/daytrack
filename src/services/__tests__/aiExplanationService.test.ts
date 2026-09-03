@@ -54,6 +54,20 @@ describe('aiExplanationService', () => {
     expect(ragExplainStream).not.toHaveBeenCalled();
   });
 
+  it('L0：题库自带解析优先返回，不调用 RAG 也不写缓存', async () => {
+    const result = await getExplanation({ ...mockQuestion, explanation: '标准答案解析' });
+    expect(result.explanation).toBe('标准答案解析');
+    expect(result.fromCache).toBe(true);
+    expect(ragExplainStream).not.toHaveBeenCalled();
+    expect(await db.aiExplanations.count()).toBe(0); // 自带解析无需落缓存
+  });
+
+  it('L0：自带解析为空串/纯空白时仍走缓存与 RAG 路径', async () => {
+    await getExplanation({ ...mockQuestion, explanation: '   ' });
+    // 无缓存 → 走 RAG 生成
+    expect(ragExplainStream).toHaveBeenCalledTimes(1);
+  });
+
   it('缓存过期后重新生成并写入新缓存', async () => {
     await db.aiExplanations.put({
       id: 'exp-old',
