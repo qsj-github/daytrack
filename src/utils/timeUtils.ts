@@ -32,3 +32,11 @@ export const splitTotalMinutes = (totalMinutes: number): TotalTimeParts => {
     minutes: safeMinutes % 60,
   }
 }
+
+/** 距考试日期（YYYY-MM-DD）的剩余天数，已过期返回负数 */
+export function examDaysLeft(dateStr: string): number {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const target = new Date(`${dateStr}T00:00:00`)
+  return Math.round((target.getTime() - today.getTime()) / 86400000)
+}

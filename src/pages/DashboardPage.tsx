@@ -18,8 +18,9 @@ import {
 import {
   Zap, Target, Flame, BookOpen, TrendingUp, Award,
   ChevronRight, BarChart3, AlertTriangle,
-  Sparkles, Lightbulb, CheckCircle2, Brain,
+  Sparkles, Lightbulb, CheckCircle2, Brain, CalendarDays, Clock,
 } from 'lucide-react';
+import { examDaysLeft } from '@/utils/timeUtils';
 
 /* ==================== Glass Card ==================== */
 
@@ -147,6 +148,60 @@ export default function DashboardPage() {
         <p className="text-sm mt-1" style={{ color: 'var(--color-steel)' }}>
           今日学习数据与整体进度
         </p>
+      </div>
+
+      {/* ── 备考倒计时 ── */}
+      <div className="animate-fade-in-up" style={{ animationFillMode: 'both', animationDelay: '40ms' }}>
+        {(() => {
+          const examDate = currentUser?.profile?.examDate;
+          const dday = examDate ? examDaysLeft(examDate) : null;
+          return (
+            <GlassCard className="p-4 flex items-center gap-4">
+              <div
+                className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
+                style={{ background: 'linear-gradient(135deg, var(--color-primary), #8b5cf6)' }}
+              >
+                <CalendarDays size={20} className="text-white" />
+              </div>
+              {dday === null ? (
+                <>
+                  <div className="flex-1">
+                    <p className="text-sm font-bold" style={{ color: 'var(--color-ink)' }}>备考倒计时未开启</p>
+                    <p className="text-xs mt-0.5" style={{ color: 'var(--color-steel)' }}>设置考试日期后，这里会显示剩余天数，帮你校准复习节奏</p>
+                  </div>
+                  <button
+                    onClick={() => navigate('/profile')}
+                    className="shrink-0 px-4 py-2 text-xs font-bold rounded-lg text-white bg-primary-500 hover:bg-primary-600 transition-colors"
+                  >
+                    去设置
+                  </button>
+                </>
+              ) : (
+                <>
+                  <div className="flex-1 flex items-baseline gap-2">
+                    <span className="text-2xl font-black tabular-nums" style={{ color: 'var(--color-ink)' }}>
+                      {dday > 0 ? `${dday}` : '已开考'}
+                    </span>
+                    <span className="text-sm font-medium" style={{ color: 'var(--color-steel)' }}>
+                      {dday > 0 ? `天后考研（${examDate}）` : '抓紧后续考试场次'}
+                    </span>
+                  </div>
+                  <div className="shrink-0 flex items-center gap-3">
+                    <span className="flex items-center gap-1 text-xs" style={{ color: 'var(--color-stone)' }}>
+                      <Clock size={12} /> 目标日 {examDate}
+                    </span>
+                    <button
+                      onClick={() => navigate('/mock-exam')}
+                      className="px-4 py-2 text-xs font-bold rounded-lg text-white bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 transition-all"
+                    >
+                      真题模考
+                    </button>
+                  </div>
+                </>
+              )}
+            </GlassCard>
+          );
+        })()}
       </div>
 
       {/* ── 主区域：左 2/3 + 右 1/3 ── */}
