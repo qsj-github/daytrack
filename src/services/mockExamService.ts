@@ -1,12 +1,17 @@
 /**
  * 模拟考试增强服务
  * 按薄弱点选题、组卷策略、考试结果深度分析
+ * 真题整卷仿真模考（408，2009-2025）
  */
 import { db } from '@/lib/db';
-import { getTextbookQuestions } from '@/data/questions';
+import { getTextbookQuestions, loadExamQuestionsById } from '@/data/questions';
+import {
+  getPaperMeta, getQuestionNo, getChoiceSubjectArea, getEssaySubjectArea,
+  getEssayMeta, type ExamPaperMeta,
+} from '@/data/questions/examPaperMeta';
 import { checkAnswer, isChoiceLike } from '@/utils/answerCheck';
 import { shuffle } from '@/utils/array';
-import type { PracticeQuestion, PracticeRecord } from '@/types';
+import type { PracticeQuestion, PracticeRecord, MockExamResult, MockExamQuestionDetail } from '@/types';
 
 // ==================== 类型 ====================
 
@@ -22,10 +27,6 @@ export interface ExamConfig {
   chapters?: string[];
   /** 时间限制（分钟），0=不限时 */
   timeLimit?: number;
-  /** 题源：静态题库 / AI 生成 / 混合，默认 'static' */
-  questionSource?: 'static' | 'ai' | 'mixed';
-  /** mixed 模式下 AI 题占比，默认 0.3 */
-  aiQuestionRatio?: number;
 }
 
 export interface ExamResult {
@@ -72,16 +73,9 @@ export async function generateExamPaper(
     weaknessRatio = 0.3,
     newQuestionRatio = 0.2,
     chapters = [],
-    questionSource = 'static',
-    aiQuestionRatio = 0.3,
   } = config;
 
-  // ---------- AI 题源模式：全部从 AI 题库取题 ----------
-  if (questionSource === 'ai') {
-    return selectAiQuestions(subject, chapters, totalQuestions, difficulty);
-  }
-
-  // ---------- 获取用户历史记录（static / mixed 共用） ----------
+  // ---------- 获取用户历史记录 ----------
   const records = await db.practiceRecords
     .where('userId').equals(userId)
     .filter(r => r.subject === subject)
@@ -109,27 +103,7 @@ export async function generateExamPaper(
     }
   }
 
-  // ---------- mixed 模式：先取 AI 题，再用静态题补足 ----------
-  if (questionSource === 'mixed') {
-    const aiCount = Math.floor(totalQuestions * aiQuestionRatio);
-    const aiQuestions = selectAiQuestions(subject, chapters, aiCount, difficulty);
-    const aiIds = new Set(aiQuestions.map(q => q.id));
-    const remaining = totalQuestions - aiQuestions.length;
-
-    if (remaining <= 0) {
-      return shuffle(aiQuestions).slice(0, totalQuestions);
-    }
-
-    // 用静态题策略补足剩余
-    const staticSelected = selectStaticQuestions(
-      staticPool, remaining, weaknessRatio, newQuestionRatio,
-      chapterWeakness, attemptedIds, wrongIds, aiIds,
-    );
-
-    return shuffle([...aiQuestions, ...staticSelected]).slice(0, totalQuestions);
-  }
-
-  // ---------- static 模式：原有逻辑 ----------
+  // ---------- 静态题库选题 ----------
   if (staticPool.length === 0) return [];
 
   const selected = selectStaticQuestions(
@@ -210,95 +184,6 @@ export function selectStaticQuestions(
   }
 
   return selected;
-}
-
-/**
- * 从 AI 题库（localStorage）取题并转为 PracticeQuestion
- */
-function selectAiQuestions(
-  subject: string,
-  chapters: string[],
-  count: number,
-  difficulty: 'easy' | 'medium' | 'hard' | 'mixed',
-): PracticeQuestion[] {
-  const aiPool = getSavedAiQuestions(subject, chapters);
-  if (aiPool.length === 0) return [];
-
-  let filtered = aiPool;
-  if (difficulty !== 'mixed') {
-    const diffFiltered = aiPool.filter(q => q.difficulty === difficulty);
-    if (diffFiltered.length >= count * 0.5) {
-      filtered = diffFiltered;
-    }
-  }
-
-  return shuffle(filtered).slice(0, count);
-}
-
-/** localStorage 中 AI 题目的中间格式 */
-interface SavedAiQuestion {
-  question: string;
-  options?: string[];
-  answer: string;
-  explanation: string;
-  difficulty: 'easy' | 'medium' | 'hard';
-  knowledgePoint: string;
-}
-
-/** 校验 localStorage 中的 AI 题目结构：question/answer 必须是非空字符串 */
-function isValidSavedAiQuestion(q: unknown): q is SavedAiQuestion {
-  if (!q || typeof q !== 'object') return false;
-  const rec = q as Record<string, unknown>;
-  return typeof rec.question === 'string' && rec.question.trim() !== ''
-    && typeof rec.answer === 'string' && rec.answer.trim() !== '';
-}
-
-/**
- * 从 localStorage 读取用户保存的 AI 生成题目
- */
-function getSavedAiQuestions(subject: string, chapters: string[]): PracticeQuestion[] {
-  try {
-    const raw = localStorage.getItem('ai-gen-saved-questions');
-    if (!raw) return [];
-    const saved: unknown = JSON.parse(raw);
-    if (!Array.isArray(saved)) return [];
-
-    // 剔除畸形条目：单条坏数据（null/缺字段）不应让整个题池解析失败变空
-    const valid = saved.filter(isValidSavedAiQuestion);
-
-    // AI 题目在保存时无 subject/chapter 元数据，全部视为匹配
-    // 若指定了 chapters 则按 knowledgePoint 关联匹配
-    const filtered = chapters.length > 0
-      ? valid.filter(q =>
-          chapters.some(ch =>
-            q.knowledgePoint?.includes(ch) || ch.includes(q.knowledgePoint || ''),
-          ),
-        )
-      : valid;
-
-    return filtered.map(q => aiToPracticeQuestion(q, subject, chapters[0] || '综合'));
-  } catch {
-    return [];
-  }
-}
-
-/**
- * 将 localStorage 中的 SavedAiQuestion 转为 PracticeQuestion
- */
-function aiToPracticeQuestion(q: SavedAiQuestion, subject: string, chapter: string): PracticeQuestion {
-  return {
-    id: `ai-gen-${q.question.slice(0, 32)}-${q.answer}`,
-    type: 'choice',
-    question: q.question,
-    options: q.options,
-    answer: q.answer,
-    explanation: q.explanation,
-    source: 'ai',
-    sourceLabel: 'AI 生成',
-    subject,
-    chapter: q.knowledgePoint || chapter,
-    difficulty: q.difficulty,
-  };
 }
 
 // ==================== 考试结果分析 ====================
@@ -423,4 +308,147 @@ function calcChapterWeakness(records: PracticeRecord[]) {
     score: data.total > 0 ? (data.correct / data.total) * 100 : 0,
   }));
 }
+
+// ==================== 真题整卷仿真模考 ====================
+
+/** 大题自评及格阈值：自评得分率 ≥ 60% 记 isCorrect（与 AI 评分判定一致） */
+export const ESSAY_PASS_THRESHOLD = 0.6;
+
+/**
+ * 加载某年 408 真题整卷（按真实题号升序，含大题）
+ * 2020 年缺原卷第 40 题（网络单选），返回 46 题属预期行为
+ */
+export async function generateRealExamPaper(year: number): Promise<PracticeQuestion[]> {
+  const meta = getPaperMeta(year);
+  if (!meta) throw new Error(`暂不支持 ${year} 年真题整卷模考`);
+  const questions = await loadExamQuestionsById(meta.examId);
+  if (questions.length === 0) throw new Error(`${year} 年真题数据加载失败`);
+  // 只保留单选与大题（剔除 OCR 混入的畸形类型），按真实题号排序还原卷面顺序
+  return questions
+    .filter(q => isChoiceLike(q) || q.type === 'essay')
+    .sort((a, b) => getQuestionNo(a.id) - getQuestionNo(b.id));
+}
+
+/** 题目满分：单选 2 分；大题查卷面元数据，缺失时回退 maxScore/10 */
+export function getRealExamMaxScore(question: PracticeQuestion, meta: ExamPaperMeta): number {
+  if (isChoiceLike(question)) return 2;
+  const no = getQuestionNo(question.id);
+  return getEssayMeta(meta, no)?.score ?? question.maxScore ?? 10;
+}
+
+/**
+ * 交卷时构建整卷成绩骨架：单选自动判分，大题待自评（score=0、selfScore=undefined）
+ * 只写本地内存态，自评进度由页面逐题回填后统一持久化
+ */
+export function buildRealExamResult(params: {
+  id: string;
+  userId: string;
+  questions: PracticeQuestion[];
+  answers: Record<string, string>;
+  meta: ExamPaperMeta;
+  startedAt: number;
+  finishedAt: number;
+}): MockExamResult {
+  const { id, userId, questions, answers, meta, startedAt, finishedAt } = params;
+  const details: MockExamQuestionDetail[] = [];
+  let objectiveScore = 0;
+
+  for (const q of questions) {
+    const no = getQuestionNo(q.id);
+    const userAnswer = answers[q.id] ?? '';
+    if (isChoiceLike(q)) {
+      const isCorrect = !!userAnswer && checkAnswer(userAnswer, q);
+      const score = isCorrect ? 2 : 0;
+      objectiveScore += score;
+      details.push({
+        questionId: q.id,
+        questionNo: no,
+        type: 'choice',
+        userAnswer,
+        correctAnswer: q.answer,
+        isCorrect,
+        score,
+        maxScore: 2,
+        subjectArea: getChoiceSubjectArea(no, q.nodeId, meta),
+      });
+    } else {
+      details.push({
+        questionId: q.id,
+        questionNo: no,
+        type: 'essay',
+        userAnswer,
+        correctAnswer: q.answer,
+        isCorrect: null,
+        score: 0,
+        maxScore: getRealExamMaxScore(q, meta),
+        subjectArea: getEssaySubjectArea(no, q.nodeId, meta),
+      });
+    }
+  }
+
+  return {
+    id,
+    userId,
+    year: meta.year,
+    examId: meta.examId,
+    objectiveScore,
+    subjectiveScore: 0,
+    totalScore: objectiveScore,
+    fullScore: meta.fullScore,
+    duration: finishedAt - startedAt,
+    startedAt,
+    finishedAt,
+    selfGradingComplete: false,
+    details,
+  };
+}
+
+/** 大题自评结果回填：返回更新后的明细（自评 ≥60% 记 isCorrect） */
+export function applySelfScore(
+  detail: MockExamQuestionDetail,
+  selfScore: number,
+): MockExamQuestionDetail {
+  const clamped = Math.max(0, Math.min(detail.maxScore, Math.round(selfScore)));
+  return {
+    ...detail,
+    selfScore: clamped,
+    score: clamped,
+    isCorrect: detail.maxScore > 0 && clamped / detail.maxScore >= ESSAY_PASS_THRESHOLD,
+  };
+}
+
+/** 重算合计分（自评进度变化后调用） */
+export function recalcScores(result: MockExamResult, selfGradingComplete: boolean): MockExamResult {
+  const objectiveScore = result.details
+    .filter(d => d.type === 'choice')
+    .reduce((s, d) => s + d.score, 0);
+  const subjectiveScore = result.details
+    .filter(d => d.type === 'essay' && d.selfScore !== undefined)
+    .reduce((s, d) => s + (d.selfScore ?? 0), 0);
+  return {
+    ...result,
+    objectiveScore,
+    subjectiveScore,
+    totalScore: objectiveScore + subjectiveScore,
+    selfGradingComplete,
+  };
+}
+
+/** 四科得分汇总（单选为近似归属，大题精确） */
+export function getSubjectAreaBreakdown(result: MockExamResult): {
+  area: 'ds' | 'co' | 'os' | 'cn';
+  score: number;
+  maxScore: number;
+}[] {
+  const areas = ['ds', 'co', 'os', 'cn'] as const;
+  return areas.map(area => {
+    const rows = result.details.filter(d => d.subjectArea === area);
+    return {
+      area,
+      score: rows.reduce((s, d) => s + d.score, 0),
+      maxScore: rows.reduce((s, d) => s + d.maxScore, 0),
+    };
+  });
+}
+
 

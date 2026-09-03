@@ -132,7 +132,7 @@ export interface EssayScoreCache {
 // ==================== 练习题系统 ====================
 
 export type QuestionType = 'choice' | 'multi-choice' | 'fill-blank' | 'short-answer' | 'judgment' | 'essay' | 'reading-comp' | 'math-problem' | 'translation' | 'writing' | 'match';
-export type QuestionSource = 'textbook' | 'exam' | 'ai';
+export type QuestionSource = 'textbook' | 'exam';
 
 export type ContentBlock =
   | { type: 'text'; text: string }
@@ -172,6 +172,50 @@ export interface PracticeQuestion {
   knowledgeNodeIds?: string[];
   /** 按小问的评分点（综合题导入时生成，如 [{point, score}]） */
   scoringPoints?: { point: string; score: number }[];
+}
+
+// ==================== 真题整卷模考 ====================
+
+export type ExamSubjectArea = 'ds' | 'co' | 'os' | 'cn';
+
+/** 整卷模考逐题明细 */
+export interface MockExamQuestionDetail {
+  questionId: string;
+  /** 真实题号（1-40 单选 / 41-47 大题，2020 为 40-46） */
+  questionNo: number;
+  type: 'choice' | 'essay';
+  userAnswer: string;
+  /** 标准答案（结果页对答案用） */
+  correctAnswer: string;
+  /** 客观题自动判定结果；大题为 null（自评后由 selfScore 推导） */
+  isCorrect: boolean | null;
+  /** 得分：单选 0/2，大题自评分 */
+  score: number;
+  maxScore: number;
+  subjectArea: ExamSubjectArea;
+  /** 大题自评分（0 ~ maxScore；未评为 undefined） */
+  selfScore?: number;
+}
+
+/** 真题整卷模考成绩（Dexie `mockExamResults` 表，v24+） */
+export interface MockExamResult {
+  id: string;
+  userId: string;
+  year: number;
+  examId: string;
+  /** 客观题得分（40×2 自动判） */
+  objectiveScore: number;
+  /** 主观题自评得分（已评部分合计） */
+  subjectiveScore: number;
+  totalScore: number;
+  /** 卷面满分（150；2020 为 148） */
+  fullScore: number;
+  duration: number;
+  startedAt: number;
+  finishedAt: number;
+  /** 大题是否全部自评完成 */
+  selfGradingComplete: boolean;
+  details: MockExamQuestionDetail[];
 }
 
 export interface PracticeRecord {

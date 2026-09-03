@@ -330,34 +330,6 @@ class ExplainRequest(BaseModel):
         return v
 
 
-class QuestionsRequest(BaseModel):
-    topic: str
-    subject: str = None
-    count: int = 3
-    stream: bool = False
-
-    @field_validator('topic')
-    @classmethod
-    def validate_topic(cls, v: str) -> str:
-        if len(v) > 500:
-            raise ValueError("topic must be 500 characters or fewer")
-        return v
-
-    @field_validator('subject')
-    @classmethod
-    def validate_subject(cls, v):
-        if v is not None and len(v) > 100:
-            raise ValueError("Subject must be 100 characters or fewer")
-        return v
-
-    @field_validator('count')
-    @classmethod
-    def validate_count(cls, v: int) -> int:
-        if v < 1 or v > 10:
-            raise ValueError("count must be between 1 and 10")
-        return v
-
-
 @app.get("/health")
 async def health_check():
     return {"status": "healthy", "service": "rag-backend"}
@@ -567,25 +539,36 @@ async def _retrieve_context(query: str, subject: str = None) -> tuple[str, list[
     ))[0]
 
     raw_results = []
-    for collection_name in ["knowledge", "textbook", "questions"]:
-        try:
-            results = await asyncio.to_thread(
-                chroma_service.search,
-                collection_name=collection_name,
-                query=query_embedding,
-                top_k=RERANK_TOP_K,
-            )
-            for r in results:
-                r["collection"] = collection_name
-                # questions collection（历年真题）内容可能很长（题干+选项+答案+解析），
-                # 截断单条文本以控制 LLM context 总长度
-                if collection_name == "questions" and isinstance(r.get("text"), str):
-                    text = r["text"]
-                    if len(text) > QUESTION_TEXT_MAX_CHARS:
-                        r["text"] = text[:QUESTION_TEXT_MAX_CHARS] + "…"
-            raw_results.extend(results)
-        except Exception:
-            logger.warning("Search in collection '%s' failed", collection_name, exc_info=True)
+
+    async def _search_collection(collection_name: str) -> list[dict]:
+        results = await asyncio.to_thread(
+            chroma_service.search,
+            collection_name=collection_name,
+            query=query_embedding,
+            top_k=RERANK_TOP_K,
+        )
+        for r in results:
+            r["collection"] = collection_name
+            # questions collection（历年真题）内容可能很长（题干+选项+答案+解析），
+            # 截断单条文本以控制 LLM context 总长度
+            if collection_name == "questions" and isinstance(r.get("text"), str):
+                text = r["text"]
+                if len(text) > QUESTION_TEXT_MAX_CHARS:
+                    r["text"] = text[:QUESTION_TEXT_MAX_CHARS] + "…"
+        return results
+
+    # 三个 collection 相互独立，并行检索降低单次请求延迟（约缩短 2/3 检索耗时）
+    collection_names = ["knowledge", "textbook", "questions"]
+    search_results = await asyncio.gather(
+        *[_search_collection(name) for name in collection_names],
+        return_exceptions=True,
+    )
+    for name, results in zip(collection_names, search_results):
+        if isinstance(results, BaseException):
+            # 集合缺失或查询失败：跳过该集合，不影响其余集合
+            logger.warning("Search in collection '%s' failed: %s", name, results)
+            continue
+        raw_results.extend(results)
 
     if not raw_results:
         return "", []
@@ -628,27 +611,6 @@ async def _retrieve_context(query: str, subject: str = None) -> tuple[str, list[
     ]
     context = "\n\n".join(s["text"] for s in sources)
     return context, sources
-
-
-def _parse_questions_json(raw: str) -> list[dict]:
-    """解析 LLM 返回的题目 JSON，容错处理 markdown 代码块。"""
-    text = raw.strip()
-    # 去除可能的 markdown 代码块标记
-    if text.startswith("```"):
-        lines = text.split("\n")
-        if lines and lines[0].startswith("```"):
-            lines = lines[1:]
-        if lines and lines[-1].startswith("```"):
-            lines = lines[:-1]
-        text = "\n".join(lines).strip()
-    try:
-        questions = json.loads(text)
-        if isinstance(questions, list):
-            return questions
-        return []
-    except json.JSONDecodeError:
-        logger.error("Failed to parse questions JSON: %s", text[:200])
-        return []
 
 
 def _format_sources(sources: list[dict]) -> list[dict]:
@@ -785,36 +747,6 @@ async def _rag_explain_stream(question: dict, context: str, sources: list[dict],
         yield f"data: {error_data}\n\n"
     done_data = json.dumps({"type": "done", "sources": sources}, ensure_ascii=False)
     yield f"data: {done_data}\n\n"
-
-
-@app.post("/api/rag/questions")
-async def rag_questions(request: QuestionsRequest, req: Request, _auth: None = Depends(verify_api_key)):
-    """AI 出题：检索 → LLM 生成题目，返回 JSON。"""
-    # 限流由主后端按 user_id 统一管理，RAG 后端只做 API Key 鉴权
-    try:
-        context, sources = await _retrieve_context(request.topic, request.subject)
-        formatted_sources = _format_sources(sources)
-
-        try:
-            raw_json = await llm_service.rag_generate_questions(
-                topic=request.topic, context=context, count=request.count
-            )
-        except Exception:
-            logger.error("LLM rag_generate_questions failed", exc_info=True)
-            raise HTTPException(status_code=503, detail="AI 出题服务暂不可用")
-
-        questions = _parse_questions_json(raw_json)
-        # 为每道题附加来源信息（取检索结果的第一条）
-        top_source = formatted_sources[0] if formatted_sources else None
-        for q in questions:
-            q["source"] = top_source
-
-        return {"questions": questions}
-    except HTTPException:
-        raise
-    except Exception:
-        logger.error("RAG questions failed", exc_info=True)
-        raise HTTPException(status_code=500, detail="RAG questions request failed")
 
 
 class TextbookByNodeRequest(BaseModel):

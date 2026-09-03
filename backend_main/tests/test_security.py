@@ -180,31 +180,6 @@ def test_chat_request_validates_oversized_query():
         pass
 
 
-def test_questions_request_validates_count_range():
-    """QuestionsRequest.count 应限制在 1-10 之间。"""
-    from pydantic import BaseModel, field_validator, ValidationError
-
-    class QuestionsRequest(BaseModel):
-        topic: str
-        count: int = 3
-
-        @field_validator('count')
-        @classmethod
-        def validate_count(cls, v: int) -> int:
-            if v < 1 or v > 10:
-                raise ValueError("count must be between 1 and 10")
-            return v
-
-    QuestionsRequest(topic="test", count=1)  # 最小值
-    QuestionsRequest(topic="test", count=10)  # 最大值
-    for invalid in [0, -1, 11, 100]:
-        try:
-            QuestionsRequest(topic="test", count=invalid)
-            assert False, f"count={invalid} should be rejected"
-        except ValidationError:
-            pass
-
-
 # ==================== 速率限制边界测试 ====================
 
 

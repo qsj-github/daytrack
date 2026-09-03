@@ -50,12 +50,12 @@ describe('selectStaticQuestions 新题数量控制（bug fix）', () => {
     expect(selected.some(q => q.id === 'q1')).toBe(true);
   });
 
-  it('mixed 模式（excludeIds 非空）：阶段2 新题不再恒为 0，试卷正常凑满', () => {
+  it('excludeIds 非空：阶段2 新题不再恒为 0，试卷正常凑满', () => {
     const pool = makePool(10);
     const attemptedIds = new Set<string>(['q1']);
     const wrongIds = new Set<string>(['q1']);
     // 修复前条件恒为 excludeIds.size(6) >= newCount(5) → true，阶段2 一道新题都不选
-    const excludeIds = new Set(['ai1', 'ai2', 'ai3', 'ai4', 'ai5', 'ai6']);
+    const excludeIds = new Set(['ex1', 'ex2', 'ex3', 'ex4', 'ex5', 'ex6']);
 
     const selected = selectStaticQuestions(
       pool,

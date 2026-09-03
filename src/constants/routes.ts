@@ -24,7 +24,6 @@ export const ROUTES = {
   MOCK_EXAM: '/mock-exam',
   PROFILE: '/profile',
   ADMIN: '/admin',
-  AI_GEN: '/ai-gen',
 } as const;
 
 export type AppRoute = typeof ROUTES[keyof typeof ROUTES];

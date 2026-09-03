@@ -1,13 +1,16 @@
 /**
  * MockExamPage — 模拟考试页面
- * 配置考试参数 → 生成试卷 → 答题 → 结果分析
+ * 三种模式：
+ * - 智能组卷：按薄弱点/难度自由组卷（原有流程，仅客观题）
+ * - 真题整卷：408 真题整卷仿真（2009-2025，47 题 / 150 分制 / 大题自评对答案）
+ * - 历史成绩：整卷模考记录与趋势，支持未完成自评续评
  */
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Timer, Play, ChevronLeft, ChevronRight, CheckCircle, XCircle,
   RotateCcw, Target, Zap, Award, Sparkles, ArrowLeft,
-  ChevronDown, ChevronUp,
+  ChevronDown, ChevronUp, Flag, History, FileText, Brain, ClipboardList,
 } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { safeId } from '@/utils/uuid';
@@ -17,8 +20,23 @@ import { useSettingsStore } from '@/store/useSettingsStore';
 import { useWrongNoteStore } from '@/store/useWrongNoteStore';
 import { useStudyProgressStore } from '@/store/useStudyProgressStore';
 import { PracticeCard } from '@/components/PracticeCard';
+import { AnswerSheetGrid } from '@/components/mock-exam/AnswerSheetGrid';
+import { EssayExamCard } from '@/components/mock-exam/EssayExamCard';
+import { SelfGradingPanel } from '@/components/mock-exam/SelfGradingPanel';
+import { RealExamResultView } from '@/components/mock-exam/RealExamResultView';
+import { ExamHistoryPanel } from '@/components/mock-exam/ExamHistoryPanel';
 import { TEXTBOOK_SUBJECTS } from '@/data/questions/subjectsConfig';
-import { generateExamPaper, analyzeExamResult, type ExamConfig, type ExamResult } from '@/services/mockExamService';
+import { loadExamQuestionsById } from '@/data/questions';
+import {
+  getRealExamYears, getPaperMeta, getQuestionNo,
+  EXAM_TIME_LIMIT_MINUTES, type ExamPaperMeta,
+} from '@/data/questions/examPaperMeta';
+import {
+  generateExamPaper, analyzeExamResult, generateRealExamPaper, buildRealExamResult,
+  applySelfScore, recalcScores, getRealExamMaxScore,
+  type ExamConfig, type ExamResult,
+} from '@/services/mockExamService';
+import { getExamHistory, saveExamResult, deleteExamResult } from '@/services/mockExamResultService';
 import { getExplanation, getCachedExplanationLegacy } from '@/services/aiExplanationService';
 import { db } from '@/lib/db';
 import { checkAnswer, isChoiceLike } from '@/utils/answerCheck';
@@ -26,10 +44,14 @@ import { computeAdaptiveReviewForQuestion } from '@/services/adaptiveReviewServi
 import { useScoringStore } from '@/store/useScoringStore';
 import { ScoreDisplay } from '@/components/ScoreDisplay';
 import { flushPendingSync } from '@/services/sync/practiceSync';
-import type { PracticeQuestion, AiExplanation, PracticeRecord, AnswerBehaviorSignals } from '@/types';
+import type { PracticeQuestion, AiExplanation, PracticeRecord, MockExamResult, AnswerBehaviorSignals } from '@/types';
 import { ROUTES } from '@/constants/routes';
 
-type Phase = 'config' | 'exam' | 'result';
+type Phase = 'config' | 'exam' | 'grading' | 'result';
+type TopTab = 'smart' | 'real' | 'history';
+type ExamMode = 'smart' | 'real';
+
+const REAL_EXAM_YEARS = getRealExamYears();
 
 const DEFAULT_CONFIG: ExamConfig = {
   subject: 'data-structure',
@@ -38,15 +60,110 @@ const DEFAULT_CONFIG: ExamConfig = {
   weaknessRatio: 0.3,
   newQuestionRatio: 0.5,
   timeLimit: 60,
-  questionSource: 'static',
-  aiQuestionRatio: 0.3,
 };
+
+const SUBJECTIVE_TYPES = ['essay', 'short-answer', 'translation', 'writing'];
+const isSubjective = (q: PracticeQuestion) => SUBJECTIVE_TYPES.includes(q.type);
+
+/**
+ * 构建单条练习记录（SM-2/自适应字段由 computeAdaptiveReviewForQuestion 统一计算）
+ * 主观题默认跳过 SM-2（保持"未评分冷启动"语义，评分/自评后再折算），withSm2 显式开启
+ */
+async function makePracticeRecord(
+  userId: string,
+  q: PracticeQuestion,
+  userAnswer: string,
+  isCorrect: boolean,
+  extra?: { score?: number; maxScore?: number; withSm2?: boolean },
+): Promise<PracticeRecord> {
+  const withSm2 = extra?.withSm2 ?? !isSubjective(q);
+  const adaptiveResult = withSm2 ? await computeAdaptiveReviewForQuestion({
+    userId,
+    questionId: q.id,
+    isCorrect,
+    userAnswer,
+    correctAnswer: q.answer,
+    nodeId: q.nodeId,
+    subject: q.subject,
+  }) : null;
+  const scoreRate = extra?.maxScore && extra.maxScore > 0 && extra.score !== undefined
+    ? extra.score / extra.maxScore
+    : undefined;
+  return {
+    id: safeId(),
+    questionId: q.id,
+    userId,
+    userAnswer,
+    correctAnswer: q.answer,
+    isCorrect,
+    subject: q.subject,
+    chapter: q.chapter,
+    nodeId: q.nodeId,
+    source: q.source,
+    sourceLabel: q.sourceLabel,
+    answeredAt: Date.now(),
+    reviewedCount: 0,
+    lastReviewedAt: Date.now(),
+    syncStatus: 'pending',
+    sm2EfFactor: adaptiveResult?.sm2.efFactor,
+    sm2Interval: adaptiveResult?.sm2.interval,
+    sm2Repetitions: adaptiveResult?.sm2.repetitions ?? 0,
+    sm2LastQuality: adaptiveResult?.sm2.lastQuality,
+    nextReviewAt: adaptiveResult?.sm2.nextReviewAt,
+    qFactorBreakdown: adaptiveResult?.recordFields.qFactorBreakdown,
+    intervalBase: adaptiveResult?.recordFields.intervalBase,
+    intervalFinal: adaptiveResult?.recordFields.intervalFinal,
+    urgencyMultiplier: adaptiveResult?.recordFields.urgencyMultiplier,
+    errorCompression: adaptiveResult?.recordFields.errorCompression,
+    ...(extra?.score !== undefined && extra.maxScore ? { score: extra.score, maxScore: extra.maxScore } : {}),
+    ...(scoreRate !== undefined ? { scoreRate } : {}),
+  };
+}
+
+/**
+ * 客观题记录的后置处理：判对推进补弱计划、判错入错题本（AI 诊断逐题隔离失败）
+ * 返回诊断失败题数
+ */
+async function runObjectiveSideEffects(
+  userId: string,
+  records: PracticeRecord[],
+  questions: PracticeQuestion[],
+): Promise<number> {
+  const wrongStore = useWrongNoteStore.getState();
+  const questionById = new Map(questions.map(q => [q.id, q]));
+  let diagnosisFailed = 0;
+  for (const record of records) {
+    const q = questionById.get(record.questionId);
+    if (!q || !isChoiceLike(q)) continue;
+    if (record.isCorrect) {
+      const priorWrong = await db.practiceRecords
+        .where('questionId').equals(record.questionId)
+        .and(r => r.userId === userId && !r.isCorrect && r.id !== record.id)
+        .toArray();
+      const priorIds = new Set(priorWrong.map(r => r.id));
+      for (const plan of wrongStore.plans) {
+        if (plan.recordIds.some(rid => priorIds.has(rid))) {
+          wrongStore.processCorrectAnswer(plan.subject, plan.knowledgePoint, plan.errorCategory);
+        }
+      }
+    } else {
+      // false=诊断失败(已入重试队列),throw=本地异常,同样按失败计数
+      const ok = await wrongStore.processWrongAnswer(record).catch(() => false);
+      if (!ok) diagnosisFailed++;
+    }
+  }
+  return diagnosisFailed;
+}
 
 export const MockExamPage: React.FC = () => {
   const navigate = useNavigate();
   const { currentUser } = useAuthStore();
   const { settings } = useSettingsStore();
   const { scoreEssay, scoring, scoreResults } = useScoringStore();
+
+  const [activeTab, setActiveTab] = useState<TopTab>('smart');
+  /** 本次会话的考试模式（进入 exam/grading/result 后生效，切 tab 不影响进行中的考试） */
+  const [examMode, setExamMode] = useState<ExamMode>('smart');
 
   const [phase, setPhase] = useState<Phase>('config');
   const [config, setConfig] = useState<ExamConfig>(DEFAULT_CONFIG);
@@ -65,16 +182,27 @@ export const MockExamPage: React.FC = () => {
   // 同步 ref 守卫：state（isAnalyzing）闭包在异步流程中可能滞后，ref 保证幂等
   const submittingRef = useRef(false);
 
+  // —— 真题整卷状态 ——
+  const [realYear, setRealYear] = useState<number>(REAL_EXAM_YEARS.at(-1) ?? 2025);
+  const [realTimeLimit, setRealTimeLimit] = useState<number>(EXAM_TIME_LIMIT_MINUTES);
+  const [flagged, setFlagged] = useState<Set<string>>(new Set());
+  const [realMeta, setRealMeta] = useState<ExamPaperMeta | null>(null);
+  const [realResult, setRealResult] = useState<MockExamResult | null>(null);
+  const [gradingIndex, setGradingIndex] = useState(0);
+  const [selfScores, setSelfScores] = useState<Record<string, number>>({});
+  const [historyResults, setHistoryResults] = useState<MockExamResult[]>([]);
+  const [isHistoryLoading, setIsHistoryLoading] = useState(false);
+
   // AI 解析状态
   const [expandedQuestions, setExpandedQuestions] = useState<Set<string>>(new Set());
   const [explanations, setExplanations] = useState<Map<string, AiExplanation>>(new Map());
   const [loadingExplanations, setLoadingExplanations] = useState<Set<string>>(new Set());
   const [explanationErrors, setExplanationErrors] = useState<Set<string>>(new Set());
 
-  // 保持 ref 指向最新的提交函数，避免 setInterval 闭包捕获旧 state
+  const essays = useMemo(() => questions.filter(q => !isChoiceLike(q)), [questions]);
+
+  // ==================== 智能组卷：交卷 ====================
   const handleSubmitExam = useCallback(async () => {
-    // 幂等守卫：防止计时器到期与手动交卷并发导致重复写入 PracticeRecord
-    // ref 为同步检查，state 闭包值在重渲染前可能滞后
     if (submittingRef.current || isAnalyzing || phase === 'result') return;
     submittingRef.current = true;
     clearInterval(timerRef.current);
@@ -84,108 +212,97 @@ export const MockExamPage: React.FC = () => {
       setExamResult(result);
       setPhase('result');
 
-      // 持久化考试结果到 practiceRecords — 关闭数据闭环
       const userId = currentUser?.id || 'main';
       const records: PracticeRecord[] = [];
       for (const q of questions) {
         const userAnswer = userAnswers[q.id] || '(未作答)';
-        const isSubjective = ['essay', 'short-answer', 'translation', 'writing'].includes(q.type);
-        const isCorrect = userAnswer === '(未作答)' ? false : (isSubjective ? false : checkAnswer(userAnswer, q));
-
-        let adaptiveResult = null;
-        if (!isSubjective) {
-          adaptiveResult = await computeAdaptiveReviewForQuestion({
-            userId,
-            questionId: q.id,
-            isCorrect,
-            userAnswer,
-            correctAnswer: q.answer,
-            nodeId: q.nodeId,
-            subject: q.subject,
-          });
-        }
-
-        records.push({
-          id: safeId(),
-          questionId: q.id,
-          userId,
-          userAnswer,
-          correctAnswer: q.answer,
-          isCorrect,
-          subject: q.subject,
-          chapter: q.chapter,
-          nodeId: q.nodeId,
-          source: q.source,
-          sourceLabel: q.sourceLabel,
-          answeredAt: Date.now(),
-          reviewedCount: 0,
-          lastReviewedAt: Date.now(),
-          syncStatus: 'pending',
-          sm2EfFactor: adaptiveResult?.sm2.efFactor,
-          sm2Interval: adaptiveResult?.sm2.interval,
-          sm2Repetitions: adaptiveResult?.sm2.repetitions ?? 0,
-          sm2LastQuality: adaptiveResult?.sm2.lastQuality,
-          nextReviewAt: adaptiveResult?.sm2.nextReviewAt,
-          qFactorBreakdown: adaptiveResult?.recordFields.qFactorBreakdown,
-          intervalBase: adaptiveResult?.recordFields.intervalBase,
-          intervalFinal: adaptiveResult?.recordFields.intervalFinal,
-          urgencyMultiplier: adaptiveResult?.recordFields.urgencyMultiplier,
-          errorCompression: adaptiveResult?.recordFields.errorCompression,
-        });
+        const subjective = isSubjective(q);
+        const isCorrect = userAnswer === '(未作答)' ? false : (subjective ? false : checkAnswer(userAnswer, q));
+        records.push(await makePracticeRecord(userId, q, userAnswer, isCorrect));
       }
       await db.practiceRecords.bulkAdd(records);
       recordsRef.current = records;
 
-      // outbox 模式:practiceSync 统一分批上报,幂等且失败自动重试
       void flushPendingSync();
-
-      // 记录模拟考试成绩到学习进度
       useStudyProgressStore.getState().recordMockExamScore(
         config.subject, result.correct, result.totalQuestions,
       );
-
-      // 结束练习会话
       useWrongNoteStore.getState().endSession();
 
-      // 触发错误基因分析 + SM-2 复习调度（逐题隔离失败：单题失败不中断其余诊断）
-      const wrongStore = useWrongNoteStore.getState();
-      const questionById = new Map(questions.map(q => [q.id, q]));
-      let diagnosisFailed = 0;
-      for (const record of records) {
-        const q = questionById.get(record.questionId);
-        const isSubj = q ? ['essay', 'short-answer', 'translation', 'writing'].includes(q.type) : false;
-        if (!isSubj && record.isCorrect) {
-          const priorWrong = await db.practiceRecords
-            .where('questionId').equals(record.questionId)
-            .and(r => r.userId === userId && !r.isCorrect && r.id !== record.id)
-            .toArray();
-          const priorIds = new Set(priorWrong.map(r => r.id));
-          for (const plan of wrongStore.plans) {
-            if (plan.recordIds.some(rid => priorIds.has(rid))) {
-              wrongStore.processCorrectAnswer(plan.subject, plan.knowledgePoint, plan.errorCategory);
-            }
-          }
-        } else if (!isSubj && q && isChoiceLike(q)) {
-          // false=诊断失败(已入重试队列),throw=本地异常,同样按失败计数
-          const ok = await wrongStore.processWrongAnswer(record).catch(() => false);
-          if (!ok) diagnosisFailed++;
-        }
-      }
+      const diagnosisFailed = await runObjectiveSideEffects(userId, records, questions);
       if (diagnosisFailed > 0) {
         toast.error(`${diagnosisFailed} 道错题的 AI 诊断未完成，已加入重试队列`);
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : '分析失败');
     } finally {
-      // 提交结束（成功进入 result 阶段由 phase 守卫拦截，失败允许重试）
       submittingRef.current = false;
       setIsAnalyzing(false);
     }
   }, [questions, userAnswers, startTime, currentUser, config.subject, isAnalyzing, phase]);
 
+  // ==================== 真题整卷：交卷 → 自评 ====================
+  const handleSubmitRealExam = useCallback(async () => {
+    if (submittingRef.current || isAnalyzing || phase !== 'exam' || !realMeta) return;
+    submittingRef.current = true;
+    clearInterval(timerRef.current);
+    setIsAnalyzing(true);
+    try {
+      const userId = currentUser?.id || 'main';
+      const finishedAt = Date.now();
+
+      // 成绩骨架：单选自动判分，大题待自评
+      const result = buildRealExamResult({
+        id: safeId(),
+        userId,
+        questions,
+        answers: userAnswers,
+        meta: realMeta,
+        startedAt: startTime,
+        finishedAt,
+      });
+      setRealResult(result);
+      await saveExamResult(result);
+
+      // 单选记录即时落库（大题记录在自评完成时写入）
+      const choiceQuestions = questions.filter(isChoiceLike);
+      const records: PracticeRecord[] = [];
+      for (const q of choiceQuestions) {
+        const userAnswer = userAnswers[q.id] ?? '';
+        const isCorrect = !!userAnswer && checkAnswer(userAnswer, q);
+        records.push(await makePracticeRecord(userId, q, userAnswer || '(未作答)', isCorrect));
+      }
+      if (records.length > 0) {
+        await db.practiceRecords.bulkAdd(records);
+        recordsRef.current = records;
+        void flushPendingSync();
+      }
+      useWrongNoteStore.getState().endSession();
+
+      const diagnosisFailed = await runObjectiveSideEffects(userId, records, questions);
+      if (diagnosisFailed > 0) {
+        toast.error(`${diagnosisFailed} 道错题的 AI 诊断未完成，已加入重试队列`);
+      }
+
+      // 进入自评（无大题直接出分）
+      if (essays.length > 0) {
+        setGradingIndex(0);
+        setSelfScores({});
+        setPhase('grading');
+      } else {
+        setPhase('result');
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : '交卷失败');
+    } finally {
+      submittingRef.current = false;
+      setIsAnalyzing(false);
+    }
+  }, [isAnalyzing, phase, realMeta, questions, userAnswers, startTime, currentUser, essays.length]);
+
   useEffect(() => {
-    handleSubmitRef.current = handleSubmitExam;
-  }, [handleSubmitExam]);
+    handleSubmitRef.current = examMode === 'real' ? handleSubmitRealExam : handleSubmitExam;
+  }, [examMode, handleSubmitRealExam, handleSubmitExam]);
 
   // 倒计时（timeLeft 通过 setInterval 回调内函数式更新，不需要加到依赖数组）
   useEffect(() => {
@@ -204,6 +321,7 @@ export const MockExamPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 
+  // ==================== 开始考试 ====================
   const handleStartExam = useCallback(async () => {
     if (!currentUser) return;
     setIsLoading(true);
@@ -214,9 +332,11 @@ export const MockExamPage: React.FC = () => {
         setError('题库中没有符合条件的题目');
         return;
       }
+      setExamMode('smart');
       setQuestions(qs);
       setCurrentIndex(0);
       setUserAnswers({});
+      setFlagged(new Set());
       setStartTime(Date.now());
       setPhase('exam');
       setTimeLeft(config.timeLimit ? config.timeLimit * 60 : 0);
@@ -227,9 +347,167 @@ export const MockExamPage: React.FC = () => {
     }
   }, [config, currentUser]);
 
-  // 进入结果阶段时批量检查缓存
+  const handleStartRealExam = useCallback(async () => {
+    if (!currentUser) return;
+    setIsLoading(true);
+    setError('');
+    try {
+      const meta = getPaperMeta(realYear);
+      if (!meta) {
+        setError(`暂不支持 ${realYear} 年真题`);
+        return;
+      }
+      const qs = await generateRealExamPaper(realYear);
+      setExamMode('real');
+      setRealMeta(meta);
+      setRealResult(null);
+      setSelfScores({});
+      setQuestions(qs);
+      setCurrentIndex(0);
+      setUserAnswers({});
+      setFlagged(new Set());
+      setStartTime(Date.now());
+      setPhase('exam');
+      setTimeLeft(realTimeLimit ? realTimeLimit * 60 : 0);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : '加载真题失败');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [currentUser, realYear, realTimeLimit]);
+
+  // ==================== 自评流程 ====================
+  const commitGrading = useCallback((complete: boolean): MockExamResult | null => {
+    if (!realResult) return null;
+    const details = realResult.details.map(d => {
+      if (d.type !== 'essay') return d;
+      const score = selfScores[d.questionId];
+      return score !== undefined ? applySelfScore(d, score) : d;
+    });
+    const next = recalcScores({ ...realResult, details }, complete);
+    setRealResult(next);
+    void saveExamResult(next).catch(() => toast.error('成绩保存失败'));
+    return next;
+  }, [realResult, selfScores]);
+
+  const handleFinishGrading = useCallback(async () => {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    setIsAnalyzing(true);
+    try {
+      const result = commitGrading(true);
+      if (!result || !currentUser) return;
+
+      // 大题记录落库（含 SM-2 与得分字段；判错入错题本，与 AI 评分回写路径一致）
+      const userId = currentUser.id || 'main';
+      const essayRecords: PracticeRecord[] = [];
+      const failedEssayRecords: PracticeRecord[] = [];
+      for (const d of result.details) {
+        if (d.type !== 'essay' || d.selfScore === undefined || d.isCorrect === null) continue;
+        const q = questions.find(qq => qq.id === d.questionId);
+        if (!q) continue;
+        const record = await makePracticeRecord(userId, q, d.userAnswer || '(未作答)', d.isCorrect, {
+          score: d.selfScore,
+          maxScore: d.maxScore,
+          withSm2: true,
+        });
+        essayRecords.push(record);
+        if (!d.isCorrect) failedEssayRecords.push(record);
+      }
+      if (essayRecords.length > 0) {
+        await db.practiceRecords.bulkAdd(essayRecords);
+        void flushPendingSync();
+      }
+
+      const wrongStore = useWrongNoteStore.getState();
+      let diagnosisFailed = 0;
+      for (const record of failedEssayRecords) {
+        const ok = await wrongStore.processWrongAnswer(record).catch(() => false);
+        if (!ok) diagnosisFailed++;
+      }
+      if (diagnosisFailed > 0) {
+        toast.error(`${diagnosisFailed} 道大题的 AI 诊断未完成，已加入重试队列`);
+      }
+
+      useStudyProgressStore.getState().recordMockExamScore(
+        '408计算机统考', result.totalScore, result.fullScore,
+      );
+
+      setPhase('result');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : '自评保存失败');
+    } finally {
+      submittingRef.current = false;
+      setIsAnalyzing(false);
+    }
+  }, [commitGrading, currentUser, questions]);
+
+  const handleGradeNav = useCallback((dir: -1 | 1) => {
+    commitGrading(false);
+    setGradingIndex((i) => Math.min(essays.length - 1, Math.max(0, i + dir)));
+  }, [commitGrading, essays.length]);
+
+  const handleResumeGrading = useCallback(async (result: MockExamResult) => {
+    setIsLoading(true);
+    setError('');
+    try {
+      const qs = (await loadExamQuestionsById(result.examId))
+        .filter(q => isChoiceLike(q) || q.type === 'essay')
+        .sort((a, b) => getQuestionNo(a.id) - getQuestionNo(b.id));
+      const meta = getPaperMeta(result.year);
+      if (qs.length === 0 || !meta) {
+        toast.error('真题数据加载失败');
+        return;
+      }
+      setExamMode('real');
+      setRealMeta(meta);
+      setRealResult(result);
+      setQuestions(qs);
+      setUserAnswers(Object.fromEntries(result.details.map(d => [d.questionId, d.userAnswer])));
+      setSelfScores(Object.fromEntries(
+        result.details.filter(d => d.selfScore !== undefined).map(d => [d.questionId, d.selfScore as number]),
+      ));
+      // 定位第一道未自评大题（details 含单选，需映射到 essays 数组下标）
+      const essayList = qs.filter(q => !isChoiceLike(q));
+      const firstUngradedId = result.details.find(d => d.type === 'essay' && d.selfScore === undefined)?.questionId;
+      const targetIndex = firstUngradedId ? essayList.findIndex(q => q.id === firstUngradedId) : -1;
+      setGradingIndex(targetIndex >= 0 ? targetIndex : 0);
+      setPhase('grading');
+      setActiveTab('real');
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  // ==================== 历史成绩 ====================
+  const loadHistory = useCallback(async () => {
+    if (!currentUser) return;
+    setIsHistoryLoading(true);
+    try {
+      setHistoryResults(await getExamHistory(currentUser.id));
+    } catch {
+      toast.error('历史成绩加载失败');
+    } finally {
+      setIsHistoryLoading(false);
+    }
+  }, [currentUser]);
+
   useEffect(() => {
-    if (phase !== 'result' || questions.length === 0) return;
+    if (activeTab === 'history') void loadHistory();
+  }, [activeTab, loadHistory]);
+
+  const handleDeleteHistory = useCallback(async (id: string) => {
+    try {
+      await deleteExamResult(id);
+      setHistoryResults(prev => prev.filter(r => r.id !== id));
+    } catch {
+      toast.error('删除失败');
+    }
+  }, []);
+
+  // 进入结果阶段时批量检查缓存（智能组卷结果页 AI 解析用）
+  useEffect(() => {
+    if (phase !== 'result' || examMode !== 'smart' || questions.length === 0) return;
     let cancelled = false;
     (async () => {
       const cached = new Map<string, AiExplanation>();
@@ -242,10 +520,19 @@ export const MockExamPage: React.FC = () => {
       if (!cancelled) setExplanations(cached);
     })();
     return () => { cancelled = true; };
-  }, [phase, questions]);
+  }, [phase, examMode, questions]);
 
   const handleAnswer = useCallback((questionId: string, answer: string, _signals?: AnswerBehaviorSignals) => {
     setUserAnswers((prev) => ({ ...prev, [questionId]: answer }));
+  }, []);
+
+  const toggleFlag = useCallback((questionId: string) => {
+    setFlagged((prev) => {
+      const next = new Set(prev);
+      if (next.has(questionId)) next.delete(questionId);
+      else next.add(questionId);
+      return next;
+    });
   }, []);
 
   const toggleExpand = useCallback((questionId: string) => {
@@ -294,6 +581,9 @@ export const MockExamPage: React.FC = () => {
     setUserAnswers({});
     setExamResult(null);
     setCurrentIndex(0);
+    setFlagged(new Set());
+    setRealResult(null);
+    setSelfScores({});
     setExpandedQuestions(new Set());
     setExplanations(new Map());
     setLoadingExplanations(new Set());
@@ -303,6 +593,7 @@ export const MockExamPage: React.FC = () => {
 
   const answeredCount = Object.keys(userAnswers).length;
   const currentQ = questions[currentIndex];
+  const currentEssay = essays[gradingIndex];
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
 
@@ -337,14 +628,57 @@ export const MockExamPage: React.FC = () => {
         </div>
         <div>
           <h1 className="text-xl font-black" style={{ color: 'var(--color-ink, #111)' }}>模拟考试</h1>
-          <p className="text-xs" style={{ color: 'var(--color-steel)' }}>按薄弱点智能组卷，模拟真实考试体验</p>
+          <p className="text-xs" style={{ color: 'var(--color-steel)' }}>
+            {examMode === 'real' && realMeta ? `${realMeta.year} 年 408 真题 · 整卷仿真` : '智能组卷 · 真题整卷 · 历史成绩'}
+          </p>
         </div>
       </div>
 
-      {/* ========== 配置阶段 ========== */}
+      {/* 顶部模式 Tab（仅配置阶段可切换） */}
       {phase === 'config' && (
+        <div className="flex gap-2 bg-gray-100/70 dark:bg-gray-800/50 p-1 rounded-xl">
+          {([
+            { key: 'smart' as const, icon: Brain, label: '智能组卷' },
+            { key: 'real' as const, icon: FileText, label: '真题整卷' },
+            { key: 'history' as const, icon: History, label: '历史成绩' },
+          ]).map(tab => (
+            <button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              className={cn(
+                'flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-xs font-bold transition-all',
+                activeTab === tab.key
+                  ? 'bg-white dark:bg-gray-900 text-primary-600 dark:text-primary-400 shadow-sm'
+                  : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300',
+              )}
+            >
+              <tab.icon size={14} />
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* ========== 历史成绩 Tab ========== */}
+      {phase === 'config' && activeTab === 'history' && (
+        isHistoryLoading ? (
+          <div className="flex items-center justify-center py-20">
+            <span className="animate-spin w-6 h-6 border-2 border-primary-500 border-t-transparent rounded-full" />
+          </div>
+        ) : (
+          <ExamHistoryPanel
+            results={historyResults}
+            onResume={handleResumeGrading}
+            onDelete={handleDeleteHistory}
+            onNewExam={() => setActiveTab('real')}
+          />
+        )
+      )}
+
+      {/* ========== 智能组卷配置（原有流程） ========== */}
+      {phase === 'config' && activeTab === 'smart' && (
         <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6 space-y-5">
-          {/* 科目选择 */}
+          {/* 考试科目 */}
           <div>
             <label className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 block">考试科目</label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -437,29 +771,6 @@ export const MockExamPage: React.FC = () => {
             </div>
           </div>
 
-          {/* 题源选择 */}
-          <div>
-            <label className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 block">题源</label>
-            <div className="flex gap-2">
-              {([
-                { value: 'static' as const, label: '静态题库' },
-              ]).map((opt) => (
-                <button
-                  key={opt.value}
-                  onClick={() => setConfig((c) => ({ ...c, questionSource: opt.value }))}
-                  className={cn(
-                    'flex-1 py-2.5 rounded-lg text-xs font-medium border transition-all flex items-center justify-center gap-1.5',
-                    config.questionSource === opt.value
-                      ? 'border-primary-400 bg-primary-50 text-primary-700 dark:bg-primary-900/20'
-                      : 'border-gray-200 dark:border-gray-700 text-gray-500 hover:border-gray-300'
-                  )}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
           {error && <p className="text-xs text-red-500 text-center">{error}</p>}
 
           <button
@@ -477,38 +788,127 @@ export const MockExamPage: React.FC = () => {
         </div>
       )}
 
-      {/* ========== 考试阶段 ========== */}
-      {phase === 'exam' && currentQ && (
-        <div className="space-y-4">
-          {/* 考试信息栏 */}
-          <div className="flex items-center justify-between p-3 bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800">
-            <div className="flex items-center gap-4">
-              <span className="text-xs text-gray-400">
-                {currentIndex + 1} / {questions.length}
-              </span>
-              <span className="text-xs text-gray-400">
-                已答 {answeredCount} 题
-              </span>
+      {/* ========== 真题整卷配置 ========== */}
+      {phase === 'config' && activeTab === 'real' && (
+        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6 space-y-5">
+          <div className="flex items-start gap-3 p-3.5 rounded-xl bg-gradient-to-r from-sky-50 to-indigo-50 dark:from-sky-900/20 dark:to-indigo-900/20">
+            <ClipboardList size={16} className="text-sky-600 dark:text-sky-400 mt-0.5 shrink-0" />
+            <div className="text-xs leading-relaxed text-sky-800 dark:text-sky-300">
+              按 408 真实卷面整卷作答：<b>40 道单选（80 分）+ 7 道综合应用题（70 分）</b>，满分 150。
+              交卷后单选自动判分，大题对照参考答案<b>自评打分</b>（不消耗 AI 配额）。
             </div>
-            {timeLeft > 0 && (
-              <div className={cn(
-                'flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-mono font-bold',
-                timeLeft < 300 ? 'bg-red-50 text-red-600 dark:bg-red-900/20' : 'bg-gray-50 text-gray-600 dark:bg-gray-800'
-              )}>
-                <Timer size={12} />
-                {String(minutes).padStart(2, '0')}:{String(seconds).padStart(2, '0')}
-              </div>
+          </div>
+
+          {/* 年份选择 */}
+          <div>
+            <label className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 block">选择年份（2009-2025）</label>
+            <div className="grid grid-cols-5 sm:grid-cols-9 gap-1.5">
+              {REAL_EXAM_YEARS.map(y => {
+                const meta = getPaperMeta(y);
+                return (
+                  <button
+                    key={y}
+                    onClick={() => setRealYear(y)}
+                    title={meta?.note}
+                    className={cn(
+                      'py-2 rounded-lg text-xs font-bold border transition-all',
+                      realYear === y
+                        ? 'border-sky-400 bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300'
+                        : 'border-gray-100 dark:border-gray-800 text-gray-500 hover:border-sky-200',
+                    )}
+                  >
+                    {y}
+                  </button>
+                );
+              })}
+            </div>
+            {getPaperMeta(realYear)?.note && (
+              <p className="text-[10px] text-amber-600 dark:text-amber-400 mt-2">{getPaperMeta(realYear)?.note}</p>
             )}
           </div>
 
-          {/* 题目卡 */}
-          <PracticeCard
-            question={currentQ}
-            userAnswer={userAnswers[currentQ.id] || ''}
-            isAnswered={!!userAnswers[currentQ.id]}
-            onAnswer={handleAnswer}
-            isExamMode
-          />
+          {/* 时间限制 */}
+          <div>
+            <label className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 block">时间限制</label>
+            <div className="flex gap-2">
+              {[{ v: 120, l: '120 分钟' }, { v: 150, l: '150 分钟' }, { v: EXAM_TIME_LIMIT_MINUTES, l: '180 分钟（标准）' }, { v: 0, l: '不限时' }].map(opt => (
+                <button
+                  key={opt.v}
+                  onClick={() => setRealTimeLimit(opt.v)}
+                  className={cn(
+                    'flex-1 py-2.5 rounded-lg text-xs font-medium border transition-all',
+                    realTimeLimit === opt.v
+                      ? 'border-sky-400 bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300'
+                      : 'border-gray-200 dark:border-gray-700 text-gray-500 hover:border-gray-300'
+                  )}
+                >
+                  {opt.l}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {error && <p className="text-xs text-red-500 text-center">{error}</p>}
+
+          <button
+            onClick={handleStartRealExam}
+            disabled={isLoading}
+            className="w-full py-3 bg-gradient-to-r from-sky-500 to-indigo-500 text-white rounded-xl text-sm font-bold hover:from-sky-600 hover:to-indigo-600 disabled:opacity-40 transition-all flex items-center justify-center gap-2"
+          >
+            {isLoading ? (
+              <span className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
+            ) : (
+              <Play size={16} />
+            )}
+            开始整卷模考
+          </button>
+        </div>
+      )}
+
+      {/* ========== 考试阶段 ========== */}
+      {phase === 'exam' && currentQ && (
+        <div className="space-y-4">
+          {/* 考试状态栏 */}
+          <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 px-5 py-3.5 flex items-center justify-between">
+            <div className="flex items-center gap-3 text-xs text-gray-500">
+              <span className="font-bold" style={{ color: 'var(--color-ink, #111)' }}>
+                {examMode === 'real' ? `第 ${getQuestionNo(currentQ.id)} 题` : `第 ${currentIndex + 1} 题`}
+              </span>
+              <span>已答 {answeredCount}/{questions.length}</span>
+              {examMode === 'real' && flagged.size > 0 && (
+                <span className="flex items-center gap-1 text-amber-500"><Flag size={11} />{flagged.size}</span>
+              )}
+            </div>
+            {timeLeft > 0 ? (
+              <div className={cn('flex items-center gap-1.5 font-black tabular-nums', timeLeft < 300 ? 'text-red-500' : 'text-gray-600 dark:text-gray-300')}>
+                <Timer size={15} />
+                {minutes}:{String(seconds).padStart(2, '0')}
+              </div>
+            ) : (
+              <span className="text-xs text-gray-400">不限时</span>
+            )}
+          </div>
+
+          {/* 题目卡：真题整卷大题走专用卡片（textarea 常驻可改），其余走 PracticeCard */}
+          {examMode === 'real' && !isChoiceLike(currentQ) ? (
+            <EssayExamCard
+              question={currentQ}
+              questionNo={getQuestionNo(currentQ.id)}
+              maxScore={realMeta ? getRealExamMaxScore(currentQ, realMeta) : 10}
+              value={userAnswers[currentQ.id] || ''}
+              flagged={flagged.has(currentQ.id)}
+              onChange={(answer) => handleAnswer(currentQ.id, answer)}
+              onToggleFlag={() => toggleFlag(currentQ.id)}
+            />
+          ) : (
+            <PracticeCard
+              question={currentQ}
+              userAnswer={userAnswers[currentQ.id] || ''}
+              isAnswered={!!userAnswers[currentQ.id]}
+              onAnswer={handleAnswer}
+              isExamMode
+            />
+          )}
 
           {/* 导航按钮 */}
           <div className="flex items-center justify-between">
@@ -520,25 +920,20 @@ export const MockExamPage: React.FC = () => {
               <ChevronLeft size={14} /> 上一题
             </button>
 
-            {/* 题目快速导航 */}
-            <div className="flex flex-wrap gap-1 max-w-[300px]">
-              {questions.map((q, i) => (
-                <button
-                  key={q.id}
-                  onClick={() => setCurrentIndex(i)}
-                  className={cn(
-                    'w-6 h-6 rounded text-[10px] font-medium transition-all',
-                    i === currentIndex
-                      ? 'bg-primary-500 text-white'
-                      : userAnswers[q.id]
-                      ? 'bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400'
-                      : 'bg-gray-100 text-gray-400 dark:bg-gray-800'
-                  )}
-                >
-                  {i + 1}
-                </button>
-              ))}
-            </div>
+            {/* 单选题标记按钮（大题标记在题目卡上） */}
+            {examMode === 'real' && isChoiceLike(currentQ) && (
+              <button
+                onClick={() => toggleFlag(currentQ.id)}
+                className={cn(
+                  'flex items-center gap-1 px-3 py-2 text-xs font-medium border rounded-lg transition-colors',
+                  flagged.has(currentQ.id)
+                    ? 'border-amber-400 bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400'
+                    : 'border-gray-200 dark:border-gray-700 text-gray-400 hover:border-amber-300 hover:text-amber-500',
+                )}
+              >
+                <Flag size={13} /> {flagged.has(currentQ.id) ? '已标记' : '标记'}
+              </button>
+            )}
 
             {currentIndex < questions.length - 1 ? (
               <button
@@ -549,7 +944,7 @@ export const MockExamPage: React.FC = () => {
               </button>
             ) : (
               <button
-                onClick={handleSubmitExam}
+                onClick={handleSubmitRef.current}
                 disabled={isAnalyzing}
                 className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold bg-red-500 text-white rounded-lg hover:bg-red-600 disabled:opacity-40 transition-colors"
               >
@@ -557,11 +952,83 @@ export const MockExamPage: React.FC = () => {
               </button>
             )}
           </div>
+
+          {/* 答题卡（真题整卷）/ 快速导航（智能组卷） */}
+          {examMode === 'real' ? (
+            <AnswerSheetGrid
+              questions={questions}
+              answers={userAnswers}
+              flagged={flagged}
+              currentIndex={currentIndex}
+              onSelect={setCurrentIndex}
+            />
+          ) : (
+            <div className="flex flex-wrap gap-1 max-w-[300px] mx-auto">
+              {questions.map((q, i) => (
+                <button
+                  key={q.id}
+                  onClick={() => setCurrentIndex(i)}
+                  className={cn(
+                    'w-6 h-6 rounded text-[10px] font-medium transition-all',
+                    i === currentIndex
+                      ? 'bg-primary-500 text-white'
+                      : userAnswers[q.id]
+                        ? 'bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400'
+                        : 'bg-gray-100 text-gray-400 dark:bg-gray-800'
+                  )}
+                >
+                  {i + 1}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
-      {/* ========== 结果阶段 ========== */}
-      {phase === 'result' && examResult && (
+      {/* ========== 自评对答案阶段（真题整卷） ========== */}
+      {phase === 'grading' && currentEssay && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between px-1">
+            <button
+              onClick={() => { commitGrading(false); handleRetry(); setActiveTab('history'); void loadHistory(); }}
+              className="flex items-center gap-1 text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+            >
+              <ArrowLeft size={13} /> 稍后再评（进度已保存）
+            </button>
+            <span className="text-xs text-gray-400">
+              已评 {Object.keys(selfScores).filter(k => essays.some(e => e.id === k)).length}/{essays.length}
+            </span>
+          </div>
+          <SelfGradingPanel
+            question={currentEssay}
+            questionNo={getQuestionNo(currentEssay.id)}
+            maxScore={realResult?.details.find(d => d.questionId === currentEssay.id)?.maxScore
+              ?? (realMeta ? getRealExamMaxScore(currentEssay, realMeta) : 10)}
+            userAnswer={userAnswers[currentEssay.id] || ''}
+            selfScore={selfScores[currentEssay.id]}
+            index={gradingIndex}
+            total={essays.length}
+            onGrade={(score) => setSelfScores(prev => ({ ...prev, [currentEssay.id]: score }))}
+            onPrev={() => handleGradeNav(-1)}
+            onNext={() => handleGradeNav(1)}
+            onFinish={handleFinishGrading}
+          />
+        </div>
+      )}
+
+      {/* ========== 结果阶段：真题整卷 ========== */}
+      {phase === 'result' && examMode === 'real' && realResult && (
+        <RealExamResultView
+          result={realResult}
+          year={realResult.year}
+          note={realMeta?.note}
+          onRetry={handleRetry}
+          onBackHome={() => navigate(ROUTES.DASHBOARD)}
+        />
+      )}
+
+      {/* ========== 结果阶段：智能组卷（原有） ========== */}
+      {phase === 'result' && examMode === 'smart' && examResult && (
         <div className="space-y-5">
           {/* 成绩卡 */}
           <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6 text-center">
@@ -606,7 +1073,7 @@ export const MockExamPage: React.FC = () => {
             <div className="space-y-2">
               {questions.map((q, idx) => {
                 const userAns = userAnswers[q.id] || '';
-                const isSubj = ['essay', 'short-answer', 'translation', 'writing'].includes(q.type);
+                const isSubj = isSubjective(q);
                 const scored = isSubj ? scoreResults[q.id] : null;
                 const isCorrect = isSubj
                   ? (scored ? scored.score / scored.maxScore >= 0.6 : false)
@@ -665,7 +1132,7 @@ export const MockExamPage: React.FC = () => {
                           </span>
                         </div>
 
-                        {['essay', 'short-answer', 'translation', 'writing'].includes(q.type) && userAns && (
+                        {isSubjective(q) && userAns && (
                           <div className="border-t pt-3" style={{ borderColor: 'var(--color-hairline-soft)' }}>
                             {scored ? (
                               <ScoreDisplay
@@ -754,45 +1221,20 @@ export const MockExamPage: React.FC = () => {
             )}
           </div>
 
-          {/* 建议复习 */}
-          {examResult.suggestedReview.length > 0 && (
-            <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-6">
-              <h3 className="text-sm font-bold mb-3" style={{ color: 'var(--color-ink, #111)' }}>建议复习</h3>
-              <div className="flex flex-wrap gap-2">
-                {examResult.suggestedReview.map((sr) => (
-                  <span key={sr} className="px-3 py-1.5 text-xs rounded-lg bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400">
-                    {sr}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* 操作按钮 */}
-          <div className="flex gap-3">
+          {/* 重新开始 */}
+          <div className="flex items-center gap-3">
             <button
               onClick={handleRetry}
-              className="flex-1 py-2.5 text-sm font-medium border border-gray-200 dark:border-gray-700 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors flex items-center justify-center gap-1.5"
-              style={{ color: 'var(--color-ink, #111)' }}
+              className="flex-1 flex items-center justify-center gap-1.5 py-3 text-sm font-bold border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
             >
-              <RotateCcw size={14} /> 再考一次
+              <RotateCcw size={15} /> 再来一套
             </button>
             <button
-              onClick={() => navigate('/wrong-note-summary')}
-              className="flex-1 py-2.5 text-sm font-bold bg-primary-500 text-white rounded-xl hover:bg-primary-600 transition-colors"
+              onClick={() => navigate(ROUTES.DASHBOARD)}
+              className="flex-1 py-3 text-sm font-bold bg-primary-500 text-white rounded-xl hover:bg-primary-600 transition-colors"
             >
-              查看错题本
+              返回
             </button>
-          </div>
-        </div>
-      )}
-
-      {/* 分析中遮罩 */}
-      {isAnalyzing && (
-        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-gray-900 rounded-2xl p-8 text-center shadow-2xl">
-            <div className="animate-spin w-8 h-8 border-3 border-primary-500 border-t-transparent rounded-full mx-auto mb-3" />
-            <p className="text-sm text-gray-500">正在分析考试结果...</p>
           </div>
         </div>
       )}

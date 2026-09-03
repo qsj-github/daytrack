@@ -260,7 +260,6 @@ export default function App() {
           <Route path={ROUTES.KNOWLEDGE_QA.slice(1)} element={<KnowledgeQAPage />} />
           <Route path={ROUTES.LEARNING_HUB.slice(1)} element={<LearningHubPage />} />
           <Route path={ROUTES.BREAKTHROUGH.slice(1)} element={<BreakthroughPage />} />
-          <Route path={ROUTES.AI_GEN.slice(1)} element={<Navigate to="/" replace />} />
           <Route path={ROUTES.MOCK_EXAM.slice(1)} element={<MockExamPage />} />
           <Route path={ROUTES.PRACTICE_RESULT.slice(1)} element={<PracticeResultPage />} />
           <Route path={ROUTES.PROFILE.slice(1)} element={<ProfilePage />} />

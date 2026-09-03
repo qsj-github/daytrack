@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import { type Task, type Page, type DocPageContent, type TaskTag, type StudyMaterial, type LearningPath, type AppSettings, type User, type KnowledgeEntry, type PracticeRecord, type KnowledgeProgress, type ErrorGeneTag, type WeaknessPlan, type PracticeSession, type AiExplanation, type SubjectProgress, type QuestionNote, type FeatureLink, type QuestionMark, type CheckinDay, type PDFAnnotation, type QARecord, type EssayScoreCache, type ChapterProgress, type TextbookCacheEntry } from '../types';
+import { type Task, type Page, type DocPageContent, type TaskTag, type StudyMaterial, type LearningPath, type AppSettings, type User, type KnowledgeEntry, type PracticeRecord, type KnowledgeProgress, type ErrorGeneTag, type WeaknessPlan, type PracticeSession, type AiExplanation, type SubjectProgress, type QuestionNote, type FeatureLink, type QuestionMark, type CheckinDay, type PDFAnnotation, type QARecord, type EssayScoreCache, type ChapterProgress, type TextbookCacheEntry, type MockExamResult } from '../types';
 
 const db = new Dexie('DayTrackDB') as Dexie & {
   users: EntityTable<User, 'id'>;
@@ -27,6 +27,7 @@ const db = new Dexie('DayTrackDB') as Dexie & {
   essayScores: EntityTable<EssayScoreCache, 'id'>;
   chapterProgress: EntityTable<ChapterProgress, 'id'>;
   textbookCache: EntityTable<TextbookCacheEntry, 'nodeId'>;
+  mockExamResults: EntityTable<MockExamResult, 'id'>;
 };
 
 db.version(1).stores({
@@ -235,6 +236,11 @@ db.version(23).stores({
       await tasksTable.update(task.id, { linkedWeaknessPlanIds: [...new Set(remapped)] });
     }
   }
+});
+
+// v24: 真题整卷模考成绩（新表，无需数据迁移）
+db.version(24).stores({
+  mockExamResults: 'id, userId, year, finishedAt',
 });
 
 export { db };

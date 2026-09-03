@@ -25,6 +25,28 @@ _IS_PRODUCTION = os.getenv("ENV") == "production"
 # 代理层请求体大小上限（256KB），拦截 oversized payload，避免消耗代理层带宽
 MAX_BODY_BYTES = 256 * 1024
 
+# 共享 HTTP 客户端：复用连接池，避免每请求新建 AsyncClient 造成连接/TLS 重复握手
+# 与连接池内存抖动（小服务器上并发 RAG 请求时明显）。不同端点的超时通过每次调用的
+# timeout 参数覆盖；客户端在应用关闭时由 close_rag_http_client() 统一关闭。
+_shared_client: httpx.AsyncClient | None = None
+_SHARED_LIMITS = httpx.Limits(max_connections=100, max_keepalive_connections=20)
+
+
+def _get_rag_client() -> httpx.AsyncClient:
+    """惰性创建并复用共享 AsyncClient（首次请求时初始化）。"""
+    global _shared_client
+    if _shared_client is None:
+        _shared_client = httpx.AsyncClient(limits=_SHARED_LIMITS)
+    return _shared_client
+
+
+async def close_rag_http_client() -> None:
+    """关闭共享客户端（主后端 lifespan 关闭时调用）。"""
+    global _shared_client
+    if _shared_client is not None:
+        client, _shared_client = _shared_client, None
+        await client.aclose()
+
 
 # ---- 代理层最小化请求模型（字段白名单 + 边界校验，业务校验仍由 RAG 后端负责）----
 # 与前端 ragService.search 发送的格式对齐（query 为字符串，嵌入由 RAG 后端完成）
@@ -226,12 +248,13 @@ async def rag_search(request: Request, user=Depends(get_current_user), db: Sessi
     body = _validate_body(ProxySearchRequest, await request.body())
     # search 是纯向量检索，不消耗 LLM 配额，不做 LLM 限流检查
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            resp = await client.post(
-                f"{RAG_BACKEND_URL}/api/rag/search",
-                content=body,
-                headers=_rag_headers(),
-            )
+        client = _get_rag_client()
+        resp = await client.post(
+            f"{RAG_BACKEND_URL}/api/rag/search",
+            content=body,
+            headers=_rag_headers(),
+            timeout=30.0,
+        )
     except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPError) as e:
         raise HTTPException(status_code=503, detail=_rag_error_message(e, "检索服务暂时不可用"))
     if resp.status_code != 200:
@@ -245,12 +268,13 @@ async def rag_batch_search(request: Request, user=Depends(get_current_user), db:
     body = _validate_body(ProxyBatchSearchRequest, await request.body())
     # batch-search 是纯向量检索，不消耗 LLM 配额
     try:
-        async with httpx.AsyncClient(timeout=60.0) as client:
-            resp = await client.post(
-                f"{RAG_BACKEND_URL}/api/rag/batch-search",
-                content=body,
-                headers=_rag_headers(),
-            )
+        client = _get_rag_client()
+        resp = await client.post(
+            f"{RAG_BACKEND_URL}/api/rag/batch-search",
+            content=body,
+            headers=_rag_headers(),
+            timeout=60.0,
+        )
     except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPError) as e:
         raise HTTPException(status_code=503, detail=_rag_error_message(e, "检索服务暂时不可用"))
     if resp.status_code != 200:
@@ -265,12 +289,13 @@ async def _proxy_non_stream(endpoint: str, body: bytes, user_id: int, db: Sessio
     配额已在 _check_quota 中预扣；调用失败时回滚预扣用量。
     """
     try:
-        async with httpx.AsyncClient(timeout=60.0) as client:
-            resp = await client.post(
-                f"{RAG_BACKEND_URL}/api/rag/{endpoint}",
-                content=body,
-                headers=_rag_headers(),
-            )
+        client = _get_rag_client()
+        resp = await client.post(
+            f"{RAG_BACKEND_URL}/api/rag/{endpoint}",
+            content=body,
+            headers=_rag_headers(),
+            timeout=60.0,
+        )
     except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPError) as e:
         _safe_refund(db, usage)
         raise HTTPException(status_code=503, detail=_rag_error_message(e, "AI 服务暂时不可用"))
@@ -300,23 +325,24 @@ async def _proxy_stream(endpoint: str, body: bytes, user_id: int, db: Session, u
     async def generate():
         yielded = False
         try:
-            async with httpx.AsyncClient(timeout=120.0) as client:
-                async with client.stream(
-                    "POST",
-                    f"{RAG_BACKEND_URL}/api/rag/{endpoint}",
-                    content=body,
-                    headers=_rag_headers(),
-                ) as resp:
-                    if resp.status_code != 200:
-                        _safe_refund(db, usage)
-                        yield f"data: {json.dumps({'type': 'error', 'message': 'AI 服务暂时不可用'})}\n\n"
-                        return
-                    async for line in resp.aiter_lines():
-                        if line.startswith("data: "):
-                            # 先置位再 yield：生成器在 yield 处挂起时消费者已拿到事件，
-                            # 若在 yield 后置位，断连恰好发生在首个事件送达后会被误退款
-                            yielded = True
-                            yield line + "\n\n"
+            client = _get_rag_client()
+            async with client.stream(
+                "POST",
+                f"{RAG_BACKEND_URL}/api/rag/{endpoint}",
+                content=body,
+                headers=_rag_headers(),
+                timeout=120.0,
+            ) as resp:
+                if resp.status_code != 200:
+                    _safe_refund(db, usage)
+                    yield f"data: {json.dumps({'type': 'error', 'message': 'AI 服务暂时不可用'})}\n\n"
+                    return
+                async for line in resp.aiter_lines():
+                    if line.startswith("data: "):
+                        # 先置位再 yield：生成器在 yield 处挂起时消费者已拿到事件，
+                        # 若在 yield 后置位，断连恰好发生在首个事件送达后会被误退款
+                        yielded = True
+                        yield line + "\n\n"
         except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPError):
             _safe_refund(db, usage)
             err = json.dumps({"type": "error", "message": "AI 服务连接超时，请稍后重试"})
@@ -376,15 +402,6 @@ async def rag_explain(request: Request, user=Depends(get_current_user), db: Sess
     return await _proxy_non_stream("explain", body, user_id, db, usage)
 
 
-@router.post("/questions")
-async def rag_questions(request: Request, user=Depends(get_current_user), db: Session = Depends(get_db)):
-    """AI 出题功能已暂时下线。"""
-    return JSONResponse(
-        status_code=503,
-        content={"error": "AI 出题功能已暂时下线", "detail": "该功能正在优化中，敬请期待"},
-    )
-
-
 @router.post("/textbook/by-node")
 async def textbook_by_node(
     request: Request,
@@ -396,12 +413,13 @@ async def textbook_by_node(
     """
     body = _validate_body(ProxyTextbookByNodeRequest, await request.body())
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            resp = await client.post(
-                f"{RAG_BACKEND_URL}/api/rag/textbook/by-node",
-                content=body,
-                headers=_rag_headers(),
-            )
+        client = _get_rag_client()
+        resp = await client.post(
+            f"{RAG_BACKEND_URL}/api/rag/textbook/by-node",
+            content=body,
+            headers=_rag_headers(),
+            timeout=30.0,
+        )
     except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPError) as e:
         raise HTTPException(status_code=503, detail=_rag_error_message(e, "教材服务暂时不可用"))
 
