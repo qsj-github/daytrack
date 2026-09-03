@@ -1,9 +1,15 @@
 import os
 from dotenv import load_dotenv
 
+# 关闭 chromadb 遥测上报（小型服务器减少无谓网络请求与告警日志）
+os.environ.setdefault("ANONYMIZED_TELEMETRY", "False")
+
 load_dotenv()
 
 ZHIPU_API_KEY: str = os.getenv("ZHIPU_API_KEY", "")
+# embedding 后端：local（fastembed/bge，零成本，默认）| zhipu（在线 API）
+EMBEDDING_BACKEND: str = os.getenv("EMBEDDING_BACKEND", "local").lower()
+LOCAL_EMBEDDING_MODEL: str = os.getenv("LOCAL_EMBEDDING_MODEL", "BAAI/bge-small-zh-v1.5")
 CHROMA_PERSIST_DIR: str = os.getenv("CHROMA_PERSIST_DIR", "./data")
 SERVER_PORT: int = int(os.getenv("SERVER_PORT", "8000"))
 EMBEDDING_MODEL: str = os.getenv("EMBEDDING_MODEL", "embedding-2")

@@ -173,7 +173,11 @@ Endpoints under `backend_rag/main.py` (all require `verify_api_key`):
 
 - `/api/rag/explain` — question解析 (mode: `explain` | `diagnose`, SSE streaming)
 
-**RAG retrieval flow**: query → 智谱 glm-4-flash 查询改写 → embedding-2 → ChromaDB top20 across `knowledge`/`textbook`/`questions` collections → Jina Reranker top5 → LLM generation. Fallbacks: rewrite fail → original query; rerank fail → vector score order; LLM fail → return retrieval-only results.
+**RAG retrieval flow**: query → 智谱 glm-4-flash 查询改写 → embedding（默认本地 bge-small-zh-v1.5，512 维，`EMBEDDING_BACKEND=local`；可选 zhipu embedding-2 2048 维）→ ChromaDB top20 across `knowledge`/`textbook`/`questions` collections → Jina Reranker top5 → LLM generation. Fallbacks: rewrite fail → original query; rerank fail → vector score order; LLM fail → return retrieval-only results.
+
+- **本地 embedding（默认）**: `backend_rag/local_embedding.py` 用 fastembed（ONNX，无 torch）加载 `BAAI/bge-small-zh-v1.5`，首次自动下载（国内设 `HF_ENDPOINT=https://hf-mirror.com`）；初始化失败自动回退智谱在线。换 backend 后维度变化必须重灌库（`data_pipeline/rag_embed/main.py`）
+- **供应商级错误 503**: ZHIPU 余额/密钥/限流拒绝类错误（`LLMProviderError`/`is_provider_error`）由 chat/explain/search/batch-search 统一映射 503 友好提示，非笼统 500
+- **前端解析降本（L0）**: `getExplanation` 优先返回题库自带 `explanation`（实测真题覆盖率 99%+），缺失才走缓存/LLM——AI 解析类调用成本趋零
 
 ## Core Domain Modules
 

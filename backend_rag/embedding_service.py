@@ -24,22 +24,39 @@ def is_provider_error(err: Exception) -> bool:
 
 
 class EmbeddingService:
-    def __init__(self):
-        if not ZHIPU_API_KEY:
-            raise ValueError("ZHIPU_API_KEY is not configured")
-        # 显式设置超时：SDK 默认 300s，embedding 是短请求，挂起时长时间占用线程池线程
-        self.client = ZhipuAI(api_key=ZHIPU_API_KEY, timeout=30.0)
-        # LRU 缓存：上限 10000 条，超出时淘汰最久未访问的
+    def __init__(self, backend: Optional[str] = None):
+        from config import EMBEDDING_BACKEND
+
+        # 显式 backend 参数用于测试注入；生产默认读 config（local）
+        self.backend = (backend or EMBEDDING_BACKEND).lower()
+
+        # LRU 缓存与批量参数对所有后端通用（初始化需在分支之前）
         self.cache: OrderedDict[str, list[float]] = OrderedDict()
         self.cache_max_size = 10000
         self.request_timestamps: list[float] = []
         self.max_retries = 3
-        # 智谱 embedding-2 API 限制：
-        #   1. input 数组最大 64 条/次
-        #   2. 批量总字符数约 ≤ 12000（实测 12770 失败、12316 成功）
-        # 为安全起见，按总字符数动态分批，上限 8000 字符。
+        # embedding 批量上限：限制来自智谱 API（64 条/次、总字符约 8000）；
+        # 本地后端不敏感，沿用同一上限保持行为一致
         self.batch_size = 64
         self.max_batch_chars = 8000
+
+        # 后端选择：local（fastembed/bge，默认，零成本）> zhipu（在线 API）
+        self._local = None
+        if self.backend == "local":
+            try:
+                from local_embedding import LocalEmbedding
+                self._local = LocalEmbedding()
+            except Exception as e:
+                logging.getLogger("daytrack.rag").warning(
+                    "本地 embedding 初始化失败，自动回退智谱在线 API: %s", e
+                )
+                self.backend = "zhipu"
+
+        if self.backend != "local":
+            if not ZHIPU_API_KEY:
+                raise ValueError("ZHIPU_API_KEY is not configured")
+            # 显式设置超时：SDK 默认 300s，embedding 是短请求，挂起时长时间占用线程池线程
+            self.client = ZhipuAI(api_key=ZHIPU_API_KEY, timeout=30.0)
 
     def _cache_get(self, key: str) -> Optional[list[float]]:
         """LRU 读取：命中时移到末尾（最近使用）"""
@@ -124,7 +141,7 @@ class EmbeddingService:
             # 如果加入当前文本会超限，先提交当前批次
             if batch and (len(batch) >= self.batch_size or batch_chars + len(text) > self.max_batch_chars):
                 batch_texts = [t for _, t in batch]
-                batch_embeddings = self._call_api_with_retry(batch_texts)
+                batch_embeddings = self._embed_batch(batch_texts)
                 for (idx, t), embedding in zip(batch, batch_embeddings):
                     results[idx] = embedding
                     self._cache_put(self._get_cache_key(t), embedding)
@@ -136,9 +153,15 @@ class EmbeddingService:
         # 提交最后一批
         if batch:
             batch_texts = [t for _, t in batch]
-            batch_embeddings = self._call_api_with_retry(batch_texts)
+            batch_embeddings = self._embed_batch(batch_texts)
             for (idx, t), embedding in zip(batch, batch_embeddings):
                 results[idx] = embedding
                 self._cache_put(self._get_cache_key(t), embedding)
 
         return [r for r in results if r is not None]
+
+    def _embed_batch(self, texts: list[str]) -> list[list[float]]:
+        """按后端分派单批 embedding：本地 fastembed 零成本，智谱走在线 API（含重试）。"""
+        if self.backend == "local" and self._local is not None:
+            return self._local.embed(texts)
+        return self._call_api_with_retry(texts)
