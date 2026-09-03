@@ -87,6 +87,14 @@ class LLMScorer:
         self.api_key = api_key
         self.model = model
         self.model_version = model
+        # 惰性创建并复用 httpx 客户端（避免每次评分都新建连接/TLS 握手）
+        self._client: httpx.AsyncClient | None = None
+
+    async def aclose(self) -> None:
+        """关闭共享客户端（应用关闭时调用）。"""
+        if self._client is not None:
+            client, self._client = self._client, None
+            await client.aclose()
 
     def build_prompt(self, req: ScoringRequest) -> str:
         """按题型组装 prompt。"""
@@ -208,14 +216,15 @@ class LLMScorer:
             "max_tokens": LLM_MAX_TOKENS,
             "temperature": 0.1,  # 评分要稳定，温度低
         }
-        async with httpx.AsyncClient(timeout=LLM_TIMEOUT_SECONDS) as client:
-            resp = await client.post(
-                f"{LLM_BASE_URL}/chat/completions",
-                headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"},
-                json=payload,
-            )
-            resp.raise_for_status()
-            data = resp.json()
+        if self._client is None:
+            self._client = httpx.AsyncClient(timeout=LLM_TIMEOUT_SECONDS)
+        resp = await self._client.post(
+            f"{LLM_BASE_URL}/chat/completions",
+            headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"},
+            json=payload,
+        )
+        resp.raise_for_status()
+        data = resp.json()
 
         try:
             content = data["choices"][0]["message"]["content"]

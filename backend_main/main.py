@@ -9,6 +9,8 @@ from dotenv import load_dotenv
 from models import init_db, User, SessionLocal, cleanup_expired_tokens
 from auth import hash_password
 from routers import auth, admin, sync, rag_proxy, scoring, feedback, payment, user, errors
+from routers.rag_proxy import close_rag_http_client
+from routers.scoring import scorer
 from config import ENABLE_AI, ENABLE_PAYMENT, ENABLE_DATA_EXPORT, ENABLE_ACCOUNT_DELETION
 
 load_dotenv()
@@ -70,6 +72,8 @@ async def lifespan(app: FastAPI):
     yield
     for task in _background_tasks:
         task.cancel()
+    await close_rag_http_client()
+    await scorer.aclose()
 
 
 _is_production = os.getenv("ENV") == "production"

@@ -74,3 +74,82 @@ class patch_dict_env:
                 os.environ.pop(k, None)
             else:
                 os.environ[k] = v
+
+
+def test_perf_pragmas_applied_on_every_pooled_connection():
+    """性能 PRAGMA（synchronous/cache_size/temp_store）必须作用于连接池中的每个新连接。
+
+    回归背景：这些是连接级设置，仅在 init_db 的首个连接上执行会随连接池扩容
+    失效（回落 synchronous=FULL，每次 commit 都 fsync）。通过 SQLAlchemy connect
+    事件监听器应用到每个连接，若监听器被移除本测试应失败。
+    """
+    from sqlalchemy import text
+
+    import config as config_mod
+    original_db_url = os.environ.get("DATABASE_URL", config_mod.DATABASE_URL)
+    db_path = _fresh_db_path()
+    try:
+        import importlib
+        with patch_dict_env({"DATABASE_URL": f"sqlite:///{db_path}", "ADMIN_PASSWORD": "aB123456"}):
+            import config
+            importlib.reload(config)
+            import models
+            importlib.reload(models)
+            models.init_db()
+        # 从连接池取新连接（触发 connect 事件），再开第二个连接验证池外连接同样生效
+        for _ in range(2):
+            with models.engine.connect() as conn:
+                assert conn.execute(text("PRAGMA synchronous")).scalar() == 1   # 1 = NORMAL
+                assert conn.execute(text("PRAGMA cache_size")).scalar() == -16000
+                assert conn.execute(text("PRAGMA temp_store")).scalar() == 2   # 2 = MEMORY
+    finally:
+        import models
+        try:
+            models.engine.dispose()
+        except Exception:
+            pass
+        _restore_original_modules(original_db_url)
+        for suffix in ("", "-wal", "-shm"):
+            try:
+                os.unlink(db_path + suffix)
+            except (PermissionError, FileNotFoundError):
+                pass
+
+
+def test_init_db_creates_rate_limits_composite_index():
+    """init_db 应创建 rate_limits (scope, key, created_at) 复合索引。
+
+    回归背景：DBRateLimiter.count 是每请求热路径，此前仅有 scope/created_at
+    单列索引，SQLite 只能命中其一后逐行过滤。索引若被移除本测试应失败。
+    """
+    from sqlalchemy import text
+
+    import config as config_mod
+    original_db_url = os.environ.get("DATABASE_URL", config_mod.DATABASE_URL)
+    db_path = _fresh_db_path()
+    try:
+        import importlib
+        with patch_dict_env({"DATABASE_URL": f"sqlite:///{db_path}", "ADMIN_PASSWORD": "aB123456"}):
+            import config
+            importlib.reload(config)
+            import models
+            importlib.reload(models)
+            models.init_db()
+        with models.engine.connect() as conn:
+            rows = conn.execute(text(
+                "SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='rate_limits'"
+            )).fetchall()
+        index_names = {r[0] for r in rows}
+        assert "ix_rate_limits_scope_key_created" in index_names
+    finally:
+        import models
+        try:
+            models.engine.dispose()
+        except Exception:
+            pass
+        _restore_original_modules(original_db_url)
+        for suffix in ("", "-wal", "-shm"):
+            try:
+                os.unlink(db_path + suffix)
+            except (PermissionError, FileNotFoundError):
+                pass

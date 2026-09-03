@@ -1,7 +1,7 @@
 from typing import Optional, Tuple
 import hashlib
 import re
-from sqlalchemy import create_engine, Column, Integer, String, Boolean, DateTime, Text, JSON, func, text
+from sqlalchemy import create_engine, Column, Integer, String, Boolean, DateTime, Text, JSON, func, text, event
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session
 from datetime import datetime, timedelta, timezone
@@ -19,6 +19,25 @@ from config import (
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False, "timeout": 30})
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
+
+
+@event.listens_for(engine, "connect")
+def _apply_sqlite_pragmas(dbapi_conn, connection_record):
+    """每个新建连接都应用性能相关 PRAGMA。
+
+    WAL 模式是持久化的（写入库文件），由 init_db 设置一次即可；
+    synchronous / cache_size / temp_store 是连接级设置，必须在新连接上重放，
+    否则连接池扩容/回收后回落到默认 synchronous=FULL——每次 commit 都 fsync，
+    练习同步等写路径明显变慢（小服务器 4G 内存下收益显著）。
+    busy_timeout 已由 create_engine 的 connect_args timeout=30 覆盖。
+    """
+    cursor = dbapi_conn.cursor()
+    try:
+        cursor.execute("PRAGMA synchronous=NORMAL")
+        cursor.execute("PRAGMA cache_size=-16000")  # 16MB page cache
+        cursor.execute("PRAGMA temp_store=MEMORY")
+    finally:
+        cursor.close()
 
 
 class User(Base):
@@ -120,6 +139,12 @@ def init_db():
         conn.execute(text(
             "CREATE INDEX IF NOT EXISTS ix_llm_usage_user_endpoint_created "
             "ON llm_usage (user_id, endpoint, created_at);"
+        ))
+        # rate_limits 窗口计数索引:DBRateLimiter.count 按 (scope, key, created_at) 过滤，
+        # 复合索引避免只命中单列索引后逐行过滤（限流是每请求热路径）
+        conn.execute(text(
+            "CREATE INDEX IF NOT EXISTS ix_rate_limits_scope_key_created "
+            "ON rate_limits (scope, key, created_at);"
         ))
 
 
