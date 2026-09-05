@@ -79,6 +79,9 @@ sudo systemctl status daytrack-main daytrack-rag
 ### 6. 配置 Nginx
 
 ```bash
+# 先将配置中的 api.yourdomain.com 全部替换为实际域名（共 5 处：
+# 默认 server 块证书路径 ×2、80 跳转 server_name、443 server_name、证书路径 ×2）
+sudo sed -i 's/api.yourdomain.com/api.你的实际域名/g' /opt/daytrack/deploy/nginx/daytrack.conf
 sudo cp /opt/daytrack/deploy/nginx/daytrack.conf /etc/nginx/conf.d/
 sudo nginx -t
 sudo systemctl reload nginx
@@ -122,19 +125,26 @@ sudo journalctl -u daytrack-rag -f
 ### 10. 构建并部署前端
 
 ```bash
-# 本地构建（替换为服务器 IP）
-VITE_API_URL=http://你的服务器IP npm run build
+# 本地构建（替换为你的 API 域名）
+# 注意：生产环境强制 HTTPS（src/services/authStorage.ts 校验），
+# http:// 地址会在前端启动时直接抛错，IP 直连不可用
+VITE_API_URL=https://api.yourdomain.com npm run build
 
 # dist/ 目录上传到 BytePlus Edge Pages
 # 配置自定义域名（后续有域名时绑定）
 ```
 
-## 后续有域名时
+## 首次上线注意（有域名 + ICP 已过）
 
 1. 域名 DNS 指向服务器 IP
 2. `sudo certbot --nginx -d api.yourdomain.com`（自动加 HTTPS）
 3. 重新构建前端：`VITE_API_URL=https://api.yourdomain.com npm run build`
 4. 更新后端 `.env` 的 `CORS_ORIGINS=https://app.yourdomain.com`
+5. RAG 后端 `.env` 配置 `EMBEDDING_BACKEND=local` + `HF_ENDPOINT=https://hf-mirror.com`
+   （国内服务器不配镜像，首次启动下载 bge 模型 95MB 会极慢/失败）
+6. **首次启动预热**：daytrack-rag 启动时同步下载并初始化本地 embedding 模型
+   （约 1-3 分钟），期间 RAG 相关接口短暂 502 属预期；
+   `journalctl -u daytrack-rag` 看到「本地 embedding 模型预热完成」即就绪
 
 ## 常见问题
 
