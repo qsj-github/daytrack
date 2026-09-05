@@ -25,8 +25,48 @@ export async function getLatestUnfinished(userId: string): Promise<MockExamResul
   return history.find(r => !r.selfGradingComplete);
 }
 
-export async function deleteExamResult(id: string): Promise<void> {
+export async function deleteExamResult(id: string, userId: string): Promise<void> {
   await db.mockExamResults.delete(id);
+  // tombstone：云同步是 upsert-only + pull 补缺失，删除只发生在本地；
+  // 不记录已删 id 的话，下次同步 pull 会把服务端残留行拉回本地（删除被复活）
+  const ids = getDeletedIds(userId);
+  if (!ids.includes(id)) setDeletedIds(userId, [...ids, id]);
+}
+
+// ==================== 删除 tombstone（按用户隔离） ====================
+
+const TOMBSTONE_PREFIX = 'mockExamDeletedIds:';
+// 上限防无界增长（17 套真题/年，实际数量远小于上限）
+const TOMBSTONE_MAX = 200;
+
+function getDeletedIds(userId: string): string[] {
+  try {
+    const raw = localStorage.getItem(TOMBSTONE_PREFIX + userId);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.filter(x => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function setDeletedIds(userId: string, ids: string[]): void {
+  localStorage.setItem(TOMBSTONE_PREFIX + userId, JSON.stringify(ids.slice(-TOMBSTONE_MAX)));
+}
+
+/** 同步前清理服务端已删记录的残留副本；删除失败的 id 保留 tombstone 供下次重试 */
+async function purgeServerDeleted(userId: string): Promise<void> {
+  const ids = getDeletedIds(userId);
+  if (ids.length === 0) return;
+  const remaining: string[] = [];
+  for (const id of ids) {
+    try {
+      await api.delete(`/api/mock-exam/results/${encodeURIComponent(id)}`);
+      // 成功（含服务端本就不存在 deleted=0）：无需再跳过该 id
+    } catch {
+      remaining.push(id); // 离线/网络失败：保留，pull 阶段继续跳过防止复活
+    }
+  }
+  setDeletedIds(userId, remaining);
 }
 
 // ==================== 云同步 ====================
@@ -66,12 +106,17 @@ export async function pullResultsFromCloud(): Promise<MockExamResult[]> {
  * @returns 新增（恢复）的记录数
  */
 export async function syncMockExamResultsWithCloud(userId: string): Promise<number> {
+  // 0. 清理服务端已删记录的残留副本（失败则 tombstone 继续在 pull 阶段防复活）
+  await purgeServerDeleted(userId);
+
   const local = await getExamHistory(userId);
   await pushResultsToCloud(local);
 
   const remote = await pullResultsFromCloud();
+  const deleted = new Set(getDeletedIds(userId));
   let added = 0;
   for (const r of remote) {
+    if (deleted.has(r.id)) continue; // 服务端删除刚失败（离线）：跳过防止复活
     const existing = await db.mockExamResults.get(r.id);
     if (!existing) {
       await db.mockExamResults.put(r);

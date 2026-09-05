@@ -92,10 +92,16 @@ describe('mockExamResultService', () => {
       expect(history[0]!.selfGradingComplete).toBe(true);
     });
 
-    it('deleteExamResult 删除后历史不再包含', async () => {
+    it('deleteExamResult 删除后历史不再包含，且写入 tombstone（防 pull 复活）', async () => {
       await saveExamResult(makeResult({ id: 'r1' }));
-      await deleteExamResult('r1');
+      await deleteExamResult('r1', 'u1');
       expect(await getExamHistory('u1')).toEqual([]);
+      expect(JSON.parse(localStorage.getItem('mockExamDeletedIds:u1')!)).toContain('r1');
+    });
+
+    it('tombstone 按用户隔离', async () => {
+      await deleteExamResult('r1', 'u1');
+      expect(JSON.parse(localStorage.getItem('mockExamDeletedIds:u2')! ?? '[]')).toEqual([]);
     });
   });
 });

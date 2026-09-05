@@ -125,3 +125,101 @@ def test_rejects_invalid_year_and_oversized_payload(client):
 def test_requires_auth(client):
     resp = client.get("/api/mock-exam/results")
     assert resp.status_code in (401, 403)
+
+
+def test_upsert_rate_limited_after_10_per_minute(client):
+    """限流：同一用户 60s 内第 11 次推送返回 429（与 practice sync 限流语义一致）。"""
+    token = _unique_login()
+    headers = _headers(token)
+    for i in range(10):
+        resp = client.post(
+            "/api/mock-exam/results",
+            json={"results": [_payload(f"rl-{i}")]},
+            headers=headers,
+        )
+        assert resp.status_code == 200
+    blocked = client.post(
+        "/api/mock-exam/results",
+        json={"results": [_payload("rl-blocked")]},
+        headers=headers,
+    )
+    assert blocked.status_code == 429
+
+
+def test_concurrent_duplicate_insert_falls_back_to_update(monkeypatch):
+    """并发竞态：SELECT 未命中 + INSERT 撞唯一约束 → 转为覆盖更新而非 500。
+
+    场景：双设备同时 push 同一 result_id，后到者的 SELECT 早于对方 commit。
+    """
+    from routers import mock_exam as me
+    from models import SessionLocal, MockExamResult as DBResult
+
+    db = SessionLocal()
+    try:
+        u = User(username=f"race_{uuid.uuid4().hex[:8]}", password_hash="x", is_active=True)
+        db.add(u)
+        db.commit()
+        db.refresh(u)
+
+        # 模拟并发对手：另一请求已提交同一 (user_id, result_id) 的行
+        db.add(DBResult(user_id=u.id, result_id="race-rid", year=2022,
+                        payload={"id": "race-rid", "totalScore": 100}))
+        db.commit()
+
+        item = me.ResultItem(id="race-rid", year=2022,
+                             payload={"id": "race-rid", "totalScore": 135})
+
+        real_find = me._find_row
+        seen = {"n": 0}
+
+        def racing_find(db, user_id, result_id):
+            seen["n"] += 1
+            if seen["n"] == 1:
+                return None  # 模拟 SELECT 与对方 commit 之间的竞态窗口
+            return real_find(db, user_id, result_id)
+
+        monkeypatch.setattr(me, "_find_row", racing_find)
+
+        me._upsert_one(db, u.id, item)  # 不应抛 IntegrityError
+        db.commit()
+
+        rows = db.query(DBResult).filter_by(user_id=u.id, result_id="race-rid").all()
+        assert len(rows) == 1
+        assert rows[0].payload["totalScore"] == 135
+    finally:
+        db.close()
+
+
+def test_delete_result_removes_own_row_only(client):
+    """删除端点：只删当前用户的行，返回删除数（幂等，不存在返回 0）。"""
+    token_a = _unique_login()
+    token_b = _unique_login()
+    rid = f"del-{uuid.uuid4().hex[:8]}"
+    client.post("/api/mock-exam/results", json={"results": [_payload(rid)]}, headers=_headers(token_a))
+
+    # B 无法删除 A 的行（user 隔离，deleted=0 不泄露）
+    resp_b = client.delete(f"/api/mock-exam/results/{rid}", headers=_headers(token_b))
+    assert resp_b.status_code == 200
+    assert resp_b.json()["deleted"] == 0
+    assert len(client.get("/api/mock-exam/results", headers=_headers(token_a)).json()) == 1
+
+    # A 删除自己的行
+    resp_a = client.delete(f"/api/mock-exam/results/{rid}", headers=_headers(token_a))
+    assert resp_a.status_code == 200
+    assert resp_a.json()["deleted"] == 1
+    assert len(client.get("/api/mock-exam/results", headers=_headers(token_a)).json()) == 0
+
+    # 重复删除幂等
+    resp_again = client.delete(f"/api/mock-exam/results/{rid}", headers=_headers(token_a))
+    assert resp_again.json()["deleted"] == 0
+
+
+def test_delete_result_rejects_oversized_id(client):
+    token = _unique_login()
+    resp = client.delete(f"/api/mock-exam/results/{'x' * 129}", headers=_headers(token))
+    assert resp.status_code == 422
+
+
+def test_delete_result_requires_auth(client):
+    resp = client.delete("/api/mock-exam/results/some-id")
+    assert resp.status_code in (401, 403)

@@ -509,12 +509,12 @@ export const MockExamPage: React.FC = () => {
 
   const handleDeleteHistory = useCallback(async (id: string) => {
     try {
-      await deleteExamResult(id);
+      await deleteExamResult(id, currentUser?.id || 'main');
       setHistoryResults(prev => prev.filter(r => r.id !== id));
     } catch {
       toast.error('删除失败');
     }
-  }, []);
+  }, [currentUser]);
 
   // 进入结果阶段时批量检查缓存（智能组卷结果页 AI 解析用）
   useEffect(() => {

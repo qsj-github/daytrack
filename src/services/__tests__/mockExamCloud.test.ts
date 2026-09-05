@@ -3,11 +3,12 @@ import { db } from '@/lib/db';
 import type { MockExamResult } from '@/types';
 import {
   pushResultsToCloud, pullResultsFromCloud, syncMockExamResultsWithCloud,
+  deleteExamResult,
 } from '../mockExamResultService';
 
 // vi.hoisted 保证 mock 工厂引用已初始化的 vi.fn（hoisting 死区规避）
 const { mockApi } = vi.hoisted(() => ({
-  mockApi: { get: vi.fn(), post: vi.fn() },
+  mockApi: { get: vi.fn(), post: vi.fn(), delete: vi.fn() },
 }));
 
 vi.mock('@/services/api', () => ({ api: mockApi }));
@@ -105,6 +106,48 @@ describe('mockExamResultService 云同步', () => {
       const added = await syncMockExamResultsWithCloud('u1');
       expect(added).toBe(0);
       expect(mockApi.post).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('删除防复活（tombstone）', () => {
+    it('已删除的记录不被 pull 复活；服务端删除成功后清除 tombstone', async () => {
+      await db.mockExamResults.put(makeResult({ id: 'r-del' }));
+      await deleteExamResult('r-del', 'u1');
+
+      // 有状态服务器模型：DELETE 真正移除行，GET 返回剩余
+      const serverRows = [{ id: 'r-del', year: 2022, payload: makeResult({ id: 'r-del' }) }];
+      mockApi.delete.mockImplementation((path: string) => {
+        const id = path.split('/').pop()!;
+        const before = serverRows.length;
+        for (let i = serverRows.length - 1; i >= 0; i--) {
+          if (serverRows[i]!.id === id) serverRows.splice(i, 1);
+        }
+        return Promise.resolve({ ok: true, deleted: before - serverRows.length ? 1 : 0 });
+      });
+      mockApi.post.mockResolvedValue({ ok: true });
+      mockApi.get.mockImplementation(() => Promise.resolve([...serverRows]));
+
+      const added = await syncMockExamResultsWithCloud('u1');
+      expect(added).toBe(0);
+      expect(await db.mockExamResults.get('r-del')).toBeUndefined();
+      expect(mockApi.delete).toHaveBeenCalledWith('/api/mock-exam/results/r-del');
+      // 服务端已删，tombstone 清空
+      expect(JSON.parse(localStorage.getItem('mockExamDeletedIds:u1')!)).toEqual([]);
+    });
+
+    it('离线删除：服务端删除失败时本地仍不复活，tombstone 保留待重试', async () => {
+      await deleteExamResult('r-off', 'u1');
+
+      mockApi.delete.mockRejectedValue(new Error('offline'));
+      mockApi.post.mockResolvedValue({ ok: true });
+      mockApi.get.mockResolvedValue([
+        { id: 'r-off', year: 2022, payload: makeResult({ id: 'r-off' }) },
+      ]);
+
+      const added = await syncMockExamResultsWithCloud('u1');
+      expect(added).toBe(0);
+      expect(await db.mockExamResults.get('r-off')).toBeUndefined();
+      expect(JSON.parse(localStorage.getItem('mockExamDeletedIds:u1')!)).toContain('r-off');
     });
   });
 });

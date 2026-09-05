@@ -38,6 +38,33 @@ llm_service: LLMService = None
 reranker_service: RerankerService = None
 
 
+async def _warmup_embedding() -> None:
+    """启动期预热 embedding 后端。
+
+    本地 fastembed 模型是惰性加载的（LocalEmbedding._ensure_model）：
+    若不做预热，首个用户请求会同步承担 95MB 模型下载 + ONNX session 初始化
+    （可能超过代理层超时，且其 to_thread 工作线程阻塞至加载完成）。
+    在 lifespan 中 await 执行，保证开始对外服务时后端已就绪；
+    本地加载失败时回退智谱在线 API（与 EmbeddingService 构造期降级语义一致）。
+    """
+    global embedding_service
+    if embedding_service.backend != "local":
+        return
+    try:
+        await asyncio.to_thread(embedding_service.embed_texts, ["预热"])
+        logger.info("本地 embedding 模型预热完成")
+    except Exception as e:
+        logger.warning("本地 embedding 预热失败，尝试回退智谱在线 API: %s", e)
+        try:
+            fallback = EmbeddingService(backend="zhipu")
+            # 预跑一次验证回退路径真实可用，失败则保留原服务（惰性加载按需重试）
+            await asyncio.to_thread(fallback.embed_texts, ["预热"])
+            embedding_service = fallback
+            logger.info("已切换到智谱在线 embedding（本地模型不可用）")
+        except Exception as fallback_err:
+            logger.error("Embedding 回退也失败，保留本地惰性加载: %s", fallback_err)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global embedding_service, chroma_service, llm_service, reranker_service
@@ -47,6 +74,7 @@ async def lifespan(app: FastAPI):
     llm_service = LLMService()
     reranker_service = RerankerService()
     logger.info("Services initialized successfully")
+    await _warmup_embedding()
     yield
     logger.info("Shutting down RAG backend service...")
 
