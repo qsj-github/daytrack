@@ -82,7 +82,7 @@ describe('WrongRecordCard', () => {
 
   it('renders struggling mastery tag', () => {
     render(<WrongRecordCard record={makeRecord()} masteryLevel="struggling" />);
-    expect(screen.getByText(/挣扎中/)).toBeTruthy();
+    expect(screen.getByText(/吃力/)).toBeTruthy();
   });
 
   it('renders mastered mastery tag', () => {
@@ -92,14 +92,16 @@ describe('WrongRecordCard', () => {
 
   // --- 错误基因 ---
 
-  it('shows error gene count when provided', () => {
-    render(<WrongRecordCard record={makeRecord()} errorGenes={['概念混淆', '计算错误']} />);
-    expect(screen.getByText(/2个错因/)).toBeTruthy();
+  it('renders error gene pills with Chinese labels', () => {
+    render(<WrongRecordCard record={makeRecord()} errorGenes={['concept-forgotten', 'careless']} />);
+    expect(screen.getByText('概念遗忘')).toBeTruthy();
+    expect(screen.getByText('粗心大意')).toBeTruthy();
   });
 
-  it('does not show error gene count when empty', () => {
+  it('does not render error gene pills when empty', () => {
     render(<WrongRecordCard record={makeRecord()} errorGenes={[]} />);
-    expect(screen.queryByText(/个错因/)).toBeNull();
+    expect(screen.queryByText('概念遗忘')).toBeNull();
+    expect(screen.queryByText('粗心大意')).toBeNull();
   });
 
   // --- 详情展开/收起 (controlled) ---
