@@ -2,7 +2,7 @@
  * 学习资源聚合页 — 整合教材学习、知识图谱、资料库、知识问答入口
  */
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, Network, GraduationCap, MessageCircle, ArrowLeft, ChevronRight } from 'lucide-react';
+import { BookOpen, Network, GraduationCap, ArrowLeft, ChevronRight } from 'lucide-react';
 import { ROUTES } from '@/constants/routes';
 import { cn } from '@/utils/cn';
 
@@ -35,13 +35,6 @@ const HUB_CARDS: HubCardDef[] = [
     label: '资料库',
     desc: '学习资料管理 · 快速笔记 · 分类筛选',
     color: 'amber',
-  },
-  {
-    path: ROUTES.KNOWLEDGE_QA,
-    icon: MessageCircle,
-    label: '知识问答',
-    desc: 'RAG 增强 · 教材知识点智能问答',
-    color: 'emerald',
   },
 ];
 
