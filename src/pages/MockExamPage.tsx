@@ -23,6 +23,7 @@ import { PracticeCard } from '@/components/PracticeCard';
 import { AnswerSheetGrid } from '@/components/mock-exam/AnswerSheetGrid';
 import { EssayExamCard } from '@/components/mock-exam/EssayExamCard';
 import { SelfGradingPanel } from '@/components/mock-exam/SelfGradingPanel';
+import { AITutorDrawer, type TutorContext } from '@/components/ai/AITutorDrawer';
 import { RealExamResultView } from '@/components/mock-exam/RealExamResultView';
 import { ExamHistoryPanel } from '@/components/mock-exam/ExamHistoryPanel';
 import { TEXTBOOK_SUBJECTS } from '@/data/questions/subjectsConfig';
@@ -200,6 +201,14 @@ export const MockExamPage: React.FC = () => {
   const [explanationErrors, setExplanationErrors] = useState<Set<string>>(new Set());
 
   const essays = useMemo(() => questions.filter(q => !isChoiceLike(q)), [questions]);
+  const [tutorEssay, setTutorEssay] = useState<{ question: PracticeQuestion; userAnswer: string } | null>(null);
+  const handleAskTutor = useCallback((question: PracticeQuestion, userAnswer: string) => {
+    setTutorEssay({ question, userAnswer });
+  }, []);
+  const tutorContext: TutorContext | null = useMemo(() => {
+    if (!tutorEssay) return null;
+    return { type: 'question', question: tutorEssay.question, userAnswer: tutorEssay.userAnswer, subject: config.subject };
+  }, [tutorEssay, config.subject]);
 
   // ==================== 智能组卷：交卷 ====================
   const handleSubmitExam = useCallback(async () => {
@@ -1025,6 +1034,7 @@ export const MockExamPage: React.FC = () => {
             onPrev={() => handleGradeNav(-1)}
             onNext={() => handleGradeNav(1)}
             onFinish={handleFinishGrading}
+            onAskTutor={handleAskTutor}
           />
         </div>
       )}
@@ -1251,6 +1261,14 @@ export const MockExamPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* 自评阶段 AI 辅导抽屉（fixed 定位，不影响布局） */}
+      <AITutorDrawer
+        context={tutorContext}
+        isOpen={!!tutorContext}
+        onClose={() => setTutorEssay(null)}
+        onToggle={() => setTutorEssay(null)}
+      />
     </div>
   );
 };
