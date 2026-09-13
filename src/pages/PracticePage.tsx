@@ -6,7 +6,7 @@ import {
   AlertTriangle, RotateCcw, BarChart3, Timer,
   Star, Flag, Lightbulb, HelpCircle, Sparkles
 } from 'lucide-react';
-import { AIChatPanel } from '@/components/ai/AIChatPanel';
+import { AITutorDrawer } from '@/components/ai/AITutorDrawer';
 import { ExamSubmitConfirmModal } from '@/components/ExamSubmitConfirmModal';
 import { usePracticeStore } from '@/store/usePracticeStore';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -1140,8 +1140,8 @@ export function PracticePage() {
         </div>
 
         {/* AI 辅导聊天面板 */}
-        <AIChatPanel
-          questionContext={q ? { id: q.id, question: q.question, subject: store.subject ?? undefined, chapter: q.chapter } : null}
+        <AITutorDrawer
+          context={q ? { type: 'question', question: q, subject: store.subject ?? undefined, chapter: q.chapter } : null}
           isOpen={chatOpen}
           onClose={() => setChatOpen(false)}
           onToggle={() => setChatOpen((v) => !v)}
