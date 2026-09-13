@@ -13,6 +13,7 @@ interface Props {
   genesByRecordId: Map<string, { id: string; category: string }[]>;
   onStartReview: (records: PracticeRecord[]) => void;
   onNavigate: (view: 'manage', filter?: string) => void;
+  onAskTutor: (questionId: string) => void;
 }
 
 const MASTERY_GOAL = 80; // 掌握度目标(占位常量)
@@ -21,6 +22,7 @@ export default function WrongNoteDashboard({
   allRecords,
   onStartReview,
   onNavigate,
+  onAskTutor,
 }: Props) {
   const { plans, getTodayReviewQueue, getWrongNotesByPaper, getWrongNotesByKnowledgePoint } = useWrongNoteStore();
   const currentStreak = useCheckinStore((s) => s.currentStreak);
@@ -53,7 +55,7 @@ export default function WrongNoteDashboard({
 
       {/* ② 今日队列 */}
       <div className="lg:col-span-3 lg:row-span-2">
-        <TodayQueue queue={queue} onStartReview={onStartReview} />
+        <TodayQueue queue={queue} onStartReview={onStartReview} onAskTutor={onAskTutor} />
       </div>
 
       {/* ④ 统计卡(通栏) */}
@@ -215,7 +217,7 @@ function ModeToggle({ icon: Icon, label, expanded, onClick }: {
 }
 
 /* ============ ② 今日队列 ============ */
-function TodayQueue({ queue, onStartReview }: { queue: PracticeRecord[]; onStartReview: (r: PracticeRecord[]) => void }) {
+function TodayQueue({ queue, onStartReview, onAskTutor }: { queue: PracticeRecord[]; onStartReview: (r: PracticeRecord[]) => void; onAskTutor: (questionId: string) => void }) {
   const display = queue.slice(0, 3);
   return (
     <div className="rounded-lg p-4" style={{ background: 'var(--color-canvas)', border: '2px solid var(--color-hairline)' }}>
@@ -238,6 +240,14 @@ function TodayQueue({ queue, onStartReview }: { queue: PracticeRecord[]; onStart
                 {r.subject}
               </span>
               <span className="truncate">{getQuestionById(r.questionId)?.question ?? r.questionId}</span>
+              <button
+                onClick={(e) => { e.stopPropagation(); onAskTutor(r.questionId); }}
+                className="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded"
+                style={{ background: 'var(--card-tint-lavender)', color: 'var(--color-primary)' }}
+                aria-label="AI 解析"
+              >
+                AI 解析
+              </button>
             </button>
           ))}
         </div>
