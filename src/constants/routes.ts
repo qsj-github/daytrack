@@ -11,7 +11,6 @@ export const ROUTES = {
   WEAKNESS: '/weakness',
   BREAKTHROUGH: '/breakthrough',
   KNOWLEDGE: '/knowledge',
-  KNOWLEDGE_QA: '/knowledge-qa',
   LEARNING_HUB: '/learning-hub',
   TEXTBOOK: '/textbook',
   MATERIALS: '/materials',

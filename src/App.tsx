@@ -17,7 +17,6 @@ import { MockExamPage } from './pages/MockExamPage';
 import { BreakthroughPage } from './pages/BreakthroughPage';
 import FlashcardPage from './pages/FlashcardPage';
 import ProfilePage from './pages/ProfilePage';
-import { KnowledgeQAPage } from './pages/KnowledgeQAPage';
 import { PracticeResultPage } from './pages/PracticeResultPage';
 import { TextbookPage } from '@/pages/TextbookPage';
 import { useAuthStore } from './store/useAuthStore';
@@ -257,7 +256,6 @@ export default function App() {
           <Route path={ROUTES.TEXTBOOK.slice(1)} element={<TextbookPage />} />
           <Route path={`${ROUTES.TEXTBOOK.slice(1)}/:subjectId`} element={<TextbookPage />} />
           <Route path={`${ROUTES.TEXTBOOK.slice(1)}/:subjectId/:nodeId`} element={<TextbookPage />} />
-          <Route path={ROUTES.KNOWLEDGE_QA.slice(1)} element={<KnowledgeQAPage />} />
           <Route path={ROUTES.LEARNING_HUB.slice(1)} element={<LearningHubPage />} />
           <Route path={ROUTES.BREAKTHROUGH.slice(1)} element={<BreakthroughPage />} />
           <Route path={ROUTES.MOCK_EXAM.slice(1)} element={<MockExamPage />} />
