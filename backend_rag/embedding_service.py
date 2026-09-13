@@ -1,9 +1,15 @@
 import time
 import hashlib
+import httpx
 from collections import OrderedDict
 from typing import Optional
-from zhipuai import ZhipuAI
-from config import ZHIPU_API_KEY, EMBEDDING_MODEL, MAX_INPUT_LENGTH, RATE_LIMIT_PER_SECOND
+from config import (
+    EMBEDDING_API_KEY,
+    EMBEDDING_BASE_URL,
+    EMBEDDING_MODEL,
+    MAX_INPUT_LENGTH,
+    RATE_LIMIT_PER_SECOND,
+)
 
 
 class LLMProviderError(RuntimeError):
@@ -40,7 +46,7 @@ class EmbeddingService:
         self.batch_size = 64
         self.max_batch_chars = 8000
 
-        # 后端选择：local（fastembed/bge，默认，零成本）> zhipu（在线 API）
+        # 后端选择：local（fastembed/bge，默认，零成本）> online（OpenAI 兼容在线 API）
         self._local = None
         if self.backend == "local":
             try:
@@ -48,15 +54,18 @@ class EmbeddingService:
                 self._local = LocalEmbedding()
             except Exception as e:
                 logging.getLogger("daytrack.rag").warning(
-                    "本地 embedding 初始化失败，自动回退智谱在线 API: %s", e
+                    "本地 embedding 初始化失败，自动回退在线 API: %s", e
                 )
-                self.backend = "zhipu"
+                self.backend = "online"
 
         if self.backend != "local":
-            if not ZHIPU_API_KEY:
-                raise ValueError("ZHIPU_API_KEY is not configured")
-            # 显式设置超时：SDK 默认 300s，embedding 是短请求，挂起时长时间占用线程池线程
-            self.client = ZhipuAI(api_key=ZHIPU_API_KEY, timeout=30.0)
+            if not EMBEDDING_API_KEY:
+                raise ValueError("EMBEDDING_API_KEY is not configured")
+            # OpenAI 兼容在线 embedding 端点
+            self.base_url = EMBEDDING_BASE_URL
+            self.api_key = EMBEDDING_API_KEY
+            # 显式设置超时：embedding 是短请求，挂起时长时间占用线程池线程
+            self.client = httpx.Client(timeout=30.0)
 
     def _cache_get(self, key: str) -> Optional[list[float]]:
         """LRU 读取：命中时移到末尾（最近使用）"""
@@ -95,11 +104,17 @@ class EmbeddingService:
         for attempt in range(self.max_retries):
             try:
                 self._rate_limit()
-                response = self.client.embeddings.create(
-                    model=EMBEDDING_MODEL,
-                    input=texts
+                response = self.client.post(
+                    f"{self.base_url}/embeddings",
+                    headers={
+                        "Authorization": f"Bearer {self.api_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json={"model": EMBEDDING_MODEL, "input": texts},
                 )
-                return [item.embedding for item in response.data]
+                response.raise_for_status()
+                data = response.json()
+                return [item["embedding"] for item in data["data"]]
             except Exception as e:
                 last_error = e
                 if attempt < self.max_retries - 1:
@@ -161,7 +176,7 @@ class EmbeddingService:
         return [r for r in results if r is not None]
 
     def _embed_batch(self, texts: list[str]) -> list[list[float]]:
-        """按后端分派单批 embedding：本地 fastembed 零成本，智谱走在线 API（含重试）。"""
+        """按后端分派单批 embedding：本地 fastembed 零成本，在线走 OpenAI 兼容 API（含重试）。"""
         if self.backend == "local" and self._local is not None:
             return self._local.embed(texts)
         return self._call_api_with_retry(texts)

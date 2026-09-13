@@ -1,27 +1,33 @@
 import asyncio
+import json
 import logging
 from typing import AsyncGenerator
-from zhipuai import ZhipuAI
-from config import ZHIPU_API_KEY, LLM_MODEL
+
+import httpx
+
+from config import LLM_API_KEY, LLM_BASE_URL, LLM_MODEL
 
 logger = logging.getLogger(__name__)
 
 
 class LLMService:
-    """智谱 GLM LLM 服务，支持流式/非流式调用及 RAG 场景。"""
+    """OpenAI 兼容 LLM 服务（标准 /chat/completions + SSE 流式），支持流式/非流式调用及 RAG 场景。
+
+    通过 LLM_BASE_URL 可指向任意 OpenAI 兼容厂商（豆包/Kimi/硅基流动/智谱等）。
+    """
 
     def __init__(self):
-        if not ZHIPU_API_KEY:
-            raise ValueError("ZHIPU_API_KEY is not configured")
-        # 显式设置超时：SDK 默认 300s，智谱挂起时线程池中的同步调用会被占用
-        # 最长 5 分钟，多个请求即可耗尽线程池导致整个 RAG 后端假死
-        self.client = ZhipuAI(api_key=ZHIPU_API_KEY, timeout=60.0)
+        if not LLM_API_KEY:
+            raise ValueError("LLM_API_KEY is not configured")
+        self.base_url = LLM_BASE_URL
         self.model = LLM_MODEL
+        # 显式超时：挂起时避免长时间占用 asyncio 线程
+        self.client = httpx.Client(timeout=60.0)
 
     async def chat(
         self, messages: list[dict], stream: bool = False
     ) -> AsyncGenerator[str, None] | str:
-        """调用智谱 LLM，支持流式/非流式。
+        """调用 OpenAI 兼容 LLM，支持流式/非流式。
         messages 格式: [{"role":"user","content":"..."}]
         流式模式返回异步生成器，非流式模式返回完整字符串。
         """
@@ -29,36 +35,69 @@ class LLMService:
             return self._chat_stream(messages)
         # 非流式：用 asyncio.to_thread 包装同步调用
         response = await asyncio.to_thread(
-            self.client.chat.completions.create,
-            model=self.model,
-            messages=messages,
-            stream=False,
+            self.client.post,
+            f"{self.base_url}/chat/completions",
+            headers={
+                "Authorization": f"Bearer {LLM_API_KEY}",
+                "Content-Type": "application/json",
+            },
+            json={"model": self.model, "messages": messages, "stream": False},
         )
-        return response.choices[0].message.content
+        response.raise_for_status()
+        data = response.json()
+        return data["choices"][0]["message"]["content"]
+
+    def _open_stream(self, messages: list[dict]) -> httpx.Response:
+        """在线程中发起流式请求并返回可迭代的 httpx.Response（不读 body）。"""
+        response = self.client.post(
+            f"{self.base_url}/chat/completions",
+            headers={
+                "Authorization": f"Bearer {LLM_API_KEY}",
+                "Content-Type": "application/json",
+            },
+            json={"model": self.model, "messages": messages, "stream": True},
+            stream=True,
+        )
+        response.raise_for_status()
+        return response
+
+    @staticmethod
+    def _parse_stream_line(line: str) -> str | None:
+        """解析单行 SSE `data: {...}`，提取 delta.content；无内容返回 None。"""
+        line = (line or "").strip()
+        if not line or not line.startswith("data:"):
+            return None
+        payload = line[len("data:"):].strip()
+        if not payload or payload == "[DONE]":
+            return None
+        try:
+            data = json.loads(payload)
+        except (ValueError, TypeError):
+            return None
+        try:
+            delta = data["choices"][0]["delta"]["content"]
+        except (KeyError, IndexError, TypeError):
+            return None
+        return delta or None
 
     async def _chat_stream(self, messages: list[dict]) -> AsyncGenerator[str, None]:
         """流式调用 LLM，逐 token yield。
-        zhipuai SDK 是同步的，用 asyncio.to_thread 包装每次 next() 调用，避免阻塞事件循环。
+        httpx 同步流用 asyncio.to_thread 包装每次 next() 调用，避免阻塞事件循环。
         """
-        # 在线程中创建流式响应迭代器
-        stream = await asyncio.to_thread(
-            self.client.chat.completions.create,
-            model=self.model,
-            messages=messages,
-            stream=True,
-        )
+        stream = await asyncio.to_thread(self._open_stream, messages)
+        line_iter = stream.iter_lines()
         try:
-            # 将同步迭代器转为异步迭代器
             sentinel = object()
             while True:
-                chunk = await asyncio.to_thread(next, stream, sentinel)
-                if chunk is sentinel:
+                line = await asyncio.to_thread(next, line_iter, sentinel)
+                if line is sentinel:
                     break
-                if chunk.choices and chunk.choices[0].delta.content:
-                    yield chunk.choices[0].delta.content
+                content = self._parse_stream_line(line)
+                if content:
+                    yield content
         finally:
-            # 客户端断连时 Starlette 会 aclose 本生成器：必须显式关闭同步迭代器，
-            # 否则在途的 next() 工作线程最长阻塞至 SDK 超时(60s)，反复断连会耗尽线程池
+            # 客户端断连时 Starlette 会 aclose 本生成器：必须显式关闭底层响应，
+            # 否则在途的 next() 工作线程最长阻塞至超时(60s)，反复断连会耗尽线程池
             await asyncio.to_thread(_close_sync_stream, stream)
 
     async def rewrite_query(self, query: str, subject: str | None = None) -> str:
@@ -276,10 +315,10 @@ class LLMService:
         }
 
 def _close_sync_stream(stream) -> None:
-    """关闭同步流式迭代器；不同 SDK 版本的返回对象不保证提供 close，静默兜底。
+    """关闭底层 httpx SSE 流响应；不同实现不保证提供 close，静默兜底。
 
-    必须放在模块级（而非类方法间）：zhipuai 同步流在客户端断连后只能由
-    _chat_stream 的 finally 显式关闭，否则在途 next() 线程阻塞至 SDK 超时。
+    必须放在模块级（而非类方法间）：httpx 流在客户端断连后只能由
+    _chat_stream 的 finally 显式关闭，否则在途 next() 线程阻塞至请求超时。
     """
     try:
         close = getattr(stream, "close", None)
