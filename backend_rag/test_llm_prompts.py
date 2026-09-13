@@ -19,11 +19,13 @@ def test_rag_explain_prompt_contains_source_citation():
     assert "[真题:年份]" in src or "[真题" in src, "prompt 应要求标注真题来源"
 
 
-def test_rag_explain_prompt_contains_word_limit():
-    """prompt 应限制输出字数（300 字以内）"""
+def test_rag_explain_prompt_is_stepwise_socratic():
+    """prompt 应改为苏格拉底式分步引导，而非一次性给答案"""
     service = LLMService()
     src = inspect.getsource(service.rag_explain)
-    assert "300" in src, "prompt 应限制 300 字以内"
+    assert "考点" in src, "prompt 应先点明考点"
+    assert "分步" in src or "第" in src, "prompt 应分步展开"
+    assert "引导" in src or "思考" in src, "prompt 应引导思考而非直接给答案"
 
 
 def test_rag_diagnose_method_exists():
