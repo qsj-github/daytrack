@@ -70,6 +70,7 @@ function renderView(): void {
       genesByRecordId={new Map()}
       onStartRedoByIds={vi.fn()}
       onExportJSON={vi.fn()}
+      onAskTutor={() => {}}
     />,
   );
 }

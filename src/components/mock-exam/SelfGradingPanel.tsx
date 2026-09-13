@@ -20,6 +20,7 @@ interface SelfGradingPanelProps {
   onPrev: () => void;
   onNext: () => void;
   onFinish: () => void;
+  onAskTutor?: (question: PracticeQuestion, userAnswer: string) => void;
 }
 
 function GradeButton({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
@@ -40,7 +41,7 @@ function GradeButton({ label, active, onClick }: { label: string; active: boolea
 
 export function SelfGradingPanel({
   question, questionNo, maxScore, userAnswer, selfScore, index, total,
-  onGrade, onPrev, onNext, onFinish,
+  onGrade, onPrev, onNext, onFinish, onAskTutor,
 }: SelfGradingPanelProps) {
   const [showExplanation, setShowExplanation] = useState(false);
   const graded = selfScore !== undefined;
@@ -140,7 +141,18 @@ export function SelfGradingPanel({
 
       {/* 自评打分 */}
       <div className="pt-2 border-t border-gray-100 dark:border-gray-800">
-        <p className="text-xs font-bold text-gray-500 mb-2.5">对照参考答案，给自己打分（≥ 60% 记为掌握）</p>
+        <div className="flex items-center justify-between gap-2 mb-2.5">
+          <p className="text-xs font-bold text-gray-500">对照参考答案，给自己打分（≥ 60% 记为掌握）</p>
+          {onAskTutor && (
+            <button
+              onClick={() => onAskTutor(question, userAnswer)}
+              className="px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors shrink-0"
+              style={{ borderColor: 'var(--color-primary)', color: 'var(--color-primary)' }}
+            >
+              💬 问扣分点 / 怎么改
+            </button>
+          )}
+        </div>
         <div className="flex items-center gap-2 flex-wrap">
           <input
             type="range"

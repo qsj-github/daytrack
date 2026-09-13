@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { TextbookReader } from '@/components/textbook/TextbookReader';
-import { ChapterQADrawer } from '@/components/textbook/ChapterQADrawer';
+import { AITutorDrawer } from '@/components/ai/AITutorDrawer';
 import { useTextbookStore } from '@/store/useTextbookStore';
 import { useAuthStore } from '@/store/useAuthStore';
 import { usePracticeStore } from '@/store/usePracticeStore';
@@ -85,9 +85,12 @@ export function TextbookPage() {
         onNodeChange={handleNodeChange}
       />
       {nodeId && (
-        <ChapterQADrawer
-          subject={subject}
-          nodeId={nodeId}
+        <AITutorDrawer
+          context={{ type: 'chapter', subject, nodeId }}
+          isOpen={true}
+          onClose={() => setQaExpanded(false)}
+          onToggle={() => setQaExpanded(v => !v)}
+          variant="inline"
           collapsed={!qaExpanded}
           onToggleCollapse={() => setQaExpanded(v => !v)}
         />

@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { LayoutDashboard, List } from 'lucide-react';
 import SearchManageView from '@/components/wrong-note/SearchManageView';
 import WrongNoteDashboard from '@/components/wrong-note/WrongNoteDashboard';
+import { AITutorDrawer, type TutorContext } from '@/components/ai/AITutorDrawer';
 import { useWrongNoteStore } from '@/store/useWrongNoteStore';
 import { usePracticeStore } from '@/store/usePracticeStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
@@ -26,6 +27,7 @@ export function WrongNoteSummaryPage() {
 
   const [errorGenes, setErrorGenes] = useState<ErrorGeneTag[]>([]);
   const [manageFilter, setManageFilter] = useState<string | undefined>();
+  const [tutorQuestionId, setTutorQuestionId] = useState<string | null>(null);
 
   useEffect(() => {
     fetchRecords();
@@ -39,6 +41,19 @@ export function WrongNoteSummaryPage() {
 
   // 视图状态机
   const viewState = useWrongNoteView(reviewQueue.length);
+
+  // AI 解析抽屉 context：绑定当前请求解析的错题
+  const tutorContext = useMemo(() => {
+    if (!tutorQuestionId) return null;
+    const rec = records.find(r => r.questionId === tutorQuestionId);
+    const q = rec ? getQuestionById(rec.questionId) : undefined;
+    if (!rec || !q) return null;
+    return { type: 'question' as const, question: q, userAnswer: rec.userAnswer, subject: rec.subject } as TutorContext;
+  }, [tutorQuestionId, records]);
+
+  const handleAskTutor = useCallback((questionId: string) => {
+    setTutorQuestionId(questionId);
+  }, []);
 
   // 错题基因 map
   const genesByRecordId = useMemo(() => {
@@ -146,6 +161,7 @@ export function WrongNoteSummaryPage() {
                 genesByRecordId={genesByRecordId}
                 onStartReview={handleStartReviewByIds}
                 onNavigate={handleNavigateManage}
+                onAskTutor={handleAskTutor}
               />
             </motion.div>
           )}
@@ -164,10 +180,19 @@ export function WrongNoteSummaryPage() {
                 onStartRedoByIds={handleStartReviewByIds}
                 onExportJSON={handleExportJSON}
                 initialFilter={manageFilter}
+                onAskTutor={handleAskTutor}
               />
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* AI 错题解析抽屉 */}
+        <AITutorDrawer
+          context={tutorContext}
+          isOpen={!!tutorContext}
+          onClose={() => setTutorQuestionId(null)}
+          onToggle={() => setTutorQuestionId(null)}
+        />
 
       </div>
     </div>

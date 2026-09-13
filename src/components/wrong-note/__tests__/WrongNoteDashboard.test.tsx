@@ -50,6 +50,7 @@ function renderView(props: Partial<React.ComponentProps<typeof WrongNoteDashboar
       genesByRecordId={new Map()}
       onStartReview={onStartReview}
       onNavigate={onNavigate}
+      onAskTutor={() => {}}
       {...props}
     />,
   );
