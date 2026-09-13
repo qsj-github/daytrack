@@ -16,6 +16,7 @@ interface Props {
   onStartRedoByIds: (records: PracticeRecord[]) => void;
   onExportJSON: () => void;
   initialFilter?: string;
+  onAskTutor: (questionId: string) => void;
 }
 
 const MASTERY_FILTERS: { key: string; label: string; color: string }[] = [
@@ -33,6 +34,7 @@ export default function SearchManageView({
   onStartRedoByIds,
   onExportJSON,
   initialFilter,
+  onAskTutor,
 }: Props) {
   const { plans } = useWrongNoteStore();
   const [query, setQuery] = useState('');
@@ -289,20 +291,34 @@ export default function SearchManageView({
 
                       {/* 卡片 */}
                       <div className="flex-1 min-w-0">
-                        {needsDiagnosis && (
+                        <div className="flex items-center gap-2 mb-1">
+                          {needsDiagnosis && (
+                            <button
+                              onClick={() => void handleRetryDiagnosis(r)}
+                              disabled={retryingId === r.id}
+                              className="inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md transition-colors disabled:opacity-60"
+                              style={{
+                                background: 'var(--color-surface)',
+                                color: 'var(--color-error)',
+                              }}
+                            >
+                              <Sparkles size={12} />
+                              {retryingId === r.id ? '诊断中…' : 'AI 诊断待重试，点击重试'}
+                            </button>
+                          )}
                           <button
-                            onClick={() => void handleRetryDiagnosis(r)}
-                            disabled={retryingId === r.id}
-                            className="mb-1 inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md transition-colors disabled:opacity-60"
+                            onClick={(e) => { e.stopPropagation(); onAskTutor(r.questionId); }}
+                            className="inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-md transition-colors"
                             style={{
-                              background: 'var(--color-surface)',
-                              color: 'var(--color-error)',
+                              background: 'var(--card-tint-lavender)',
+                              color: 'var(--color-primary)',
                             }}
+                            aria-label="AI 解析"
                           >
                             <Sparkles size={12} />
-                            {retryingId === r.id ? '诊断中…' : 'AI 诊断待重试，点击重试'}
+                            AI 解析
                           </button>
-                        )}
+                        </div>
                         <WrongRecordCard
                           record={r}
                           errorGenes={genesByRecordId.get(r.id)?.map(g => g.category)}
