@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Network, Grid3X3, GitBranch, Search, Filter, AlertTriangle, BarChart3, Play } from 'lucide-react';
 import { KnowledgeGraph } from '@/components/knowledge/KnowledgeGraph';
 import { KnowledgeNodeDetail } from '@/components/knowledge/KnowledgeNodeDetail';
@@ -15,16 +15,29 @@ import { ROUTES } from '@/constants/routes';
 import { cn } from '@/utils/cn';
 
 const SUBJECTS = Object.entries(SUBJECT_LABELS);
+// eslint-disable-next-line react-refresh/only-export-components -- 纯函数导出便于单测，与组件 HMR 无关
+/** 由 ?focus= 反查知识树所属科目 */
+export function findFocusSubject(nodeId: string): string | null {
+  for (const [sid, tree] of Object.entries(KNOWLEDGE_TREES)) {
+    if (tree.some((n) => n.id === nodeId)) return sid;
+  }
+  return null;
+}
 
 export function KnowledgeGraphPage() {
   const navigate = useNavigate();
   const { subjectId: urlSubject } = useParams<{ subjectId?: string }>();
+  const [searchParams] = useSearchParams();
+  const focusParam = searchParams.get('focus');
+  const focusSubject = focusParam ? findFocusSubject(focusParam) : null;
   const currentUser = useAuthStore((s) => s.currentUser);
 
   const [activeSubject, setActiveSubject] = useState(
-    urlSubject && KNOWLEDGE_TREES[urlSubject] ? urlSubject : SUBJECTS[0]?.[0] ?? '',
+    focusSubject ?? (urlSubject && KNOWLEDGE_TREES[urlSubject] ? urlSubject : SUBJECTS[0]?.[0] ?? ''),
   );
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(
+    focusParam && focusSubject ? focusParam : null,
+  );
   const [progress, setProgress] = useState<KnowledgeProgress[]>([]);
   const [viewMode, setViewMode] = useState<'tree' | 'heatmap'>('tree');
   const [searchQuery, setSearchQuery] = useState('');
