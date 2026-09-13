@@ -632,18 +632,6 @@ export interface LastSessionSnapshot {
   examElapsed: number;
 }
 
-// ==================== QA 历史记录 ====================
-
-/** QA 历史记录——知识问答的持久化存储 */
-export interface QARecord {
-  id: string;
-  query: string;
-  answer: string;
-  sources: { text: string; score: number; collection: string; metadata: Record<string, unknown> }[];
-  subject?: string;
-  createdAt: number;
-}
-
 // ==================== Bug 反馈 ====================
 
 export interface BugFeedback {
