@@ -54,10 +54,11 @@ export function PdfViewerPanel({ data, url, className, initialPage, page, onPage
           const resp = await fetch(url);
           if (!resp.ok) throw new Error(`PDF 加载失败: HTTP ${resp.status}`);
           const buf = new Uint8Array(await resp.arrayBuffer());
-          loadingTask = pdfjsLib.getDocument({ data: buf });
+          // isEvalSupported=false：禁用字体编译的 eval/Function 路径（纵深防御 CVE-2024-4367 类注入）
+          loadingTask = pdfjsLib.getDocument({ data: buf, isEvalSupported: false });
         } else {
           if (!data) throw new Error('PDF 加载失败: 缺少 data 或 url 参数');
-          loadingTask = pdfjsLib.getDocument({ data: data.slice(0) });
+          loadingTask = pdfjsLib.getDocument({ data: data.slice(0), isEvalSupported: false });
         }
         const pdf = await loadingTask.promise;
         if (cancelled) return;
