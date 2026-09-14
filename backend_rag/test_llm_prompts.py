@@ -28,6 +28,15 @@ def test_rag_explain_prompt_is_stepwise_socratic():
     assert "引导" in src or "思考" in src, "prompt 应引导思考而非直接给答案"
 
 
+def test_rag_chat_prompt_is_grounded_and_anti_hallucination():
+    """rag_chat 系统提示词应要求忠于检索资料、防幻觉、资料不足时如实说明"""
+    service = LLMService()
+    src = inspect.getsource(service.rag_chat)
+    assert "检索资料" in src or "资料" in src, "prompt 应强调依据检索资料作答"
+    assert "不编造" in src, "prompt 应防幻觉"
+    assert "无法确定" in src, "prompt 应在资料不足时如实说明"
+
+
 def test_rag_diagnose_method_exists():
     """LLMService 应有 rag_diagnose 方法"""
     service = LLMService()
