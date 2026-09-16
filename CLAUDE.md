@@ -246,7 +246,7 @@ Integrated into practice flow via `useWrongNoteStore` — wrong answers schedule
 
 - **DB**: SQLite + SQLAlchemy (main), ChromaDB PersistentClient (RAG)
 
-- **Auth**: JWT (python-jose) + passlib\[bcrypt]
+- **Auth**: JWT (PyJWT) + bcrypt
 
 - **LLM**: 智谱 GLM-4-Flash (chat/explain/query rewrite) + embedding-2
 

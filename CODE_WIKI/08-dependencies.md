@@ -43,8 +43,8 @@
 | `fastapi` | 0.115.0 | Web 框架 |
 | `uvicorn` | 0.30.0 | ASGI 服务器 |
 | `sqlalchemy` | 2.0.30 | ORM |
-| `python-jose[cryptography]` | 3.3.0 | JWT 签发/解析 |
-| `passlib[bcrypt]` | 1.7.4 | 密码哈希 |
+| `PyJWT` | 2.8.0 | JWT 签发/解析（python-jose 3.3.0 停维护，已替换） |
+| `bcrypt` | 4.0.1 | 密码哈希（passlib 1.7.4 停维护，改为 bcrypt 直连） |
 | `python-multipart` | 0.0.9 | 表单处理 |
 | `httpx` | 0.27.2 | 代理调 RAG 后端 |
 | `python-dotenv` | 1.0.1 | 环境变量加载 |
@@ -56,7 +56,7 @@
 | `fastapi` | 0.109.0 | Web 框架 |
 | `uvicorn` | 0.27.0 | ASGI 服务器 |
 | `chromadb` | 0.4.22 | 向量数据库（嵌入式 PersistentClient） |
-| `zhipuai` | 2.1.5.20230904 | 智谱 GLM（embedding-2 + glm-4-flash） |
+| `fastembed` | 0.7.0 | 本地 embedding（bge-small-zh-v1.5，默认后端；zhipuai 死依赖已移除，LLM 走 OpenAI 兼容客户端） |
 | `python-dotenv` | 1.0.1 | 环境变量加载 |
 | `pydantic` | 2.5.3 | 输入校验 |
 | `httpx` | 0.27.0 | 调 Jina Reranker |
