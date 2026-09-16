@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 from typing import Optional
 import jwt  # PyJWT（python-jose 3.3.0 已停维护，替换为活跃维护的 PyJWT）
 from jwt.exceptions import PyJWTError
-from passlib.context import CryptContext
+import bcrypt  # passlib 1.7.4 已停维护，改为 bcrypt 直连
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
@@ -11,7 +11,6 @@ from config import SECRET_KEY, ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES, REFRESH_T
 import secrets
 import hashlib
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 security = HTTPBearer(auto_error=False)
 
 # 会话 Cookie 名：body 不再返回 token，前端全量携带 HttpOnly Cookie
@@ -28,12 +27,23 @@ def _token_hash(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
+def _to_bcrypt_secret(password: str) -> bytes:
+    """UTF-8 编码并截断到 bcrypt 的 72 字节硬限制。
+
+    与 passlib 1.7.4 的静默截断语义一致：既有用户的长密码哈希迁移后仍可验证。
+    """
+    return password.encode("utf-8")[:72]
+
+
 def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+    # gensalt 默认 12 轮 + $2b$ 前缀，与 passlib CryptContext(schemes=["bcrypt"]) 默认一致
+    return bcrypt.hashpw(_to_bcrypt_secret(password), bcrypt.gensalt()).decode("utf-8")
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+    return bcrypt.checkpw(
+        _to_bcrypt_secret(plain_password), hashed_password.encode("utf-8")
+    )
 
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
