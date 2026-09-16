@@ -34,7 +34,7 @@ reranker_service = RerankerService()
 - metadata 须为 str/int/float/bool，复杂类型转 JSON 字符串（`_sanitize_metadata_value`）。
 
 ### `llm_service.py` · LLMService
-- 智谱 GLM 客户端，模型 `glm-4-flash`。
+- OpenAI 兼容客户端（`LLM_BASE_URL` 默认火山方舟，`LLM_MODEL` 默认 `doubao-seed-1-6-lite-251015`；智谱 GLM 等厂商可换）。
 - `rewrite_query(query, subject)` — 查询改写。
 - `rag_chat(query, context, history, stream)` — 问答（流式/非流式）。
 - `rag_explain(question, context, stream, user_answer, chapter)` — 题目解析。
@@ -97,11 +97,11 @@ reranker_service = RerankerService()
 
 ## 7. 配置（`.env.example`）
 
-`ZHIPU_API_KEY`、`CHROMA_PERSIST_DIR=./data`、`SERVER_PORT=8000`、`EMBEDDING_MODEL=embedding-2`、`RAG_API_KEY`、`LLM_MODEL=glm-4-flash`、`ENABLE_QUERY_REWRITING`、`ENABLE_RERANKING`、`JINA_API_KEY`、`RERANK_TOP_K=20`、`RERANK_TOP_N=5`。
+`EMBEDDING_BACKEND=local`、`LOCAL_EMBEDDING_MODEL=BAAI/bge-small-zh-v1.5`、`HF_ENDPOINT`（国内镜像）、`LLM_BASE_URL`、`LLM_API_KEY`（兼容回退 `ZHIPU_API_KEY`）、`LLM_MODEL=doubao-seed-1-6-lite-251015`、在线 embedding 可选 `EMBEDDING_BASE_URL`/`EMBEDDING_API_KEY`/`EMBEDDING_MODEL=embedding-2`、`CHROMA_PERSIST_DIR=./data`、`SERVER_PORT=8000`、`RAG_API_KEY`、`ENABLE_QUERY_REWRITING`、`ENABLE_RERANKING`、`JINA_API_KEY`、`RERANK_TOP_K=20`、`RERANK_TOP_N=5`。
 
 ## 8. 依赖
 
-`fastapi / uvicorn / chromadb / zhipuai / python-dotenv / pydantic / httpx`（见 `requirements.txt`）。
+`fastapi / uvicorn / chromadb / fastembed / python-dotenv / pydantic / httpx`（见 `requirements.txt`；`zhipuai` 死依赖已移除，LLM 走 OpenAI 兼容客户端）。
 
 ## 9. 测试（`tests/`）
 

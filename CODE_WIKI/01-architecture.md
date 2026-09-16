@@ -17,7 +17,7 @@ Browser ──HTTPS──> Nginx ──> uvicorn:3001 (backend_main)
                                 └──httpx──> uvicorn:8000 (backend_rag, 内部专用)
                                                       │
                                                       ├── ChromaDB (PersistentClient, 嵌入式)
-                                                      ├── 智谱 GLM (embedding-2 + glm-4-flash)
+                                                      ├── OpenAI 兼容 LLM (默认豆包，智谱 GLM 可选) + 本地 embedding (bge-small-zh-v1.5)
                                                       └── Jina Reranker (top20 → top5)
 ```
 

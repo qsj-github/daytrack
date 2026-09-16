@@ -68,7 +68,7 @@
 
 ```
 React SPA ──HTTPS──> backend_main(3001) ──httpx──> backend_rag(8000)
-                        │                            ├─ zhipuai → 智谱 GLM
+                        │                            ├─ OpenAI 兼容客户端 → LLM（默认豆包，智谱可选）
                         │                            ├─ chromadb → 本地向量
                         └─ sqlalchemy → SQLite       └─ httpx → Jina Reranker
 
