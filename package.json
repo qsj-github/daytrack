@@ -67,5 +67,9 @@
     "vite": "^5.2.0",
     "vite-plugin-pwa": "^0.19.8",
     "vitest": "^3.2.4"
+  },
+  "overrides": {
+    "@tiptap/core": "3.22.3",
+    "@tiptap/pm": "3.22.3"
   }
 }
