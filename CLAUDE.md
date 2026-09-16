@@ -248,7 +248,7 @@ Integrated into practice flow via `useWrongNoteStore` — wrong answers schedule
 
 - **Auth**: JWT (PyJWT) + bcrypt
 
-- **LLM**: 智谱 GLM-4-Flash (chat/explain/query rewrite) + embedding-2
+- **LLM**: OpenAI 兼容客户端（默认火山方舟 doubao-seed-1-6-lite-251015，智谱 GLM 可选；chat/explain/query rewrite）；embedding 默认本地 bge-small-zh-v1.5，可选在线 embedding-2
 
 - **Reranker**: Jina Reranker API
 
