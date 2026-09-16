@@ -78,7 +78,7 @@ Browser ──HTTPS──> Nginx:80 ──> uvicorn:3001 (backend_main)
                                     └──httpx──> uvicorn:8000 (backend_rag, internal only)
                                                           │
                                                           ├── ChromaDB (PersistentClient, ./data)
-                                                          ├── 智谱 GLM (embeddings + LLM)
+                                                          ├── OpenAI 兼容 LLM (默认豆包，智谱 GLM 可选) + 本地 embedding (bge-small-zh-v1.5)
                                                           └── Jina Reranker (top20 → top5)
 
 Frontend dist ──> CDN (BytePlus Edge Pages / Tencent Cloud)
@@ -129,7 +129,7 @@ Routers under `backend_main/routers/`:
 
 Models: SQLAlchemy + SQLite (`backend_main/models.py`). LLM usage tracked in `llm_usage` table (user\_id, endpoint, timestamp) for quota enforcement.
 
-### Backend\_rag (FastAPI + ChromaDB + GLM)
+### Backend\_rag (FastAPI + ChromaDB + OpenAI 兼容 LLM)
 
 Endpoints under `backend_rag/main.py` (all require `verify_api_key`):
 
@@ -141,7 +141,7 @@ Endpoints under `backend_rag/main.py` (all require `verify_api_key`):
 
 - `/api/rag/explain` — question解析 (mode: `explain` | `diagnose`, SSE streaming)
 
-**RAG retrieval flow**: query → 智谱 glm-4-flash 查询改写 → embedding-2 → ChromaDB top20 across `knowledge`/`textbook`/`questions` collections → Jina Reranker top5 → LLM generation. Fallbacks: rewrite fail → original query; rerank fail → vector score order; LLM fail → return retrieval-only results.
+**RAG retrieval flow**: query → LLM 查询改写 (OpenAI 兼容客户端) → embedding (默认本地 bge-small-zh-v1.5，可选在线 embedding-2) → ChromaDB top20 across `knowledge`/`textbook`/`questions` collections → Jina Reranker top5 → LLM generation. Fallbacks: rewrite fail → original query; rerank fail → vector score order; LLM fail → return retrieval-only results.
 
 ### Question Data Pipeline
 
