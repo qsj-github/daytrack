@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 from typing import Optional
-from jose import JWTError, jwt
+import jwt  # PyJWT（python-jose 3.3.0 已停维护，替换为活跃维护的 PyJWT）
+from jwt.exceptions import PyJWTError
 from passlib.context import CryptContext
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -37,7 +38,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
     to_encode = data.copy()
-    # python-jose 新版要求 sub 必须是 string（旧版允许 int）
+    # PyJWT 2.10+/OIDC 规范要求 sub 必须是 string（与此前 python-jose 行为一致）
     if "sub" in to_encode and not isinstance(to_encode["sub"], str):
         to_encode["sub"] = str(to_encode["sub"])
     expire = datetime.utcnow() + (expires_delta or timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES))
@@ -128,7 +129,7 @@ def get_current_user(
             raise HTTPException(status_code=401, detail="Invalid token")
         # sub 现在是 string，转回 int 查询数据库
         user_id = int(user_id_raw)
-    except (JWTError, ValueError, TypeError):
+    except (PyJWTError, ValueError, TypeError):
         raise HTTPException(status_code=401, detail="Invalid token")
 
     user = db.query(User).filter(User.id == user_id).first()
@@ -155,7 +156,7 @@ def get_optional_user(
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         user_id = int(payload.get("sub"))
-    except (JWTError, ValueError, TypeError):
+    except (PyJWTError, ValueError, TypeError):
         return None
     user = db.query(User).filter(User.id == user_id).first()
     if not user or not user.is_active:
