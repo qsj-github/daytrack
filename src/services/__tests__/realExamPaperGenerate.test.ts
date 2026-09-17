@@ -71,7 +71,7 @@ describe('generateRealExamPaper 整卷组卷', () => {
 
   it('以元数据 examId 调用 loader', async () => {
     loadExamQuestionsById.mockResolvedValue([]);
-    expect(async () => generateRealExamPaper(2022)).rejects.toThrow('真题数据加载失败');
+    await expect(generateRealExamPaper(2022)).rejects.toThrow('真题数据加载失败');
     expect(loadExamQuestionsById).toHaveBeenCalledWith(meta2022.examId);
     expect(loadExamQuestionsById).toHaveBeenCalledWith('exam-408-2022');
   });

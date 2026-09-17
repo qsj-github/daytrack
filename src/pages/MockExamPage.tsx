@@ -34,7 +34,7 @@ import {
 } from '@/data/questions/examPaperMeta';
 import {
   generateExamPaper, analyzeExamResult, generateRealExamPaper, buildRealExamResult,
-  applySelfScore, recalcScores, getRealExamMaxScore,
+  applySelfScore, recalcScores, getRealExamMaxScore, findUngradedEssays,
   type ExamConfig, type ExamResult,
 } from '@/services/mockExamService';
 import { getExamHistory, saveExamResult, deleteExamResult, syncMockExamResultsWithCloud } from '@/services/mockExamResultService';
@@ -243,7 +243,10 @@ export const MockExamPage: React.FC = () => {
         toast.error(`${diagnosisFailed} 道错题的 AI 诊断未完成，已加入重试队列`);
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : '分析失败');
+      const msg = err instanceof Error ? err.message : '分析失败';
+      setError(msg);
+      // exam/grading/result 阶段没有 error 文案渲染出口，必须 toast 兜底，否则异常静默
+      toast.error(`交卷处理失败：${msg}`);
     } finally {
       submittingRef.current = false;
       setIsAnalyzing(false);
@@ -302,7 +305,10 @@ export const MockExamPage: React.FC = () => {
         setPhase('result');
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : '交卷失败');
+      const msg = err instanceof Error ? err.message : '未知错误';
+      setError(msg);
+      // 交卷失败时 phase 仍停留在 exam，error 文案无处渲染，toast 是唯一反馈通道
+      toast.error(`交卷失败：${msg}`);
     } finally {
       submittingRef.current = false;
       setIsAnalyzing(false);
@@ -401,6 +407,15 @@ export const MockExamPage: React.FC = () => {
 
   const handleFinishGrading = useCallback(async () => {
     if (submittingRef.current) return;
+    // 漏评守卫：存在未自评大题时拒绝"完成自评"。若带漏评置 selfGradingComplete=true，
+    // 历史页仅对未完成态显示"继续自评"，漏评大题将永久丢失补评机会（只按 0 分展示）。
+    // 先保存当前进度再拦截，离开可走"稍后再评"。
+    const ungraded = findUngradedEssays(essays.map(e => e.id), selfScores);
+    if (ungraded.length > 0) {
+      commitGrading(false);
+      toast.error(`还有 ${ungraded.length} 道大题未自评，全部评分后才能完成；如需离开请点左上角「稍后再评」，当前进度已保存`);
+      return;
+    }
     submittingRef.current = true;
     setIsAnalyzing(true);
     try {
@@ -444,12 +459,15 @@ export const MockExamPage: React.FC = () => {
 
       setPhase('result');
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : '自评保存失败');
+      const msg = err instanceof Error ? err.message : '未知错误';
+      setError(msg);
+      // grading 阶段无 error 渲染出口，落库/诊断失败必须 toast 提示
+      toast.error(`自评保存失败：${msg}`);
     } finally {
       submittingRef.current = false;
       setIsAnalyzing(false);
     }
-  }, [commitGrading, currentUser, questions]);
+  }, [commitGrading, currentUser, questions, essays, selfScores]);
 
   const handleGradeNav = useCallback((dir: -1 | 1) => {
     commitGrading(false);
@@ -483,6 +501,11 @@ export const MockExamPage: React.FC = () => {
       setGradingIndex(targetIndex >= 0 ? targetIndex : 0);
       setPhase('grading');
       setActiveTab('real');
+    } catch (err: unknown) {
+      // 真题 JSON 动态 import 可能失败（离线首载 chunk 等），此前无 catch 会变成 unhandled rejection
+      const msg = err instanceof Error ? err.message : '未知错误';
+      setError(msg);
+      toast.error(`真题数据加载失败：${msg}`);
     } finally {
       setIsLoading(false);
     }

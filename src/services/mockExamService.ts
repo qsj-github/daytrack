@@ -434,6 +434,18 @@ export function recalcScores(result: MockExamResult, selfGradingComplete: boolea
   };
 }
 
+/**
+ * 找出未自评的大题（selfScore 缺失即未评，0 分也是已评）。
+ * "完成自评"前必须以此做漏评守卫：一旦带漏评置 selfGradingComplete=true，
+ * 历史页的"继续自评"入口消失，漏评大题的分数将永久丢失。
+ */
+export function findUngradedEssays(
+  essayQuestionIds: string[],
+  selfScores: Record<string, number>,
+): string[] {
+  return essayQuestionIds.filter(id => selfScores[id] === undefined);
+}
+
 /** 四科得分汇总（单选为近似归属，大题精确） */
 export function getSubjectAreaBreakdown(result: MockExamResult): {
   area: 'ds' | 'co' | 'os' | 'cn';

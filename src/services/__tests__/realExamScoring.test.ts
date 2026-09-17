@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
   buildRealExamResult, applySelfScore, recalcScores, getSubjectAreaBreakdown,
-  getRealExamMaxScore, generateRealExamPaper, ESSAY_PASS_THRESHOLD,
+  getRealExamMaxScore, generateRealExamPaper, findUngradedEssays, ESSAY_PASS_THRESHOLD,
 } from '../mockExamService';
 import { getPaperMeta } from '@/data/questions/examPaperMeta';
 import type { PracticeQuestion } from '@/types';
@@ -185,5 +185,31 @@ describe('generateRealExamPaper 组卷', () => {
     expect(paper.map(q => q.id)).toEqual([
       'exam-2022-001', 'exam-2022-002', 'exam-2022-041', 'exam-2022-043',
     ]);
+  });
+});
+
+describe('findUngradedEssays 漏评守卫', () => {
+  const essayIds = ['exam-2022-041', 'exam-2022-043'];
+
+  it('全部已评（含 0 分）→ 无漏评', () => {
+    // 0 分也是"已评"：自评 0 分是明确判断，不是漏评
+    expect(findUngradedEssays(essayIds, { 'exam-2022-041': 0, 'exam-2022-043': 5 })).toEqual([]);
+  });
+
+  it('全部未评 → 返回全部 id', () => {
+    expect(findUngradedEssays(essayIds, {})).toEqual(essayIds);
+  });
+
+  it('部分漏评 → 只返回漏评的 id（保序）', () => {
+    expect(findUngradedEssays(essayIds, { 'exam-2022-043': 8 })).toEqual(['exam-2022-041']);
+    expect(findUngradedEssays(essayIds, { 'exam-2022-041': 13 })).toEqual(['exam-2022-043']);
+  });
+
+  it('selfScores 含大题之外的多余键不影响结果', () => {
+    expect(findUngradedEssays(essayIds, { 'exam-2022-001': 2, 'exam-2022-041': 1 })).toEqual(['exam-2022-043']);
+  });
+
+  it('空大题列表 → 恒无漏评', () => {
+    expect(findUngradedEssays([], {})).toEqual([]);
   });
 });
