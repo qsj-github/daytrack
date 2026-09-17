@@ -4,6 +4,7 @@ import {
   getSectionNodes,
   getNodePdfLocation,
   getSectionPageRange,
+  computeSectionScrollProgress,
   getChapterTitle,
   getChaptersByNumber,
   getPdfUrl,
@@ -105,5 +106,31 @@ describe('chapterTree getPdfUrl / getPdfFileName', () => {
 
   it('getPdfFileName 返回去前缀文件名', () => {
     expect(getPdfFileName('wangdao-os')).toBe('操作系统.pdf');
+  });
+});
+
+describe('chapterTree computeSectionScrollProgress', () => {
+  it('常规区间：按页码线性折算并夹取到 0~1', () => {
+    const range = { pdfIndex: 0, startPage: 10, endPage: 20 };
+    expect(computeSectionScrollProgress(range, 10)).toBe(0);
+    expect(computeSectionScrollProgress(range, 15)).toBe(0.5);
+    expect(computeSectionScrollProgress(range, 20)).toBe(1);
+    // 越界夹取
+    expect(computeSectionScrollProgress(range, 5)).toBe(0);
+    expect(computeSectionScrollProgress(range, 99)).toBe(1);
+  });
+
+  it('区间塌缩为单页时进度视为 1（回归：组成原理 7.1 永远无法完成）', () => {
+    // 真实数据：co 7.1「I/O系统概述」与 7.2「I/O接口」同为 301 页，
+    // getSectionPageRange 返回 startPage === endPage。修复前此区间被
+    // `endPage > startPage` 判否 → scrollProgress 恒为 undefined →
+    // 落库 scrollPosition 恒为 0 → markAsCompletedIfEligible 的
+    // `scrollPosition < 0.5` 恒成立 → 该小节永久停留在 reading。
+    const section71 = getSectionNodes('wangdao-organization').find((n) => n.section === '7.1');
+    expect(section71).toBeTruthy();
+    const range = getSectionPageRange('wangdao-organization', section71!.id);
+    expect(range).toBeTruthy();
+    expect(range!.startPage).toBe(range!.endPage);
+    expect(computeSectionScrollProgress(range!, range!.startPage)).toBe(1);
   });
 });

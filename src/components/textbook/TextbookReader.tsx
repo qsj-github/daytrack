@@ -2,7 +2,7 @@ import { useEffect, useState, useRef, useCallback } from 'react';
 import { Play, ChevronLeft, ChevronRight, BookOpen, ChevronDown, List, FileWarning } from 'lucide-react';
 import { useTextbookStore } from '@/store/useTextbookStore';
 import { useAuthStore } from '@/store/useAuthStore';
-import { getSectionNodes, getChapterTitle, findChapterById, getNodePdfLocation, getSectionPageRange, getPdfUrl, getPdfFileName } from '@/data/textbook/chapterTree';
+import { getSectionNodes, getChapterTitle, findChapterById, getNodePdfLocation, getSectionPageRange, computeSectionScrollProgress, getPdfUrl, getPdfFileName } from '@/data/textbook/chapterTree';
 import { toSubjectName } from '@/services/subjectConstants';
 import { buildPdfViewerHash, buildPdfViewerSrc } from '@/utils/pdf';
 import { ChapterMaterialsDrawer } from './ChapterMaterialsDrawer';
@@ -314,9 +314,8 @@ export function TextbookReader({ subject, nodeId, onPractice, onSubjectChange, o
       let scrollProgress: number | undefined;
       if (page != null) {
         const range = getSectionPageRange(subject, nodeId);
-        if (range && range.endPage > range.startPage) {
-          scrollProgress = Math.min(Math.max((page - range.startPage) / (range.endPage - range.startPage), 0), 1);
-        }
+        // 单页区间（相邻小节共起始页）也需给出进度，否则该小节永远无法完成
+        if (range) scrollProgress = computeSectionScrollProgress(range, page);
       }
       markAsReading(currentUser.id, subject, nodeId, scrollProgress);
     }, 5000);

@@ -240,6 +240,19 @@ export interface SectionPageRange {
 }
 
 /**
+ * 计算小节阅读进度（0~1），供章节完成判定使用。
+ *
+ * 区间塌缩为单页时（相邻小节共用起始页，如组成原理 7.1/7.2 同为 301 页）
+ * 该页即本节全部内容，停留该页即视为读完——否则 span 为 0 会让进度恒为
+ * 0，该小节永远无法标记完成。
+ */
+export function computeSectionScrollProgress(range: SectionPageRange, page: number): number {
+  const span = range.endPage - range.startPage;
+  if (span <= 0) return 1;
+  return Math.min(Math.max((page - range.startPage) / span, 0), 1);
+}
+
+/**
  * 计算小节的页码范围：以去重小节列表中下一个有页码映射的小节起始页为界。
  * 无任何页码映射时返回 undefined。
  */
