@@ -16,12 +16,13 @@ import { useCheckinStore } from '@/store/useCheckinStore';
 import { useUserPreferenceStore } from '@/store/useUserPreferenceStore';
 import { PracticeCard } from '@/components/PracticeCard';
 import { PassagePane } from '@/components/PassagePane';
-import { splitParagraphs } from '@/utils/passage';
 import { EXAM_SUBJECTS } from '@/data/questions/subjectsConfig';
 import { ROUTES } from '@/constants/routes';
 import { getExplanation, getCachedExplanationLegacy, refreshExplanation } from '@/services/aiExplanationService';
 import { getNextHint } from '@/services/aiHintService';
 import { renderMathHtml } from '@/utils/mathHtml';
+import { splitParagraphs } from '@/utils/passage';
+import { resolveParagraphIndex } from '@/utils/paragraphLocator';
 import { QuotaError } from '@/services/rag/streamService';
 import toast from 'react-hot-toast';
 import type { AiExplanation, PracticeQuestion, ErrorGeneTag, AnswerBehaviorSignals } from '@/types';
@@ -105,43 +106,6 @@ function extractQuestionNum(id: string, fallback: number): number {
   return m ? parseInt(m[1] ?? '', 10) : fallback;
 }
 
-const STOP_WORDS = new Set([
-  'the','a','an','and','or','but','in','on','at','to','for','of','with','by','from','as',
-  'is','are','was','were','be','been','being','have','has','had','do','does','did','will',
-  'would','could','should','may','might','can','this','that','these','those','it','its',
-  'they','them','their','we','us','our','you','your','he','him','his','she','her','i','me','my',
-  'what','which','who','when','where','why','how','all','any','both','each','few','more','most',
-  'other','some','such','no','nor','not','only','own','same','so','than','too','very','just',
-  'also','then','now','here','there','up','out','if','about','into','through','during','before',
-  'after','above','below','between','among','under','again','further','once','upon','because',
-  'until','while','although','though','since','unless','whether','either','neither',
-]);
-
-function extractKeywords(text: string): string[] {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .split(/\s+/)
-    .filter(w => w.length > 1 && !STOP_WORDS.has(w));
-}
-
-function findBestParagraphIndex(question: string, paragraphs: string[]): number {
-  const keywords = extractKeywords(question);
-  if (keywords.length === 0) return -1;
-
-  let bestIndex = -1;
-  let bestScore = 0;
-  paragraphs.forEach((p, idx) => {
-    const pLower = p.toLowerCase();
-    const score = keywords.reduce((acc, kw) => acc + (pLower.includes(kw) ? 1 : 0), 0);
-    if (score > bestScore) {
-      bestScore = score;
-      bestIndex = idx;
-    }
-  });
-  return bestScore > 0 ? bestIndex : -1;
-}
-
 export function PracticePage() {
   const navigate = useNavigate();
   const store = usePracticeStore();
@@ -190,13 +154,43 @@ export function PracticePage() {
   const activeSection = store.currentQuestion?.section ?? '';
   const currentPassage = sectionPassageMap?.get(activeSection) ?? null;
 
-  const scrollToParagraphIndex = useMemo(() => {
-    if (!isEnglish || !isExamMode || !currentPassage || !store.currentQuestion) return -1;
+  // ==================== A2 选项 ↔ 原文段落锚点联动 ====================
+  const isAnswered = store.currentQuestion ? !!store.results[store.currentQuestion.id] : false;
+  const [activeParagraph, setActiveParagraph] = useState<number | null>(null);
+
+  // 当前 passage 的段落数（供段落映射插值）
+  const paragraphCount = useMemo(() => {
+    if (!currentPassage) return 0;
+    return splitParagraphs(currentPassage.passage ?? '', currentPassage.passageHtml).length;
+  }, [currentPassage]);
+
+  // 当前题定位的段落索引（完形填空整篇连续、无段落实体对应，不参与定位）
+  const currentParagraphIndex = useMemo(() => {
+    if (!isEnglish || !store.currentQuestion || paragraphCount === 0) return null;
+    if ((store.currentQuestion.section || '').includes('Use of English')) return null;
+    const sameSection = store.questions.filter(q => q.section === store.currentQuestion?.section);
+    return resolveParagraphIndex(store.currentQuestion, sameSection, paragraphCount);
+  }, [isEnglish, store.currentQuestion, store.questions, paragraphCount]);
+
+  // 选项 hover → 轻量跟随高亮（仅未答时生效；作答后由下方 effect 固定定位段落）。
+  // 英语原文只在考试模式渲染，锚点联动必须在此模式下可用，不能按考试模式整体关闭
+  const handleOptionFocus = useCallback((p: number | null) => {
+    if (!isAnswered) setActiveParagraph(p);
+  }, [isAnswered]);
+
+  // 提交后固定高亮 / 切题清空（段落徽章与高亮随题联动，练习与考试模式均生效）
+  useEffect(() => {
+    setActiveParagraph(isAnswered && currentParagraphIndex != null ? currentParagraphIndex : null);
+  }, [isAnswered, currentParagraphIndex]);
+
+  // 完形填空：从题干 "N. _____" 提取当前空格序号，用于高亮原文对应徽章
+  const activeBlank = useMemo(() => {
+    if (!isEnglish || !store.currentQuestion) return undefined;
     const section = store.currentQuestion.section || '';
-    if (!section.includes('Reading Comprehension Part A')) return -1;
-    const paragraphs = splitParagraphs(currentPassage.passage, currentPassage.passageHtml);
-    return findBestParagraphIndex(store.currentQuestion.question || '', paragraphs);
-  }, [isEnglish, isExamMode, currentPassage, store.currentQuestion]);
+    if (!section.includes('Use of English')) return undefined;
+    const m = /^(\d+)\./.exec(store.currentQuestion.question || '');
+    return m ? Number(m[1]) : undefined;
+  }, [isEnglish, store.currentQuestion]);
 
   const handleBlankClick = useCallback((blankNum: number) => {
     const targetIndex = store.questions.findIndex(q =>
@@ -288,8 +282,6 @@ export function PracticePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store.forceSubmit]);
 
-  const isAnswered = store.currentQuestion ? !!store.results[store.currentQuestion.id] : false;
-
   const triggerExplanation = useCallback(async (question: PracticeQuestion) => {
     setIsExplanationLoading(true);
     setAiExplanation(null);
@@ -304,7 +296,7 @@ export function PracticePage() {
         // L0 降本：题库自带解析优先，缺失才调 LLM
         explanation: question.explanation,
       });
-      if (!result.failed) {
+      if (!result.failed && usePracticeStore.getState().currentQuestion?.id === question.id) {
         setAiExplanation({
           id: `exp-${question.id}`,
           questionId: question.id,
@@ -347,7 +339,7 @@ export function PracticePage() {
         chapter: question.chapter,
         userAnswer: store.results[question.id]?.userAnswer,
       });
-      if (!result.failed) {
+      if (!result.failed && usePracticeStore.getState().currentQuestion?.id === question.id) {
         setAiExplanation({
           id: `exp-${question.id}`,
           questionId: question.id,
@@ -393,7 +385,8 @@ export function PracticePage() {
 
       const nextLevel = hintLevel + 1;
       const hint = await getNextHint(q, nextLevel, settings);
-      if (hint) {
+      // 竞态守卫：提示生成期间切题时，迟到的提示属于旧题，不得挂到新题上
+      if (hint && usePracticeStore.getState().currentQuestion?.id === q.id) {
         setHints((prev) => [...prev, hint.hint]);
         setHintLevel(nextLevel);
       }
@@ -440,9 +433,8 @@ export function PracticePage() {
       btn?.click();
     },
     prev: handlePrev,
-    next: () => {
-      if (isExamMode || isAnswered) handleNext();
-    },
+    // 与历年真题模式对齐：未作答也可跳下一题（末题经 store.nextQuestion 兜底结算）
+    next: () => handleNext(),
     toggleBookmark: () => {
       if (!isExamMode && store.currentQuestion) store.toggleBookmark(store.currentQuestion.id);
     },
@@ -492,12 +484,18 @@ export function PracticePage() {
     const result = store.results[q.id];
     if (result && !result.isCorrect) {
       getCachedExplanationLegacy(q.id).then((cached) => {
-        if (cached) setAiExplanation(cached);
+        // 竞态守卫：缓存读取期间用户可能已切题，迟到结果不得挂到新题上（错解析展示）
+        if (cached && usePracticeStore.getState().currentQuestion?.id === q.id) {
+          setAiExplanation(cached);
+        }
       });
       // 错题重做模式下，拉取该题历史错因基因用于复发预警
       if (store.mode === 'wrong-questions') {
         useWrongNoteStore.getState().getGenesByQuestionId(q.id)
-          .then(setRecurrenceGenes)
+          .then((genes) => {
+            // 竞态守卫：同上，迟到的错因基因只属于发起查询时的题目
+            if (usePracticeStore.getState().currentQuestion?.id === q.id) setRecurrenceGenes(genes);
+          })
           .catch(() => { /* 查询失败静默降级，不阻塞答题 */ });
       }
     }
@@ -608,8 +606,6 @@ export function PracticePage() {
       return TYPE_LABEL[q.type] || '选择题';
     })();
     const answeredCount = Object.keys(store.results).length;
-    const unansweredCount = total - answeredCount;
-    const markedCount = store.markedQuestions.size;
 
     const typeGroups = groupQuestionsByType(store.questions);
     const isBookmarked = store.bookmarks.has(q.id);
@@ -617,7 +613,8 @@ export function PracticePage() {
 
     return (
       <>
-      <div className="flex flex-col" style={{ minHeight: 'calc(100vh - 56px)' }}>
+      {/* 视口定高：题目区内部滚动，知识点条与底部操作栏常驻可见（App 壳 h-14 顶栏 + overflow-y-auto 内容区） */}
+      <div className="flex flex-col" style={{ height: 'calc(100vh - 56px)' }}>
         {/* 顶部栏 */}
         <div className="flex items-center justify-between px-4 py-2 border-b" style={{ borderColor: 'var(--color-hairline)' }}>
           <div className="flex items-center gap-2">
@@ -673,7 +670,7 @@ export function PracticePage() {
         </div>
 
         {/* 三栏主体 */}
-        <div className="flex-1 grid overflow-hidden" style={{ gridTemplateColumns: '120px 1fr 220px' }}>
+        <div className="flex-1 grid overflow-hidden" style={{ gridTemplateColumns: '120px 1fr' }}>
           {/* 左侧栏 — 题号导航（常驻窄边栏，2 列题号） */}
           <div className="border-r overflow-y-auto py-3 px-2" style={{ borderColor: 'var(--color-hairline)' }}>
             <h3 className="text-micro mb-2 px-1" style={{ color: 'var(--color-steel)' }}>题号</h3>
@@ -750,14 +747,24 @@ export function PracticePage() {
                   passageHtml={currentPassage?.passageHtml}
                   section={activeSection}
                   onBlankClick={handleBlankClick}
-                  scrollToParagraphIndex={scrollToParagraphIndex >= 0 ? scrollToParagraphIndex : undefined}
+                  activeBlank={activeBlank}
+                  activeParagraph={activeParagraph}
                 />
-                <div className="overflow-y-auto space-y-4 p-6">
+                <div className="overflow-y-auto w-full max-w-xl mx-auto space-y-3 p-4">
                   {/* 题目头信息 */}
                   <div className="flex items-center gap-2 mb-4">
                     <span className="inline-flex items-center px-2 py-0.5 rounded-sm text-caption-bold" style={{ backgroundColor: 'var(--card-tint-lavender)', color: 'var(--color-primary)' }}>
                       {typeLabel}
                     </span>
+                    {currentParagraphIndex != null && (
+                      <span
+                        className="inline-flex items-center px-2 py-0.5 rounded-sm text-caption-bold"
+                        style={{ backgroundColor: 'var(--card-tint-lavender)', color: 'var(--color-primary)' }}
+                        title="该题对应的原文段落（hover 选项时联动高亮）"
+                      >
+                        ¶ {currentParagraphIndex + 1}
+                      </span>
+                    )}
                     <span className="text-caption" style={{ color: 'var(--color-steel)' }}>
                       第 {current.toString().padStart(2, '0')} 题 / 共 {total} 题
                     </span>
@@ -786,6 +793,8 @@ export function PracticePage() {
                     recurrenceGenes={recurrenceGenes}
                     onRefreshExplanation={handleRefreshExplanation}
                     onNavigateToTextbook={handleNavigateToTextbook}
+                    paragraphIndex={currentParagraphIndex}
+                    onOptionFocus={handleOptionFocus}
                   />
 
                   {/* 解析面板 - 独立展示 */}
@@ -856,7 +865,8 @@ export function PracticePage() {
                 </div>
               </div>
             ) : (
-              <div className="flex-1 p-6">
+              <div className="flex-1 overflow-y-auto">
+                <div className="max-w-3xl mx-auto w-full px-6 py-6">
                 {/* 题目头信息 */}
                 <div className="flex items-center gap-2 mb-4">
                   <span className="inline-flex items-center px-2 py-0.5 rounded-sm text-caption-bold" style={{ backgroundColor: 'var(--card-tint-lavender)', color: 'var(--color-primary)' }}>
@@ -956,188 +966,142 @@ export function PracticePage() {
                     )}
                   </div>
                 )}
+                </div>
               </div>
             )}
 
             {/* 底部操作栏 - sticky，按场景精简 */}
-            <div className="sticky bottom-0 border-t px-6 py-3 flex items-center justify-between" style={{ borderColor: 'var(--color-hairline)', backgroundColor: 'var(--color-background)' }}>
-              <button
-                onClick={handlePrev}
-                disabled={store.currentIndex === 0}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80 disabled:opacity-30"
-                style={{ color: 'var(--color-ink)' }}
-              >
-                <ArrowLeft size={14} /> 上一题
-                <span className="text-micro opacity-50 ml-1">←</span>
-              </button>
-
-              <div className="flex items-center gap-2">
-                {/* 收藏：仅练习模式 */}
-                {!isExamMode && (
-                  <button
-                    onClick={() => store.toggleBookmark(q.id)}
-                    className="flex items-center gap-1 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
-                    style={{
-                      backgroundColor: isBookmarked ? 'var(--card-tint-yellow)' : 'transparent',
-                      color: isBookmarked ? 'var(--color-charcoal)' : 'var(--color-steel)',
-                    }}
-                  >
-                    <Star size={14} fill={isBookmarked ? 'currentColor' : 'none'} /> 收藏
-                    <span className="text-micro opacity-50 ml-1">Space</span>
-                  </button>
-                )}
-                {/* 标记：练习+考试均可用 */}
-                <button
-                  onClick={() => store.toggleMark(q.id)}
-                  className="flex items-center gap-1 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
-                  style={{
-                    backgroundColor: isMarked ? 'var(--card-tint-rose)' : 'transparent',
-                    color: isMarked ? 'var(--color-error)' : 'var(--color-steel)',
-                  }}
-                >
-                  <Flag size={14} fill={isMarked ? 'currentColor' : 'none'} /> 标记
-                  <span className="text-micro opacity-50 ml-1">M</span>
-                </button>
-                {/* 解析：仅练习模式且已答 */}
-                {!isExamMode && isAnswered && (
-                  <button
-                    onClick={() => {
-                      if (!aiExplanation && !isExplanationLoading) handleRequestExplanation();
-                      setShowExplanationPanel(!showExplanationPanel);
-                    }}
-                    disabled={isExplanationLoading}
-                    className="flex items-center gap-1 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
-                    style={{
-                      backgroundColor: showExplanationPanel ? 'var(--card-tint-sky)' : 'transparent',
-                      color: showExplanationPanel ? 'var(--color-link-blue)' : 'var(--color-steel)',
-                    }}
-                  >
-                    <Lightbulb size={14} /> 解析
-                    <span className="text-micro opacity-50 ml-1">E</span>
-                  </button>
-                )}
-                {/* 提示：仅练习模式且未答且未达上限 */}
-                {!isExamMode && !isAnswered && hintLevel < 3 && (
-                  <button
-                    onClick={handleRequestHint}
-                    disabled={isHintLoading}
-                    className="flex items-center gap-1 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
-                    style={{
-                      backgroundColor: hints.length > 0 ? 'var(--card-tint-yellow)' : 'transparent',
-                      color: hints.length > 0 ? 'var(--color-charcoal)' : 'var(--color-steel)',
-                    }}
-                  >
-                    <HelpCircle size={14} /> {isHintLoading ? '加载中…' : `提示${hintLevel > 0 ? ` (${hintLevel}/3)` : ''}`}
-                    <span className="text-micro opacity-50 ml-1">H</span>
-                  </button>
-                )}
-              </div>
-
-              {isExamMode ? (
+            <div className="sticky bottom-0 border-t py-3" style={{ borderColor: 'var(--color-hairline)', backgroundColor: 'var(--color-background)' }}>
+              {/* 满宽三栏网格：左(上一题/结束练习) · 中(收藏/标记/解析/提示，屏幕居中) · 右(下一题/查看结果) */}
+              <div className="w-full px-4 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+                {/* 左：上一题 / 结束练习 */}
                 <div className="flex items-center gap-2">
                   <button
-                    onClick={handleNext}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
-                    style={{ color: 'var(--color-primary)' }}
+                    onClick={handlePrev}
+                    disabled={store.currentIndex === 0}
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80 disabled:opacity-30"
+                    style={{ color: 'var(--color-ink)' }}
                   >
-                    下一题 <ArrowRight size={14} />
-                    <span className="text-micro opacity-50 ml-1">→</span>
+                    <ArrowLeft size={14} /> 上一题
+                    <kbd className="key-hint">A</kbd>
                   </button>
-                  <button
-                    onClick={handleEarlySubmit}
-                    className="px-4 py-2 rounded-md text-caption-bold text-white transition-all hover:opacity-90"
-                    style={{ backgroundColor: 'var(--color-error)' }}
-                  >
-                    提前交卷
-                  </button>
+                  {!isExamMode && store.flowPhase !== 'submitted' && (
+                    <button
+                      onClick={() => store.finishPractice()}
+                      className="flex items-center gap-1.5 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
+                      style={{ color: 'var(--color-error)' }}
+                      title="结束本次练习"
+                    >
+                      <RotateCcw size={14} /> 结束练习
+                    </button>
+                  )}
                 </div>
-              ) : isAnswered && store.flowPhase !== 'submitted' ? (
-                store.currentIndex < total - 1 ? (
-                  <button onClick={handleNext} className="flex items-center gap-1.5 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80" style={{ color: 'var(--color-primary)' }}>
-                    下一题 <ArrowRight size={14} />
-                    <span className="text-micro opacity-50 ml-1">→</span>
-                  </button>
-                ) : (
+
+                {/* 中：收藏/标记/解析/提示（屏幕居中） */}
+                <div className="flex items-center gap-2 justify-center">
+                  {/* 收藏：仅练习模式 */}
+                  {!isExamMode && (
+                    <button
+                      onClick={() => store.toggleBookmark(q.id)}
+                      className="flex items-center gap-1 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
+                      style={{
+                        backgroundColor: isBookmarked ? 'var(--card-tint-yellow)' : 'transparent',
+                        color: isBookmarked ? 'var(--color-charcoal)' : 'var(--color-steel)',
+                      }}
+                    >
+                      <Star size={14} fill={isBookmarked ? 'currentColor' : 'none'} /> 收藏
+                      <span className="text-micro opacity-50 ml-1">Space</span>
+                    </button>
+                  )}
+                  {/* 标记：练习+考试均可用 */}
                   <button
-                    onClick={() => store.finishPractice()}
-                    className="px-4 py-2 rounded-md text-caption-bold text-white transition-all hover:opacity-90"
-                    style={{ backgroundColor: 'var(--color-success)' }}
+                    onClick={() => store.toggleMark(q.id)}
+                    className="flex items-center gap-1 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
+                    style={{
+                      backgroundColor: isMarked ? 'var(--card-tint-rose)' : 'transparent',
+                      color: isMarked ? 'var(--color-error)' : 'var(--color-steel)',
+                    }}
                   >
-                    查看结果
+                    <Flag size={14} fill={isMarked ? 'currentColor' : 'none'} /> 标记
+                    <span className="text-micro opacity-50 ml-1">M</span>
                   </button>
-                )
-              ) : (
-                <button onClick={handleNext} disabled className="flex items-center gap-1.5 px-3 py-2 rounded-md text-caption-bold opacity-30" style={{ color: 'var(--color-ink)' }}>
-                  下一题 <ArrowRight size={14} />
-                </button>
-              )}
+                  {/* 解析：仅练习模式且已答 */}
+                  {!isExamMode && isAnswered && (
+                    <button
+                      onClick={() => {
+                        if (!aiExplanation && !isExplanationLoading) handleRequestExplanation();
+                        setShowExplanationPanel(!showExplanationPanel);
+                      }}
+                      disabled={isExplanationLoading}
+                      className="flex items-center gap-1 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
+                      style={{
+                        backgroundColor: showExplanationPanel ? 'var(--card-tint-sky)' : 'transparent',
+                        color: showExplanationPanel ? 'var(--color-link-blue)' : 'var(--color-steel)',
+                      }}
+                    >
+                      <Lightbulb size={14} /> 解析
+                      <span className="text-micro opacity-50 ml-1">E</span>
+                    </button>
+                  )}
+                  {/* 提示：仅练习模式且未答且未达上限 */}
+                  {!isExamMode && !isAnswered && hintLevel < 3 && (
+                    <button
+                      onClick={handleRequestHint}
+                      disabled={isHintLoading}
+                      className="flex items-center gap-1 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
+                      style={{
+                        backgroundColor: hints.length > 0 ? 'var(--card-tint-yellow)' : 'transparent',
+                        color: hints.length > 0 ? 'var(--color-charcoal)' : 'var(--color-steel)',
+                      }}
+                    >
+                      <HelpCircle size={14} /> {isHintLoading ? '加载中…' : `提示${hintLevel > 0 ? ` (${hintLevel}/3)` : ''}`}
+                      <span className="text-micro opacity-50 ml-1">H</span>
+                    </button>
+                  )}
+                </div>
+
+                {/* 右：下一题 / 查看结果 / 提前交卷 */}
+                <div className="flex items-center justify-end gap-2">
+                  {isExamMode ? (
+                    <>
+                      <button
+                        onClick={handleNext}
+                        className="flex items-center gap-1.5 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80"
+                        style={{ color: 'var(--color-primary)' }}
+                      >
+                        下一题 <ArrowRight size={14} />
+                        <kbd className="key-hint">D</kbd>
+                      </button>
+                      <button
+                        onClick={handleEarlySubmit}
+                        className="px-4 py-2 rounded-md text-caption-bold text-white transition-all hover:opacity-90"
+                        style={{ backgroundColor: 'var(--color-error)' }}
+                      >
+                        提前交卷
+                      </button>
+                    </>
+                  ) : store.currentIndex < total - 1 ? (
+                    // 与历年真题模式对齐：未作答也可点"下一题"
+                    <button onClick={handleNext} className="flex items-center gap-1.5 px-3 py-2 rounded-md text-caption-bold transition-all hover:opacity-80" style={{ color: 'var(--color-primary)' }}>
+                      下一题 <ArrowRight size={14} />
+                      <kbd className="key-hint">D</kbd>
+                    </button>
+                  ) : (
+                    // 末题未作答同样可点"查看结果"结算（finishPractice 幂等）
+                    <button
+                      onClick={() => store.finishPractice()}
+                      className="px-4 py-2 rounded-md text-caption-bold text-white transition-all hover:opacity-90"
+                      style={{ backgroundColor: 'var(--color-success)' }}
+                    >
+                      查看结果
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* 右侧栏 — 统计面板 */}
-          <div className="border-l overflow-y-auto p-4 flex flex-col" style={{ borderColor: 'var(--color-hairline)' }}>
-            <h3 className="text-caption-bold mb-4" style={{ color: 'var(--color-ink)' }}>答题统计</h3>
-
-            <div className="space-y-3 mb-6">
-              <div className="flex items-center justify-between">
-                <span className="text-caption" style={{ color: 'var(--color-steel)' }}>已答</span>
-                <span className="text-body-sm-bold" style={{ color: 'var(--color-success)' }}>{answeredCount} 题</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-caption" style={{ color: 'var(--color-steel)' }}>未答</span>
-                <span className="text-body-sm-bold" style={{ color: 'var(--color-ink)' }}>{unansweredCount} 题</span>
-              </div>
-              {!isExamMode && (
-                <div className="flex items-center justify-between">
-                  <span className="text-caption" style={{ color: 'var(--color-steel)' }}>标记</span>
-                  <span className="text-body-sm-bold" style={{ color: 'var(--color-charcoal)' }}>{markedCount} 题</span>
-                </div>
-              )}
-            </div>
-
-            {/* 结束练习 / 提前交卷 按钮 */}
-            {isExamMode ? (
-              <button
-                onClick={handleEarlySubmit}
-                className="w-full py-2.5 rounded-md text-caption-bold text-white transition-all hover:opacity-90 mb-6"
-                style={{ backgroundColor: 'var(--color-error)' }}
-              >
-                提前交卷
-              </button>
-            ) : (
-              <button
-                onClick={() => store.finishPractice()}
-                className="w-full py-2.5 rounded-md text-caption-bold text-white transition-all hover:opacity-90 mb-6"
-                style={{ backgroundColor: 'var(--color-primary)' }}
-              >
-                结束练习
-              </button>
-            )}
-
-            {/* 进度条 */}
-            <div className="mb-4">
-              <div className="flex items-center justify-between mb-1.5">
-                <span className="text-caption" style={{ color: 'var(--color-steel)' }}>完成进度</span>
-                <span className="text-caption-bold" style={{ color: 'var(--color-ink)' }}>{Math.round((answeredCount / total) * 100)}%</span>
-              </div>
-              <div className="w-full rounded-full h-1.5" style={{ backgroundColor: 'var(--color-hairline)' }}>
-                <div className="h-1.5 rounded-full transition-all" style={{ width: `${(answeredCount / total) * 100}%`, backgroundColor: 'var(--color-primary)' }} />
-              </div>
-            </div>
-
-            {/* 知识点 */}
-            {q.chapter && (
-              <div className="mt-2">
-                <h4 className="text-caption-bold mb-2" style={{ color: 'var(--color-ink)' }}>本题知识点</h4>
-                <div className="flex flex-wrap gap-1.5">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded text-micro" style={{ backgroundColor: 'var(--card-tint-lavender)', color: 'var(--color-primary)' }}>
-                    {q.chapter}
-                  </span>
-                </div>
-              </div>
-            )}
           </div>
-        </div>
 
         {/* AI 辅导聊天面板 */}
         <AITutorDrawer

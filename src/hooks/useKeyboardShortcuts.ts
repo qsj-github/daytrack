@@ -44,7 +44,15 @@ export function useKeyboardShortcuts(handlers: ShortcutHandlers, enabled: boolea
         case 'ArrowLeft':
           h.prev();
           break;
+        case 'a':
+        case 'A':
+          h.prev();
+          break;
         case 'ArrowRight':
+          h.next();
+          break;
+        case 'd':
+        case 'D':
           h.next();
           break;
         case ' ':

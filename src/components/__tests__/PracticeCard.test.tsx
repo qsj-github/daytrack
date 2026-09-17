@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { PracticeCard } from '../PracticeCard';
+import { getOptionState } from '@/utils/optionState';
 import type { PracticeQuestion } from '@/types';
 
 const baseQuestion: PracticeQuestion = {
@@ -171,5 +172,116 @@ describe('PracticeCard AI explanation sources', () => {
     expect(tag).toBeInTheDocument();
     fireEvent.click(tag);
     expect(mockNavigate).toHaveBeenCalledWith('ds', '线性表');
+  });
+});
+
+describe('PracticeCard option states (A1 五态)', () => {
+  const base = {
+    multi: false,
+    isExamMode: false,
+    isAnswered: false,
+    selected: '',
+    multiSelected: new Set<string>(),
+    userAnswer: undefined,
+    answer: 'B',
+  };
+
+  it('getOptionState: 未答默认/选中', () => {
+    expect(getOptionState({ ...base, letter: 'A' })).toBe('default');
+    expect(getOptionState({ ...base, letter: 'B', selected: 'B' })).toBe('selected');
+  });
+
+  it('getOptionState: 答对 → 正确项 correct、其余 default', () => {
+    const input = { ...base, isAnswered: true, userAnswer: 'B' };
+    expect(getOptionState({ ...input, letter: 'B' })).toBe('correct');
+    expect(getOptionState({ ...input, letter: 'A' })).toBe('default');
+  });
+
+  it('getOptionState: 答错 → 正确项 correct、误选项 wrong', () => {
+    const input = { ...base, isAnswered: true, userAnswer: 'A' };
+    expect(getOptionState({ ...input, letter: 'B' })).toBe('correct');
+    expect(getOptionState({ ...input, letter: 'A' })).toBe('wrong');
+    expect(getOptionState({ ...input, letter: 'C' })).toBe('default');
+  });
+
+  it('getOptionState: 多选逐项判定', () => {
+    const input = {
+      ...base,
+      multi: true,
+      isAnswered: true,
+      userAnswer: 'A,D',
+      multiSelected: new Set(['A', 'D']),
+    };
+    expect(getOptionState({ ...input, letter: 'A' })).toBe('wrong'); // 选了但不在答案
+    expect(getOptionState({ ...input, letter: 'B' })).toBe('correct');
+    expect(getOptionState({ ...input, letter: 'D' })).toBe('wrong');
+  });
+
+  it('getOptionState: 考试模式选中即 selected、不判对错', () => {
+    const input = { ...base, isExamMode: true, selected: 'A', isAnswered: true, userAnswer: 'A' };
+    expect(getOptionState({ ...input, letter: 'A' })).toBe('selected');
+    expect(getOptionState({ ...input, letter: 'B' })).toBe('default');
+  });
+
+  it('渲染: 答对后正确项 data-option-state=correct 且带 ✓ 图标', () => {
+    renderCard({ isAnswered: true, userAnswer: 'B', flowPhase: 'reviewing' });
+    const correctBtn = screen.getByRole('button', { name: /opt2/ });
+    expect(correctBtn.getAttribute('data-option-state')).toBe('correct');
+    expect(correctBtn.querySelector('svg')).not.toBeNull();
+  });
+
+  it('渲染: 答错后误选项 wrong + ✗，正确项 correct + ✓', () => {
+    renderCard({ isAnswered: true, userAnswer: 'A', flowPhase: 'reviewing' });
+    const wrongBtn = screen.getByRole('button', { name: /opt1/ });
+    const correctBtn = screen.getByRole('button', { name: /opt2/ });
+    expect(wrongBtn.getAttribute('data-option-state')).toBe('wrong');
+    expect(correctBtn.getAttribute('data-option-state')).toBe('correct');
+    expect(wrongBtn.querySelector('svg')).not.toBeNull();
+    expect(correctBtn.querySelector('svg')).not.toBeNull();
+  });
+
+  it('渲染: 未答选中 data-option-state=selected', () => {
+    renderCard();
+    fireEvent.click(screen.getByText(/opt1/));
+    const btn = screen.getByRole('button', { name: /opt1/ });
+    expect(btn.getAttribute('data-option-state')).toBe('selected');
+  });
+});
+
+describe('PracticeCard A2 锚点联动', () => {
+  it('hover 选项上报段落索引，离开上报 null', () => {
+    const onOptionFocus = vi.fn();
+    render(
+      <MemoryRouter>
+        <PracticeCard
+          question={baseQuestion}
+          onAnswer={vi.fn()}
+          flowPhase="idle"
+          paragraphIndex={2}
+          onOptionFocus={onOptionFocus}
+        />
+      </MemoryRouter>,
+    );
+    const option = screen.getByRole('button', { name: /opt1/ });
+    fireEvent.mouseEnter(option);
+    expect(onOptionFocus).toHaveBeenCalledWith(2);
+    fireEvent.mouseLeave(option);
+    expect(onOptionFocus).toHaveBeenCalledWith(null);
+  });
+
+  it('无 paragraphIndex 时不触发 onOptionFocus', () => {
+    const onOptionFocus = vi.fn();
+    render(
+      <MemoryRouter>
+        <PracticeCard
+          question={baseQuestion}
+          onAnswer={vi.fn()}
+          flowPhase="idle"
+          onOptionFocus={onOptionFocus}
+        />
+      </MemoryRouter>,
+    );
+    fireEvent.mouseEnter(screen.getByRole('button', { name: /opt1/ }));
+    expect(onOptionFocus).not.toHaveBeenCalled();
   });
 });

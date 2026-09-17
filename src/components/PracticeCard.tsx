@@ -11,6 +11,7 @@ import { QuestionNoteEditor } from './QuestionNoteEditor';
 import { checkMultiChoice, checkSingleChoice, isMultiChoice } from '@/utils/answerCheck';
 import { renderMathHtml } from '@/utils/mathHtml';
 import { parseOptionLabel } from '@/utils/optionText';
+import { getOptionState, OPTION_STATE_STYLE } from '@/utils/optionState';
 import { ScoreDisplay } from './ScoreDisplay';
 import { useScoringStore } from '@/store/useScoringStore';
 import { usePracticeStore } from '@/store/usePracticeStore';
@@ -37,6 +38,10 @@ interface PracticeCardProps {
   recurrenceGenes?: ErrorGeneTag[];
   /** 点击解析中的知识点/来源，跳转到教材 */
   onNavigateToTextbook?: (subjectId?: string, chapter?: string) => void;
+  /** 当前题定位到的原文段落索引（0-based，A2 锚点联动；null/缺省 = 不联动） */
+  paragraphIndex?: number | null;
+  /** 选项 hover/离开时上报目标段落（A2）：enter 传 paragraphIndex，leave 传 null */
+  onOptionFocus?: (paragraphIndex: number | null) => void;
 }
 
 const TYPE_LABEL: Record<string, string> = {
@@ -135,7 +140,7 @@ function BlockRenderer({ block, imageDir, onImageClick }: { block: ContentBlock;
   }
 }
 
-export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hidePassage, aiExplanation, isExplanationLoading, onRequestExplanation, onRefreshExplanation, flowPhase, lastSubmitCorrect, onAdvanceToReviewing, isExamMode, recurrenceGenes, onNavigateToTextbook }: PracticeCardProps) {
+export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hidePassage, aiExplanation, isExplanationLoading, onRequestExplanation, onRefreshExplanation, flowPhase, lastSubmitCorrect, onAdvanceToReviewing, isExamMode, recurrenceGenes, onNavigateToTextbook, paragraphIndex, onOptionFocus }: PracticeCardProps) {
   const [selected, setSelected] = useState<string>(userAnswer || '');
   const [pendingOption, setPendingOption] = useState<string | null>(null);
   const pendingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -308,6 +313,9 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
     if (section.includes('Writing')) return '写作题';
     return TYPE_LABEL[question.type] || '选择题';
   })();
+
+  // 英语翻译/写作：评分结果仅作参考，按钮文案更准确
+  const isEnglishWriting = question.type === 'translation' || question.type === 'writing';
 
   const animClass = flowPhase === 'submitted' && !isExamMode
     ? (lastSubmitCorrect ? 'anim-flash-correct' : 'anim-flash-wrong')
@@ -529,84 +537,34 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
         <div className="space-y-2">
           {question.options.map((opt) => {
             const { letter, text: optionText } = parseOptionLabel(opt);
-            const isMultiSelected = multiSelected.has(letter);
-            let borderColor = 'var(--color-hairline-soft)';
-            let bgColor = 'transparent';
-            let textColor = 'var(--color-ink)';
-
-            if (isExamMode) {
-              if (multi && isMultiSelected) {
-                borderColor = 'var(--color-primary)';
-                bgColor = 'var(--card-tint-lavender)';
-                textColor = 'var(--color-ink)';
-              } else if (!multi && letter === selected) {
-                borderColor = 'var(--color-primary)';
-                bgColor = 'var(--card-tint-lavender)';
-                textColor = 'var(--color-ink)';
-              }
-            } else if (isAnswered) {
-              if (multi) {
-                const correctLetters = question.answer.split(',').map(s => s.trim());
-                const userLetters = (userAnswer || '').split(',').map(s => s.trim());
-                const isInCorrect = correctLetters.includes(letter);
-                const isInUser = userLetters.includes(letter);
-                if (isInCorrect) {
-                  borderColor = 'var(--color-success)';
-                  bgColor = 'var(--card-tint-mint)';
-                  textColor = 'var(--color-ink)';
-                } else if (isInUser && !isInCorrect) {
-                  borderColor = 'var(--color-error)';
-                  bgColor = 'var(--card-tint-rose)';
-                  textColor = 'var(--color-ink)';
-                }
-              } else {
-                if (letter === question.answer) {
-                  borderColor = 'var(--color-success)';
-                  bgColor = 'var(--card-tint-mint)';
-                  textColor = 'var(--color-ink)';
-                } else if (letter === userAnswer && !isCorrect) {
-                  borderColor = 'var(--color-error)';
-                  bgColor = 'var(--card-tint-rose)';
-                  textColor = 'var(--color-ink)';
-                }
-              }
-            } else if (multi && isMultiSelected) {
-              borderColor = 'var(--color-primary)';
-              bgColor = 'var(--card-tint-lavender)';
-              textColor = 'var(--color-ink)';
-            } else if (!multi && letter === selected) {
-              borderColor = 'var(--color-primary)';
-              bgColor = 'var(--card-tint-lavender)';
-              textColor = 'var(--color-ink)';
-            }
+            const state = getOptionState({
+              letter, multi, isExamMode: isExamMode ?? false, isAnswered: isAnswered ?? false,
+              selected, multiSelected, userAnswer, answer: question.answer,
+            });
+            const stateStyle = OPTION_STATE_STYLE[state];
 
             return (
               <button
                 key={letter}
                 data-option-letter={letter}
+                data-option-state={state}
                 onClick={() => isExamMode && isAnswered ? null : (multi ? handleMultiSelect(opt) : handleSingleSelect(opt))}
-                className={`w-full flex items-center gap-3 p-3 rounded-md border transition-all text-left ${!multi && pendingOption === letter ? 'option-pending' : ''}`}
+                onMouseEnter={paragraphIndex != null ? () => onOptionFocus?.(paragraphIndex) : undefined}
+                onMouseLeave={() => onOptionFocus?.(null)}
+                className={`option-row w-full flex items-center gap-3 p-3 rounded-md border transition-all text-left ${!multi && pendingOption === letter ? 'option-pending' : ''}`}
                 style={{
-                  borderColor,
-                  backgroundColor: bgColor,
-                  color: textColor,
+                  '--opt-row-border': stateStyle.border,
+                  '--opt-row-bg': stateStyle.bg,
+                  color: 'var(--color-ink)',
                   cursor: (isExamMode && isAnswered) ? 'default' : (isAnswered ? 'default' : 'pointer'),
-                }}
+                } as React.CSSProperties}
               >
-                <span className="w-6 h-6 rounded-sm flex items-center justify-center text-caption-bold shrink-0"
+                <span
+                  className="w-6 h-6 rounded-sm flex items-center justify-center text-caption-bold shrink-0"
                   style={{
-                    backgroundColor: isExamMode
-                      ? (multi
-                        ? (isMultiSelected ? 'var(--color-primary)' : 'var(--color-hairline-soft)')
-                        : (letter === selected ? 'var(--color-primary)' : 'var(--color-hairline-soft)'))
-                      : isAnswered
-                        ? (multi
-                          ? (question.answer.split(',').map(s => s.trim()).includes(letter) ? 'var(--color-success)' : (userAnswer || '').split(',').map(s => s.trim()).includes(letter) ? 'var(--color-error)' : 'var(--color-hairline-soft)')
-                          : (letter === question.answer ? 'var(--color-success)' : letter === userAnswer && !isCorrect ? 'var(--color-error)' : 'var(--color-hairline-soft)'))
-                        : (multi
-                          ? (isMultiSelected ? 'var(--color-primary)' : 'var(--color-hairline-soft)')
-                          : (letter === selected ? 'var(--color-primary)' : 'var(--color-hairline-soft)')),
-                    color: (isExamMode && ((multi && isMultiSelected) || letter === selected)) || (!isExamMode && isAnswered && ((multi && question.answer.split(',').map(s => s.trim()).includes(letter)) || letter === question.answer)) || (!isExamMode && !isAnswered && ((multi && isMultiSelected) || letter === selected)) ? 'var(--color-on-dark)' : 'var(--color-slate)',
+                    backgroundColor: stateStyle.letterBg,
+                    border: `1px solid ${stateStyle.letterBorder}`,
+                    color: stateStyle.letterColor,
                   }}
                 >
                   {letter}
@@ -759,7 +717,7 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
                   disabled={scoring || !recordId}
                   className="btn-primary w-full"
                 >
-                  {scoring ? '评分中...' : 'AI 评分'}
+                  {scoring ? '评分中...' : isEnglishWriting ? 'AI 批改（参考）' : 'AI 评分'}
                 </button>
               ) : (
                 <ScoreDisplay

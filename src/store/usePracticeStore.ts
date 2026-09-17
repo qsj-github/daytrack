@@ -665,8 +665,14 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
   nextQuestion: () => {
     const { questions, currentIndex } = get();
     const nextIndex = currentIndex + 1;
-    if (nextIndex < questions.length) set({ currentIndex: nextIndex, currentQuestion: questions[nextIndex], flowPhase: 'idle', lastSubmitCorrect: null });
-    else set({ isFinished: true, currentQuestion: null, flowPhase: 'idle', lastSubmitCorrect: null });
+    if (nextIndex < questions.length) {
+      set({ currentIndex: nextIndex, currentQuestion: questions[nextIndex], flowPhase: 'idle', lastSubmitCorrect: null });
+    } else {
+      // 最后一题完成统一走 finishPractice 结算：直接置 isFinished 会绕过
+      // recordMockExamScore 落库、章节完成标记、计时器清理——考试模式"下一题"
+      // 在末题是常驻按钮，走原路径成绩直接丢失且定时器继续空转
+      get().finishPractice();
+    }
   },
 
   prevQuestion: () => {
@@ -678,6 +684,9 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
   },
 
   finishPractice: () => {
+    // 幂等守卫：自动跳转定时器与手动"下一题/查看结果"可能先后触发结算，
+    // recordMockExamScore 每次调用都会追加一条历史成绩，重复结算产生脏数据
+    if (get().isFinished) return;
     const { mode, subject, chapter, results, questions, examElapsed } = get();
     useWrongNoteStore.getState().endSession();
 
@@ -742,17 +751,18 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
         set({ timerInterval: null });
       }
 
-      const { results, questions } = get();
-    const userId = getUserId();
-    const newRecords: PracticeRecord[] = [];
-    const ts = Date.now();
+      const { questions } = get();
+      const userId = getUserId();
+      const newRecords: PracticeRecord[] = [];
+      const ts = Date.now();
 
-    for (const q of questions) {
-      if (!results[q.id]) {
+      for (const q of questions) {
+        // 实时判定未作答：交卷循环是异步的（每题 SM-2 计算各 await 一次），
+        // 用交卷起始时刻的 results 快照会漏掉循环期间用户的新提交，
+        // 导致同题重复记录并把真实作答覆盖成 "(未作答)"
+        if (get().results[q.id]) continue;
+
         const isCorrect = false;
-        const result: PracticeResult = { question: q, userAnswer: '(未作答)', isCorrect, answeredAt: ts };
-        set((state) => ({ results: { ...state.results, [q.id]: result } }));
-
         const isSubjective = ['essay', 'short-answer', 'translation', 'writing'].includes(q.type);
         if (!isSubjective) {
           const adaptive = await computeAdaptiveReviewForQuestion({
@@ -765,6 +775,8 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
             subject: q.subject,
             now: ts,
           });
+          // 等待 SM-2 计算期间用户可能已完成提交，以 store 最新结果作最终裁决
+          if (get().results[q.id]) continue;
           const record: PracticeRecord = {
             id: safeId(), questionId: q.id, userId, userAnswer: '(未作答)',
             correctAnswer: q.answer, isCorrect, subject: q.subject, chapter: q.chapter,
@@ -780,9 +792,6 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
             errorCompression: adaptive.recordFields.errorCompression,
           };
           newRecords.push(record);
-          useWrongNoteStore.getState().processWrongAnswer(record).catch(err => {
-            console.error('[processWrongAnswer] async diagnosis failed:', err);
-          });
         } else {
           const record: PracticeRecord = {
             id: safeId(), questionId: q.id, userId, userAnswer: '(未作答)',
@@ -793,14 +802,79 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
           newRecords.push(record);
         }
       }
-    }
 
-    if (newRecords.length > 0) {
-      await db.practiceRecords.bulkAdd(newRecords);
-      void flushPendingSync();
-    }
+      // 在途作答收尾等待：submitAnswer 的 results 写入在其 await 链末尾
+      // （db.add 之后），交卷终筛的瞬时判定仍可能与在途提交交错（真实作答
+      // 晚于终筛落库 → 同题出现 "(未作答)" + 真实作答两条记录）。必须先等
+      // submittingAnswers 清空，保证真实作答及其落库先于占位记录写入。
+      await new Promise<void>((resolve) => {
+        const check = () => {
+          if (get().submittingAnswers.size === 0) {
+            unsubscribe();
+            resolve();
+          }
+        };
+        const unsubscribe = usePracticeStore.subscribe(check);
+        check();
+      });
 
-    get().finishPractice();
+      const questionById = new Map(questions.map(q => [q.id, q]));
+      if (newRecords.length > 0) {
+        // 批量落库前终筛：收尾等待后仍无作答的题才写 "(未作答)" 记录
+        const finalRecords = newRecords.filter(r => !get().results[r.questionId]);
+        if (finalRecords.length > 0) {
+          // 先同步预写占位结果：bulkAdd 期间新到的提交会被 results 守卫驳回，
+          // 关闭"终筛 → 落库 → 结算写结果"之间最后一处并发窗口（重复记录）
+          set((state) => {
+            const next = { ...state.results };
+            for (const r of finalRecords) {
+              const q = questionById.get(r.questionId);
+              if (!next[r.questionId] && q) {
+                next[r.questionId] = { question: q, userAnswer: '(未作答)', isCorrect: false, answeredAt: ts };
+              }
+            }
+            return { results: next };
+          });
+          try {
+            await db.practiceRecords.bulkAdd(finalRecords);
+          } catch (err) {
+            // 落库失败回滚预写占位：否则 results 守卫会把题目误判为已答，用户无法重试作答
+            const rollbackIds = new Set(finalRecords.map(r => r.questionId));
+            set((state) => {
+              const next = { ...state.results };
+              for (const qid of rollbackIds) {
+                const cur = next[qid];
+                if (cur && cur.userAnswer === '(未作答)') delete next[qid];
+              }
+              return { results: next };
+            });
+            throw err;
+          }
+          void flushPendingSync();
+          // 客观题错因诊断在落库成功后统一执行（避免对终筛丢弃的记录误诊断）
+          const isSubjectiveType = (type: string) =>
+            ['essay', 'short-answer', 'translation', 'writing'].includes(type);
+          for (const record of finalRecords) {
+            const q = questionById.get(record.questionId);
+            if (!q || isSubjectiveType(q.type)) continue;
+            useWrongNoteStore.getState().processWrongAnswer(record).catch(err => {
+              console.error('[processWrongAnswer] async diagnosis failed:', err);
+            });
+          }
+        }
+      }
+
+      // 结算前统一补占位结果：未答题在结果页/成绩统计中按 "(未作答)" 计。
+      // 预写已覆盖 finalRecords，此处幂等兜底只补空缺，不与并发提交相互覆盖
+      set((state) => {
+        const next = { ...state.results };
+        for (const q of questions) {
+          if (!next[q.id]) next[q.id] = { question: q, userAnswer: '(未作答)', isCorrect: false, answeredAt: ts };
+        }
+        return { results: next };
+      });
+
+      get().finishPractice();
     } catch (err) {
       console.error('[forceSubmit] failed:', err);
       toast.error('强制作答保存失败，请重试');

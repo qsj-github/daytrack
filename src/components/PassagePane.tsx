@@ -8,7 +8,10 @@ interface PassagePaneProps {
   passageHtml?: string;
   section: string;
   onBlankClick?: (blankNum: number) => void;
-  scrollToParagraphIndex?: number;
+  /** 当前作答的空格序号（完形填空），高亮对应徽章 */
+  activeBlank?: number;
+  /** 联动高亮的目标段落索引（0-based，A2 锚点联动；null/undefined = 不高亮） */
+  activeParagraph?: number | null;
 }
 
 /** 判断是否为完形填空（Use of English）— 原文含 _N_ 题号标记 */
@@ -24,7 +27,7 @@ function isClozePassage(passage: string): boolean {
  *
  * 占位符使用 CLZBLANKNCLZ 格式（纯字母，不含 %/$ 等会被 KaTeX 识别的特殊字符）
  */
-function renderClozePassage(text: string): string {
+function renderClozePassage(text: string, activeBlank?: number): string {
   const blanks: string[] = [];
   // _N_ → CLZBLANK{idx}CLZ（纯字母占位符，不会被 renderMathHtml 当作 LaTeX）
   const protected_ = text.replace(/_(\d+)_/g, (_, n) => {
@@ -35,7 +38,10 @@ function renderClozePassage(text: string): string {
   // 还原占位符为徽章
   html = html.replace(/CLZBLANK(\d+)CLZ/g, (_, idx) => {
     const n = blanks[parseInt(idx)];
-    return `<span class="cloze-blank" data-blank="${n}">${n}</span>`;
+    const cls = activeBlank !== undefined && Number(n) === activeBlank
+      ? 'cloze-blank active'
+      : 'cloze-blank';
+    return `<span class="${cls}" data-blank="${n}">${n}</span>`;
   });
   return html;
 }
@@ -45,7 +51,8 @@ export function PassagePane({
   passageHtml,
   section,
   onBlankClick,
-  scrollToParagraphIndex,
+  activeBlank,
+  activeParagraph,
 }: PassagePaneProps) {
   const paragraphs = useMemo(
     () => (passage ? splitParagraphs(passage, passageHtml) : []),
@@ -54,7 +61,7 @@ export function PassagePane({
   const isCloze = useMemo(() => (passage ? isClozePassage(passage) : false), [passage]);
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const lastScrolledRef = useRef<number | null>(null);
+  const paragraphRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   // 点击委托：完形填空徽章
   useEffect(() => {
@@ -71,23 +78,14 @@ export function PassagePane({
     return () => el.removeEventListener('click', handleClick);
   }, [onBlankClick]);
 
-  // 自动滚动到目标段落
+  // A2 锚点联动：activeParagraph 变化时把目标段落平滑滚入视口中央
   useEffect(() => {
-    if (
-      containerRef.current &&
-      scrollToParagraphIndex !== undefined &&
-      scrollToParagraphIndex >= 0 &&
-      scrollToParagraphIndex !== lastScrolledRef.current
-    ) {
-      const target = containerRef.current.querySelector(
-        `[data-paragraph-index="${scrollToParagraphIndex}"]`
-      ) as HTMLElement | null;
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        lastScrolledRef.current = scrollToParagraphIndex;
-      }
+    if (activeParagraph == null) return;
+    const el = paragraphRefs.current[activeParagraph];
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-  }, [scrollToParagraphIndex, paragraphs]);
+  }, [activeParagraph]);
 
   if (!passage) return null;
 
@@ -101,33 +99,37 @@ export function PassagePane({
         maxHeight: 'calc(100vh - 140px)',
       }}
     >
-      {/* 标题栏 */}
+      {/* 标题栏（内容与正文同宽对齐） */}
       <div
-        className="sticky top-0 z-10 flex items-center justify-between px-4 py-3 border-b"
+        className="sticky top-0 z-10 border-b"
         style={{
           backgroundColor: 'var(--color-surface)',
           borderColor: 'var(--color-hairline)',
         }}
       >
-        <div className="text-caption-bold flex items-center gap-2" style={{ color: 'var(--color-steel)' }}>
-          <BookOpen size={14} />
-          <span>{section || 'Reading Passage'}</span>
+        <div className="w-full max-w-3xl flex items-center justify-between px-5 py-3">
+          <div className="text-caption-bold flex items-center gap-2" style={{ color: 'var(--color-steel)' }}>
+            <BookOpen size={14} />
+            <span>{section || 'Reading Passage'}</span>
+          </div>
         </div>
       </div>
 
-      {/* 正文区（完形填空与阅读理解统一布局，无段落号槽） */}
-      <div className="py-4 px-5 text-body-md leading-loose" style={{ color: 'var(--color-ink)' }}>
+      {/* 正文区（限宽靠左：与底部上一题/下一题栏左对齐，行宽舒适） */}
+      <div className="py-4 w-full max-w-3xl px-5 text-body-md leading-loose" style={{ color: 'var(--color-ink)' }}>
         {paragraphs.map((p, i) => (
           <div
             key={i}
+            ref={(el) => { paragraphRefs.current[i] = el; }}
             data-paragraph-index={i}
-            className="passage-paragraph"
+            data-para={i + 1}
+            className={`passage-paragraph${i === activeParagraph ? ' paragraph-active' : ''}`}
             style={{
               marginBottom: '12px',
               whiteSpace: 'pre-line',
             }}
             dangerouslySetInnerHTML={{
-              __html: isCloze ? renderClozePassage(p) : renderMathHtml(p),
+              __html: isCloze ? renderClozePassage(p, activeBlank) : renderMathHtml(p),
             }}
           />
         ))}

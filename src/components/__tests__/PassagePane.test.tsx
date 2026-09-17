@@ -5,9 +5,13 @@ import { PassagePane } from '../PassagePane';
 describe('PassagePane', () => {
   it('renders passage text for reading comprehension', () => {
     const passage = 'First paragraph here.\n\nSecond paragraph here.';
-    render(<PassagePane passage={passage} section="Text 1" />);
+    const { container } = render(<PassagePane passage={passage} section="Text 1" />);
     expect(screen.getByText(/First paragraph here/)).toBeInTheDocument();
     expect(screen.getByText(/Second paragraph here/)).toBeInTheDocument();
+    // 段落为静态 passage-paragraph 类（hover 高亮由 CSS 提供，组件内无高亮类）
+    const paragraphs = container.querySelectorAll('.passage-paragraph');
+    expect(paragraphs).toHaveLength(2);
+    expect(container.querySelector('.passage-paragraph.highlight')).not.toBeInTheDocument();
   });
 
   it('renders section title in header', () => {
@@ -71,37 +75,49 @@ describe('PassagePane', () => {
     expect(handleBlankClick).toHaveBeenCalledWith(1);
   });
 
-  it('scrollToParagraphIndex 改变时滚动到对应段落', () => {
-    const originalScrollIntoView = Element.prototype.scrollIntoView;
-    const scrollIntoView = vi.fn();
-    Element.prototype.scrollIntoView = scrollIntoView;
-
-    const { rerender } = render(
-      <PassagePane
-        passage={`First paragraph.
-
-Second paragraph.
-
-Third paragraph.`}
-        section="Reading Comprehension Part A"
-      />
+  it('activeBlank 高亮对应的完形填空空格徽章', () => {
+    const passage = 'Making a nice _1_ and need to find _2_ growth.';
+    const { container } = render(
+      <PassagePane passage={passage} section="Use of English" activeBlank={2} />
     );
-    expect(scrollIntoView).not.toHaveBeenCalled();
+    const blanks = container.querySelectorAll('.cloze-blank');
+    const active = container.querySelectorAll('.cloze-blank.active');
+    expect(active).toHaveLength(1);
+    expect(active[0]!.getAttribute('data-blank')).toBe('2');
+    expect(blanks[0]!.classList.contains('active')).toBe(false);
+  });
 
-    rerender(
-      <PassagePane
-        passage={`First paragraph.
-
-Second paragraph.
-
-Third paragraph.`}
-        section="Reading Comprehension Part A"
-        scrollToParagraphIndex={2}
-      />
+  it('无 activeBlank 时不高亮完形填空空格徽章', () => {
+    const passage = 'Making a nice _1_ and need to find _2_ growth.\n\nSecond paragraph.';
+    const { container } = render(
+      <PassagePane passage={passage} section="Use of English" />
     );
-    expect(scrollIntoView).toHaveBeenCalledTimes(1);
-    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' });
+    expect(container.querySelector('.cloze-blank.active')).not.toBeInTheDocument();
+  });
 
-    Element.prototype.scrollIntoView = originalScrollIntoView;
+  it('段落带 data-para 序号（¶n 徽章用）', () => {
+    const passage = 'First paragraph here.\n\nSecond paragraph here.';
+    const { container } = render(<PassagePane passage={passage} section="Text 1" />);
+    const paragraphs = container.querySelectorAll('.passage-paragraph');
+    expect(paragraphs[0]!.getAttribute('data-para')).toBe('1');
+    expect(paragraphs[1]!.getAttribute('data-para')).toBe('2');
+  });
+
+  it('activeParagraph 高亮对应段落（A2 锚点联动）', () => {
+    const passage = 'First paragraph here.\n\nSecond paragraph here.\n\nThird paragraph here.';
+    const { container } = render(
+      <PassagePane passage={passage} section="Text 1" activeParagraph={1} />
+    );
+    const active = container.querySelectorAll('.passage-paragraph.paragraph-active');
+    expect(active).toHaveLength(1);
+    expect(active[0]!.getAttribute('data-paragraph-index')).toBe('1');
+    expect(container.querySelectorAll('.passage-paragraph')[0]!.classList.contains('paragraph-active')).toBe(false);
+    expect(container.querySelectorAll('.passage-paragraph')[2]!.classList.contains('paragraph-active')).toBe(false);
+  });
+
+  it('无 activeParagraph 时不高亮任何段落', () => {
+    const passage = 'First paragraph here.\n\nSecond paragraph here.';
+    const { container } = render(<PassagePane passage={passage} section="Text 1" />);
+    expect(container.querySelector('.passage-paragraph.paragraph-active')).not.toBeInTheDocument();
   });
 });
