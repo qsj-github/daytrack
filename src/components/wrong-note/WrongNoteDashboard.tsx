@@ -32,9 +32,9 @@ export default function WrongNoteDashboard({
   const byKP = getWrongNotesByKnowledgePoint();
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 items-start">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3 items-start">
       {/* ① 今日复习 Hero */}
-      <div className="lg:col-span-5 lg:row-span-2">
+      <div className="md:col-span-2 lg:col-span-5">
         <Hero queueCount={queue.length} streak={currentStreak} onStart={() => onStartReview(queue)} />
       </div>
 
@@ -48,13 +48,8 @@ export default function WrongNoteDashboard({
         />
       </div>
 
-      {/* ⑥ 掌握度目标 */}
-      <div className="lg:col-span-4">
-        <MasteryGoal allRecords={allRecords} plans={plans} />
-      </div>
-
       {/* ② 今日队列 */}
-      <div className="lg:col-span-3 lg:row-span-2">
+      <div className="md:col-span-1 lg:col-span-3">
         <TodayQueue queue={queue} onStartReview={onStartReview} onAskTutor={onAskTutor} />
       </div>
 
@@ -68,8 +63,9 @@ export default function WrongNoteDashboard({
         <TrendChart allRecords={allRecords} />
       </div>
 
-      {/* ⑦ 连续打卡 */}
-      <div className="md:col-span-1 lg:col-span-5">
+      {/* ⑥+⑦ 掌握度目标 + 连续打卡(竖向堆叠) */}
+      <div className="md:col-span-1 lg:col-span-5 flex flex-col gap-3">
+        <MasteryGoal allRecords={allRecords} plans={plans} />
         <StreakCard streak={currentStreak} />
       </div>
     </div>
@@ -81,7 +77,7 @@ function Hero({ queueCount, streak, onStart }: { queueCount: number; streak: num
   const filled = queueCount > 0;
   return (
     <div
-      className="rounded-lg p-5 text-white overflow-hidden relative"
+      className="rounded-lg p-4 text-white overflow-hidden relative"
       style={{ background: 'linear-gradient(160deg, #6B6BE0 0%, #4C4CC8 100%)', border: '2px solid #3434A0', boxShadow: '4px 4px 0 0 rgba(42,42,58,0.82)' }}
     >
       <div className="flex items-center justify-between">
@@ -90,23 +86,23 @@ function Hero({ queueCount, streak, onStart }: { queueCount: number; streak: num
           <Flame size={11} className="inline-block mr-1" />连续 {streak} 天
         </span>
       </div>
-      <div className="flex items-center gap-4 my-4">
+      <div className="flex items-center gap-3 my-3">
         <div
-          className="w-[60px] h-[60px] rounded-full relative shrink-0"
+          className="w-[52px] h-[52px] rounded-full relative shrink-0"
           style={{ background: filled ? '#fff' : 'rgba(255,255,255,0.22)' }}
         >
-          <div className="absolute inset-[7px] rounded-full flex items-center justify-center" style={{ background: '#4C4CC8' }}>
+          <div className="absolute inset-[6px] rounded-full flex items-center justify-center" style={{ background: '#4C4CC8' }}>
             <span className="text-base font-extrabold">{queueCount}</span>
           </div>
         </div>
         <div>
-          <div className="text-2xl font-extrabold leading-tight">今日 {queueCount} 道</div>
-          <div className="text-xs opacity-80 mt-1">{filled ? '全部到期 · 立即巩固' : '今日已清空'}</div>
+          <div className="text-xl font-extrabold leading-tight">今日 {queueCount} 道</div>
+          <div className="text-xs opacity-80 mt-0.5">{filled ? '全部到期 · 立即巩固' : '今日已清空'}</div>
         </div>
       </div>
       <button
         onClick={onStart}
-        className="w-full bg-white text-[#4C4CC8] rounded-md text-sm font-extrabold py-2.5"
+        className="w-full bg-white text-[#4C4CC8] rounded-md text-sm font-extrabold py-2"
       >
         ▶ 开始今日复习
       </button>
@@ -124,12 +120,12 @@ function ReviewModes({ byPaper, byKP, queue, onStartReview }: {
   const [open, setOpen] = useState<'paper' | 'knowledge' | null>(null);
 
   return (
-    <div className="rounded-lg p-4" style={{ background: 'var(--color-canvas)', border: '2px solid var(--color-hairline)' }}>
-      <div className="text-sm font-bold mb-3" style={{ color: 'var(--color-ink)' }}>复习方式</div>
+    <div className="rounded-lg p-3" style={{ background: 'var(--color-canvas)', border: '2px solid var(--color-hairline)' }}>
+      <div className="text-sm font-bold mb-2" style={{ color: 'var(--color-ink)' }}>复习方式</div>
 
       <button
         onClick={() => onStartReview(queue)}
-        className="w-full flex items-center gap-3 py-2 text-sm"
+        className="w-full flex items-center gap-3 py-1.5 text-sm"
         style={{ color: '#3A3AA8', fontWeight: 700 }}
       >
         <span className="w-7 h-7 rounded-md flex items-center justify-center" style={{ background: 'var(--color-primary)', color: '#fff' }}>
@@ -181,7 +177,7 @@ function ReviewModes({ byPaper, byKP, queue, onStartReview }: {
         </div>
       )}
 
-      <div className="flex items-center gap-3 py-2 text-sm" style={{ color: 'var(--color-steel)', fontWeight: 500 }}>
+      <div className="flex items-center gap-3 py-1.5 text-sm" style={{ color: 'var(--color-steel)', fontWeight: 500 }}>
         <span className="w-7 h-7 rounded-md flex items-center justify-center" style={{ background: 'var(--color-surface)', color: 'var(--color-primary)' }}>
           <Sparkles size={15} />
         </span>
@@ -200,7 +196,7 @@ function ModeToggle({ icon: Icon, label, expanded, onClick }: {
   return (
     <button
       onClick={onClick}
-      className="w-full flex items-center gap-3 py-2 text-sm border-t"
+      className="w-full flex items-center gap-3 py-1.5 text-sm border-t"
       style={{ borderColor: 'var(--color-hairline-soft)', color: 'var(--color-steel)', fontWeight: 500 }}
     >
       <span className="w-7 h-7 rounded-md flex items-center justify-center" style={{ background: 'var(--color-surface)', color: 'var(--color-primary)' }}>
@@ -220,8 +216,8 @@ function ModeToggle({ icon: Icon, label, expanded, onClick }: {
 function TodayQueue({ queue, onStartReview, onAskTutor }: { queue: PracticeRecord[]; onStartReview: (r: PracticeRecord[]) => void; onAskTutor: (questionId: string) => void }) {
   const display = queue.slice(0, 3);
   return (
-    <div className="rounded-lg p-4" style={{ background: 'var(--color-canvas)', border: '2px solid var(--color-hairline)' }}>
-      <div className="flex items-center justify-between mb-3">
+    <div className="rounded-lg p-3" style={{ background: 'var(--color-canvas)', border: '2px solid var(--color-hairline)' }}>
+      <div className="flex items-center justify-between mb-2">
         <span className="text-sm font-bold" style={{ color: 'var(--color-ink)' }}>今日队列</span>
         <span className="text-xs font-bold" style={{ color: 'var(--color-primary)' }}>全部 {queue.length} ›</span>
       </div>
@@ -230,16 +226,16 @@ function TodayQueue({ queue, onStartReview, onAskTutor }: { queue: PracticeRecor
       ) : (
         <div className="flex flex-col">
           {display.map((r) => (
-            <button
+            <div
               key={r.id}
               onClick={() => onStartReview([r])}
-              className="flex items-center gap-2 py-2 text-xs text-left"
+              className="flex items-center gap-2 py-1.5 text-xs text-left cursor-pointer"
               style={{ borderTop: '1px dashed var(--color-hairline-soft)', color: 'var(--color-steel)' }}
             >
               <span className="text-[10px] font-bold px-1.5 py-0.5 rounded" style={{ background: 'var(--color-surface)', color: 'var(--color-steel)' }}>
                 {r.subject}
               </span>
-              <span className="truncate">{getQuestionById(r.questionId)?.question ?? r.questionId}</span>
+              <span className="truncate flex-1 min-w-0">{getQuestionById(r.questionId)?.question ?? r.questionId}</span>
               <button
                 onClick={(e) => { e.stopPropagation(); onAskTutor(r.questionId); }}
                 className="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded"
@@ -248,7 +244,7 @@ function TodayQueue({ queue, onStartReview, onAskTutor }: { queue: PracticeRecor
               >
                 AI 解析
               </button>
-            </button>
+            </div>
           ))}
         </div>
       )}
@@ -290,7 +286,7 @@ function StatCards({ allRecords, plans, onNavigate }: {
             key={c.label}
             onClick={() => c.filter && onNavigate('manage', c.filter)}
             disabled={!c.filter}
-            className="relative rounded-lg p-3 text-left"
+            className="relative rounded-lg p-2.5 text-left"
             style={{ background: 'var(--color-canvas)', border: '2px solid var(--color-hairline)', boxShadow: '2px 2px 0 0 rgba(42,42,58,0.12)', cursor: c.filter ? 'pointer' : 'default' }}
           >
             {c.filter && (
@@ -299,7 +295,7 @@ function StatCards({ allRecords, plans, onNavigate }: {
             <span className="w-7 h-7 rounded-md flex items-center justify-center" style={{ background: c.bg, color: c.color }}>
               <Icon size={15} />
             </span>
-            <div className="text-2xl font-extrabold mt-2" style={{ color: c.color }}>{c.value}</div>
+            <div className="text-xl font-extrabold mt-1.5" style={{ color: c.color }}>{c.value}</div>
             <div className="text-xs mt-0.5" style={{ color: 'var(--color-muted)' }}>{c.label}</div>
           </button>
         );
@@ -326,9 +322,9 @@ function TrendChart({ allRecords }: { allRecords: PracticeRecord[] }) {
   const max = Math.max(...trend.map((t) => t.count), 1);
 
   return (
-    <div className="rounded-lg p-4 h-full" style={{ background: 'var(--color-canvas)', border: '2px solid var(--color-hairline)' }}>
-      <div className="text-sm font-bold mb-3" style={{ color: 'var(--color-ink)' }}>近 7 日新增</div>
-      <div className="flex items-end gap-2 h-24">
+    <div className="rounded-lg p-3 h-full" style={{ background: 'var(--color-canvas)', border: '2px solid var(--color-hairline)' }}>
+      <div className="text-sm font-bold mb-2" style={{ color: 'var(--color-ink)' }}>近 7 日新增</div>
+      <div className="flex items-end gap-2 h-16">
         {trend.map((t) => (
           <div key={t.label} className="flex-1 flex flex-col items-center gap-1">
             <div
@@ -354,7 +350,7 @@ function MasteryGoal({ allRecords, plans }: { allRecords: PracticeRecord[]; plan
   const pct = allRecords.length ? Math.round((mastered / allRecords.length) * 100) : 0;
   const remain = Math.max(Math.round(((MASTERY_GOAL - pct) / 100) * allRecords.length), 0);
   return (
-    <div className="rounded-lg p-4" style={{ background: 'var(--color-canvas)', border: '2px solid var(--color-hairline)' }}>
+    <div className="rounded-lg p-3" style={{ background: 'var(--color-canvas)', border: '2px solid var(--color-hairline)' }}>
       <div className="flex items-center gap-2 mb-2">
         <Target size={14} style={{ color: 'var(--color-primary)' }} />
         <span className="text-sm font-bold" style={{ color: 'var(--color-ink)' }}>掌握度目标</span>
@@ -371,12 +367,12 @@ function MasteryGoal({ allRecords, plans }: { allRecords: PracticeRecord[]; plan
 /* ============ ⑦ 连续打卡 ============ */
 function StreakCard({ streak }: { streak: number }) {
   return (
-    <div className="rounded-lg p-4 h-full flex flex-col items-center justify-center" style={{ background: 'var(--color-canvas)', border: '2px solid var(--color-hairline)' }}>
-      <Flame size={20} style={{ color: 'var(--color-warning)' }} />
-      <div className="text-3xl font-extrabold leading-tight mt-1" style={{ color: 'var(--color-ink)' }}>
+    <div className="rounded-lg p-3 flex items-center gap-3" style={{ background: 'var(--color-canvas)', border: '2px solid var(--color-hairline)' }}>
+      <Flame size={18} style={{ color: 'var(--color-warning)' }} />
+      <div className="text-xl font-extrabold" style={{ color: 'var(--color-ink)' }}>
         {streak}<span className="text-xs font-semibold ml-0.5" style={{ color: 'var(--color-muted)' }}>天</span>
       </div>
-      <div className="text-xs mt-1" style={{ color: 'var(--color-muted)' }}>连续打卡记录</div>
+      <div className="text-xs ml-auto" style={{ color: 'var(--color-muted)' }}>连续打卡</div>
     </div>
   );
 }
