@@ -1,17 +1,13 @@
 import { useEffect, useState } from 'react';
-import { BarChart3, Target, BookOpen, Brain, AlertTriangle, PieChart, TrendingUp, Layers } from 'lucide-react';
-import { PageCover } from '@/components/PageCover';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { BarChart3, Target, BookOpen, Brain, AlertTriangle, Flame, Zap, ArrowRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { db } from '@/lib/db';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useCheckinStore } from '@/store/useCheckinStore';
 import { SUBJECTS } from '@/data/knowledgeBase';
-import { DifficultyPieChart } from '@/components/charts/DifficultyPieChart';
-import { SubjectBarChart } from '@/components/charts/SubjectBarChart';
-import { ChapterHeatBar } from '@/components/charts/ChapterHeatBar';
-import { YearTrendLineChart } from '@/components/charts/YearTrendLineChart';
+import { getAllNodeMastery, type NodeMastery } from '@/services/knowledgeGraphService';
+import { ROUTES } from '@/constants/routes';
 import type { PracticeRecord } from '@/types';
-
-const DAYS = 7;
 
 function getDateKey(ts: number): string {
   const d = new Date(ts);
@@ -20,29 +16,70 @@ function getDateKey(ts: number): string {
   return `${d.getFullYear()}-${month}-${day}`;
 }
 
-function getLastNDays(n: number): string[] {
-  const days: string[] = [];
-  for (let i = n - 1; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
-    days.push(getDateKey(d.getTime()));
-  }
-  return days;
-}
-
 interface SubjectStat {
   subjectId: string;
   total: number;
   correct: number;
 }
 
-type ChartTab = 'difficulty' | 'subject' | 'chapter' | 'year';
+function rateColor(rate: number): string {
+  return rate >= 60 ? 'var(--color-success)' : rate >= 40 ? 'var(--color-warning)' : 'var(--color-error)';
+}
+
+/** 次级指标卡片 */
+function MetricCard({
+  icon, value, label, tint, color,
+}: {
+  icon: React.ReactNode;
+  value: string | number;
+  label: string;
+  tint: string;
+  color: string;
+}) {
+  return (
+    <div className="card-feature" style={{ padding: '20px' }}>
+      <div className="w-9 h-9 rounded-md flex items-center justify-center mb-3" style={{ backgroundColor: tint, color }}>
+        {icon}
+      </div>
+      <p className="text-h3" style={{ color: 'var(--color-ink)' }}>{value}</p>
+      <p className="text-caption mt-0.5" style={{ color: 'var(--color-steel)' }}>{label}</p>
+    </div>
+  );
+}
+
+/** 快捷入口卡片：突出项目重点功能，串起各模块联动 */
+function QuickLink({
+  icon, label, desc, tint, color, onClick,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  desc: string;
+  tint: string;
+  color: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="card-feature w-full text-left transition-all hover:-translate-y-0.5 hover:shadow-md cursor-pointer"
+      style={{ padding: '16px' }}
+    >
+      <div className="w-9 h-9 rounded-md flex items-center justify-center mb-2.5" style={{ backgroundColor: tint, color }}>
+        {icon}
+      </div>
+      <p className="text-body-sm-medium" style={{ color: 'var(--color-ink)' }}>{label}</p>
+      <p className="text-micro mt-0.5" style={{ color: 'var(--color-steel)' }}>{desc}</p>
+    </button>
+  );
+}
 
 export function StatsPage() {
+  const navigate = useNavigate();
   const [practiceRecords, setPracticeRecords] = useState<PracticeRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [chartTab, setChartTab] = useState<ChartTab>('difficulty');
-  const [selectedSubject, setSelectedSubject] = useState<string>(SUBJECTS[0]?.id ?? '');
+  const [weakNodes, setWeakNodes] = useState<NodeMastery[]>([]);
+
+  const streak = useCheckinStore((s) => s.currentStreak);
 
   useEffect(() => {
     loadData();
@@ -51,12 +88,28 @@ export function StatsPage() {
   const loadData = async () => {
     setIsLoading(true);
     try {
-      const userId = useAuthStore.getState().currentUser?.id || 'main';
+      const currentUser = useAuthStore.getState().currentUser;
+      const userId = currentUser?.id || 'main';
       const practice = (await db.practiceRecords
         .where('userId').equals(userId)
         .toArray())
         .sort((a, b) => b.answeredAt - a.answeredAt) as PracticeRecord[];
       setPracticeRecords(practice);
+      // 连续打卡（checkin store 持久化了 currentStreak，这里刷新最新数据）
+      useCheckinStore.getState().loadCheckins(userId).catch(() => undefined);
+      // 薄弱知识点（与知识图谱同源）
+      if (currentUser) {
+        getAllNodeMastery(currentUser.id)
+          .then((list) => {
+            setWeakNodes(
+              list
+                .filter((n) => n.needsReview)
+                .sort((a, b) => (b.examFrequency * 0.4 - b.masteryScore * 0.6) - (a.examFrequency * 0.4 - a.masteryScore * 0.6))
+                .slice(0, 5),
+            );
+          })
+          .catch(() => undefined);
+      }
     } catch {
       // 静默失败，显示空数据
     } finally {
@@ -66,22 +119,9 @@ export function StatsPage() {
 
   const totalQuestions = practiceRecords.length;
   const correctCount = practiceRecords.filter(r => r.isCorrect).length;
-  const wrongCount = totalQuestions - correctCount;
   const correctRate = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
-
-  const last7Days = getLastNDays(DAYS);
-  const dailyActivity = last7Days.map(dateKey => {
-    const dayPractice = practiceRecords
-      .filter(r => getDateKey(r.answeredAt) === dateKey);
-    const dayTotal = dayPractice.length;
-    const dayCorrect = dayPractice.filter(r => r.isCorrect).length;
-    const dayWrong = dayTotal - dayCorrect;
-    return {
-      date: dateKey.slice(5),
-      correct: dayCorrect,
-      wrong: dayWrong,
-    };
-  });
+  const todayKey = getDateKey(Date.now());
+  const todayCount = practiceRecords.filter(r => getDateKey(r.answeredAt) === todayKey).length;
 
   const subjectStats: SubjectStat[] = SUBJECTS.map(s => {
     // 记录里存的是中文名，直接用科目名匹配
@@ -95,170 +135,143 @@ export function StatsPage() {
 
   return (
     <div className="max-w-4xl mx-auto p-8 space-y-6">
-      <PageCover pageKey="stats" title="学习统计" subtitle="追踪刷题数据，见证成长轨迹" />
+      <div className="mb-1">
+        <h1 className="text-h2" style={{ color: 'var(--color-ink)' }}>学习统计</h1>
+        <p className="text-body-sm mt-1" style={{ color: 'var(--color-steel)' }}>追踪刷题数据，见证成长轨迹</p>
+      </div>
 
       {isLoading ? (
         <div className="flex items-center justify-center py-20">
           <div className="w-6 h-6 border-2 border-t-transparent rounded-full animate-spin" style={{ borderColor: 'var(--color-primary)', borderTopColor: 'transparent' }} />
         </div>
+      ) : totalQuestions === 0 ? (
+        /* 空状态：引导去刷题 */
+        <div className="card-feature flex flex-col items-center justify-center py-16 gap-3">
+          <BookOpen size={40} style={{ color: 'var(--color-steel)', opacity: 0.5 }} />
+          <p className="text-body-md-medium" style={{ color: 'var(--color-ink)' }}>还没有学习数据</p>
+          <p className="text-caption" style={{ color: 'var(--color-steel)' }}>去刷题中心完成第一道题，这里就会开始记录你的成长</p>
+          <button
+            onClick={() => navigate(ROUTES.PRACTICE)}
+            className="btn-primary text-caption-bold flex items-center gap-1.5 mt-1"
+          >
+            去刷题 <ArrowRight size={13} />
+          </button>
+        </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-            <div className="card-feature" style={{ padding: '20px' }}>
-              <div className="w-9 h-9 rounded-md flex items-center justify-center mb-3" style={{ backgroundColor: 'var(--card-tint-sky)', color: 'var(--color-link-blue)' }}>
-                <Target size={16} />
+          {/* ── Hero 核心指标带：正确率为最高视觉权重 ── */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="card-feature col-span-2 lg:col-span-1 flex items-center gap-4" style={{ padding: '20px' }}>
+              <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--card-tint-mint)' }}>
+                <Target size={24} style={{ color: rateColor(correctRate) }} />
               </div>
-              <p className="text-h3" style={{ color: 'var(--color-ink)' }}>{totalQuestions}</p>
-              <p className="text-caption mt-0.5" style={{ color: 'var(--color-steel)' }}>已答题数</p>
+              <div className="min-w-0">
+                <p className="text-h2 leading-none tabular-nums" style={{ color: rateColor(correctRate) }}>{correctRate}<span className="text-h5">%</span></p>
+                <p className="text-caption mt-1" style={{ color: 'var(--color-steel)' }}>
+                  总正确率 · {correctCount}/{totalQuestions}
+                </p>
+              </div>
             </div>
 
-            <div className="card-feature" style={{ padding: '20px' }}>
-              <div className="w-9 h-9 rounded-md flex items-center justify-center mb-3" style={{ backgroundColor: 'var(--card-tint-mint)', color: 'var(--color-success)' }}>
-                <BarChart3 size={16} />
-              </div>
-              <p className="text-h3" style={{ color: correctRate >= 60 ? 'var(--color-success)' : correctRate >= 40 ? 'var(--color-warning)' : 'var(--color-error)' }}>
-                {correctRate}%
-              </p>
-              <p className="text-caption mt-0.5" style={{ color: 'var(--color-steel)' }}>正确率</p>
-            </div>
-
-            <div className="card-feature" style={{ padding: '20px' }}>
-              <div className="w-9 h-9 rounded-md flex items-center justify-center mb-3" style={{ backgroundColor: 'var(--card-tint-rose)', color: 'var(--color-error)' }}>
-                <AlertTriangle size={16} />
-              </div>
-              <p className="text-h3" style={{ color: 'var(--color-ink)' }}>{wrongCount}</p>
-              <p className="text-caption mt-0.5" style={{ color: 'var(--color-steel)' }}>累计错题</p>
-            </div>
+            <MetricCard icon={<BarChart3 size={16} />} value={totalQuestions} label="已答题数" tint="var(--card-tint-sky)" color="var(--color-link-blue)" />
+            <MetricCard icon={<Zap size={16} />} value={todayCount} label="今日刷题" tint="var(--card-tint-sky)" color="var(--color-primary)" />
+            <MetricCard icon={<Flame size={16} />} value={streak > 0 ? `${streak} 天` : '—'} label="连续打卡" tint="var(--card-tint-rose)" color="var(--color-error)" />
           </div>
 
-          <div className="card-feature">
-            <h3 className="text-body-sm-medium mb-4 flex items-center gap-2" style={{ color: 'var(--color-ink)' }}>
-              <BarChart3 size={14} style={{ color: 'var(--color-primary)' }} />
-              近 7 天刷题活动
-            </h3>
-            <div className="h-56">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={dailyActivity} barGap={4}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--color-hairline)" />
-                  <XAxis dataKey="date" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: 'var(--color-canvas)',
-                      border: '1px solid var(--color-hairline)',
-                      borderRadius: '8px',
-                      fontSize: '13px',
-                    }}
-                  />
-                  <Bar dataKey="correct" name="正确" fill="var(--color-success)" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="wrong" name="错误" fill="var(--color-error)" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+          {/* ── 快捷入口：突出项目重点功能，承接模块联动 ── */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <QuickLink icon={<Zap size={16} />} label="去刷题" desc="继续今日练习" tint="var(--card-tint-sky)" color="var(--color-primary)" onClick={() => navigate(ROUTES.PRACTICE)} />
+            <QuickLink icon={<AlertTriangle size={16} />} label="错题复盘" desc="诊断错因 · 二轮弱项" tint="var(--card-tint-rose)" color="var(--color-error)" onClick={() => navigate(ROUTES.WRONG_NOTE_SUMMARY)} />
+            <QuickLink icon={<Brain size={16} />} label="知识图谱" desc="掌握度与薄弱点" tint="var(--card-tint-lavender)" color="var(--color-primary)" onClick={() => navigate(ROUTES.KNOWLEDGE)} />
+            <QuickLink icon={<BookOpen size={16} />} label="教材学习" desc="王道四科教材" tint="var(--card-tint-mint)" color="var(--color-success)" onClick={() => navigate(ROUTES.TEXTBOOK)} />
           </div>
 
-          <div className="card-feature">
-            <h3 className="text-body-sm-medium mb-4 flex items-center gap-2" style={{ color: 'var(--color-ink)' }}>
-              <Brain size={14} style={{ color: 'var(--color-primary)' }} />
-              科目练习统计
-            </h3>
-            {subjectStats.length > 0 ? (
-              <div className="space-y-3">
-                {subjectStats.map(stat => {
-                  const subject = SUBJECTS.find(s => s.id === stat.subjectId);
-                  const rate = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0;
-                  return (
-                    <div key={stat.subjectId} className="flex items-center gap-3">
-                      <span className="text-body-sm w-24 truncate" style={{ color: 'var(--color-charcoal)' }}>
-                        {subject?.name ?? stat.subjectId}
-                      </span>
-                      <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--color-hairline-soft)' }}>
-                        <div
-                          className="h-full rounded-full transition-all"
-                          style={{ width: `${rate}%`, backgroundColor: 'var(--color-primary)' }}
-                        />
+          {/* ── 科目统计 + 薄弱知识点 ── */}
+          <div className="grid lg:grid-cols-5 gap-4">
+            <div className="card-feature lg:col-span-3">
+              <h3 className="text-body-sm-medium mb-4 flex items-center gap-2" style={{ color: 'var(--color-ink)' }}>
+                <Brain size={14} style={{ color: 'var(--color-primary)' }} />
+                科目练习统计
+              </h3>
+              {subjectStats.length > 0 ? (
+                <div className="space-y-3">
+                  {subjectStats.map(stat => {
+                    const subject = SUBJECTS.find(s => s.id === stat.subjectId);
+                    const rate = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0;
+                    return (
+                      <div key={stat.subjectId} className="flex items-center gap-3">
+                        <span className="text-body-sm w-24 truncate" style={{ color: 'var(--color-charcoal)' }}>
+                          {subject?.name ?? stat.subjectId}
+                        </span>
+                        <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--color-hairline-soft)' }}>
+                          <div
+                            className="h-full rounded-full transition-all"
+                            style={{ width: `${rate}%`, backgroundColor: 'var(--color-primary)' }}
+                          />
+                        </div>
+                        <span className="text-caption w-16 text-right tabular-nums" style={{ color: 'var(--color-steel)' }}>
+                          {stat.correct}/{stat.total}
+                        </span>
+                        <span className="text-caption-bold w-10 text-right" style={{ color: rateColor(rate) }}>
+                          {rate}%
+                        </span>
                       </div>
-                      <span className="text-caption w-16 text-right tabular-nums" style={{ color: 'var(--color-steel)' }}>
-                        {stat.correct}/{stat.total}
-                      </span>
-                      <span className="text-caption-bold w-10 text-right" style={{
-                        color: rate >= 60 ? 'var(--color-success)' : rate >= 40 ? 'var(--color-warning)' : 'var(--color-error)'
-                      }}>
-                        {rate}%
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="flex flex-col items-center justify-center py-8" style={{ color: 'var(--color-steel)' }}>
-                <BookOpen size={32} className="mb-2 opacity-50" />
-                <p className="text-body-sm">暂无练习数据</p>
-                <p className="text-caption mt-1">去刷题中心开始练习吧</p>
-              </div>
-            )}
-          </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center py-8" style={{ color: 'var(--color-steel)' }}>
+                  <BookOpen size={32} className="mb-2 opacity-50" />
+                  <p className="text-body-sm">暂无练习数据</p>
+                  <p className="text-caption mt-1">去刷题中心开始练习吧</p>
+                </div>
+              )}
+            </div>
 
-          {/* 图表分析区 */}
-          {practiceRecords.length > 0 && (
-            <div className="card-feature">
-              <div className="flex items-center gap-2 mb-4">
-                <Layers size={14} style={{ color: 'var(--color-primary)' }} />
-                <h3 className="text-body-sm-medium" style={{ color: 'var(--color-ink)' }}>数据图表分析</h3>
-              </div>
-
-              {/* Tab 切换 */}
-              <div className="flex gap-2 mb-4 flex-wrap">
-                {[
-                  { key: 'difficulty' as ChartTab, label: '难度分布', icon: PieChart },
-                  { key: 'subject' as ChartTab, label: '科目对比', icon: BarChart3 },
-                  { key: 'chapter' as ChartTab, label: '章节热力', icon: TrendingUp },
-                  { key: 'year' as ChartTab, label: '年份趋势', icon: TrendingUp },
-                ].map(tab => (
-                  <button
-                    key={tab.key}
-                    onClick={() => setChartTab(tab.key)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-caption transition-all"
-                    style={{
-                      backgroundColor: chartTab === tab.key ? 'var(--color-primary)' : 'var(--color-hairline-soft)',
-                      color: chartTab === tab.key ? 'white' : 'var(--color-steel)',
-                    }}
-                  >
-                    <tab.icon size={12} />
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* 科目选择器 (仅章节热力图需要) */}
-              {chartTab === 'chapter' && (
-                <div className="flex gap-2 mb-4 flex-wrap">
-                  {SUBJECTS.map(s => (
+            <div className="card-feature lg:col-span-2">
+              <h3 className="text-body-sm-medium mb-4 flex items-center gap-2" style={{ color: 'var(--color-ink)' }}>
+                <AlertTriangle size={14} style={{ color: 'var(--color-warning)' }} />
+                薄弱知识点
+              </h3>
+              {weakNodes.length > 0 ? (
+                <div className="space-y-2">
+                  {weakNodes.map((n, idx) => (
                     <button
-                      key={s.id}
-                      onClick={() => setSelectedSubject(s.id)}
-                      className="px-3 py-1 rounded-full text-caption transition-all"
-                      style={{
-                        backgroundColor: selectedSubject === s.id ? 'var(--color-primary-tint)' : 'transparent',
-                        color: selectedSubject === s.id ? 'var(--color-primary)' : 'var(--color-steel)',
-                        border: `1px solid ${selectedSubject === s.id ? 'var(--color-primary)' : 'var(--color-hairline)'}`,
-                      }}
+                      key={n.nodeId}
+                      onClick={() => navigate(`/knowledge/${n.subject}`)}
+                      className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg transition-colors hover:bg-[var(--color-surface)] text-left"
+                      title="在知识图谱中查看"
                     >
-                      {s.name.replace('王道·', '')}
+                      <span className="text-caption-bold w-4 shrink-0" style={{ color: 'var(--color-steel)' }}>{idx + 1}</span>
+                      <span className="text-body-sm flex-1 truncate" style={{ color: 'var(--color-ink)' }}>{n.label}</span>
+                      {n.examFrequency > 0 && (
+                        <span className="text-micro shrink-0 px-1.5 py-0.5 rounded-sm" style={{ color: 'var(--color-warning)', backgroundColor: 'var(--color-surface)' }}>
+                          考频 {n.examFrequency}
+                        </span>
+                      )}
+                      <span className="text-caption-bold shrink-0 tabular-nums" style={{ color: rateColor(n.masteryScore) }}>
+                        {n.masteryScore}%
+                      </span>
                     </button>
                   ))}
                 </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center py-8 gap-1" style={{ color: 'var(--color-steel)' }}>
+                  <Brain size={28} className="mb-1 opacity-50" />
+                  <p className="text-caption">暂无薄弱知识点</p>
+                  <p className="text-micro">继续保持，或去知识图谱查看掌握度</p>
+                </div>
               )}
-
-              {/* 图表内容 */}
-              <div className="min-h-[220px]">
-                {chartTab === 'difficulty' && <DifficultyPieChart records={practiceRecords} />}
-                {chartTab === 'subject' && <SubjectBarChart records={practiceRecords} />}
-                {chartTab === 'chapter' && <ChapterHeatBar records={practiceRecords} subject={selectedSubject} />}
-                {chartTab === 'year' && <YearTrendLineChart />}
-              </div>
+              {/* 联动：跳错题本重做 */}
+              <button
+                onClick={() => navigate(ROUTES.WRONG_NOTES)}
+                className="mt-4 w-full flex items-center justify-center gap-1.5 py-2 rounded-lg text-caption-bold transition-colors hover:bg-[var(--color-surface)]"
+                style={{ color: 'var(--color-error)' }}
+              >
+                <AlertTriangle size={12} /> 去错题本重做
+              </button>
             </div>
-          )}
+          </div>
         </>
       )}
     </div>
