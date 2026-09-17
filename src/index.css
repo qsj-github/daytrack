@@ -10,8 +10,13 @@
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
+@keyframes slideInLeft {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
 .animate-fade-in { animation: fadeIn 0.3s ease-out both; }
 .animate-fade-in-up { animation: fadeInUp 0.4s ease-out both; }
+.animate-slide-in-left { animation: slideInLeft 0.25s ease-out both; }
 
 /* ==================== 答题提交反馈动画 ==================== */
 
@@ -88,25 +93,125 @@
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
 }
 
-/* 完形填空空格序号徽章 */
+/* 底部操作栏按键引导：极小的 kbd 徽章，提示快捷键 */
+.key-hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: ui-monospace, monospace;
+  line-height: 1;
+  color: var(--color-steel);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-hairline);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
+}
+
+/* 完形填空：原文空位编号徽章（1-20 题对应位置，颜色醒目便于对照题目） */
 .cloze-blank {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  margin: 0 2px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 600;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  margin: 0 3px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
   font-family: ui-monospace, monospace;
   background-color: var(--color-primary);
   color: var(--color-on-dark);
   vertical-align: baseline;
   line-height: 1;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.cloze-blank:hover {
+  transform: scale(1.12);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+}
+
+/* 当前作答空格：反色高亮 + 放大 + 发光，原文中一眼锁定对应位置 */
+.cloze-blank.active {
+  background-color: var(--color-on-dark);
+  color: var(--color-primary);
+  outline: 3px solid var(--color-primary-light);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--color-primary-light), 0 2px 10px rgba(0, 0, 0, 0.25);
+  transform: scale(1.16);
+  border-color: var(--color-primary);
+}
+
+/* 阅读理解：段落随光标 hover 高亮（纯 CSS，无 JS 跟随） */
+.passage-paragraph {
+  border-left: 3px solid transparent;
+  padding-left: 10px;
+  border-radius: 4px;
+  position: relative;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.passage-paragraph:hover {
+  background-color: var(--card-tint-lavender);
+  border-left-color: var(--color-primary);
+}
+
+/* 段落锚点徽章 ¶n：hover 或联动高亮时显示，一眼定位题目对应段落（A2） */
+.passage-paragraph::after {
+  content: '¶ ' attr(data-para);
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: ui-monospace, monospace;
+  line-height: 18px;
+  color: var(--color-primary);
+  background-color: var(--color-primary-soft);
+  border: 1px solid var(--color-primary);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+.passage-paragraph:hover::after,
+.passage-paragraph.paragraph-active::after {
+  opacity: 1;
+}
+
+/* 选项 ↔ 原文段落联动高亮（A2）：当前题对应段落淡蓝高亮 + 左侧条 + 辉光 */
+.passage-paragraph.paragraph-active {
+  background-color: var(--card-tint-lavender);
+  border-left-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* 选项行（A1）：行内 style 只写 --opt-row-border/--opt-row-bg 两个 CSS 变量，
+   默认与 hover 由类控制（hover 规则优先级更高，可覆盖行内变量实现悬停反馈） */
+.option-row {
+  border-color: var(--opt-row-border, var(--opt-border));
+  background-color: var(--opt-row-bg, var(--opt-bg));
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.option-row:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .option-row:not(:disabled):hover {
+    border-color: var(--opt-hover-border);
+    background-color: var(--opt-hover-bg);
+    box-shadow: var(--shadow-card-hover);
+  }
 }
 
 /* 单选 pending 选项闪烁 */
@@ -205,6 +310,20 @@
   --card-tint-yellow-bold: #FFE58F;
   --card-tint-cream: #FFF7E6;
   --card-tint-gray: #F5F5F5;
+
+  /* ==================== 选项五态 token（A1）====================
+   * 行状态：默认 / 悬停（淡蓝）/ 选中（淡蓝）/ 正确（柔绿）/ 错误（柔红）
+   * 背景统一引用 --card-tint-*，dark 模式随 .dark 自动切换为深色版 */
+  --opt-border: var(--color-hairline-soft);
+  --opt-bg: transparent;
+  --opt-hover-border: var(--color-primary);
+  --opt-hover-bg: var(--card-tint-lavender);
+  --opt-selected-border: var(--color-primary);
+  --opt-selected-bg: var(--card-tint-lavender);
+  --opt-correct-border: var(--color-success);
+  --opt-correct-bg: var(--card-tint-mint);
+  --opt-wrong-border: var(--color-error);
+  --opt-wrong-bg: var(--card-tint-rose);
 
   --radius-xs: 4px;
   --radius-sm: 6px;

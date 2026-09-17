@@ -7,7 +7,6 @@ export const ROUTES = {
   PRACTICE_RESULT: '/practice-result',
   WRONG_NOTES: '/wrong-notes',
   WRONG_NOTE_SUMMARY: '/wrong-note-summary',
-  WRONG_ANALYSIS: '/wrong-analysis',
   WEAKNESS: '/weakness',
   BREAKTHROUGH: '/breakthrough',
   KNOWLEDGE: '/knowledge',

@@ -200,8 +200,9 @@ db.version(23).stores({
       } else {
         merged.set(newId, { ...plan, id: newId });
       }
-    } catch {
+    } catch (err) {
       // 单行坏数据跳过,不阻塞整个升级事务
+      console.warn('[db v23] weakPlans 行合并失败,保持旧行:', plan.id, err);
     }
   }
   // 单行磁盘级失败(配额耗尽等)不阻断整个升级事务:失败行保持旧格式并留日志

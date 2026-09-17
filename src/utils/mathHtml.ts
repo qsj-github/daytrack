@@ -183,8 +183,16 @@ export function renderMathHtml(text: string): string {
     const restored = latex.trim().split(ESCAPED_DOLLAR_PH).join('\\$');
     return formulaPlaceholder(restored, true);
   });
-  html = html.replace(/\$(?!\$)((?:[^\n]|\n(?!\n))*?)\$/g, (_, latex) => {
+  html = html.replace(/\$(?!\$)((?:[^\n]|\n(?!\n))*?)\$/g, (match, latex) => {
+    // 货币 $ 误配对守卫：提取内容不含任何 LaTeX 命令字符（\ ^ _ { }），
+    // 且含 ≥2 个 3+ 字母英文单词 → 判定为字面文本（如英语阅读中的
+    // "$1 billion ... $3.4 billion" 货币符号被误配对），原样保留不进公式。
+    // 注意：不能按长度判断——实测题库中 $(0,0),(1,0)$ 等合法数学内容无命令字符且较长。
     const restored = latex.trim().split(ESCAPED_DOLLAR_PH).join('\\$');
+    if (!/[\\^_{}]/.test(restored)) {
+      const words = restored.match(/\b[a-zA-Z]{3,}\b/g);
+      if (words && words.length >= 2) return match;
+    }
     return formulaPlaceholder(restored, false);
   });
 
@@ -268,9 +276,13 @@ export function renderMathHtml(text: string): string {
 
   // ── Step 6: 渲染公式 ──
   html = html.replace(/%%FORMULA_(\d+)_(D|I)%%/g, (_, idx, mode) => {
-    const latex = formulas[parseInt(idx)];
+    let latex = formulas[parseInt(idx)];
     const displayMode = mode === 'D';
     if (latex === undefined) return '';
+    // 带圈数字 ①-⑳（U+2460-U+2473）在 KaTeX Main-Regular 字体中无字形，会渲染为空白；
+    // 统一映射为 \textcircled{\!N\!}（KaTeX 实测可渲染，视觉近似原意）
+    latex = latex.replace(/([\u2460-\u2473])/g, (_m, c: string) =>
+      `\\textcircled{\\!${c.charCodeAt(0) - 0x245F}\\!}`);
     try {
       const rendered = katex.renderToString(latex, {
         displayMode,

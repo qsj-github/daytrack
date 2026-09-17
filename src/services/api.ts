@@ -1,4 +1,4 @@
-import type { FeedbackTimeRange, FeedbackListResponse, TextbookByNodeResponse, ErrorReportListResponse } from '@/types';
+import type { FeedbackTimeRange, FeedbackListResponse, ErrorReportListResponse } from '@/types';
 import { API_BASE, setStoredAuth } from './authStorage';
 
 let refreshPromise: Promise<boolean> | null = null;
@@ -101,14 +101,6 @@ export const api = {
     });
     return request<ErrorReportListResponse>('GET', `/api/admin/errors?${qs.toString()}`);
   },
-  // 教材章节内容拉取（不消耗 LLM 配额）
-  textbookByNode: (subject: string, nodeId: string, offset = 0) =>
-    request<TextbookByNodeResponse>('POST', '/api/rag/textbook/by-node', {
-      subject,
-      node_id: nodeId,
-      offset,
-      limit: 5,
-    }),
   // 登出：服务端吊销 Cookie 中的 refresh token 并清除会话 Cookie
   logout: async () => {
     try {

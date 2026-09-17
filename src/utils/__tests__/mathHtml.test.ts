@@ -203,6 +203,58 @@ describe('renderMathHtml', () => {
     });
   });
 
+  describe('circled digits in formulas (KaTeX missing glyphs)', () => {
+    it('should map ①②③ to textcircled instead of missing glyphs', () => {
+      const result = renderMathHtml('$①②③$');
+      expect(result).toContain('katex');
+      // textcircled 结构而非空字形
+      expect(result).toContain('textcircled');
+    });
+
+    it('should map circled digits ①-⑿ in mixed content', () => {
+      const result = renderMathHtml('如 $S=①+②$ 所示，答案为 $④$');
+      expect(result).toContain('textcircled');
+      expect(result).not.toMatch(/[\u2460-\u2463]/);
+    });
+
+    it('should not touch circled digits outside formulas', () => {
+      const result = renderMathHtml('下列选项 ①②③ 中正确的是');
+      // 公式外的 ①②③ 是普通文本，保留原样
+      expect(result).toContain('①②③');
+    });
+  });
+
+  describe('currency $ mispairing guard (literal English text)', () => {
+    it('should keep long English text between two $ signs as literal (currency mispairing)', () => {
+      const text = 'It has made more than $1 billion acquisitions over the past five years, while revenue stands at $3.4 billion.';
+      const result = renderMathHtml(text);
+      // 不应被吞进公式
+      expect(result).not.toContain('katex');
+      expect(result).toContain('billion');
+      expect(result).toContain('1');
+    });
+
+    it('should keep single unpaired $ as literal', () => {
+      const result = renderMathHtml('The fee is about $5 per month.');
+      expect(result).not.toContain('katex');
+      expect(result).toContain('$5');
+    });
+
+    it('should NOT guard short math without LaTeX command chars', () => {
+      // 合法纯文本数学公式：坐标对、O(n)
+      const result1 = renderMathHtml('顶点集为 $(0,0),(1,0),(0,1),(1,1)$');
+      expect(result1).toContain('katex');
+      const result2 = renderMathHtml('时间复杂度为 $O(n)$');
+      expect(result2).toContain('katex');
+    });
+
+    it('should still render real math with commands adjacent to currency text', () => {
+      const result = renderMathHtml('设 $x > 0$，费用为 $5 且 $y < 1$');
+      // $x > 0$ 与 $y < 1$ 是公式
+      expect(result).toContain('katex');
+    });
+  });
+
   describe('pre line breaks', () => {
     it('should keep real newlines inside <pre> (no <br/> injection)', () => {
       const result = renderMathHtml('```c\nint a;\nint b;\n```');

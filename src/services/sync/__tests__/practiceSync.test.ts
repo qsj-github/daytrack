@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/lib/db';
 import { useAuthStore } from '@/store/useAuthStore';
 import type { PracticeRecord, User } from '@/types';
-import { flushPendingSync } from '../practiceSync';
+import { __resetSyncStateForTests, flushPendingSync } from '../practiceSync';
 
 const { mockPost } = vi.hoisted(() => ({ mockPost: vi.fn() }));
 vi.mock('@/services/api', () => ({ api: { post: mockPost } }));
@@ -49,6 +49,7 @@ function mockPoison(poisonIds: string[], transientIds: string[] = []): void {
 describe('flushPendingSync outbox 冲刷', () => {
   beforeEach(async () => {
     mockPost.mockReset();
+    __resetSyncStateForTests();
     localStorage.clear();
     await db.practiceRecords.clear();
     useAuthStore.setState({
@@ -164,5 +165,32 @@ describe('flushPendingSync outbox 冲刷', () => {
     const result = await flushPendingSync();
     expect(result).toBeNull();
     expect(mockPost).not.toHaveBeenCalled();
+  });
+
+  it('瞬态失败后指数退避:窗口内再次冲刷直接跳过', async () => {
+    await seed(2);
+    mockPost.mockRejectedValue(rejectWithStatus(429));
+    await flushPendingSync({ batchDelayMs: 0 });
+    expect(mockPost).toHaveBeenCalledTimes(1);
+    // 窗口内第二次冲刷被退避拦截,不再消耗限流预算
+    const second = await flushPendingSync({ batchDelayMs: 0 });
+    expect(second).toBeNull();
+    expect(mockPost).toHaveBeenCalledTimes(1);
+    const statuses = await statusMap();
+    expect(Object.values(statuses).every(s => s === 'pending')).toBe(true);
+  });
+
+  it('退避后一批成功 → 退避状态重置', async () => {
+    await seed(2);
+    mockPost.mockRejectedValueOnce(rejectWithStatus(429));
+    await flushPendingSync({ batchDelayMs: 0 });
+    __resetSyncStateForTests(); // 模拟退避窗口过后
+    mockPost.mockResolvedValue({});
+    const result = await flushPendingSync({ batchDelayMs: 0 });
+    expect(result).toEqual({ synced: 2, failed: 0 });
+    // 退避已重置,后续冲刷不会再被拦截
+    await seed(2); // bulkPut 覆盖回 pending
+    const again = await flushPendingSync({ batchDelayMs: 0 });
+    expect(again).toEqual({ synced: 2, failed: 0 });
   });
 });

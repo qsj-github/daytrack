@@ -163,6 +163,8 @@ export interface PracticeQuestion {
   passage?: string;        // 英语阅读理解文章原文（纯文本，段落用 \n\n 分隔）
   passageHtml?: string;    // 文章原文（HTML格式，保留斜体/加粗等）
   section?: string;        // 阅读理解文章标识（如 "Text 1", "Text 2"）
+  /** 阅读题定位：该题对应的原文段落索引（0-based，A2 锚点联动；数据标注字段，缺失时前端按篇内插值降级） */
+  answerLocator?: { paragraphIndex: number };
   referenceAnswer?: string; // 翻译题参考译文 / 写作题参考范文
   maxScore?: number;        // 题目满分（简答题必填，选择题不需要）
   status?: 'needs_review'; // OCR 数据质量问题标记，需人工复核

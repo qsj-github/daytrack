@@ -31,7 +31,6 @@ const MaterialDetailPage = lazy(() => import('./pages/MaterialDetailPage').then(
 const StatsPage = lazy(() => import('./pages/StatsPage').then(m => ({ default: m.StatsPage })));
 const DocPage = lazy(() => import('./pages/DocPage').then(m => ({ default: m.DocPage })));
 const WrongNoteSummaryPage = lazy(() => import('./pages/WrongNoteSummaryPage').then(m => ({ default: m.WrongNoteSummaryPage })));
-const WrongQuestionAnalysis = lazy(() => import('./pages/WrongQuestionAnalysis'));
 const KnowledgeGraphPage = lazy(() => import('./pages/KnowledgeGraphPage').then(m => ({ default: m.KnowledgeGraphPage })));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const LearningHubPage = lazy(() => import('./pages/LearningHubPage').then(m => ({ default: m.LearningHubPage })));
@@ -249,7 +248,6 @@ export default function App() {
           <Route path={ROUTES.PRACTICE.slice(1)} element={<PracticePage />} />
           <Route path={ROUTES.WRONG_NOTES.slice(1)} element={<Navigate to={ROUTES.WRONG_NOTE_SUMMARY} replace />} />
           <Route path={ROUTES.WRONG_NOTE_SUMMARY.slice(1)} element={<WrongNoteSummaryPage />} />
-          <Route path={ROUTES.WRONG_ANALYSIS.slice(1)} element={<WrongQuestionAnalysis />} />
           <Route path={ROUTES.WEAKNESS.slice(1)} element={<Navigate to={ROUTES.WRONG_NOTE_SUMMARY} replace />} />
           <Route path={ROUTES.KNOWLEDGE.slice(1)} element={<KnowledgeGraphPage />} />
           <Route path={`${ROUTES.KNOWLEDGE.slice(1)}/:subjectId`} element={<KnowledgeGraphPage />} />

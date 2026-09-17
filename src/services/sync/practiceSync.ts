@@ -8,6 +8,7 @@ const BATCH_SIZE = 100;         // 服务端 SyncRequest 单次上限
 const BATCH_INTERVAL_MS = 6500; // 服务端 sync 限流 10 次/60s
 const MAX_BATCHES_PER_FLUSH = 10;
 const MAX_PROBES_PER_BATCH = 12; // 单批毒丸二分的探测请求预算(与服务端限流共用窗口)
+const MAX_BACKOFF_MS = 10 * 60 * 1000; // 瞬态失败退避上限 10 分钟
 
 export interface SyncStats {
   pending: number;
@@ -15,6 +16,10 @@ export interface SyncStats {
 }
 
 let flushing = false;
+// 连续瞬态失败的指数退避:429/网络错时立即重试只会继续失败,
+// 退避时间窗内的冲刷请求直接跳过,由下一轮定时器再试
+let backoffUntil = 0;
+let consecutiveTransient = 0;
 
 /** 当前用户名下的待同步/失败计数(Profile 页展示用) */
 export async function getSyncStats(): Promise<SyncStats> {
@@ -119,11 +124,34 @@ export async function flushPendingSync(
 ): Promise<{ synced: number; failed: number } | null> {
   const { isAuthenticated, currentUser } = useAuthStore.getState();
   if (!isAuthenticated || !currentUser || flushing) return null;
+  if (Date.now() < backoffUntil) return null;
   const userId = String(currentUser.id);
   const batchDelayMs = opts?.batchDelayMs ?? BATCH_INTERVAL_MS;
   const maxProbesPerBatch = opts?.maxProbesPerBatch ?? MAX_PROBES_PER_BATCH;
 
+  // 跨 tab 锁:多个标签页共享同一 IndexedDB,并发冲刷会重复消耗限流窗口
+  // (429 → 瞬态中止)。Web Locks ifAvailable 只让一个 tab 执行;不支持的
+  // 浏览器回退到模块级 flushing 标志(仅本 tab 内互斥)。
   flushing = true;
+  try {
+    if (typeof navigator !== 'undefined' && navigator.locks?.request) {
+      return await navigator.locks.request(
+        'daytrack-sync-flush',
+        { ifAvailable: true },
+        async (lock) => (lock ? doFlush(userId, batchDelayMs, maxProbesPerBatch) : null),
+      );
+    }
+    return await doFlush(userId, batchDelayMs, maxProbesPerBatch);
+  } finally {
+    flushing = false;
+  }
+}
+
+async function doFlush(
+  userId: string,
+  batchDelayMs: number,
+  maxProbesPerBatch: number,
+): Promise<{ synced: number; failed: number }> {
   let synced = 0;
   let failed = 0;
   try {
@@ -146,7 +174,10 @@ export async function flushPendingSync(
         synced += isolated.synced;
         failed += isolated.failed;
       } else {
-        // 429 限流 / 会话失效 / 网络错误 / 5xx:瞬态,保持 pending,本轮中止
+        // 429 限流 / 会话失效 / 网络错误 / 5xx:瞬态,保持 pending,本轮中止;
+        // 按连续失败次数指数退避(3s → 6s → ... → 10min 封顶)
+        consecutiveTransient += 1;
+        backoffUntil = Date.now() + Math.min(3000 * 2 ** (consecutiveTransient - 1), MAX_BACKOFF_MS);
         break;
       }
 
@@ -159,19 +190,32 @@ export async function flushPendingSync(
       await sleep(batchDelayMs);
     }
   } finally {
-    flushing = false;
+    // 任一批成功或全部冲刷完毕即重置退避
+    if (synced > 0) {
+      consecutiveTransient = 0;
+      backoffUntil = 0;
+    }
   }
   return { synced, failed };
 }
 
-/** 将 failed 记录重置为 pending(Profile 手动重试入口) */
+/** 将 failed 记录重置为 pending(Profile 手动重试入口)。手动重试绕过瞬态退避窗口 */
 export async function retryFailedSync(): Promise<void> {
   const userId = String(useAuthStore.getState().currentUser?.id ?? 'main');
   await db.practiceRecords
     .where('syncStatus').equals('failed')
     .and(r => r.userId === userId)
     .modify({ syncStatus: 'pending' });
+  consecutiveTransient = 0;
+  backoffUntil = 0;
   await flushPendingSync();
+}
+
+/** 仅供测试:重置模块级冲刷/退避状态(测试间状态隔离) */
+export function __resetSyncStateForTests(): void {
+  flushing = false;
+  backoffUntil = 0;
+  consecutiveTransient = 0;
 }
 
 function sleep(ms: number): Promise<void> {
