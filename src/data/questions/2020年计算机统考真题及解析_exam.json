@@ -699,7 +699,7 @@
   {
     "id": "exam-2020年计算机统考真题及解析-039",
     "type": "choice",
-    "question": "假设下图所示网络中的本地域名服务器只提供递归查询服务，其他域名的服务器均只提供迭代查询服务；局域网内主机访问 Internet 上各服务器的往返时间（RTT）均为 10ms，忽略其他各种时延。若主机 H 通过超链接 http://www.abc.com/index.html，请求浏览纯文本 Web 页 index.html，则从点击超链接开始到浏览器接收到 index.html 页面为止，所需最短时间与最长时间分别是（）。：41～47 小题，共 70 分。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2020/imgs/img_q39_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
+    "question": "假设下图所示网络中的本地域名服务器只提供递归查询服务，其他域名的服务器均只提供迭代查询服务；局域网内主机访问 Internet 上各服务器的往返时间（RTT）均为 10ms，忽略其他各种时延。若主机 H 通过超链接 http://www.abc.com/index.html，请求浏览纯文本 Web 页 index.html，则从点击超链接开始到浏览器接收到 index.html 页面为止，所需最短时间与最长时间分别是（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2020/imgs/img_q39_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": [
       "A. 10ms, 40ms",
       "B. 10ms, 50ms",

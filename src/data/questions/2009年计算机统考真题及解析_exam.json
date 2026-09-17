@@ -101,7 +101,7 @@
   {
     "id": "exam-2009年计算机统考真题及解析-006",
     "type": "choice",
-    "question": "将森林转换为对应的二叉树, 若在二叉树中, 结点$\\mathrm{u}$$\\mathrm{vu}$$\\mathrm{v}$可能具有的关系是（）。\nI. 父子关系\nII. 兄弟关系\nIII. u 的父结点与 v 的父结点是兄弟关系",
+    "question": "将森林转换为对应的二叉树, 若在二叉树中, 结点 $\\mathrm{u}$ 是结点 $\\mathrm{v}$ 的父结点的父结点, 则在原来的森林中, $\\mathrm{u}$ 和 $\\mathrm{v}$ 可能具有的关系是（）。\nI. 父子关系\nII. 兄弟关系\nIII. u 的父结点与 v 的父结点是兄弟关系",
     "options": [
       "A. 只有 II",
       "B. I 和 II",
@@ -317,7 +317,7 @@
   {
     "id": "exam-2009年计算机统考真题及解析-018",
     "type": "choice",
-    "question": "某计算机的指令流水线由四个功能段组成, 指令流经各功能段的时间 (忽略各功能段之间的缓存时间) 分别为$\\mathrm{~ns}\\mathrm{~ns}\\mathrm{~ns}$ 、$和$60 $\\mathrm{~ns}$, 则该计算机的 CPU 时钟周期至少是 （）。",
+    "question": "某计算机的指令流水线由四个功能段组成, 指令流经各功能段的时间 (忽略各功能段之间的缓存时间) 分别为 90ns、80ns、70ns 和 60ns, 则该计算机的 CPU 时钟周期至少是（）。",
     "options": [
       "A. 90ns",
       "B. 80ns",
@@ -713,7 +713,7 @@
   {
     "id": "exam-2009年计算机统考真题及解析-040",
     "type": "choice",
-    "question": "FTP 客户和服务器间传递 FTP 命令时，使用的连接是（）。（第41～47题，共70分）\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2009/imgs/img_q40_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
+    "question": "FTP 客户和服务器间传递 FTP 命令时，使用的连接是（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2009/imgs/img_q40_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": [
       "A. 建立在 TCP 之上的控制连接",
       "B. 建立在 TCP 之上的数据连接",

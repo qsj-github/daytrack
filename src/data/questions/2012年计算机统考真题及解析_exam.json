@@ -710,7 +710,7 @@
   {
     "id": "exam-2012年计算机统考真题及解析-040",
     "type": "choice",
-    "question": "若用户 1 与用户 2 之间发送和接收电子邮件的过程如下图所示，则图中①、②、③阶段分别使用的应用层协议可以是（）。（第41～47题，共70分）\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2012/imgs/img_q40_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
+    "question": "若用户 1 与用户 2 之间发送和接收电子邮件的过程如下图所示，则图中①、②、③阶段分别使用的应用层协议可以是（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2012/imgs/img_q40_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": [
       "A. SMTP、SMTP、SMTP",
       "B. POP3、SMTP、POP3",
