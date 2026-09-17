@@ -1,11 +1,15 @@
 import os
 import secrets
 import warnings
+from pathlib import Path
 from dotenv import load_dotenv
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./daytrack.db")
+# SQLite 默认路径锚定在本文件所在目录（backend_main/），避免从仓库根目录启动时
+# 因 CWD 不同静默产生第二份数据库。显式设置 DATABASE_URL 时不受影响。
+_DEFAULT_SQLITE = "sqlite:///" + str(Path(__file__).resolve().parent / "daytrack.db").replace("\\", "/")
+DATABASE_URL = os.getenv("DATABASE_URL", _DEFAULT_SQLITE)
 
 SECRET_KEY = os.getenv("SECRET_KEY")
 if not SECRET_KEY:
