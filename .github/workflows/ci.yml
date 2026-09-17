@@ -69,18 +69,22 @@ jobs:
         working-directory: backend_main
         run: pytest
 
-      # ---------- backend_rag：非阻塞门禁（continue-on-error） ----------
-      # 原因：backend_rag 依赖 chromadb==0.4.22 等重依赖（连带 onnxruntime、
-      # tokenizers 等，下载量大、安装慢），且为旧版本 pin，在 CI 环境的安装
-      # 与兼容性存在不确定性；其测试本身自包含（临时 ./test_data 目录 +
-      # zhipuai 由 conftest.py mock，不发真实外部请求），不依赖本地预置数据。
-      # 为避免重依赖问题拖垮整体 CI，设为非阻塞：结果仅作参考，不阻断合并。
+      # ---------- backend_rag：阻塞门禁 ----------
+      # 测试自包含（临时 ./test_data 目录 + zhipuai 由 conftest.py mock，
+      # 不发真实外部请求），不依赖本地预置数据。2026-09 起转阻塞：
+      # RAG 检索/解析链路为产品核心路径，回归必须有门禁。
       - name: backend_rag — 安装依赖（含 chromadb 等重依赖）
         working-directory: backend_rag
         run: pip install -r requirements.txt pytest
-        continue-on-error: true
 
       - name: backend_rag — 运行 pytest
         working-directory: backend_rag
         run: pytest
-        continue-on-error: true
+
+      # ---------- data_pipeline/rag_embed：阻塞门禁 ----------
+      # 依赖极轻（requests/tqdm/dotenv），测试自包含（requests mock）。
+      - name: data_pipeline — 运行 pytest
+        working-directory: data_pipeline/rag_embed
+        run: |
+          pip install -r requirements.txt pytest
+          pytest tests

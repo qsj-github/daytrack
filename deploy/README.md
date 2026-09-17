@@ -52,6 +52,15 @@ sudo -u daytrack .venv/bin/pip install -r requirements.txt
 
 ### 4. 配置环境变量
 
+> **推荐**：步骤 4 + 6（env 拆分、域名替换、certbot 签证书）可由一键脚本完成：
+>
+> ```bash
+> sudo bash deploy/setup.sh <your-domain>
+> ```
+>
+> 脚本会从 `.env.production` 按 SECTION 标记拆分出双后端 `.env`、设置 0600 权限、
+> 替换 nginx 域名占位符并校验。以下为手动流程。
+
 ```bash
 # 生成密钥
 openssl rand -hex 32  # 用于 SECRET_KEY
@@ -59,11 +68,14 @@ openssl rand -hex 32  # 用于 RAG_API_KEY
 
 # 主后端
 sudo -u daytrack nano /opt/daytrack/backend_main/.env
-# 参考 deploy/.env.production.example，填入实际值
+# 参考 deploy/.env.production.example（backend_main 段），填入实际值
 
 # RAG 后端
 sudo -u daytrack nano /opt/daytrack/backend_rag/.env
-# 参考同上，RAG_API_KEY 必须与主后端一致
+# 参考同上（backend_rag 段），RAG_API_KEY 必须与主后端一致
+
+# 所有 .env 权限收紧为 600
+sudo chmod 600 /opt/daytrack/backend_main/.env /opt/daytrack/backend_rag/.env
 ```
 
 ### 5. 配置 systemd 服务
@@ -81,6 +93,7 @@ sudo systemctl status daytrack-main daytrack-rag
 ```bash
 # 先将配置中的 api.yourdomain.com 全部替换为实际域名（共 5 处：
 # 默认 server 块证书路径 ×2、80 跳转 server_name、443 server_name、证书路径 ×2）
+# （setup.sh 会自动完成替换；手动时执行下一行）
 sudo sed -i 's/api.yourdomain.com/api.你的实际域名/g' /opt/daytrack/deploy/nginx/daytrack.conf
 sudo cp /opt/daytrack/deploy/nginx/daytrack.conf /etc/nginx/conf.d/
 sudo nginx -t
@@ -134,6 +147,24 @@ VITE_API_URL=https://api.yourdomain.com npm run build
 # dist/ 目录上传到 BytePlus Edge Pages
 # 配置自定义域名（后续有域名时绑定）
 ```
+
+### 11. 教材 PDF（可选功能）
+
+教材学习页依赖 4 本王道教材 PDF（仓库不分发，文件名见 `public/data/textbooks/README.md`）。
+`public/pdfjs-viewer/`（PDF.js 阅读器，同样被 gitignore）需手动复制进 `dist/` 一并上传 CDN。
+
+服务器托管方式（nginx 已预留 `/textbooks/` location）：
+
+```bash
+# 上传 PDF 到服务器
+sudo mkdir -p /var/www/daytrack/textbooks
+sudo cp 数据结构.pdf 操作系统.pdf 计算机组成原理.pdf 计算机网络.pdf /var/www/daytrack/textbooks/
+
+# 构建前端时指定教材基地址
+VITE_API_URL=https://api.yourdomain.com VITE_PDF_BASE_URL=https://api.yourdomain.com/textbooks npm run build
+```
+
+不部署教材 PDF 不影响其余功能：教材页会显示放置指引而非报错。
 
 ## 首次上线注意（有域名 + ICP 已过）
 
@@ -196,7 +227,51 @@ sudo systemctl restart daytrack-main daytrack-rag
    bash /opt/daytrack/deploy/backup.sh
    ```
 
-4. 异地备份（可选）：将备份文件定期同步到对象存储或其他服务器
+4. 异地备份（可选）：在 `backup.sh` 顶部取消注释 `RCLONE_REMOTE` 并配置 rclone remote（阿里云 OSS / 腾讯 COS / S3 均可）：
+
+   ```bash
+   rclone config   # 配置一次 remote，如: oss:daytrack-backups
+   # 编辑 backup.sh: RCLONE_REMOTE="oss:daytrack-backups"
+   ```
+
+5. 备份失败告警（可选）：在 `backup.sh` 顶部取消注释 `ALERT_WEBHOOK`，填入企业微信/钉钉/飞书机器人 Webhook 地址，备份失败时会 POST 文本告警
+
+### 恢复演练
+
+首次上线后及此后每季度至少演练一次（备份不可恢复 = 没有备份）：
+
+```bash
+# 1. 在测试目录解压最近一次备份（不要直接覆盖生产库）
+LATEST=$(ls -t /opt/daytrack/backups/daytrack_main_*.db.gz | head -1)
+gunzip -kc "$LATEST" > /tmp/restore_test.db
+
+# 2. 完整性校验
+sqlite3 /tmp/restore_test.db "PRAGMA integrity_check;"   # 必须输出 ok
+
+# 3. 抽查关键数据可读（用户数、练习记录数）
+sqlite3 /tmp/restore_test.db "SELECT COUNT(*) FROM users; SELECT COUNT(*) FROM practice_records;"
+
+# 4. ChromaDB 备份同理抽查
+tar tzf /opt/daytrack/backups/chromadb_$(date +%Y%m%d)_*.tar.gz | head
+
+# 5. （完整演练）在备用端口用恢复库起一个临时 uvicorn，验证 /health 与登录
+rm /tmp/restore_test.db
+```
+
+真正的全量恢复流程见下方「应急回滚 → 数据库恢复」，演练时在测试机执行同样步骤。
+
+### 上线前 Checklist
+
+- [ ] `.env` 双后端均已填写且为 0600 权限，无 `<占位符>` 残留
+- [ ] `VITE_API_URL` 为 HTTPS（前端构建会强制校验，http 会启动抛错）
+- [ ] nginx 域名占位符已全部替换（`grep -c yourdomain deploy/nginx/daytrack.conf` 应为 0）
+- [ ] certbot 证书就位且自动续期正常（`certbot renew --dry-run`）
+- [ ] `curl https://<domain>/health` 三层（nginx/3001/8000）均 healthy
+- [ ] 跨站登录验证：CDN 前端域名下登录 → Cookie 带 `Secure; SameSite=None` 且后续请求携带
+- [ ] embedding 模型已预热（首次启动下载 + 加载约 1-3 分钟，期间 RAG 请求 502 属预期；`curl localhost:8000/health` 由 502 转 200 即就绪）
+- [ ] 备份手动跑一次成功，并完成一轮恢复演练
+- [ ] 监控就位：Uptime Kuma/UptimeRobot 指向 `/health`，告警可触达
+- [ ] `journalctl -u daytrack-main -u daytrack-rag` 无 ERROR 刷屏
 
 ### 备份保留策略
 
@@ -258,7 +333,10 @@ ls -lh /opt/daytrack/backend_main/daytrack.db
 
    ```bash
    systemctl stop daytrack-main
-   sqlite3 /opt/daytrack/backend_main/daytrack.db "RESTORE FROM /opt/daytrack/backups/daytrack_main_YYYYMMDD_HHMMSS.db"
+   # 恢复（备份为 .db.gz 时先 gunzip）
+   gunzip -kc /opt/daytrack/backups/daytrack_main_YYYYMMDD_HHMMSS.db.gz > /opt/daytrack/backend_main/daytrack.db
+   sqlite3 /opt/daytrack/backend_main/daytrack.db "PRAGMA integrity_check;"  # 确认 ok
+   chown daytrack:daytrack /opt/daytrack/backend_main/daytrack.db
    systemctl start daytrack-main
    ```
 

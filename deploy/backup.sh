@@ -10,6 +10,11 @@ BACKUP_DIR="/opt/daytrack/backups"
 MAIN_DB="/opt/daytrack/backend_main/daytrack.db"
 RAG_DATA_DIR="/opt/daytrack/backend_rag/data"
 RETENTION_DAYS=7
+# ── 可选：异地同步（对象存储）──
+# 配置 rclone remote 后取消注释，例如: RCLONE_REMOTE="oss:daytrack-backups"
+# RCLONE_REMOTE=""
+# ── 可选：失败告警 Webhook（企业微信/钉钉/飞书机器人均兼容此 POST 格式）──
+# ALERT_WEBHOOK=""
 DATE=$(date +%Y%m%d_%H%M%S)
 LOG_PREFIX="[$(date '+%Y-%m-%d %H:%M:%S')]"
 BACKUP_OK=true
@@ -69,7 +74,29 @@ else
     echo "$LOG_PREFIX   ⚠ RAG data dir not found at $RAG_DATA_DIR, skipping"
 fi
 
-# 3. 清理由 trap 自动执行（见文件头部 cleanup_old_backups + trap）
+# 3. 异地同步（可选，rclone remote 已配置时生效）
+if [ -n "${RCLONE_REMOTE:-}" ] && command -v rclone >/dev/null 2>&1; then
+    echo "$LOG_PREFIX   Syncing to remote $RCLONE_REMOTE ..."
+    if rclone copy "$BACKUP_DIR" "$RCLONE_REMOTE" --include "daytrack_main_*.db.gz" --include "chromadb_*.tar.gz" 2>>"$BACKUP_DIR/backup_errors.log"; then
+        echo "$LOG_PREFIX   ✓ Off-site sync completed"
+    else
+        echo "$LOG_PREFIX   ✗ Off-site sync FAILED" >&2
+        BACKUP_OK=false
+    fi
+elif [ -n "${RCLONE_REMOTE:-}" ]; then
+    echo "$LOG_PREFIX   ⚠ RCLONE_REMOTE set but rclone not installed, skipping off-site sync" >&2
+fi
+
+# 4. 清理由 trap 自动执行（见文件头部 cleanup_old_backups + trap）
+
+# 5. 失败告警（可选 webhook：企业微信/钉钉/飞书机器人文本消息）
+send_alert() {
+    [ -n "${ALERT_WEBHOOK:-}" ] || return 0
+    curl -sf -m 10 -H 'Content-Type: application/json' \
+        -d "{\"msgtype\":\"text\",\"text\":{\"content\":\"DayTrack 备份失败于 $(hostname) $(date '+%F %T')，详见 /var/log/daytrack-backup.log\"}}" \
+        "$ALERT_WEBHOOK" >/dev/null 2>&1 || \
+        echo "$LOG_PREFIX   ⚠ Alert webhook delivery failed" >&2
+}
 
 echo "$LOG_PREFIX Files in $BACKUP_DIR:"
 ls -lh "$BACKUP_DIR" 2>/dev/null | grep -v "backup_errors.log" | tail -n +2 || true
@@ -79,5 +106,6 @@ if [ "$BACKUP_OK" = true ]; then
     exit 0
 else
     echo "$LOG_PREFIX ⚠ Backup completed with errors, check $BACKUP_DIR/backup_errors.log" >&2
+    send_alert
     exit 1
 fi
