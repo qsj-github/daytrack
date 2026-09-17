@@ -6,6 +6,7 @@ import { cn } from '../../utils/cn';
 import { getTextbookQuestions, getQuestionById } from '../../data/questions';
 import { db } from '../../lib/db';
 import { usePracticeStore } from '../../store/usePracticeStore';
+import { useAuthStore } from '../../store/useAuthStore';
 import type { NodeMasteryMap } from './KnowledgeGraph';
 
 interface NodeMasteryInfo {
@@ -55,6 +56,9 @@ function masteryBg(m: number) {
 
 export function KnowledgeNodeDetail({ node, allNodes, masteryMap, onClose, onJump, onPractice, nodeMastery, subject, textbookNodeId }: Props) {
   const navigate = useNavigate();
+  // 错题记录必须按当前账号过滤：多账号共用同一浏览器时不过滤会把上一账号
+  // 的错题算进来（数量泄露 + 以其记录发起错题练习会话）
+  const currentUserId = useAuthStore((s) => s.currentUser?.id || 'main');
   const mMap = useMemo<NodeMasteryMap>(() => masteryMap ?? new Map(), [masteryMap]);
   const children = useMemo(() => allNodes.filter((n) => n.parentId === node.id), [allNodes, node.id]);
   const prerequisites = useMemo(
@@ -126,7 +130,10 @@ export function KnowledgeNodeDetail({ node, allNodes, masteryMap, onClose, onJum
       const ids = questions.map((q) => q.id);
       const recMap = new Map<string, PracticeRecord>();
       try {
-        const records = await db.practiceRecords.where('questionId').anyOf(ids).toArray();
+        const records = await db.practiceRecords
+          .where('questionId').anyOf(ids)
+          .and((r) => r.userId === currentUserId)
+          .toArray();
         for (const r of records) {
           const existing = recMap.get(r.questionId);
           if (!existing || (r.answeredAt ?? 0) > (existing.answeredAt ?? 0)) {
@@ -145,7 +152,7 @@ export function KnowledgeNodeDetail({ node, allNodes, masteryMap, onClose, onJum
 
     load();
     return () => { cancelled = true; };
-  }, [node.id, node.relatedQuestions, node.subject, node.chapter]);
+  }, [node.id, node.relatedQuestions, node.subject, node.chapter, currentUserId]);
 
   return (
     <div className="w-full h-full flex flex-col bg-white dark:bg-gray-900 overflow-y-auto">
