@@ -10,7 +10,7 @@ interface TextbookState {
   setActiveNodeId: (id: string | null) => void;
   loadProgress: (userId: string, subjectId: string) => Promise<void>;
   upsertProgress: (p: ChapterProgress) => Promise<void>;
-  markAsReading: (userId: string, subjectId: string, nodeId: string) => Promise<void>;
+  markAsReading: (userId: string, subjectId: string, nodeId: string, scrollProgress?: number) => Promise<void>;
   markAsCompletedIfEligible: (
     userId: string, subjectId: string, nodeId: string,
     readingMs: number, scrollProgress: number,
@@ -53,7 +53,7 @@ export const useTextbookStore = create<TextbookState>((set, get) => ({
     }));
   },
 
-  markAsReading: async (userId, subjectId, nodeId) => {
+  markAsReading: async (userId, subjectId, nodeId, scrollProgress) => {
     const id = `${userId}:${subjectId}:${nodeId}`;
     let existing = get().progress.find((p) => p.id === id);
     // 内存未命中（loadProgress 未完成/刚切换科目）时回查 DB，
@@ -70,7 +70,8 @@ export const useTextbookStore = create<TextbookState>((set, get) => ({
       status: existing?.status === 'completed' ? 'completed' : 'reading',
       lastReadAt: now,
       readingMs: (existing?.readingMs || 0) + READING_INCREMENT_MS,
-      scrollPosition: existing?.scrollPosition || 0,
+      // 进度只增不减：翻回前面页面时不回退已完成度
+      scrollPosition: Math.max(scrollProgress ?? 0, existing?.scrollPosition || 0),
       createdAt: existing?.createdAt || now,
       updatedAt: now,
     });

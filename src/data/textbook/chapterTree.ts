@@ -216,11 +216,55 @@ export function getNodePdfLocation(subject: string, nodeId: string): PdfLocation
  *  - dev：默认 /data/textbooks/xxx.pdf（public 目录静态服务）
  *  - 生产：通过 VITE_PDF_BASE_URL 指向服务器独立静态路径，PDF 不打包进 dist
  */
-export function getPdfUrl(subject: string): string {
+export function getPdfUrl(subject: string, pdfIndex = 0): string {
   const config = getSubjectConfig(subject);
-  const file = config.pageMap.pdfFiles[0];
+  const file = config.pageMap.pdfFiles[pdfIndex] ?? config.pageMap.pdfFiles[0];
   const filename = file ? file.file : '数据结构.pdf';
   const baseUrl = import.meta.env.VITE_PDF_BASE_URL || '/data/textbooks';
   const normalizedBase = baseUrl.replace(/\/$/, '');
   return `${normalizedBase}/${filename}`;
+}
+
+/** 科目对应的教材 PDF 文件名（用于缺失提示） */
+export function getPdfFileName(subject: string): string {
+  const config = getSubjectConfig(subject);
+  return config.pageMap.pdfFiles[0]?.file ?? '数据结构.pdf';
+}
+
+/** 小节在 PDF 中的页码范围（用于阅读进度估算） */
+export interface SectionPageRange {
+  pdfIndex: number;
+  startPage: number;
+  /** 下一小节起始页 - 1；末小节取所在 PDF 文件末页 */
+  endPage: number;
+}
+
+/**
+ * 计算小节的页码范围：以去重小节列表中下一个有页码映射的小节起始页为界。
+ * 无任何页码映射时返回 undefined。
+ */
+export function getSectionPageRange(subject: string, nodeId: string): SectionPageRange | undefined {
+  const config = getSubjectConfig(subject);
+  const node = config.chapters.find(c => c.id === nodeId);
+  if (!node) return undefined;
+
+  const current = getNodePdfLocation(subject, nodeId);
+  if (!current) return undefined;
+
+  const sectionNodes = config.sectionNodes;
+  const idx = sectionNodes.findIndex(n => n.section === node.section);
+  if (idx < 0) return { pdfIndex: current.pdfIndex, startPage: current.page, endPage: current.page };
+
+  for (let i = idx + 1; i < sectionNodes.length; i++) {
+    const nextNode = sectionNodes[i];
+    if (!nextNode) continue;
+    const nextLoc = getNodePdfLocation(subject, nextNode.id);
+    // 跨 PDF 文件时以上一小节所在文件的末页兜底
+    if (nextLoc && nextLoc.pdfIndex === current.pdfIndex) {
+      return { pdfIndex: current.pdfIndex, startPage: current.page, endPage: Math.max(nextLoc.page - 1, current.page) };
+    }
+  }
+
+  const pdfFile = config.pageMap.pdfFiles[current.pdfIndex];
+  return { pdfIndex: current.pdfIndex, startPage: current.page, endPage: pdfFile?.endPage ?? current.page };
 }

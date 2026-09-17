@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { Plus, GraduationCap, FileText, ArrowLeft } from 'lucide-react';
+import { Plus, GraduationCap, FileText, ArrowLeft, Sparkles } from 'lucide-react';
 import { PageCover } from '@/components/PageCover';
 import { useMaterialStore } from '@/store/useMaterialStore';
 import { useTaskStore } from '@/store/useTaskStore';
 import { MaterialCard } from '@/components/MaterialCard';
 import { MaterialFilter } from '@/components/MaterialFilter';
 import { MaterialFormModal } from '@/components/MaterialFormModal';
+import { NoteOrganizer } from '@/components/NoteOrganizer';
 import { ROUTES } from '@/constants/routes';
 import { type StudyMaterial } from '@/types';
 
@@ -17,6 +18,7 @@ export function MaterialsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingMaterial, setEditingMaterial] = useState<StudyMaterial | null>(null);
+  const [showNoteOrganizer, setShowNoteOrganizer] = useState(false);
   const [quickNote, setQuickNote] = useState(() => {
     try {
       return localStorage.getItem('daytrack_knowledge_quicknote') || '';
@@ -77,9 +79,20 @@ export function MaterialsPage() {
 
       {/* 快速笔记区 */}
       <div className="card-base p-4">
-        <div className="flex items-center gap-2 mb-3">
-          <FileText size={14} style={{ color: 'var(--color-stone)' }} />
-          <span className="text-body-sm-medium" style={{ color: 'var(--color-ink)' }}>快速笔记</span>
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <div className="flex items-center gap-2">
+            <FileText size={14} style={{ color: 'var(--color-stone)' }} />
+            <span className="text-body-sm-medium" style={{ color: 'var(--color-ink)' }}>快速笔记</span>
+          </div>
+          <button
+            onClick={() => setShowNoteOrganizer(v => !v)}
+            className="flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium transition-colors hover:bg-[var(--color-surface)]"
+            style={{ color: 'var(--color-primary)' }}
+            title="AI 整理笔记内容"
+          >
+            <Sparkles size={13} />
+            {showNoteOrganizer ? '收起整理' : 'AI 整理'}
+          </button>
         </div>
         <textarea
           value={quickNote}
@@ -94,6 +107,14 @@ export function MaterialsPage() {
             minHeight: '60px',
           }}
         />
+        {showNoteOrganizer && (
+          <div className="mt-3 rounded-md p-3" style={{ background: 'var(--color-canvas)', border: '1px solid var(--color-hairline)' }}>
+            <NoteOrganizer
+              initialContent={quickNote}
+              onInsert={(markdown) => setQuickNote(prev => `${prev}${prev ? '\n\n' : ''}${markdown}`)}
+            />
+          </div>
+        )}
       </div>
 
       <div className="space-y-4">

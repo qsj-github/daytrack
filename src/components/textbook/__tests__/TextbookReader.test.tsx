@@ -57,7 +57,13 @@ vi.mock('@/data/textbook/chapterTree', () => ({
     if (nodeId === 'ds-1.2-types') return { pdfIndex: 0, page: 6 };
     return undefined;
   },
+  getSectionPageRange: (_subject: string, nodeId: string) => {
+    if (nodeId === 'ds-1.1-concept') return { pdfIndex: 0, startPage: 1, endPage: 5 };
+    if (nodeId === 'ds-1.2-types') return { pdfIndex: 0, startPage: 6, endPage: 10 };
+    return undefined;
+  },
   getPdfUrl: (_subject: string) => '/data/textbooks/数据结构.pdf',
+  getPdfFileName: (_subject: string) => '数据结构.pdf',
 }));
 
 vi.mock('react-router-dom', () => ({
@@ -117,6 +123,19 @@ describe('TextbookReader', () => {
       // iframe src 应指向 pdfjs-viewer 且 file 参数含 PDF 路径
       expect(iframe?.getAttribute('src')).toContain('/pdfjs-viewer/web/viewer.html');
       expect(iframe?.getAttribute('src')).toContain('file=');
+    });
+  });
+
+  it('iframe src 由 buildPdfViewerSrc 生成（中文文件名被 URL 编码）', async () => {
+    const { container } = render(
+      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onSubjectChange={vi.fn()} onNodeChange={vi.fn()} />,
+    );
+
+    await waitFor(() => {
+      const src = container.querySelector('iframe')?.getAttribute('src') ?? '';
+      // mock getPdfUrl 返回 /data/textbooks/数据结构.pdf，应被整体编码
+      expect(src).toContain('/pdfjs-viewer/web/viewer.html?file=%2Fdata%2Ftextbooks%2F%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84.pdf');
+      expect(src).toContain('#page=1&zoom=page-fit&pagemode=none');
     });
   });
 
@@ -264,5 +283,55 @@ describe('TextbookReader', () => {
 
     // ds-1.2-types 的 getNodePdfLocation 返回 page: 6
     expect(container.textContent).toContain('第 6 页');
+  });
+
+  it('PDF 探测 404 时显示放置指引而非 iframe', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+    const { container } = render(
+      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onSubjectChange={vi.fn()} onNodeChange={vi.fn()} />,
+    );
+
+    await waitFor(() => {
+      expect(container.textContent).toContain('未检测到教材 PDF');
+    });
+    expect(container.textContent).toContain('数据结构.pdf');
+    expect(container.textContent).toContain('VITE_PDF_BASE_URL');
+    expect(container.querySelector('iframe')).toBeFalsy();
+    vi.unstubAllGlobals();
+  });
+
+  it('目录抽屉列出章节，点击小节回调 onNodeChange 并关闭', async () => {
+    const onNodeChange = vi.fn();
+    const { container } = render(
+      <TextbookReader subject="wangdao-structures" nodeId="ds-1.1-concept" onPractice={vi.fn()} onSubjectChange={vi.fn()} onNodeChange={onNodeChange} />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector('iframe')).toBeTruthy();
+    });
+
+    // 打开目录
+    const catalogBtn = container.querySelector('button[aria-label="章节目录"]') as HTMLButtonElement;
+    expect(catalogBtn).toBeTruthy();
+    fireEvent.click(catalogBtn);
+
+    await waitFor(() => {
+      expect(container.querySelector('aside[aria-label="教材章节目录"]')).toBeTruthy();
+    });
+    // 当前章自动展开，可见当前小节
+    expect(container.textContent).toContain('第1章 测试');
+    expect(container.textContent).toContain('1.1');
+
+    // 点击另一小节 → 回调并关闭抽屉
+    const target = Array.from(container.querySelectorAll('aside button')).find(
+      (b) => b.textContent?.includes('1.2'),
+    );
+    expect(target).toBeTruthy();
+    fireEvent.click(target!);
+
+    await waitFor(() => {
+      expect(onNodeChange).toHaveBeenCalledWith('ds-1.2-types');
+      expect(container.querySelector('aside[aria-label="教材章节目录"]')).toBeFalsy();
+    });
   });
 });

@@ -1,13 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { textbookService, TEXTBOOK_CACHE_TTL_MS, _resetQuestionIdsCache } from '../textbookService';
+import { textbookService, _resetQuestionIdsCache } from '../textbookService';
 import { db } from '@/lib/db';
-
-// mock api module
-vi.mock('@/services/api', () => ({
-  api: {
-    textbookByNode: vi.fn(),
-  },
-}));
 
 // mock TEXTBOOK_SUBJECTS 避免加载真实的大 JSON 文件
 vi.mock('@/data/questions/subjectsConfig', () => ({
@@ -28,73 +21,10 @@ vi.mock('@/data/questions/subjectsConfig', () => ({
   ],
 }));
 
-import { api } from '@/services/api';
-
 describe('textbookService', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
-    await db.textbookCache.clear();
     await db.chapterProgress.clear();
-  });
-
-  describe('getChapter', () => {
-    it('缓存未命中时调用 API 并写入缓存', async () => {
-      const mockResponse = {
-        chunks: [{ id: 'c1', text: '内容', section: '1.1', section_name: '概念', node_id: 'ds-1.1-concept' }],
-        total: 1,
-        has_more: false,
-        node_id: 'ds-1.1-concept',
-      };
-      vi.mocked(api.textbookByNode).mockResolvedValue(mockResponse);
-
-      const result = await textbookService.getChapter('wangdao-structures', 'ds-1.1-concept');
-
-      expect(api.textbookByNode).toHaveBeenCalledWith('wangdao-structures', 'ds-1.1-concept', 0);
-      expect(result).toEqual(mockResponse);
-
-      // 验证缓存已写入
-      const cached = await db.textbookCache.get('ds-1.1-concept');
-      expect(cached).toBeTruthy();
-      expect(cached!.response).toEqual(mockResponse);
-    });
-
-    it('缓存命中且未过期时不调用 API', async () => {
-      const mockResponse = {
-        chunks: [], total: 0, has_more: false, node_id: 'ds-1.1-concept',
-      };
-      await db.textbookCache.add({
-        nodeId: 'ds-1.1-concept',
-        subject: 'wangdao-structures',
-        response: mockResponse,
-        fetchedAt: Date.now(), // 刚缓存
-      });
-
-      await textbookService.getChapter('wangdao-structures', 'ds-1.1-concept');
-
-      expect(api.textbookByNode).not.toHaveBeenCalled();
-    });
-
-    it('缓存过期时重新调用 API', async () => {
-      const expiredResponse = {
-        chunks: [], total: 0, has_more: false, node_id: 'ds-1.1-concept',
-      };
-      await db.textbookCache.add({
-        nodeId: 'ds-1.1-concept',
-        subject: 'wangdao-structures',
-        response: expiredResponse,
-        fetchedAt: Date.now() - TEXTBOOK_CACHE_TTL_MS - 1000, // 已过期
-      });
-      const freshResponse = {
-        chunks: [{ id: 'new', text: '新内容', section: '1.1', section_name: '概念', node_id: 'ds-1.1-concept' }],
-        total: 1, has_more: false, node_id: 'ds-1.1-concept',
-      };
-      vi.mocked(api.textbookByNode).mockResolvedValue(freshResponse);
-
-      const result = await textbookService.getChapter('wangdao-structures', 'ds-1.1-concept');
-
-      expect(api.textbookByNode).toHaveBeenCalled();
-      expect(result).toEqual(freshResponse);
-    });
   });
 
   describe('getProgress', () => {
