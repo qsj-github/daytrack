@@ -14,7 +14,7 @@ from uploader import RAGUploader, CHECKPOINT_FILE
 
 @pytest.fixture
 def uploader():
-    u = RAGUploader("http://localhost:8000", max_retries=0)
+    u = RAGUploader("http://localhost:8000", max_retries=1)
     yield u
     p = Path(CHECKPOINT_FILE)
     if p.exists():
@@ -53,7 +53,7 @@ class TestBatchUpload:
         mock_post.return_value.raise_for_status = MagicMock()
 
         result = uploader.batch_upload("test_col", sample_docs, batch_size=3)
-        assert result is True
+        assert result == {"success": True, "uploaded": 10, "failed": 0}
         assert mock_post.call_count == 4
 
     @patch("uploader.requests.Session.post")
@@ -61,7 +61,9 @@ class TestBatchUpload:
         mock_post.side_effect = requests.ConnectionError("Connection refused")
 
         result = uploader.batch_upload("test_col", sample_docs, batch_size=5)
-        assert result is False
+        assert result["success"] is False
+        assert result["uploaded"] == 0
+        assert result["failed"] == 10
 
     @patch("uploader.requests.Session.post")
     def test_checkpoint_resume(self, mock_post, uploader, sample_docs):
@@ -78,7 +80,7 @@ class TestBatchUpload:
         mock_post.side_effect = side_effect
 
         result = uploader.batch_upload("test_col", sample_docs, batch_size=5)
-        assert result is False
+        assert result["success"] is False
 
         checkpoint_path = Path(CHECKPOINT_FILE)
         assert checkpoint_path.exists()
@@ -90,7 +92,7 @@ class TestBatchUpload:
         mock_post.return_value.raise_for_status = MagicMock()
 
         result = uploader.batch_upload("test_col", sample_docs, batch_size=5)
-        assert result is True
+        assert result == {"success": True, "uploaded": 10, "failed": 0}
 
 
 class TestConnection:
