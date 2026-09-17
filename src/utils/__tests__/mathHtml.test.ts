@@ -264,4 +264,23 @@ describe('renderMathHtml', () => {
       expect(preMatch![0]).not.toContain('<br/>');
     });
   });
+
+  // 回归：2013 真题第 044 题（14 分大题）的 answer 曾被写成 []（空数组）。
+  // 空数组在 JS 中是真值，会绕过调用方 `question.answer || '（数据缺失）'`
+  // 的兜底，使本函数收到数组并在 `text.replace` 处抛 TypeError，
+  // 导致自评面板（SelfGradingPanel）渲染期间崩溃。
+  describe('非字符串输入的防御（防止脏数据崩溃渲染）', () => {
+    it('数组输入不抛错且返回空串', () => {
+      const bad = [] as unknown as string;
+      expect(() => renderMathHtml(bad)).not.toThrow();
+      expect(renderMathHtml(bad)).toBe('');
+    });
+
+    it('null / undefined / 数字 / 对象输入均返回空串', () => {
+      expect(renderMathHtml(null as unknown as string)).toBe('');
+      expect(renderMathHtml(undefined as unknown as string)).toBe('');
+      expect(renderMathHtml(0 as unknown as string)).toBe('');
+      expect(renderMathHtml({} as unknown as string)).toBe('');
+    });
+  });
 });

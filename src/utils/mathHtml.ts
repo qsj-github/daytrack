@@ -104,7 +104,10 @@ function _sanitizeHtml(html: string, contextTag?: string): string {
  * - \$ 在公式内 → KaTeX 的 \$ 命令，渲染为 $
  */
 export function renderMathHtml(text: string): string {
-  if (!text) return '';
+  // 非字符串（数组/数字/对象/null）一律按空处理：脏数据（如被写成 [] 的
+  // answer）为空数组时为真值，会绕过调用方 `x || '兜底'` 的判断并在此处
+  // 由 text.replace 抛 TypeError，导致渲染期崩溃
+  if (typeof text !== 'string' || !text) return '';
 
   let html = text;
 
