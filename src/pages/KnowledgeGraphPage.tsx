@@ -1,22 +1,54 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Network, Grid3X3, GitBranch, Search, Filter, AlertTriangle, BarChart3, Play } from 'lucide-react';
-import { KnowledgeGraph } from '@/components/knowledge/KnowledgeGraph';
+import { ArrowLeft, Network, Grid3X3, GitBranch, Search, Filter, AlertTriangle, BarChart3, Play, ChevronsUpDown } from 'lucide-react';
+import { KnowledgeGraph, type NodeMasteryMap, type NodeMasteryInfo } from '@/components/knowledge/KnowledgeGraph';
 import { KnowledgeNodeDetail } from '@/components/knowledge/KnowledgeNodeDetail';
 import { MasteryHeatmap } from '@/components/knowledge/MasteryHeatmap';
 import { KNOWLEDGE_TREES, SUBJECT_LABELS } from '@/data/knowledge';
 import { useAuthStore } from '@/store/useAuthStore';
 import { usePracticeStore } from '@/store/usePracticeStore';
-import { db } from '@/lib/db';
 import { getAllNodeMastery } from '@/services/knowledgeGraphService';
 import type { NodeMastery } from '@/services/knowledgeGraphService';
-import type { KnowledgeProgress } from '@/types';
+import { findTextbookNodeId } from '@/data/knowledge/textbookNodeMap';
 import { ROUTES } from '@/constants/routes';
 import { cn } from '@/utils/cn';
 
 const SUBJECTS = Object.entries(SUBJECT_LABELS);
+
+/** 由叶节点掌握度向上聚合出章/根节点值（均值；practiced 任一为真） */
+function buildMasteryMap(tree: { id: string; level: number; parentId: string | null }[], list: NodeMastery[]): NodeMasteryMap {
+  const map: NodeMasteryMap = new Map();
+  for (const m of list) {
+    map.set(m.nodeId, { mastery: m.masteryScore, practiced: m.attempted > 0, totalQuestions: m.totalQuestions });
+  }
+  // 自底向上：level 2 → 1 → 0
+  const byLevel = new Map<number, typeof tree>();
+  for (const n of tree) {
+    const list2 = byLevel.get(n.level) ?? [];
+    list2.push(n);
+    byLevel.set(n.level, list2);
+  }
+  const maxLevel = Math.max(...byLevel.keys(), 0);
+  for (let level = maxLevel; level > 0; level--) {
+    for (const n of byLevel.get(level) ?? []) {
+      const info = map.get(n.id);
+      if (info) continue;
+      const children = tree.filter(c => c.parentId === n.id).map(c => map.get(c.id)).filter(Boolean) as NodeMasteryInfo[];
+      if (children.length === 0) continue;
+      const practicedChildren = children.filter(c => c.practiced);
+      map.set(n.id, {
+        mastery: practicedChildren.length
+          ? Math.round(practicedChildren.reduce((s, c) => s + c.mastery, 0) / practicedChildren.length)
+          : 0,
+        practiced: practicedChildren.length > 0,
+        totalQuestions: children.reduce((s, c) => s + c.totalQuestions, 0),
+      });
+    }
+  }
+  return map;
+}
+
 // eslint-disable-next-line react-refresh/only-export-components -- 纯函数导出便于单测，与组件 HMR 无关
-/** 由 ?focus= 反查知识树所属科目 */
 export function findFocusSubject(nodeId: string): string | null {
   for (const [sid, tree] of Object.entries(KNOWLEDGE_TREES)) {
     if (tree.some((n) => n.id === nodeId)) return sid;
@@ -38,25 +70,13 @@ export function KnowledgeGraphPage() {
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(
     focusParam && focusSubject ? focusParam : null,
   );
-  const [progress, setProgress] = useState<KnowledgeProgress[]>([]);
   const [viewMode, setViewMode] = useState<'tree' | 'heatmap'>('tree');
   const [searchQuery, setSearchQuery] = useState('');
   const [masteryFilter, setMasteryFilter] = useState<'all' | 'unpracticed' | 'weak' | 'medium' | 'strong'>('all');
   const [nodeMasteryList, setNodeMasteryList] = useState<NodeMastery[]>([]);
+  const [expandedChapters, setExpandedChapters] = useState<Set<string>>(new Set());
 
-  // load progress
-  useEffect(() => {
-    if (!currentUser) return;
-    db.knowledgeProgress
-      .where('subjectId')
-      .equals(activeSubject)
-      .and((p) => p.userId === currentUser.id)
-      .toArray()
-      .then(setProgress)
-      .catch(() => setProgress([]));
-  }, [activeSubject, currentUser]);
-
-  // load node mastery data
+  // load node mastery data（实时计算：accuracy/coverage/遗忘曲线/考频）
   useEffect(() => {
     if (!currentUser) return;
     getAllNodeMastery(currentUser.id).then(setNodeMasteryList).catch(() => undefined);
@@ -66,56 +86,80 @@ export function KnowledgeGraphPage() {
 
   const nodeById = useMemo(() => new Map(tree.map((n) => [n.id, n])), [tree]);
 
-  const filteredTree = useMemo(() => {
-    let filtered = tree;
+  const masteryMap = useMemo(
+    () => buildMasteryMap(tree, nodeMasteryList.filter(m => m.subject === activeSubject)),
+    [tree, nodeMasteryList, activeSubject],
+  );
 
-    if (searchQuery.trim()) {
-      const q = searchQuery.trim().toLowerCase();
-      const matchedIds = new Set<string>();
-      tree.forEach((n) => {
-        if (n.label.toLowerCase().includes(q)) {
-          matchedIds.add(n.id);
-          let cur: typeof n | undefined = n;
-          while (cur?.parentId && nodeById.has(cur.parentId)) {
-            matchedIds.add(cur.parentId);
-            cur = nodeById.get(cur.parentId);
-          }
-        }
-      });
-      filtered = tree.filter((n) => matchedIds.has(n.id));
-    }
+  // 筛选（搜索/掌握度）激活时展开全树，否则按章折叠
+  const filtering = searchQuery.trim().length > 0 || masteryFilter !== 'all';
 
-    if (masteryFilter !== 'all') {
-      const progressMap = new Map(progress.map((p) => [p.nodeId, p.mastery]));
-      const masteryMatched = new Set<string>();
-      filtered.filter((n) => {
-        const m = progressMap.get(n.id);
-        const match = (() => {
-          switch (masteryFilter) {
-            case 'unpracticed': return m === undefined;
-            case 'weak': return m !== undefined && m < 40;
-            case 'medium': return m !== undefined && m >= 40 && m < 80;
-            case 'strong': return m !== undefined && m >= 80;
-            default: return true;
-          }
-        })();
-        if (match) masteryMatched.add(n.id);
-        return match;
-      });
-      const withAncestors = new Set<string>();
-      masteryMatched.forEach((id) => {
-        withAncestors.add(id);
-        let cur = nodeById.get(id);
+  // 分三段 memo，让「未筛选」默认路径不再依赖 masteryMap：
+  // 掌握度数据异步加载时 filteredTree 保持同一引用，避免 KnowledgeGraph
+  // 因 tree prop 变化而销毁重建图（销毁重建与 G6 异步布局竞态，产生
+  // "Cannot read properties of undefined (reading 'draw')" 未处理拒绝）。
+  const baseTree = useMemo(() => {
+    if (!searchQuery.trim()) return tree;
+    const q = searchQuery.trim().toLowerCase();
+    const matchedIds = new Set<string>();
+    tree.forEach((n) => {
+      if (n.label.toLowerCase().includes(q)) {
+        matchedIds.add(n.id);
+        let cur: typeof n | undefined = n;
         while (cur?.parentId && nodeById.has(cur.parentId)) {
-          withAncestors.add(cur.parentId);
+          matchedIds.add(cur.parentId);
           cur = nodeById.get(cur.parentId);
         }
-      });
-      filtered = filtered.filter((n) => withAncestors.has(n.id));
-    }
+      }
+    });
+    return tree.filter((n) => matchedIds.has(n.id));
+  }, [tree, searchQuery, nodeById]);
 
-    return filtered;
-  }, [tree, searchQuery, masteryFilter, progress, nodeById]);
+  const masteryTree = useMemo(() => {
+    if (masteryFilter === 'all') return baseTree;
+    const masteryMatched = new Set<string>();
+    baseTree.forEach((n) => {
+      const info = masteryMap.get(n.id);
+      const m = info?.practiced ? info.mastery : undefined;
+      const match = (() => {
+        switch (masteryFilter) {
+          case 'unpracticed': return m === undefined;
+          case 'weak': return m !== undefined && m < 40;
+          case 'medium': return m !== undefined && m >= 40 && m < 80;
+          case 'strong': return m !== undefined && m >= 80;
+          default: return true;
+        }
+      })();
+      if (match) masteryMatched.add(n.id);
+    });
+    const withAncestors = new Set<string>();
+    masteryMatched.forEach((id) => {
+      withAncestors.add(id);
+      let cur = nodeById.get(id);
+      while (cur?.parentId && nodeById.has(cur.parentId)) {
+        withAncestors.add(cur.parentId);
+        cur = nodeById.get(cur.parentId);
+      }
+    });
+    return baseTree.filter((n) => withAncestors.has(n.id));
+  }, [baseTree, masteryFilter, masteryMap, nodeById]);
+
+  const filteredTree = useMemo(() => {
+    if (filtering) return masteryTree;
+    // 章级折叠：叶节点仅在其章展开时显示
+    return masteryTree.filter((n) => {
+      if (n.level <= 1) return true;
+      let cur = nodeById.get(n.id);
+      while (cur?.parentId) {
+        const parent = nodeById.get(cur.parentId);
+        if (parent && expandedChapters.has(parent.id)) return true;
+        if (!parent) return false;
+        cur = parent;
+      }
+      return false;
+    });
+  }, [masteryTree, expandedChapters, nodeById, filtering]);
+
   const selectedNode = useMemo(
     () => tree.find((n) => n.id === selectedNodeId) || null,
     [tree, selectedNodeId],
@@ -123,13 +167,19 @@ export function KnowledgeGraphPage() {
 
   // summary stats
   const stats = useMemo(() => {
-    const practiced = progress.filter((p) => p.practiceCount > 0);
-    const total = tree.filter((n) => n.level > 0).length;
-    const avgMastery = practiced.length
-      ? Math.round(practiced.reduce((s, p) => s + p.mastery, 0) / practiced.length)
-      : 0;
-    return { total, practiced: practiced.length, avgMastery };
-  }, [progress, tree]);
+    const detailNodes = tree.filter((n) => n.level > 0);
+    const practicedInfos = detailNodes
+      .filter((n) => n.level >= 2)
+      .map((n) => masteryMap.get(n.id))
+      .filter((i): i is NodeMasteryInfo => !!i && i.practiced);
+    return {
+      total: detailNodes.length,
+      practiced: detailNodes.filter((n) => masteryMap.get(n.id)?.practiced).length,
+      avgMastery: practicedInfos.length
+        ? Math.round(practicedInfos.reduce((s, i) => s + i.mastery, 0) / practicedInfos.length)
+        : 0,
+    };
+  }, [tree, masteryMap]);
 
   const nodeMasteryMap = useMemo(() => new Map(nodeMasteryList.map((m) => [m.nodeId, m])), [nodeMasteryList]);
   const examFrequencyMap = useMemo(() => {
@@ -144,7 +194,37 @@ export function KnowledgeGraphPage() {
     [nodeMasteryList],
   );
 
-  const handleJump = (nodeId: string) => setSelectedNodeId(nodeId);
+  // 跨科目掌握度总览：四科并列，一眼看出哪科最薄弱（点击切换科目）
+  const subjectOverview = useMemo(() => {
+    return SUBJECTS.map(([sid, label]) => {
+      const nodes = nodeMasteryList.filter((m) => m.subject === sid);
+      const practiced = nodes.filter((n) => n.attempted > 0);
+      const avg = practiced.length
+        ? Math.round(practiced.reduce((s, n) => s + n.masteryScore, 0) / practiced.length)
+        : 0;
+      const practicedCount = practiced.length;
+      const totalCount = nodes.length;
+      const weakCount = nodes.filter((n) => n.needsReview).length;
+      return { sid, label, avg, practicedCount, totalCount, weakCount };
+    });
+  }, [nodeMasteryList]);
+
+  const handleJump = useCallback((nodeId: string) => {
+    setSelectedNodeId(nodeId);
+    // 跳转目标若是章级节点，自动展开其子节点
+    const target = nodeById.get(nodeId);
+    if (target && tree.some(n => n.parentId === nodeId)) {
+      setExpandedChapters(prev => new Set(prev).add(nodeId));
+    }
+  }, [nodeById, tree]);
+
+  const handleSelectNode = useCallback((nodeId: string) => {
+    if (!nodeId) {
+      setSelectedNodeId(null);
+      return;
+    }
+    handleJump(nodeId);
+  }, [handleJump]);
 
   const handlePractice = useCallback((nodeId: string) => {
     const mastery = nodeMasteryMap.get(nodeId);
@@ -158,6 +238,23 @@ export function KnowledgeGraphPage() {
     }
     usePracticeStore.getState().startKnowledgePointPractice(activeSubject, ids);
   }, [nodeMasteryMap, activeSubject, tree]);
+
+  const handleSubjectSwitch = useCallback((id: string) => {
+    setActiveSubject(id);
+    setSelectedNodeId(null);
+    navigate(`/knowledge/${id}`, { replace: true });
+  }, [navigate]);
+
+  const toggleAllChapters = useCallback(() => {
+    const chapterIds = tree.filter(n => n.level === 1).map(n => n.id);
+    const allExpanded = chapterIds.length > 0 && chapterIds.every(id => expandedChapters.has(id));
+    setExpandedChapters(allExpanded ? new Set() : new Set(chapterIds));
+  }, [tree, expandedChapters]);
+
+  const textbookNodeId = useMemo(
+    () => (selectedNode ? findTextbookNodeId(activeSubject, selectedNode, tree) : null),
+    [activeSubject, selectedNode, tree],
+  );
 
   return (
     <div className="h-full flex flex-col">
@@ -184,7 +281,7 @@ export function KnowledgeGraphPage() {
             {SUBJECTS.map(([id, label]) => (
               <button
                 key={id}
-                onClick={() => { setActiveSubject(id); setSelectedNodeId(null); }}
+                onClick={() => handleSubjectSwitch(id)}
                 className={cn(
                   'px-3 py-1.5 rounded-lg text-xs font-bold transition-all',
                   activeSubject === id
@@ -234,6 +331,49 @@ export function KnowledgeGraphPage() {
             </button>
           </div>
         </div>
+
+        {/* 跨科目掌握度总览：四科并列对比，点击切换科目 */}
+        <div className="max-w-[1600px] mx-auto px-6 pb-3 grid grid-cols-2 lg:grid-cols-4 gap-2">
+          {subjectOverview.map(({ sid, label, avg, practicedCount, totalCount, weakCount }) => {
+            const active = activeSubject === sid;
+            const avgColor = avg >= 60 ? 'text-emerald-600 dark:text-emerald-400' : avg >= 40 ? 'text-yellow-600 dark:text-yellow-400' : avg > 0 ? 'text-red-500 dark:text-red-400' : 'text-gray-400';
+            const barColor = avg >= 60 ? 'bg-emerald-500' : avg >= 40 ? 'bg-yellow-500' : avg > 0 ? 'bg-red-500' : 'bg-gray-300 dark:bg-gray-600';
+            return (
+              <button
+                key={sid}
+                onClick={() => handleSubjectSwitch(sid)}
+                title={`${label}：已练 ${practicedCount}/${totalCount} 个知识点${weakCount > 0 ? `，薄弱 ${weakCount} 个` : ''}`}
+                className={cn(
+                  'flex items-center gap-2.5 px-3 py-2 rounded-lg border transition-all text-left',
+                  active
+                    ? 'border-primary-300 dark:border-primary-700 bg-primary-50 dark:bg-primary-900/20'
+                    : 'border-gray-200 dark:border-gray-700 hover:border-primary-200 dark:hover:border-primary-800',
+                )}
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={cn('text-xs font-bold truncate', active ? 'text-primary-600 dark:text-primary-400' : 'text-gray-600 dark:text-gray-300')}>
+                      {label}
+                    </span>
+                    <span className={cn('text-xs font-bold tabular-nums shrink-0', avgColor)}>
+                      {practicedCount > 0 ? `${avg}%` : '—'}
+                    </span>
+                  </div>
+                  <div className="mt-1 h-1 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+                    <div
+                      className={cn('h-full rounded-full transition-all', barColor)}
+                      style={{ width: `${avg}%` }}
+                    />
+                  </div>
+                  <div className="mt-0.5 text-[10px] text-gray-400 truncate">
+                    已练 {practicedCount}/{totalCount}
+                    {weakCount > 0 && <span className="text-red-400 dark:text-red-500"> · 薄弱 {weakCount}</span>}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* search + filter toolbar */}
@@ -266,6 +406,16 @@ export function KnowledgeGraphPage() {
               </button>
             ))}
           </div>
+          {viewMode === 'tree' && !filtering && (
+            <button
+              onClick={toggleAllChapters}
+              className="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition-all"
+              title="展开/收起全部章节"
+            >
+              <ChevronsUpDown size={12} />
+              {expandedChapters.size > 0 ? '收起全部' : '展开全部'}
+            </button>
+          )}
         </div>
       </div>
 
@@ -279,7 +429,7 @@ export function KnowledgeGraphPage() {
               {weakNodes.map((n) => (
                 <div key={n.nodeId} className="flex items-center">
                   <button
-                    onClick={() => setSelectedNodeId(n.nodeId)}
+                    onClick={() => handleSelectNode(n.nodeId)}
                     className="px-2.5 py-1 rounded-lg bg-white dark:bg-gray-800 border border-amber-200 dark:border-amber-700 text-xs font-medium text-gray-700 dark:text-gray-300 hover:border-primary-400 transition-colors whitespace-nowrap"
                   >
                     {n.label}
@@ -310,16 +460,16 @@ export function KnowledgeGraphPage() {
           {viewMode === 'tree' ? (
             <KnowledgeGraph
               tree={filteredTree}
-              progress={progress}
+              masteryMap={masteryMap}
               selectedNodeId={selectedNodeId}
-              onSelectNode={setSelectedNodeId}
+              onSelectNode={handleSelectNode}
               className="h-full border border-gray-100 dark:border-gray-800"
             />
           ) : (
             <MasteryHeatmap
               tree={filteredTree}
-              progress={progress}
-              onSelectNode={setSelectedNodeId}
+              masteryMap={masteryMap}
+              onSelectNode={handleSelectNode}
               onPractice={handlePractice}
               examFrequencyMap={examFrequencyMap}
               className="h-full border border-gray-100 dark:border-gray-800 rounded-xl"
@@ -333,11 +483,13 @@ export function KnowledgeGraphPage() {
             <KnowledgeNodeDetail
               node={selectedNode}
               allNodes={tree}
-              progress={progress}
+              masteryMap={masteryMap}
               onClose={() => setSelectedNodeId(null)}
               onJump={handleJump}
               onPractice={handlePractice}
               nodeMastery={nodeMasteryMap.get(selectedNode.id)}
+              subject={activeSubject}
+              textbookNodeId={textbookNodeId}
             />
           </div>
         )}

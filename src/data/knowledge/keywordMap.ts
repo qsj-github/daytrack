@@ -41,8 +41,13 @@ export const KNOWLEDGE_KEYWORDS: KnowledgeKeywordEntry[] = [
   // 第2章 栈和队列应用
   {
     nodeId: 'ds-2-1', label: '栈的应用', subject: 'wangdao-structures', chapter: '第2章',
-    keywords: ['括号匹配', '表达式求值', '后缀表达式', '前缀表达式', '中缀转后缀', '递归'],
-    priorityKeywords: ['括号匹配', '后缀表达式', '中缀转后缀'],
+    keywords: ['括号匹配', '递归', '栈的应用', '出栈序列', '入栈序列'],
+    priorityKeywords: ['括号匹配', '出栈序列'],
+  },
+  {
+    nodeId: 'ds-2-4', label: '表达式求值与转换', subject: 'wangdao-structures', chapter: '第2章',
+    keywords: ['表达式求值', '后缀表达式', '前缀表达式', '中缀表达式', '中缀转后缀', '表达式转换'],
+    priorityKeywords: ['后缀表达式', '中缀转后缀', '表达式求值'],
   },
   {
     nodeId: 'ds-2-2', label: '队列的应用', subject: 'wangdao-structures', chapter: '第2章',
@@ -89,7 +94,7 @@ export const KNOWLEDGE_KEYWORDS: KnowledgeKeywordEntry[] = [
   },
   {
     nodeId: 'ds-4-2', label: '图的遍历', subject: 'wangdao-structures', chapter: '第4章',
-    keywords: ['深度优先', '广度优先', 'DFS', 'BFS', '图的遍历', '连通图', '连通分量'],
+    keywords: ['深度优先', '广度优先', 'DFS', 'BFS', '图的遍历'],
     priorityKeywords: ['DFS', 'BFS', '深度优先', '广度优先'],
   },
   {
@@ -153,8 +158,60 @@ export const KNOWLEDGE_KEYWORDS: KnowledgeKeywordEntry[] = [
   },
   {
     nodeId: 'ds-6-5', label: '排序算法比较', subject: 'wangdao-structures', chapter: '第6章',
-    keywords: ['排序算法比较', '稳定性', '时间复杂度', '空间复杂度', '最好情况', '最坏情况', '平均情况'],
+    keywords: ['排序算法比较', '稳定性', '最好情况', '最坏情况', '平均情况', '内部排序', '外部排序'],
     priorityKeywords: ['稳定性', '排序算法比较'],
+  },
+  {
+    nodeId: 'ds-6-6', label: '外部排序', subject: 'wangdao-structures', chapter: '第6章',
+    keywords: ['外部排序', '多路归并', '败者树', '置换选择', '最佳归并树', '归并段'],
+    priorityKeywords: ['外部排序', '多路归并', '败者树'],
+  },
+
+  // 第7章 串
+  {
+    nodeId: 'ds-7-1', label: '串的定义与实现', subject: 'wangdao-structures', chapter: '第7章',
+    keywords: ['串的定义', '字符串', '空串', '子串', '主串', '定长顺序串', '堆分配串'],
+    priorityKeywords: ['空串', '子串', '主串'],
+  },
+  {
+    nodeId: 'ds-7-2', label: '串的模式匹配', subject: 'wangdao-structures', chapter: '第7章',
+    keywords: ['KMP', '模式匹配', 'BF算法', 'next数组', 'nextval', '朴素模式匹配'],
+    priorityKeywords: ['KMP', '模式匹配', 'next数组'],
+  },
+
+  // 第1章 线性表补充（细粒度）
+  {
+    nodeId: 'ds-1-1-5', label: '线性表的定义与基本操作', subject: 'wangdao-structures', chapter: '第1章',
+    keywords: ['线性表的定义', '线性表的基本操作', '线性结构'],
+  },
+  {
+    nodeId: 'ds-1-1-6', label: '算法复杂度分析', subject: 'wangdao-structures', chapter: '第1章',
+    keywords: ['时间复杂度', '空间复杂度', '复杂度分析', '渐近', '大O记号'],
+    priorityKeywords: ['时间复杂度', '空间复杂度'],
+  },
+
+  // 第3章 树补充（细粒度）
+  {
+    nodeId: 'ds-3-6', label: '树与森林', subject: 'wangdao-structures', chapter: '第3章',
+    keywords: ['树的存储', '孩子表示法', '双亲表示法', '孩子兄弟表示法', '森林', '树的遍历', '先根遍历', '后根遍历'],
+    priorityKeywords: ['森林', '树的存储', '孩子兄弟表示法'],
+  },
+  {
+    nodeId: 'ds-3-7', label: '树与二叉树的转换', subject: 'wangdao-structures', chapter: '第3章',
+    keywords: ['树与二叉树的转换', '左孩子右兄弟', '树转换', '森林转换'],
+    priorityKeywords: ['左孩子右兄弟', '树与二叉树的转换'],
+  },
+  {
+    nodeId: 'ds-3-8', label: '线索二叉树', subject: 'wangdao-structures', chapter: '第3章',
+    keywords: ['线索二叉树', '线索链表', '中序线索', '先序线索', '线索化'],
+    priorityKeywords: ['线索二叉树', '线索化'],
+  },
+
+  // 第4章 图补充（细粒度）
+  {
+    nodeId: 'ds-4-7', label: '图的连通性', subject: 'wangdao-structures', chapter: '第4章',
+    keywords: ['连通图', '连通分量', '强连通图', '强连通分量', '生成森林'],
+    priorityKeywords: ['连通分量', '强连通'],
   },
 
   // ==================== 计算机组成原理 ====================
@@ -199,8 +256,8 @@ export const KNOWLEDGE_KEYWORDS: KnowledgeKeywordEntry[] = [
   // 第3章
   {
     nodeId: 'co-3-1', label: '存储器层次结构', subject: 'wangdao-organization', chapter: '第3章',
-    keywords: ['存储器层次', '主存', '辅存', '高速缓存', 'SRAM', 'DRAM', 'ROM'],
-    priorityKeywords: ['SRAM', 'DRAM'],
+    keywords: ['存储器层次', '主存', '高速缓存', 'SRAM', 'DRAM', 'ROM', '存储层次结构'],
+    priorityKeywords: ['SRAM', 'DRAM', '存储器层次'],
   },
   {
     nodeId: 'co-3-2', label: '主存组织', subject: 'wangdao-organization', chapter: '第3章',
@@ -287,8 +344,8 @@ export const KNOWLEDGE_KEYWORDS: KnowledgeKeywordEntry[] = [
   },
   {
     nodeId: 'co-7-2', label: 'I/O方式', subject: 'wangdao-organization', chapter: '第7章',
-    keywords: ['程序查询', '中断', 'DMA', '通道', '中断请求', '中断响应', '中断向量', '中断屏蔽', 'DMA控制器'],
-    priorityKeywords: ['中断', 'DMA', '通道', '中断向量'],
+    keywords: ['程序查询', '中断', '中断请求', '中断响应', '中断向量', '中断屏蔽', '多重中断', '中断服务程序'],
+    priorityKeywords: ['中断', '中断向量', '程序查询'],
   },
 
   // ==================== 计算机网络 ====================
@@ -311,8 +368,8 @@ export const KNOWLEDGE_KEYWORDS: KnowledgeKeywordEntry[] = [
   // 第2章
   {
     nodeId: 'cn-2-1', label: '通信基础', subject: 'wangdao-network', chapter: '第2章',
-    keywords: ['波特率', '比特率', '带宽', '奈奎斯特', '香农', '信噪比', '调制', '编码', '曼彻斯特', '差分曼彻斯特', 'NRZ', '采样', '量化'],
-    priorityKeywords: ['波特率', '比特率', '奈奎斯特', '香农', '曼彻斯特'],
+    keywords: ['波特率', '比特率', '码元', '速率', '调制', '编码', '曼彻斯特', '差分曼彻斯特', 'NRZ', '采样', '量化'],
+    priorityKeywords: ['波特率', '比特率', '曼彻斯特'],
   },
   {
     nodeId: 'cn-2-2', label: '传输介质', subject: 'wangdao-network', chapter: '第2章',
@@ -337,8 +394,8 @@ export const KNOWLEDGE_KEYWORDS: KnowledgeKeywordEntry[] = [
   },
   {
     nodeId: 'cn-3-3', label: '流量控制', subject: 'wangdao-network', chapter: '第3章',
-    keywords: ['流量控制', '滑动窗口', '停止等待', '后退N帧', '选择重传', 'GBN', 'SR', '窗口大小'],
-    priorityKeywords: ['滑动窗口', '停止等待', '后退N帧', '选择重传'],
+    keywords: ['流量控制', '滑动窗口', '窗口大小', '流水线'],
+    priorityKeywords: ['流量控制', '滑动窗口'],
   },
   {
     nodeId: 'cn-3-4', label: '可靠传输', subject: 'wangdao-network', chapter: '第3章',
@@ -351,8 +408,8 @@ export const KNOWLEDGE_KEYWORDS: KnowledgeKeywordEntry[] = [
   },
   {
     nodeId: 'cn-3-6', label: '局域网', subject: 'wangdao-network', chapter: '第3章',
-    keywords: ['以太网', 'IEEE802.3', 'IEEE802.11', 'MAC地址', 'VLAN', '无线局域网', 'WLAN', '局域网'],
-    priorityKeywords: ['以太网', 'MAC地址', 'VLAN'],
+    keywords: ['以太网', 'IEEE802.3', 'IEEE802.11', 'MAC地址', '无线局域网', 'WLAN', '局域网'],
+    priorityKeywords: ['以太网', 'MAC地址', '局域网'],
   },
   {
     nodeId: 'cn-3-7', label: '广域网', subject: 'wangdao-network', chapter: '第3章',
@@ -368,8 +425,8 @@ export const KNOWLEDGE_KEYWORDS: KnowledgeKeywordEntry[] = [
   // 第4章
   {
     nodeId: 'cn-4-1', label: '路由算法', subject: 'wangdao-network', chapter: '第4章',
-    keywords: ['路由算法', '距离向量', '链路状态', 'RIP', 'OSPF', 'BGP', '路由表', '路由选择'],
-    priorityKeywords: ['RIP', 'OSPF', 'BGP', '距离向量', '链路状态'],
+    keywords: ['路由算法', '静态路由', '动态路由', '路由表', '路由选择', '分层次路由'],
+    priorityKeywords: ['路由算法', '静态路由', '动态路由'],
   },
   {
     nodeId: 'cn-4-2', label: 'IPv4', subject: 'wangdao-network', chapter: '第4章',
@@ -382,8 +439,8 @@ export const KNOWLEDGE_KEYWORDS: KnowledgeKeywordEntry[] = [
     priorityKeywords: ['IPv6'],
   },
   {
-    nodeId: 'cn-4-4', label: 'ICMP与IGMP', subject: 'wangdao-network', chapter: '第4章',
-    keywords: ['ICMP', 'IGMP', '差错报文', '询问报文', 'ping', 'traceroute'],
+    nodeId: 'cn-4-4', label: 'ICMP', subject: 'wangdao-network', chapter: '第4章',
+    keywords: ['ICMP', '差错报文', '询问报文', 'ping', 'traceroute'],
     priorityKeywords: ['ICMP'],
   },
   {
@@ -490,7 +547,7 @@ export const KNOWLEDGE_KEYWORDS: KnowledgeKeywordEntry[] = [
   },
   {
     nodeId: 'os-2-3', label: '进程同步', subject: 'wangdao-os', chapter: '第2章',
-    keywords: ['互斥', '同步', '信号量', 'PV操作', '管程', '临界区', '死锁', '生产者消费者', '读者写者', '哲学家就餐', 'semaphore'],
+    keywords: ['互斥', '同步', '信号量', 'PV操作', '管程', '临界区', '临界资源', 'semaphore', '自旋锁', '条件变量'],
     priorityKeywords: ['信号量', 'PV操作', '管程', '临界区'],
   },
   {
@@ -517,8 +574,8 @@ export const KNOWLEDGE_KEYWORDS: KnowledgeKeywordEntry[] = [
   },
   {
     nodeId: 'os-3-4', label: '虚拟内存管理', subject: 'wangdao-os', chapter: '第3章',
-    keywords: ['虚拟内存', '请求调页', '页面置换', '缺页率', '工作集', '驻留集'],
-    priorityKeywords: ['虚拟内存', '请求调页', '缺页率'],
+    keywords: ['虚拟内存', '请求调页', '页面置换', '缺页中断', '请求分段'],
+    priorityKeywords: ['虚拟内存', '请求调页', '缺页中断'],
   },
   {
     nodeId: 'os-3-5', label: '页面置换算法', subject: 'wangdao-os', chapter: '第3章',
@@ -561,5 +618,220 @@ export const KNOWLEDGE_KEYWORDS: KnowledgeKeywordEntry[] = [
     nodeId: 'os-5-3', label: '磁盘与高速缓存', subject: 'wangdao-os', chapter: '第5章',
     keywords: ['磁盘高速缓存', 'RAID', '独立磁盘冗余阵列'],
     priorityKeywords: ['RAID'],
+  },
+
+  // ==================== 操作系统（2026-09 细化新增） ====================
+  // 第1章
+  {
+    nodeId: 'os-1-1-5', label: '操作系统的特征与并发', subject: 'wangdao-os', chapter: '第1章',
+    keywords: ['并发', '共享', '异步', '并行', '虚拟性'],
+    priorityKeywords: ['并发', '共享', '异步'],
+  },
+  {
+    nodeId: 'os-1-1-6', label: '操作系统引导', subject: 'wangdao-os', chapter: '第1章',
+    keywords: ['操作系统引导', 'Bootloader', 'BIOS', 'UEFI', 'MBR', 'POST', '启动流程'],
+    priorityKeywords: ['BIOS', 'UEFI', '引导'],
+  },
+  {
+    nodeId: 'os-1-1-7', label: '虚拟机', subject: 'wangdao-os', chapter: '第1章',
+    keywords: ['虚拟机', 'Hypervisor', '第一类虚拟机', '第二类虚拟机'],
+    priorityKeywords: ['虚拟机', 'Hypervisor'],
+  },
+
+  // 第2章
+  {
+    nodeId: 'os-2-5', label: '进程间通信', subject: 'wangdao-os', chapter: '第2章',
+    keywords: ['共享内存', '消息传递', '管道', '信号', 'IPC', '消息队列'],
+    priorityKeywords: ['共享内存', '管道', '消息传递'],
+  },
+  {
+    nodeId: 'os-2-6', label: '经典同步问题', subject: 'wangdao-os', chapter: '第2章',
+    keywords: ['生产者消费者', '读者写者', '哲学家', '理发师', '吸烟者', '苹果橘子'],
+    priorityKeywords: ['生产者消费者', '读者写者', '哲学家'],
+  },
+  {
+    nodeId: 'os-2-7', label: '上下文切换与调度实现', subject: 'wangdao-os', chapter: '第2章',
+    keywords: ['上下文切换', '上下文', '抢占式', '非抢占式', '调度时机', '调度方式', '闲逛进程'],
+    priorityKeywords: ['上下文切换', '抢占式', '非抢占式'],
+  },
+
+  // 第3章
+  {
+    nodeId: 'os-3-6', label: '页框分配与抖动', subject: 'wangdao-os', chapter: '第3章',
+    keywords: ['页框分配', '驻留集', '抖动', '颠簸', '工作集', '缺页率'],
+    priorityKeywords: ['抖动', '驻留集', '工作集'],
+  },
+
+  // 第4章
+  {
+    nodeId: 'os-4-5', label: '文件的逻辑结构与操作', subject: 'wangdao-os', chapter: '第4章',
+    keywords: ['顺序文件', '索引文件', '索引顺序文件', '散列文件', '逻辑结构', '文件操作'],
+    priorityKeywords: ['顺序文件', '索引顺序文件'],
+  },
+  {
+    nodeId: 'os-4-6', label: '硬链接与软链接', subject: 'wangdao-os', chapter: '第4章',
+    keywords: ['硬链接', '软链接', '符号链接', '引用计数'],
+    priorityKeywords: ['硬链接', '软链接', '符号链接'],
+  },
+  {
+    nodeId: 'os-4-7', label: '空闲空间管理', subject: 'wangdao-os', chapter: '第4章',
+    keywords: ['位示图', '空闲链表', '成组链接', '空闲空间', '空闲块'],
+    priorityKeywords: ['位示图', '成组链接'],
+  },
+  {
+    nodeId: 'os-4-8', label: '虚拟文件系统与挂载', subject: 'wangdao-os', chapter: '第4章',
+    keywords: ['VFS', '虚拟文件系统', '挂载', 'mount', '超级块'],
+    priorityKeywords: ['VFS', '虚拟文件系统', '挂载'],
+  },
+
+  // 第5章
+  {
+    nodeId: 'os-5-4', label: 'I/O控制方式', subject: 'wangdao-os', chapter: '第5章',
+    keywords: ['轮询', '程序直接控制', 'DMA', '通道', '中断驱动'],
+    priorityKeywords: ['DMA', '通道', '轮询'],
+  },
+  {
+    nodeId: 'os-5-5', label: '固态硬盘', subject: 'wangdao-os', chapter: '第5章',
+    keywords: ['固态硬盘', 'SSD', '闪存', '磨损均衡', '闪存转换层'],
+    priorityKeywords: ['固态硬盘', 'SSD', '磨损均衡'],
+  },
+
+  // ==================== 计算机组成原理（2026-09 细化新增） ====================
+  // 第2章
+  {
+    nodeId: 'co-2-5', label: '定点数乘除运算', subject: 'wangdao-organization', chapter: '第2章',
+    keywords: ['乘法', '除法', 'Booth', '恢复余数', '原码乘法', '补码乘法', '阵列乘法器', '加减交替法'],
+    priorityKeywords: ['Booth', '恢复余数', '原码乘法'],
+  },
+
+  // 第3章
+  {
+    nodeId: 'co-3-5', label: '辅助存储器', subject: 'wangdao-organization', chapter: '第3章',
+    keywords: ['辅助存储器', '辅存', '磁盘存储器', '固态硬盘', 'SSD', 'RAID', '磁记录'],
+    priorityKeywords: ['辅存', '磁记录', 'RAID'],
+  },
+
+  // 第4章
+  {
+    nodeId: 'co-4-4', label: '程序的机器级代码表示', subject: 'wangdao-organization', chapter: '第4章',
+    keywords: ['机器代码', '汇编', 'x86', 'AT&T', '栈帧', '调用约定', '机器级表示', '过程调用', '转移指令'],
+    priorityKeywords: ['汇编', '机器代码', 'x86'],
+  },
+
+  // 第5章
+  {
+    nodeId: 'co-5-6', label: '异常和中断机制', subject: 'wangdao-organization', chapter: '第5章',
+    keywords: ['内中断', '外中断', '故障', '自陷', '中断响应', '异常处理'],
+    priorityKeywords: ['内中断', '外中断', '自陷'],
+  },
+  {
+    nodeId: 'co-5-7', label: '多处理器基本概念', subject: 'wangdao-organization', chapter: '第5章',
+    keywords: ['SISD', 'SIMD', 'MIMD', '多处理器', '多核', 'SMP', '并行处理机'],
+    priorityKeywords: ['SISD', 'SIMD', 'MIMD'],
+  },
+
+  // 第7章
+  {
+    nodeId: 'co-7-3', label: 'DMA与通道方式', subject: 'wangdao-organization', chapter: '第7章',
+    keywords: ['DMA', 'DMA控制器', '周期挪用', '通道', '通道程序', '通道控制方式'],
+    priorityKeywords: ['DMA', '周期挪用', '通道'],
+  },
+
+  // ==================== 计算机网络（2026-09 细化新增） ====================
+  // 第1章
+  {
+    nodeId: 'cn-1-1-4', label: '网络性能指标', subject: 'wangdao-network', chapter: '第1章',
+    keywords: ['带宽', '时延', '吞吐量', '利用率', '往返时间', 'RTT', '传播时延', '发送时延', '处理时延', '排队时延'],
+    priorityKeywords: ['带宽', '时延', '往返时间'],
+  },
+  {
+    nodeId: 'cn-1-1-5', label: '网络的组成与分类', subject: 'wangdao-network', chapter: '第1章',
+    keywords: ['广域网', '城域网', '网络拓扑', '接入网', '公用网', '专用网', '边缘部分', '核心部分'],
+    priorityKeywords: ['广域网', '城域网', '网络拓扑'],
+  },
+
+  // 第2章
+  {
+    nodeId: 'cn-2-4', label: '奈奎斯特与香农定理', subject: 'wangdao-network', chapter: '第2章',
+    keywords: ['奈奎斯特', '香农', '信道容量', '信噪比', '极限数据率'],
+    priorityKeywords: ['奈奎斯特', '香农', '信噪比'],
+  },
+  {
+    nodeId: 'cn-2-5', label: '交换方式', subject: 'wangdao-network', chapter: '第2章',
+    keywords: ['电路交换', '报文交换', '分组交换', '数据报', '虚电路', '存储转发'],
+    priorityKeywords: ['电路交换', '分组交换', '数据报'],
+  },
+
+  // 第3章
+  {
+    nodeId: 'cn-3-9', label: '停止-等待协议', subject: 'wangdao-network', chapter: '第3章',
+    keywords: ['停止等待', '停等协议', 'SW协议'],
+    priorityKeywords: ['停止等待', '停等协议'],
+  },
+  {
+    nodeId: 'cn-3-10', label: '后退N帧协议', subject: 'wangdao-network', chapter: '第3章',
+    keywords: ['后退N帧', 'GBN', 'Go-Back-N'],
+    priorityKeywords: ['后退N帧', 'GBN'],
+  },
+  {
+    nodeId: 'cn-3-11', label: '选择重传协议', subject: 'wangdao-network', chapter: '第3章',
+    keywords: ['选择重传', 'SR协议', 'Selective Repeat'],
+    priorityKeywords: ['选择重传', 'SR协议'],
+  },
+  {
+    nodeId: 'cn-3-12', label: 'VLAN', subject: 'wangdao-network', chapter: '第3章',
+    keywords: ['VLAN', '虚拟局域网', 'Trunk'],
+    priorityKeywords: ['VLAN', '虚拟局域网'],
+  },
+
+  // 第4章
+  {
+    nodeId: 'cn-4-8', label: 'RIP协议', subject: 'wangdao-network', chapter: '第4章',
+    keywords: ['RIP', '距离向量', '跳数', '坏消息传播慢'],
+    priorityKeywords: ['RIP', '距离向量'],
+  },
+  {
+    nodeId: 'cn-4-9', label: 'OSPF协议', subject: 'wangdao-network', chapter: '第4章',
+    keywords: ['OSPF', '链路状态', '区域', '洪泛'],
+    priorityKeywords: ['OSPF', '链路状态'],
+  },
+  {
+    nodeId: 'cn-4-10', label: 'BGP协议', subject: 'wangdao-network', chapter: '第4章',
+    keywords: ['BGP', '边界网关', '自治系统', 'eBGP', 'iBGP'],
+    priorityKeywords: ['BGP', '边界网关'],
+  },
+  {
+    nodeId: 'cn-4-11', label: 'SDN', subject: 'wangdao-network', chapter: '第4章',
+    keywords: ['SDN', 'OpenFlow', '控制平面', '数据平面'],
+    priorityKeywords: ['SDN', 'OpenFlow'],
+  },
+  {
+    nodeId: 'cn-4-12', label: 'IP组播', subject: 'wangdao-network', chapter: '第4章',
+    keywords: ['组播', '多播', 'IGMP', '组播地址', '组播路由'],
+    priorityKeywords: ['组播', '多播', 'IGMP'],
+  },
+  {
+    nodeId: 'cn-4-13', label: 'DHCP协议', subject: 'wangdao-network', chapter: '第4章',
+    keywords: ['DHCP', '动态主机配置', '租用期', 'DHCP服务器'],
+    priorityKeywords: ['DHCP', '动态主机配置'],
+  },
+
+  // 第5章
+  {
+    nodeId: 'cn-5-7', label: '传输层功能与端口', subject: 'wangdao-network', chapter: '第5章',
+    keywords: ['端口号', '套接字', '复用', '分用', '端到端通信', '熟知端口'],
+    priorityKeywords: ['端口号', '套接字'],
+  },
+
+  // 第6章
+  {
+    nodeId: 'cn-6-5', label: '网络应用模型', subject: 'wangdao-network', chapter: '第6章',
+    keywords: ['C/S', 'P2P', '对等', '客户/服务器', '客户服务器模型'],
+    priorityKeywords: ['C/S', 'P2P', '对等'],
+  },
+  {
+    nodeId: 'cn-6-6', label: '万维网WWW', subject: 'wangdao-network', chapter: '第6章',
+    keywords: ['WWW', '万维网', 'HTML', '浏览器'],
+    priorityKeywords: ['万维网', 'WWW'],
   },
 ];

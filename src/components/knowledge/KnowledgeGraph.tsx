@@ -1,11 +1,22 @@
 import { useEffect, useRef, useMemo } from 'react';
 import { Graph, type NodeData, type EdgeData } from '@antv/g6';
-import type { KnowledgeNode, KnowledgeProgress } from '@/types';
+import type { KnowledgeNode } from '@/types';
 import { cn } from '@/utils/cn';
+
+/** 节点掌握度信息（来源：knowledgeGraphService.getAllNodeMastery 聚合） */
+export interface NodeMasteryInfo {
+  /** 0-100 */
+  mastery: number;
+  practiced: boolean;
+  /** 关联题量（决定节点大小加成） */
+  totalQuestions: number;
+}
+
+export type NodeMasteryMap = Map<string, NodeMasteryInfo>;
 
 interface Props {
   tree: KnowledgeNode[];
-  progress?: KnowledgeProgress[];
+  masteryMap?: NodeMasteryMap;
   selectedNodeId?: string | null;
   onSelectNode?: (nodeId: string) => void;
   className?: string;
@@ -36,15 +47,14 @@ function nodeSize(level: number, relatedCount: number): number {
   return base + bonus;
 }
 
-function buildGraphData(tree: KnowledgeNode[], pMap: Map<string, KnowledgeProgress>) {
+function buildGraphData(tree: KnowledgeNode[], masteryMap: NodeMasteryMap) {
   const nodes: NodeData[] = tree.map((n): NodeData => {
-    const prog = pMap.get(n.id);
-    const practiced = !!prog && prog.practiceCount > 0;
-    const mastery = prog?.mastery ?? 0;
+    const info = masteryMap.get(n.id);
+    const practiced = info?.practiced ?? false;
+    const mastery = practiced ? (info?.mastery ?? 0) : 0;
     const fill = masteryFill(mastery, practiced);
     const stroke = masteryStroke(mastery, practiced);
-    const relatedCount = Array.isArray(n.relatedQuestions) ? n.relatedQuestions.length : 0;
-    const size = nodeSize(n.level, relatedCount);
+    const size = nodeSize(n.level, info?.totalQuestions ?? 0);
     const label = (n.label || '').length > 12 ? n.label.slice(0, 11) + '..' : (n.label || '');
 
     return {
@@ -116,7 +126,7 @@ function buildGraphData(tree: KnowledgeNode[], pMap: Map<string, KnowledgeProgre
 
 export function KnowledgeGraph({
   tree,
-  progress = [],
+  masteryMap,
   selectedNodeId = null,
   onSelectNode,
   className,
@@ -129,11 +139,7 @@ export function KnowledgeGraph({
 
   const treeDataRef = useRef<{ nodes: NodeData[]; edges: EdgeData[]; nodeSet: Set<string> } | null>(null);
 
-  const pMap = useMemo(() => {
-    const m = new Map<string, KnowledgeProgress>();
-    progress.forEach((p) => m.set(p.nodeId, p));
-    return m;
-  }, [progress]);
+  const mMap = useMemo<NodeMasteryMap>(() => masteryMap ?? new Map(), [masteryMap]);
 
   useEffect(() => {
     if (!containerRef.current || tree.length === 0) return;
@@ -146,7 +152,7 @@ export function KnowledgeGraph({
     let rafId = 0;
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
 
-    const { nodes, edges, nodeSet } = buildGraphData(tree, pMap);
+    const { nodes, edges, nodeSet } = buildGraphData(tree, mMap);
     treeDataRef.current = { nodes, edges, nodeSet };
 
     const preEdgeIds = edges
@@ -203,7 +209,13 @@ export function KnowledgeGraph({
       behaviors: ['zoom-canvas', 'drag-canvas', 'drag-element'],
     });
 
-    graph.render();
+    // G6 v5 的 render() 为异步（dagre 布局 + 绘制）。若组件卸载或 tree 变化触发
+    // 旧图销毁时其异步布局续体仍在执行，销毁后续体访问 context 会抛出
+    // "Cannot read properties of undefined (reading 'draw')" 的未处理拒绝。
+    // 图已销毁、续体无意义，挂 catch 吞掉该拒绝（G6 5.1.1 已知行为）。
+    graph.render().catch(() => {
+      /* 图销毁期间异步布局续体抛错：忽略 */
+    });
     graphRef.current = graph;
 
     const safeGraph = (): Graph | null => {
@@ -360,13 +372,11 @@ export function KnowledgeGraph({
   useEffect(() => {
     const graph = graphRef.current;
     if (!graph || graph.destroyed) return;
-    const data = treeDataRef.current;
-    if (!data) return;
 
     const updates: NodeData[] = tree.map((n) => {
-      const prog = pMap.get(n.id);
-      const practiced = !!prog && prog.practiceCount > 0;
-      const mastery = prog?.mastery ?? 0;
+      const info = mMap.get(n.id);
+      const practiced = info?.practiced ?? false;
+      const mastery = practiced ? (info?.mastery ?? 0) : 0;
       return {
         id: n.id,
         style: {
@@ -381,7 +391,7 @@ export function KnowledgeGraph({
     } catch {
       // ignore
     }
-  }, [pMap, tree]);
+  }, [mMap, tree]);
 
   useEffect(() => {
     const graph = graphRef.current;

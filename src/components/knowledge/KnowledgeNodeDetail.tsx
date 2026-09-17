@@ -1,25 +1,33 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, BookOpen, Target, Zap, Clock, ArrowRight, ListChecks, CheckCircle2, XCircle } from 'lucide-react';
-import type { KnowledgeNode, KnowledgeProgress, PracticeQuestion, PracticeRecord } from '../../types';
+import { X, BookOpen, Target, Zap, ArrowRight, ListChecks, CheckCircle2, XCircle, RotateCcw } from 'lucide-react';
+import type { KnowledgeNode, PracticeQuestion, PracticeRecord } from '../../types';
 import { cn } from '../../utils/cn';
 import { getTextbookQuestions, getQuestionById } from '../../data/questions';
 import { db } from '../../lib/db';
+import { usePracticeStore } from '../../store/usePracticeStore';
+import type { NodeMasteryMap } from './KnowledgeGraph';
 
 interface NodeMasteryInfo {
   examFrequency: number;
   masteryScore: number;
   totalQuestions: number;
+  attempted?: number;
+  correct?: number;
 }
 
 interface Props {
   node: KnowledgeNode;
   allNodes: KnowledgeNode[];
-  progress?: KnowledgeProgress[];
+  masteryMap?: NodeMasteryMap;
   onClose: () => void;
   onJump?: (nodeId: string) => void;
   onPractice?: (nodeId: string) => void;
   nodeMastery?: NodeMasteryInfo;
+  /** 当前科目 id（与教材页路由一致），配合 textbookNodeId 显示跳转按钮 */
+  subject?: string;
+  /** 教材章节 nodeId（由图谱→教材映射计算），null 时隐藏按钮 */
+  textbookNodeId?: string | null;
 }
 
 const DIFF_LABEL: Record<string, string> = { easy: '简单', medium: '中等', hard: '困难' };
@@ -45,9 +53,9 @@ function masteryBg(m: number) {
   return 'bg-red-500';
 }
 
-export function KnowledgeNodeDetail({ node, allNodes, progress = [], onClose, onJump, onPractice, nodeMastery }: Props) {
+export function KnowledgeNodeDetail({ node, allNodes, masteryMap, onClose, onJump, onPractice, nodeMastery, subject, textbookNodeId }: Props) {
   const navigate = useNavigate();
-  const prog = useMemo(() => progress.find((p) => p.nodeId === node.id), [progress, node.id]);
+  const mMap = useMemo<NodeMasteryMap>(() => masteryMap ?? new Map(), [masteryMap]);
   const children = useMemo(() => allNodes.filter((n) => n.parentId === node.id), [allNodes, node.id]);
   const prerequisites = useMemo(
     () => allNodes.filter((n) => node.prerequisites?.includes(n.id)),
@@ -67,11 +75,36 @@ export function KnowledgeNodeDetail({ node, allNodes, progress = [], onClose, on
       .slice(0, 10);
   }, [allNodes, node]);
 
-  const practiced = prog && prog.practiceCount > 0;
+  const practiced = (nodeMastery?.attempted ?? 0) > 0;
 
   // ---- related questions ----
   const [relatedQuestions, setRelatedQuestions] = useState<PracticeQuestion[]>([]);
   const [recordsMap, setRecordsMap] = useState<Map<string, PracticeRecord>>(new Map());
+
+  // 本知识点的错题（最新一次作答为错的记录），用于"重做错题"联动
+  const wrongRecords = useMemo(
+    () => [...recordsMap.values()].filter(r => !r.isCorrect),
+    [recordsMap],
+  );
+
+  const [startingWrongPractice, setStartingWrongPractice] = useState(false);
+  const handleStartWrongPractice = async () => {
+    if (wrongRecords.length === 0 || startingWrongPractice) return;
+    setStartingWrongPractice(true);
+    try {
+      const ok = await usePracticeStore.getState().startWrongQuestionPracticeByIds(
+        wrongRecords.map(r => r.id),
+      );
+      if (ok) {
+        navigate('/practice');
+      } else {
+        // 题目已失效，跳错题本管理页兜底
+        navigate('/wrong-note-summary');
+      }
+    } finally {
+      setStartingWrongPractice(false);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -133,39 +166,33 @@ export function KnowledgeNodeDetail({ node, allNodes, progress = [], onClose, on
         {/* mastery */}
         <section>
           <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">掌握度</h3>
-          {practiced && prog ? (
+          {practiced && nodeMastery ? (
             <div className="space-y-2">
               <div className="flex items-center gap-3">
-                <span className={cn('text-3xl font-bold', masteryColor(prog.mastery))}>
-                  {prog.mastery}%
+                <span className={cn('text-3xl font-bold', masteryColor(nodeMastery.masteryScore))}>
+                  {nodeMastery.masteryScore}%
                 </span>
                 <div className="flex-1 h-2.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                   <div
-                    className={cn('h-full rounded-full transition-all', masteryBg(prog.mastery))}
-                    style={{ width: `${prog.mastery}%` }}
+                    className={cn('h-full rounded-full transition-all', masteryBg(nodeMastery.masteryScore))}
+                    style={{ width: `${nodeMastery.masteryScore}%` }}
                   />
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-3 text-center">
                 <div className="bg-gray-50 dark:bg-gray-800 rounded-lg py-2">
-                  <div className="text-lg font-bold text-gray-900 dark:text-gray-100">{prog.practiceCount}</div>
-                  <div className="text-xs text-gray-400">练习次数</div>
+                  <div className="text-lg font-bold text-gray-900 dark:text-gray-100">{nodeMastery.totalQuestions}</div>
+                  <div className="text-xs text-gray-400">相关题目</div>
                 </div>
                 <div className="bg-gray-50 dark:bg-gray-800 rounded-lg py-2">
-                  <div className="text-lg font-bold text-green-600 dark:text-green-400">{prog.correctCount}</div>
-                  <div className="text-xs text-gray-400">答对</div>
+                  <div className="text-lg font-bold text-green-600 dark:text-green-400">{nodeMastery.attempted ?? 0}</div>
+                  <div className="text-xs text-gray-400">已练习</div>
                 </div>
                 <div className="bg-gray-50 dark:bg-gray-800 rounded-lg py-2">
-                  <div className="text-lg font-bold text-red-500 dark:text-red-400">{prog.practiceCount - prog.correctCount}</div>
-                  <div className="text-xs text-gray-400">答错</div>
+                  <div className="text-lg font-bold text-red-500 dark:text-red-400">{nodeMastery.examFrequency}</div>
+                  <div className="text-xs text-gray-400">真题考频</div>
                 </div>
               </div>
-              {prog.lastPracticedAt && (
-                <p className="text-xs text-gray-400 flex items-center gap-1">
-                  <Clock size={12} />
-                  上次练习 {new Date(prog.lastPracticedAt).toLocaleDateString('zh-CN')}
-                </p>
-              )}
             </div>
           ) : (
             <div className="text-center py-6 text-gray-400 text-sm">
@@ -175,7 +202,16 @@ export function KnowledgeNodeDetail({ node, allNodes, progress = [], onClose, on
           )}
         </section>
 
-        {/* practice button */}
+        {/* textbook link */}
+        {subject && textbookNodeId && (
+          <button
+            onClick={() => navigate(`/textbook/${subject}/${textbookNodeId}`)}
+            className="w-full py-2 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-1.5 border border-primary-200 dark:border-primary-800 text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/20"
+          >
+            <BookOpen size={14} />
+            去教材学习对应章节
+          </button>
+        )}
         {onPractice && node.subject && (
           <button
             onClick={() => onPractice(node.id)}
@@ -190,6 +226,17 @@ export function KnowledgeNodeDetail({ node, allNodes, progress = [], onClose, on
             <Target size={14} />
             针对此知识点练习
             {(node.relatedQuestions?.length || nodeMastery?.totalQuestions) ? ` (${node.relatedQuestions?.length || nodeMastery?.totalQuestions}题)` : ''}
+          </button>
+        )}
+        {wrongRecords.length > 0 && (
+          <button
+            onClick={handleStartWrongPractice}
+            disabled={startingWrongPractice}
+            className="w-full py-2 rounded-xl text-sm font-medium transition-all flex items-center justify-center gap-1.5 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 disabled:opacity-50"
+          >
+            <RotateCcw size={14} />
+            重做本知识点错题
+            {startingWrongPractice ? '…' : ` (${wrongRecords.length}题)`}
           </button>
         )}
 
@@ -260,7 +307,7 @@ export function KnowledgeNodeDetail({ node, allNodes, progress = [], onClose, on
             <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">子知识点</h3>
             <div className="space-y-1.5">
               {children.map((c) => {
-                const cp = progress.find((p) => p.nodeId === c.id);
+                const cm = mMap.get(c.id);
                 return (
                   <button
                     key={c.id}
@@ -269,12 +316,12 @@ export function KnowledgeNodeDetail({ node, allNodes, progress = [], onClose, on
                   >
                     <BookOpen size={14} className="text-gray-400 group-hover:text-primary-500 shrink-0" />
                     <span className="text-gray-700 dark:text-gray-300 truncate">{c.label}</span>
-                    {cp && cp.practiceCount > 0 && (
-                      <span className={cn('text-xs font-bold ml-auto shrink-0', masteryColor(cp.mastery))}>
-                        {cp.mastery}%
+                    {cm?.practiced && (
+                      <span className={cn('text-xs font-bold ml-auto shrink-0', masteryColor(cm.mastery))}>
+                        {cm.mastery}%
                       </span>
                     )}
-                    {(!cp || cp.practiceCount === 0) && (
+                    {!cm?.practiced && (
                       <span className="text-xs text-gray-400 ml-auto shrink-0">未练习</span>
                     )}
                   </button>

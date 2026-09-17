@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 import { Play } from 'lucide-react';
-import type { KnowledgeNode, KnowledgeProgress } from '@/types';
+import type { KnowledgeNode } from '@/types';
 import { cn } from '@/utils/cn';
+import type { NodeMasteryMap } from './KnowledgeGraph';
 
 interface MasteryHeatmapProps {
   tree: KnowledgeNode[];
-  progress: KnowledgeProgress[];
+  masteryMap?: NodeMasteryMap;
   onSelectNode: (nodeId: string) => void;
   onPractice?: (nodeId: string) => void;
   examFrequencyMap?: Map<string, number>;
@@ -28,12 +29,8 @@ function getMasteryBg(mastery: number): string {
   return '#bbf7d0';
 }
 
-export function MasteryHeatmap({ tree, progress, onSelectNode, onPractice, examFrequencyMap, className }: MasteryHeatmapProps) {
-  const progressMap = useMemo(() => {
-    const m = new Map<string, KnowledgeProgress>();
-    progress.forEach((p) => m.set(p.nodeId, p));
-    return m;
-  }, [progress]);
+export function MasteryHeatmap({ tree, masteryMap, onSelectNode, onPractice, examFrequencyMap, className }: MasteryHeatmapProps) {
+  const mMap = useMemo<NodeMasteryMap>(() => masteryMap ?? new Map(), [masteryMap]);
 
   // Group nodes by chapter (level 1 parents)
   const chapters = useMemo(() => {
@@ -68,7 +65,7 @@ export function MasteryHeatmap({ tree, progress, onSelectNode, onPractice, examF
   }, [tree]);
 
   const totalNodes = tree.filter((n) => n.level > 0).length;
-  const practicedNodes = progress.filter((p) => p.practiceCount > 0).length;
+  const practicedNodes = tree.filter((n) => n.level > 0 && mMap.get(n.id)?.practiced).length;
 
   return (
     <div className={cn('p-4 space-y-4 overflow-y-auto', className)}>
@@ -97,8 +94,7 @@ export function MasteryHeatmap({ tree, progress, onSelectNode, onPractice, examF
       {/* heatmap grid per chapter */}
       <div className="space-y-4">
         {chapters.map((ch) => {
-          const chProgress = progressMap.get(ch.id);
-          const chMastery = chProgress?.mastery ?? 0;
+          const chMastery = mMap.get(ch.id)?.mastery ?? 0;
 
           return (
             <div key={ch.id} className="rounded-xl border border-gray-100 dark:border-gray-800 p-4">
@@ -129,8 +125,7 @@ export function MasteryHeatmap({ tree, progress, onSelectNode, onPractice, examF
               {/* children heatmap tiles */}
               <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-1.5">
                 {ch.children.map((child) => {
-                  const cp = progressMap.get(child.id);
-                  const m = cp?.mastery ?? 0;
+                  const m = mMap.get(child.id)?.mastery ?? 0;
                   const freq = examFrequencyMap?.get(child.id) ?? 0;
                   return (
                     <div
