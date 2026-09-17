@@ -195,6 +195,10 @@ export default defineConfig({
         // pdf.worker 的 .mjs 不匹配 glob。结论：维持全量预缓存——重估确认现有
         // 设计按预期工作，构成以真题 chunk + vendor 为主，无失控面。
         cacheId: 'daytrack-v1',
+        // Vite 8/rolldown 下 mermaid chunk tree-shaking 变化后达 3.09MB，
+        // 超 workbox 默认 2MiB 单文件预缓存上限；项目既定全量预缓存策略
+        // （见下）要求其离线可用，故上调上限
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
@@ -239,26 +243,48 @@ export default defineConfig({
       "@": fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-  esbuild: {
-    pure: process.env.NODE_ENV === 'production' ? ['console.log', 'console.debug'] : [],
-    drop: process.env.NODE_ENV === 'production' ? ['debugger'] : [],
-  },
   build: {
     target: 'es2022',
     sourcemap: false,
+    // Vite 8（rolldown/oxc）忽略顶层 esbuild.pure/drop 且未暴露等价选项，
+    // 改用 terser 保持与 vite 5 时期一致的生产剥离行为
+    minify: 'terser',
+    terserOptions: {
+      compress: {
+        drop_debugger: process.env.NODE_ENV === 'production',
+        pure_funcs:
+          process.env.NODE_ENV === 'production' ? ['console.log', 'console.debug'] : [],
+      },
+    },
     rollupOptions: {
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
       },
       output: {
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-          'vendor-g6': ['@antv/g6'],
-          'vendor-blocknote': ['@blocknote/core', '@blocknote/react', '@blocknote/mantine'],
-          'vendor-pdfjs': ['pdfjs-dist'],
-          'vendor-recharts': ['recharts'],
-          'vendor-motion': ['framer-motion'],
-          'vendor-mermaid': ['mermaid'],
+        // Vite 8（rolldown）不再支持 manualChunks 对象形式，改用函数形式；
+        // 分组语义与原对象形式一致（稳定缓存命名）
+        manualChunks(id: string) {
+          if (!id.includes('node_modules')) return undefined;
+          if (
+            /[\\/]node_modules[\\/](react|react-dom|react-router-dom|scheduler|@remix-run)[\\/]/.test(id)
+          ) {
+            return 'vendor-react';
+          }
+          if (id.includes('@antv')) return 'vendor-g6';
+          if (id.includes('@blocknote') || id.includes('@mantine') || id.includes('prosemirror')) {
+            return 'vendor-blocknote';
+          }
+          if (id.includes('pdfjs-dist')) return 'vendor-pdfjs';
+          if (id.includes('recharts') || id.includes('d3-') || id.includes('victory-vendor')) {
+            return 'vendor-recharts';
+          }
+          if (id.includes('framer-motion') || id.includes('motion-dom') || id.includes('motion-utils')) {
+            return 'vendor-motion';
+          }
+          // 仅 mermaid 本包（与原对象形式语义一致）；cytoscape/dagre 等依赖
+          // 并入会使 chunk 超 workbox 2MiB 预缓存上限
+          if (/[\\/]node_modules[\\/]mermaid[\\/]/.test(id)) return 'vendor-mermaid';
+          return undefined;
         },
       },
     },

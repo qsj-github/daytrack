@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { PracticeCard } from '../PracticeCard';
@@ -19,7 +19,8 @@ const baseQuestion: PracticeQuestion = {
 
 const renderCard = (props: Partial<Parameters<typeof PracticeCard>[0]> = {}) => {
   const { onAnswer: onAnswerProp, ...rest } = props;
-  const onAnswer = (onAnswerProp ?? vi.fn()) as ReturnType<typeof vi.fn>;
+  type OnAnswer = NonNullable<Parameters<typeof PracticeCard>[0]['onAnswer']>;
+  const onAnswer = (onAnswerProp ?? vi.fn<OnAnswer>()) as Mock<OnAnswer> & OnAnswer;
   render(
     <MemoryRouter>
       <PracticeCard
