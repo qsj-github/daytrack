@@ -197,6 +197,26 @@ describe('submitAnswer', () => {
     const result = usePracticeStore.getState().results['q-1']!;
     expect(result.userAnswer).toBe('A');
   });
+
+  // 回归：submitAnswer 在 add 进 submittingAnswers 之后的提前返回（题目不存在/
+  // 已有结果）原本无 finally 清理，id 会永久滞留集合中；forceSubmit 的交卷
+  // 等待循环死等该集合清空 → 交卷永久挂起（isSubmitting 恒 true）。
+  it('ghost questionId 提交不泄漏 submittingAnswers', async () => {
+    await usePracticeStore.getState().startKnowledgePointPractice('数据结构', ['q-1']);
+
+    await usePracticeStore.getState().submitAnswer('ghost-id', 'A');
+
+    expect(usePracticeStore.getState().submittingAnswers.size).toBe(0);
+  });
+
+  it('ghost 提交后 forceSubmit 仍能完成（交卷等待不被挂起）', async () => {
+    await usePracticeStore.getState().startKnowledgePointPractice('数据结构', ['q-1']);
+
+    await usePracticeStore.getState().submitAnswer('ghost-id', 'A');
+    await usePracticeStore.getState().forceSubmit();
+
+    expect(usePracticeStore.getState().isFinished).toBe(true);
+  });
 });
 
 describe('lastSession snapshot', () => {

@@ -567,7 +567,6 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
       const question = questions.find(q => q.id === questionId);
       if (!question) return;
       if (get().results[questionId]) return;
-
       const isCorrect = checkAnswer(userAnswer, question);
       const isSubjective = ['essay', 'short-answer', 'translation', 'writing'].includes(question.type);
       const result: PracticeResult = { question, userAnswer, isCorrect: isSubjective ? false : isCorrect, answeredAt: Date.now() };
@@ -637,21 +636,19 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
 
       const isExamMode = get().mode === 'exam';
       set((state) => {
-        if (state.results[questionId]) {
-          return {
-            submittingAnswers: new Set([...state.submittingAnswers].filter(id => id !== questionId)),
-          };
-        }
+        if (state.results[questionId]) return {};
         return {
           results: { ...state.results, [questionId]: result },
           flowPhase: (isSubjective && !isExamMode) ? 'reviewing' : 'submitted',
           lastSubmitCorrect: isExamMode ? null : (isSubjective ? null : isCorrect),
-          submittingAnswers: new Set([...state.submittingAnswers].filter(id => id !== questionId)),
         };
       });
     } catch (err) {
       console.error('[submitAnswer] failed:', err);
       toast.error('答题记录保存失败，请重试');
+    } finally {
+      // 必须无条件清理：本函数在 add 之后的任何路径（提前 return/异常/正常
+      // 完成）都可能退出，滞留的 id 会让 forceSubmit 的交卷等待永久挂起
       set((state) => ({
         submittingAnswers: new Set([...state.submittingAnswers].filter(id => id !== questionId)),
       }));
