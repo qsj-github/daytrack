@@ -970,7 +970,8 @@
     "year": 2015,
     "examType": "英语二",
     "referenceAnswer": "试想开车走一条非常熟悉的路。可以是上下班、进城或是回家的路。不管是哪条路,你对每一处曲曲弯弯都了如指掌。在这种路上,很容易不专注于驾驶,很少注意沿途的景色。结果你就觉得旅途所花的时间比实际的要短。\n\n这就是熟路效应:人们走熟路时往往会低估所需的时间。\n\n这种效应是由我们分配注意力的方式造成的。我们走很熟的路时,由于不必非常专注,时间似乎就过得快些。之后,我们回想起这段旅程时,由于当时没怎么注意,所以记得不很清楚。这样,我们就觉得时间短了。",
-    "passage": "Think about driving a route that's very familiar. It could be your commute to work, a trip into town or the way home. Whichever it is, you know every twist and turn like the back of your hand. On these sorts of trips it's easy to lose concentration on the driving and pay little attention to the passing scenery. The consequence is that you perceive that the trip has taken less time than it actually has.\n\nThis is the well-travelled road effect: People tend to underestimate the time it takes to travel a familiar route.\n\nThe effect is caused by the way we allocate our attention. When we travel down a well-known route, because we don't have to concentrate much, time seems to flow more quickly. And afterwards, when we come to think back on it, we can't remember the journey well because we didn't pay much attention to it. So we assume it was shorter."
+    "passage": "Think about driving a route that's very familiar. It could be your commute to work, a trip into town or the way home. Whichever it is, you know every twist and turn like the back of your hand. On these sorts of trips it's easy to lose concentration on the driving and pay little attention to the passing scenery. The consequence is that you perceive that the trip has taken less time than it actually has.\n\nThis is the well-travelled road effect: People tend to underestimate the time it takes to travel a familiar route.\n\nThe effect is caused by the way we allocate our attention. When we travel down a well-known route, because we don't have to concentrate much, time seems to flow more quickly. And afterwards, when we come to think back on it, we can't remember the journey well because we didn't pay much attention to it. So we assume it was shorter.",
+    "status": "needs_review"
   },
   {
     "id": "exam-英语二-2015-047",
@@ -986,7 +987,8 @@
     "imageStatus": "no_image",
     "section": "Writing",
     "year": 2015,
-    "examType": "英语二"
+    "examType": "英语二",
+    "status": "needs_review"
   },
   {
     "id": "exam-英语二-2015-048",
@@ -1004,6 +1006,7 @@
     "imageStatus": "has_image",
     "section": "Writing",
     "year": 2015,
-    "examType": "英语二"
+    "examType": "英语二",
+    "status": "needs_review"
   }
 ]

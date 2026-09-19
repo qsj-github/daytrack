@@ -985,7 +985,8 @@
     "year": 2019,
     "examType": "英语二",
     "referenceAnswer": "人们很容易低估英国作家詹姆斯·赫里奥特。他的文笔如此优美易读，以至于人们可能认为任何人都能模仿。我多少次听到人们说：\"我也能写一本书，只是没时间。\"说起来容易，做起来难。与大众的看法相反，詹姆斯·赫里奥特在早期并不觉得——正如他所说的——\"尝试写作这场游戏\"很容易。虽然他显然拥有丰富的天赋，但他呈现给世界的最终打磨过的作品，是多年练习、重写和阅读的结果。和大多数作家一样，他在这一路上也经历了许多失望和拒绝，但这些让他更加坚定了成功的决心。他一生中所取得的一切都是来之不易的，他在文学领域的成功也不例外。",
-    "passage": "It is easy to underestimate English writer James Herriot. He had such a pleasant, readable style that one might think that anyone could imitate it. How many times have I heard people say, “I could write a book. I just haven’t the time.” Easily said. Not so easily done. James Herriot, contrary to popular opinion, did not find it easy in his early days of, as he put it, “having a go at the writing game”. While he obviously had an abundance of natural talent, the final, polished work that he gave to the world was the result of years of practising, re-writing and reading. Like the majority of authors, he had to suffer many disappointments and rejections along the way, but these made him all the more determined to succeed. Everything he achieved in life was earned the hard way and his success in the literary field was no exception."
+    "passage": "It is easy to underestimate English writer James Herriot. He had such a pleasant, readable style that one might think that anyone could imitate it. How many times have I heard people say, “I could write a book. I just haven’t the time.” Easily said. Not so easily done. James Herriot, contrary to popular opinion, did not find it easy in his early days of, as he put it, “having a go at the writing game”. While he obviously had an abundance of natural talent, the final, polished work that he gave to the world was the result of years of practising, re-writing and reading. Like the majority of authors, he had to suffer many disappointments and rejections along the way, but these made him all the more determined to succeed. Everything he achieved in life was earned the hard way and his success in the literary field was no exception.",
+    "status": "needs_review"
   },
   {
     "id": "exam-英语二-2019-047",
@@ -1001,7 +1002,8 @@
     "imageStatus": "no_image",
     "section": "Writing",
     "year": 2019,
-    "examType": "英语二"
+    "examType": "英语二",
+    "status": "needs_review"
   },
   {
     "id": "exam-英语二-2019-048",
@@ -1016,6 +1018,7 @@
     "section": "Writing",
     "year": 2019,
     "examType": "英语二",
-    "passage": ""
+    "passage": "",
+    "status": "needs_review"
   }
 ]

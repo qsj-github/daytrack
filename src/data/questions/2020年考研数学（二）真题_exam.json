@@ -148,9 +148,7 @@
     "type": "fill-blank",
     "question": "设 $ \\left\\{\\begin{aligned}x&=\\sqrt{t^{2}+1},\\\\ y&=\\ln(t+\\sqrt{t^{2}+1})\\end{aligned}\\right. $，则 $ \\left.\\frac{d^{2}y}{dx^{2}}\\right|_{t=1}= $ ___.",
     "options": null,
-    "answer": [
-      "-\\sqrt{2}"
-    ],
+    "answer": "-\\sqrt{2}",
     "explanation": "$ \\frac{\\mathrm{d}y}{\\mathrm{d}x}=\\frac{\\frac{1}{\\sqrt{t^{2}+1}}}{\\frac{t}{\\sqrt{t^{2}+1}}}=\\frac{1}{t} $\n\n $$ \\frac{\\mathrm{d}^{2}y}{\\mathrm{d}x^{2}}=\\frac{\\mathrm{d}\\left(\\frac{1}{t}\\right)\\bigg/\\mathrm{d}t}{\\mathrm{d}x/\\mathrm{d}t}=\\frac{-\\frac{1}{t^{2}}}{\\frac{t}{\\sqrt{t^{2}+1}}}=-\\frac{\\sqrt{t^{2}+1}}{t^{3}}, $$ \n\n故 $ \\frac{d^{2}y}{dx^{2}}\\bigg|_{t=1}=-\\sqrt{2} $",
     "relatedImages": [],
     "subject": "考研数学",
@@ -163,9 +161,7 @@
     "type": "fill-blank",
     "question": "$ \\int_{0}^{1} \\mathrm{d}y \\int_{\\sqrt{y}}^{1} \\sqrt{x^{3}+1} \\mathrm{d}x =  $ ___.",
     "options": null,
-    "answer": [
-      "\\frac{2(2\\sqrt{2}-1)}{9}"
-    ],
+    "answer": "\\frac{2(2\\sqrt{2}-1)}{9}",
     "explanation": "$$ \\begin{aligned}\\int_{0}^{1}\\mathrm{d}y\\int_{\\sqrt{y}}^{1}\\sqrt{x^{3}+1}\\mathrm{d}x=&\\int_{0}^{1}\\sqrt{x^{3}+1}\\mathrm{d}x\\int_{0}^{x^{2}}\\mathrm{d}y=\\frac{1}{3}\\int_{0}^{1}\\sqrt{x^{3}+1}\\mathrm{d}(x^{3}+1)\\\\=&\\frac{2}{9}(x^{3}+1)^{\\frac{3}{2}}\\bigg|_{0}^{1}=\\frac{2(2\\sqrt{2}-1)}{9}.\\end{aligned} $$",
     "relatedImages": [],
     "subject": "考研数学",
@@ -178,9 +174,7 @@
     "type": "fill-blank",
     "question": "设  $ z = \\arctan[xy + \\sin(x + y)] $，则  $ \\mathrm{d}z \\mid_{(0,\\pi)} =  $ ___.",
     "options": null,
-    "answer": [
-      "(\\pi-1)\\mathrm{d}x-\\mathrm{d}y"
-    ],
+    "answer": "(\\pi-1)\\mathrm{d}x-\\mathrm{d}y",
     "explanation": "$ \\frac{\\partial z}{\\partial x}=\\frac{y+\\cos(x+y)}{1+\\left[xy+\\sin(x+y)\\right]^{2}},\\quad\\frac{\\partial z}{\\partial y}=\\frac{x+\\cos(x+y)}{1+\\left[xy+\\sin(x+y)\\right]^{2}}, $\n\n则 $ \\frac{\\partial z}{\\partial x}\\bigg|_{(0,\\pi)}=\\pi-1,\\frac{\\partial z}{\\partial y}\\bigg|_{(0,\\pi)}=-1 $，故 $ \\mathrm{d}z\\mid_{(0,\\pi)}=(\\pi-1)\\mathrm{d}x-\\mathrm{d}y $",
     "relatedImages": [],
     "subject": "考研数学",
@@ -193,9 +187,7 @@
     "type": "fill-blank",
     "question": "斜边长为 2a 的等腰直角三角形平板铅直地沉入水中，且斜边与水面相齐，记重力加速度为 g，水密度为  $ \\rho $，则该平板一侧所受的水压力为 ___.",
     "options": null,
-    "answer": [
-      "\\frac{1}{3}a^{3}\\rho g"
-    ],
+    "answer": "\\frac{1}{3}a^{3}\\rho g",
     "explanation": "取斜边中点为原点，x轴铅直向下，建立坐标系，\n\n取 $ [x,x+dx]\\subset[0,a] $\n\n $$ \\mathrm{d}F=\\rho g x\\cdot2(a-x)\\mathrm{d}x=2\\rho g(a x-x^{2})\\mathrm{d}x, $$ \n\n则\n\n $$ \\begin{aligned}F=&\\int_{0}^{a}\\mathrm{d}F=2\\rho g\\int_{0}^{a}(ax-x^{2})\\mathrm{d}x\\\\=&2\\rho g\\bullet\\left(\\frac{a^{3}}{2}-\\frac{a^{3}}{3}\\right)=\\frac{1}{3}a^{3}\\rho g.\\end{aligned} $$",
     "relatedImages": [],
     "subject": "考研数学",
@@ -208,9 +200,7 @@
     "type": "fill-blank",
     "question": "设  $ y = y(x) $ 满足  $ y'' + 2y' + y = 0 $，且  $ y(0) = 0, y'(0) = 1 $，则  $ \\int_{0}^{+\\infty} y(x) \\, dx = $ ___.",
     "options": null,
-    "answer": [
-      "1"
-    ],
+    "answer": "1",
     "explanation": "$ y''+2y'+y=0 $ 的特征方程为  $ \\lambda^{2}+2\\lambda+1=0 $，特征根为  $ \\lambda_{1}=\\lambda_{2}=-1 $，则  $ y''+2y'+y=0 $ 的通解为  $ y=(C_{1}+C_{2}x)e^{-x}(C_{1},C_{2} $ 为任意常数），由  $ y(0)=0,y'(0)=1 $ 得  $ C_{1}=0,C_{2}=1 $，于是  $ y=xe^{-x} $\n\n $$ \\int_{0}^{+\\infty}y\\left(x\\right)\\mathrm{d}x=\\int_{0}^{+\\infty}x\\mathrm{e}^{-x}\\mathrm{d}x=\\Gamma(2)=1. $$",
     "relatedImages": [],
     "subject": "考研数学",
@@ -223,9 +213,7 @@
     "type": "fill-blank",
     "question": "行列式  $ \\begin{vmatrix} a & 0 & -1 & 1 \\\\ 0 & a & 1 & -1 \\\\ -1 & 1 & a & 0 \\\\ 1 & -1 & 0 & a \\end{vmatrix} =  $ ___.",
     "options": null,
-    "answer": [
-      "a^{4}-4a^{2}"
-    ],
+    "answer": "a^{4}-4a^{2}",
     "explanation": "$$ \\begin{aligned}\\left|\\begin{matrix}{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{}\\end{matrix}\\right|=&-\\left|\\begin{matrix}{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{}\\end{matrix}\\right|=-\\left|\\begin{matrix}{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{1-a^{2}}\\end{matrix}\\right|\\\\=&-\\left|\\begin{matrix}{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{1-a^{2}}\\end{matrix}\\right|=-a\\left|\\begin{matrix}{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{1-a^{2}}\\end{matrix}\\right|\\\\=&-a\\left|\\begin{matrix}{}&{}&{}&{} \\\\{}&{}&{}&{} \\\\{}&{}&{}&{2-a^{2}}\\end{matrix}\\right|=-4a^{2}+a^{4}.\\end{aligned} $$ \n\n三、 解答题",
     "relatedImages": [],
     "subject": "考研数学",

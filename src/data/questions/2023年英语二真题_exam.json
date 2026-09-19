@@ -970,7 +970,8 @@
     "year": 2023,
     "examType": "英语二",
     "referenceAnswer": "18 世纪末,威廉·华兹华斯因其关于自然的诗歌而广为人知。同时,他还是浪漫主义运动的创始人之一,这一运动歌颂了自然界的奇妙之处。\n\n诗歌是富有力量的。诗歌的能量和节奏能够吸引读者，将读者带入另一个世界，并让他们以不同的方式看待事物。通过精心选择的词和短语，诗歌可以是戏剧性的、诙谐有趣的、意境优美的、动人心弦的和鼓舞人心的。\n\n没有人确切地知道诗歌出现的时间,但它已经存在数千年了,甚至在人们会书写之前就已经出现了。诗歌是人们讲述故事和传承历史的一种方式。诗歌与歌曲是密切相关的,甚至被写下时,就通常是为了出声表演而创作的。当诗歌被朗诵出来,它们才真正地生动鲜活了起来。这也能帮助人们理解诗歌,原因是词的节奏和发音变得更加清晰了。",
-    "passage": "In the late 18th century, William Wordsworth became famous for his poems about nature. And he was one of the founders of a movement called Romanticism, which celebrated the wonders of the natural world.\n\nPoetry is powerful. Its energy and rhythm can capture a reader, transport them to another world and make them see things differently. Through carefully selected words and phrases, poems can be dramatic, funny, beautiful, moving and inspiring.\n\nNo one knows for sure when poetry began but it has been around for thousands of years, even before people could write. It was a way to tell stories and pass down history. It is closely related to song and even when written it is usually created to be performed out loud. Poems really come to life when they are recited. This can also help with understanding them too, because the rhythm and sounds of the words become clearer."
+    "passage": "In the late 18th century, William Wordsworth became famous for his poems about nature. And he was one of the founders of a movement called Romanticism, which celebrated the wonders of the natural world.\n\nPoetry is powerful. Its energy and rhythm can capture a reader, transport them to another world and make them see things differently. Through carefully selected words and phrases, poems can be dramatic, funny, beautiful, moving and inspiring.\n\nNo one knows for sure when poetry began but it has been around for thousands of years, even before people could write. It was a way to tell stories and pass down history. It is closely related to song and even when written it is usually created to be performed out loud. Poems really come to life when they are recited. This can also help with understanding them too, because the rhythm and sounds of the words become clearer.",
+    "status": "needs_review"
   },
   {
     "id": "exam-英语二-2023-047",
@@ -986,7 +987,8 @@
     "imageStatus": "no_image",
     "section": "Writing",
     "year": 2023,
-    "examType": "英语二"
+    "examType": "英语二",
+    "status": "needs_review"
   },
   {
     "id": "exam-英语二-2023-048",
@@ -1004,6 +1006,7 @@
     "imageStatus": "has_image",
     "section": "Writing",
     "year": 2023,
-    "examType": "英语二"
+    "examType": "英语二",
+    "status": "needs_review"
   }
 ]

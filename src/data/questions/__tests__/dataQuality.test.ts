@@ -9,6 +9,10 @@
  * 5. 无模板列表残留（行首 "- 真题精解" 等）
  * 6. 内联 <img> 引用的本地图片必须存在（防破图）
  * 7. 题目 id 同卷内唯一（id 关联练习记录，重复会污染判分/复习）
+ * 8. 主观题必须有非空字符串 answer（needs_review 豁免）——2026-09 曾发生
+ *    大题 answer 被写成 [] 入库（提交信息与实际改动不符），自评面板无答案可对照
+ * 9. 文本字段必须为 string 或 null/undefined——数组/数字/对象既渲染崩溃
+ *    （renderMathHtml 收到非字符串抛 TypeError）也会绕过 falsy 兜底判断
  */
 
 import { describe, it, expect } from 'vitest';
@@ -31,6 +35,8 @@ interface RawQuestion {
   status?: string;
   [key: string]: unknown;
 }
+
+const SUBJECTIVE_TYPES = ['essay', 'short-answer', 'translation', 'writing'];
 
 const EXAM_FILES = fs
   .readdirSync(DATA_DIR)
@@ -84,6 +90,31 @@ describe('question bank data quality gate', () => {
           }
         }
         expect(broken).toEqual([]);
+      });
+
+      it('subjective questions should have non-empty string answer (needs_review exempt)', () => {
+        const broken: string[] = [];
+        for (const q of questions) {
+          if (!SUBJECTIVE_TYPES.includes(q.type ?? '')) continue;
+          if (q.status === 'needs_review') continue; // 已标记待人工复核的题豁免
+          if (typeof q.answer !== 'string' || !q.answer.trim()) {
+            broken.push(`${q.id}: ${typeof q.answer}`);
+          }
+        }
+        expect(broken).toEqual([]);
+      });
+
+      it('text fields must be string or null (arrays/numbers/objects rejected)', () => {
+        const bad: string[] = [];
+        for (const q of questions) {
+          for (const field of ALL_FIELDS) {
+            const v = q[field];
+            if (v !== null && v !== undefined && typeof v !== 'string') {
+              bad.push(`${q.id}.${field}: ${Array.isArray(v) ? 'array' : typeof v}`);
+            }
+          }
+        }
+        expect(bad).toEqual([]);
       });
 
       it('math delimiters should be balanced in all text fields', () => {

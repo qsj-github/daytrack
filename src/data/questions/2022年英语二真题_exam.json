@@ -970,7 +970,8 @@
     "year": 2022,
     "examType": "英语二",
     "referenceAnswer": "尽管我们尽了自己最大的努力,但有时我们的绘画很少能达到预期的效果。光线的变化,绘画材料的限制以及经验和技巧的缺乏,都意味着你最初想要呈现的效果也许并不会如你预期的那样生动逼真。\n\n虽然这可能令人沮丧和失望,但事实证明,这实际上可能对你有好处。意想不到的结果有两个好处:你很快就能学会处理失望情绪,并意识到当一扇门关闭时,另一扇门就会打开。你也能很快学会适应并想出创造性的办法来解决绘画中出现的问题,而且跳出固有思维模式将成为你的第二天性。实际上,创造性的问题解决技能在日常生活中十分有用,掌握这种技能,你就更有可能在问题出现时找到解决办法。",
-    "passage": "Although we try our best, sometimes our paintings rarely turn out as originally planned. Changes in the light, the limitations of your painting materials, and the lack of experience and technique mean that what you start out trying to achieve may not come to life the way that you expected.\n\nAlthough this can be frustrating and disappointing, it turns out that this can actually be good for you. Unexpected results have two benefits: you pretty quickly learn to deal with disappointment and realise that when one door closes, another opens. You also quickly learn to adapt and come up with creative solutions to the problems the painting presents and thinking outside the box will become your Second nature. In fact, creative problem-solving skills are incredibly useful in daily life, with which you're more likely to be able to find a solution when problem arises."
+    "passage": "Although we try our best, sometimes our paintings rarely turn out as originally planned. Changes in the light, the limitations of your painting materials, and the lack of experience and technique mean that what you start out trying to achieve may not come to life the way that you expected.\n\nAlthough this can be frustrating and disappointing, it turns out that this can actually be good for you. Unexpected results have two benefits: you pretty quickly learn to deal with disappointment and realise that when one door closes, another opens. You also quickly learn to adapt and come up with creative solutions to the problems the painting presents and thinking outside the box will become your Second nature. In fact, creative problem-solving skills are incredibly useful in daily life, with which you're more likely to be able to find a solution when problem arises.",
+    "status": "needs_review"
   },
   {
     "id": "exam-英语二-2022-047",
@@ -986,7 +987,8 @@
     "imageStatus": "no_image",
     "section": "Writing",
     "year": 2022,
-    "examType": "英语二"
+    "examType": "英语二",
+    "status": "needs_review"
   },
   {
     "id": "exam-英语二-2022-048",
@@ -1004,6 +1006,7 @@
     "imageStatus": "has_image",
     "section": "Writing",
     "year": 2022,
-    "examType": "英语二"
+    "examType": "英语二",
+    "status": "needs_review"
   }
 ]

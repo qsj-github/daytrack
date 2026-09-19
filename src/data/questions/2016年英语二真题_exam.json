@@ -970,7 +970,8 @@
     "year": 2016,
     "examType": "英语二",
     "referenceAnswer": "超市的设计就是要诱使顾客尽可能久地待在店内。其理由很简单: 你在店里逗留越久, 看到的东西就越多, 看到的东西越多, 买的就越多。而超市里的东西多得很。按食品营销研究院所说, 普通超市售卖约 44 000 种各式货品, 而且许多超市的货品还要多出成千上万种。单是可供选择的货品数量就足以让购物者陷入信息超负荷的状态。根据大脑扫描实验, 如此之大的决策量带来的负担会很快令我们无法承受。购物约 40 分钟后, 大多数人就不再费心去理性选购, 而是开始冲动购物了——就是从这一刻起, 我们把本来根本没打算买的那一半东西堆进了购物车。",
-    "passage": "The supermarket is designed to lure customers into spending as much time as possible within its doors. The reason for this is simple: The longer you stay in the store, the more stuff you'll see, and the more stuff you see, the more you'll buy. And supermarkets contain a lot of stuff. The average supermarket, according to the Food Marketing Institute, carries some 44,000 different items, and many carry tens of thousands more. The sheer volume of available choice is enough to send shoppers into a state of information overload. According to brain-scan experiments, the demands of so much decision-making quickly become too much for us. After about 40 minutes of shopping, most people stop struggling to be rationally selective, and instead begin shopping emotionally—which is the point at which we accumulate the 50 percent of stuff in our cart that we never intended buying."
+    "passage": "The supermarket is designed to lure customers into spending as much time as possible within its doors. The reason for this is simple: The longer you stay in the store, the more stuff you'll see, and the more stuff you see, the more you'll buy. And supermarkets contain a lot of stuff. The average supermarket, according to the Food Marketing Institute, carries some 44,000 different items, and many carry tens of thousands more. The sheer volume of available choice is enough to send shoppers into a state of information overload. According to brain-scan experiments, the demands of so much decision-making quickly become too much for us. After about 40 minutes of shopping, most people stop struggling to be rationally selective, and instead begin shopping emotionally—which is the point at which we accumulate the 50 percent of stuff in our cart that we never intended buying.",
+    "status": "needs_review"
   },
   {
     "id": "exam-英语二-2016-047",
@@ -986,7 +987,8 @@
     "imageStatus": "no_image",
     "section": "Writing",
     "year": 2016,
-    "examType": "英语二"
+    "examType": "英语二",
+    "status": "needs_review"
   },
   {
     "id": "exam-英语二-2016-048",
@@ -1004,6 +1006,7 @@
     "imageStatus": "has_image",
     "section": "Writing",
     "year": 2016,
-    "examType": "英语二"
+    "examType": "英语二",
+    "status": "needs_review"
   }
 ]

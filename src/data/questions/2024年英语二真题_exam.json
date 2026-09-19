@@ -977,7 +977,8 @@
     "year": 2024,
     "examType": "英语二",
     "referenceAnswer": "空气中弥漫着咖啡和新鲜面包的香味, 摊位上摆满了色彩缤纷的蔬菜和令人垂涎的奶酪, 友好的交谈声嘈杂而又喧闹着, 农贸市场就是一场感官盛宴。它们还提供了一个机会, 让人们既能与提供食物的种植者或养殖者交谈, 又能(在经济上)支持地方经济, 同时还能买到新鲜便宜的时令农产品。\n\n农贸市场通常是每周或每月举行一次的活动,其中最常见的是户外摊位,这使得农民或生产者能够将他们的食物直接售卖给顾客。农贸市场的规模或规律因季节而异,这取决于当地的农历,你很可能会发现在一年中的不同时间点里会有不同的农产品在出售。通过省去中间商环节,农民可以从自己的农产品中获取更多的利润。顾客也能从中受益,因为他们能够清楚地看到自己的钱花在了哪里、付给了谁。",
-    "passage": "With the smell of coffee and fresh bread floating in the air, stalls bursting with colourful vegetables and tempting cheeses, and the buzz of friendly chats, farmers' markets are a feast for the senses. They also provide an opportunity to talk to the people responsible for growing or raising your food, support your local economy and pick up fresh seasonal produce—all at the same time.\n\nFarmers' markets are usually weekly or monthly events, most often with outdoor stalls, which allow farmers or producers to sell their food directly to customers. The size or regularity of markets can vary from season to season, depending on the area's agricultural calendar, and you're likely to find different produce on sale at different times of the year. By cutting out the middleman, the farmers secure more profit for their produce. Shoppers also benefit from seeing exactly where—and to who—their money is going."
+    "passage": "With the smell of coffee and fresh bread floating in the air, stalls bursting with colourful vegetables and tempting cheeses, and the buzz of friendly chats, farmers' markets are a feast for the senses. They also provide an opportunity to talk to the people responsible for growing or raising your food, support your local economy and pick up fresh seasonal produce—all at the same time.\n\nFarmers' markets are usually weekly or monthly events, most often with outdoor stalls, which allow farmers or producers to sell their food directly to customers. The size or regularity of markets can vary from season to season, depending on the area's agricultural calendar, and you're likely to find different produce on sale at different times of the year. By cutting out the middleman, the farmers secure more profit for their produce. Shoppers also benefit from seeing exactly where—and to who—their money is going.",
+    "status": "needs_review"
   },
   {
     "id": "exam-英语二-2024-047",
@@ -993,7 +994,8 @@
     "imageStatus": "no_image",
     "section": "Writing",
     "year": 2024,
-    "examType": "英语二"
+    "examType": "英语二",
+    "status": "needs_review"
   },
   {
     "id": "exam-英语二-2024-048",
@@ -1011,6 +1013,7 @@
     "imageStatus": "has_image",
     "section": "Writing",
     "year": 2024,
-    "examType": "英语二"
+    "examType": "英语二",
+    "status": "needs_review"
   }
 ]

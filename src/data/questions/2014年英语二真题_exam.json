@@ -1010,7 +1010,8 @@
     "year": 2014,
     "examType": "英语二",
     "referenceAnswer": "大多数人都会把乐观定义为永远快乐,觉得杯子里总有半杯水。但这恰恰不是真正的快乐,积极心理学家们并不提倡。哈佛大学教授 Tal Ben-Shahar 说:“健康的乐观意味着不脱离现实。”按照 Ben-Shahar 的说法,现实的乐观主义者是那些不管发生什么事情都力求从中得到最大收获的人,而不是那些指望凡事都有最好结局的人。\n\nBen-Shahar 运用三种方法保持乐观。当他情绪低落时——比如说一次课没讲好——他宽容自己,承认自己是凡人。他提醒自己,不是每堂课都有获诺贝尔奖的水准;总会有一些课的效果不如别的课。第二种方法是回顾。他分析讲得不好的课,为以后汲取有用的经验和失败的教训。最后,还有视角问题,要认识到在宏大的生命长卷里,一堂课真的不算什么。",
-    "passage": "Most people would define optimism as being endlessly happy, with a glass that's perpetually half full. But that's exactly the kind of false cheerfulness that positive psychologists wouldn't recommend. \"Healthy optimism means being in touch with reality,\" says Tal Ben-Shahar, a Harvard professor. According to Ben-Shahar, realistic optimists are those who make the best of things that happen, but not those who believe everything happens for the best.\n\nBen-Shahar uses three optimistic exercises. When he feels down—say, after giving a bad lecture—he grants himself permission to be human. He reminds himself that not every lecture can be a Nobel winner; some will be less effective than others. Next is reconstruction. He analyzes the weak lecture, learning lessons for the future about what works and what doesn't. Finally, there is perspective, which involves acknowledging that in the grand scheme of life, one lecture really doesn't matter."
+    "passage": "Most people would define optimism as being endlessly happy, with a glass that's perpetually half full. But that's exactly the kind of false cheerfulness that positive psychologists wouldn't recommend. \"Healthy optimism means being in touch with reality,\" says Tal Ben-Shahar, a Harvard professor. According to Ben-Shahar, realistic optimists are those who make the best of things that happen, but not those who believe everything happens for the best.\n\nBen-Shahar uses three optimistic exercises. When he feels down—say, after giving a bad lecture—he grants himself permission to be human. He reminds himself that not every lecture can be a Nobel winner; some will be less effective than others. Next is reconstruction. He analyzes the weak lecture, learning lessons for the future about what works and what doesn't. Finally, there is perspective, which involves acknowledging that in the grand scheme of life, one lecture really doesn't matter.",
+    "status": "needs_review"
   },
   {
     "id": "exam-英语二-2014-047",
@@ -1026,7 +1027,8 @@
     "imageStatus": "no_image",
     "section": "Writing",
     "year": 2014,
-    "examType": "英语二"
+    "examType": "英语二",
+    "status": "needs_review"
   },
   {
     "id": "exam-英语二-2014-048",
@@ -1044,6 +1046,7 @@
     "imageStatus": "has_image",
     "section": "Writing",
     "year": 2014,
-    "examType": "英语二"
+    "examType": "英语二",
+    "status": "needs_review"
   }
 ]
