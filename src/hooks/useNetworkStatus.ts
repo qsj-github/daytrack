@@ -8,6 +8,7 @@ import type { PracticeQuestion } from '@/types';
 import { processQueue, getQueueStats } from '@/services/aiOfflineQueue';
 import { flushPendingSync } from '@/services/sync/practiceSync';
 import { useSettingsStore } from '@/store/useSettingsStore';
+import { useAuthStore } from '@/store/useAuthStore';
 
 export interface NetworkStatus {
   isOnline: boolean;
@@ -15,8 +16,13 @@ export interface NetworkStatus {
   queueStats: { pending: number; processing: number; failed: number };
 }
 
-/** 队列消费处理器（按请求类型分发） */
-async function defaultQueueHandler(type: string, payload: Record<string, unknown>): Promise<unknown> {
+/** 当前会话账号（队列消费按此过滤条目归属） */
+function currentUserId(): string {
+  return useAuthStore.getState().currentUser?.id || 'main';
+}
+
+/** 队列消费处理器（按请求类型分发）。导出仅供测试 */
+export async function defaultQueueHandler(type: string, payload: Record<string, unknown>): Promise<unknown> {
   // 错因诊断重试:记录已删除则视为完成,否则重跑诊断(内部按 recordId 幂等)
   if (type === 'errorGeneDiagnosis') {
     const recordId = payload.recordId as string;
@@ -24,6 +30,13 @@ async function defaultQueueHandler(type: string, payload: Record<string, unknown
     const { useWrongNoteStore } = await import('@/store/useWrongNoteStore');
     const record = await db.practiceRecords.get(recordId);
     if (!record) return null;
+    // 记录归属兜底校验：修复前入库的遗留条目无 userId 戳，队列级过滤拦不住。
+    // 他人记录不得代跑——跨账号回写错因会污染双方数据；丢弃后仍可在
+    // 错题本管理页手动重试补诊断
+    if (record.userId !== currentUserId()) {
+      console.warn('[queue] 跳过他人账号的诊断条目:', recordId, 'record.userId =', record.userId);
+      return null;
+    }
     const ok = await useWrongNoteStore.getState().processWrongAnswer(record);
     if (!ok) throw new Error('error gene diagnosis failed, will retry');
     return ok;
@@ -67,7 +80,7 @@ export function useNetworkStatus(): NetworkStatus {
       setWasOffline(true);
 
       // 恢复网络后自动消费队列 + 冲刷同步 outbox
-      processQueue(defaultQueueHandler)
+      processQueue(defaultQueueHandler, { userId: currentUserId() })
         .then(() => {
           setQueueStats(getQueueStats());
         })
@@ -86,12 +99,12 @@ export function useNetworkStatus(): NetworkStatus {
     // 启动即冲刷一次同步 outbox + 消费 AI 重试队列，之后每 60s 一次
     // （同步幂等且受服务端限流约束分批；队列消费内部有并发守卫与重试上限）
     void flushPendingSync();
-    processQueue(defaultQueueHandler)
+    processQueue(defaultQueueHandler, { userId: currentUserId() })
       .then(() => setQueueStats(getQueueStats()))
       .catch(() => undefined);
     const syncIntervalId = window.setInterval(() => {
       void flushPendingSync();
-      processQueue(defaultQueueHandler)
+      processQueue(defaultQueueHandler, { userId: currentUserId() })
         .then(() => setQueueStats(getQueueStats()))
         .catch(() => undefined);
     }, 60_000);

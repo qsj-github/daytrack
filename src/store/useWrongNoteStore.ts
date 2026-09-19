@@ -336,8 +336,9 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     const result = await analyzeErrorGenes(record, question);
     if (!result) {
       // 诊断失败(429/网络/输出不合法):入离线队列待重试,避免错题永远缺失错因标签。
-      // 重试复用本方法(队列 handler 调用),按 recordId 去重防止重试风暴
-      await enqueueAiRequest('errorGeneDiagnosis', { recordId: record.id });
+      // 重试复用本方法(队列 handler 调用),按 recordId 去重防止重试风暴。
+      // userId 以记录归属为准戳记：消费时按账号过滤，防止他人会话代跑
+      await enqueueAiRequest('errorGeneDiagnosis', { recordId: record.id }, record.userId);
       return false;
     }
 

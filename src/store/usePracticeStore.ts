@@ -339,8 +339,12 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
 
   startWrongQuestionPracticeByIds: async (recordIds, subject) => {
     if (recordIds.length === 0) return false;
+    const currentUserId = getUserId();
     const records = await db.practiceRecords.bulkGet(recordIds);
-    const validRecords = records.filter((r): r is PracticeRecord => !!r);
+    // 仅保留本人记录：防御上游污染（如历史离线队列跨账号条目生成的补弱计划）
+    const validRecords = records.filter(
+      (r): r is PracticeRecord => !!r && r.userId === currentUserId,
+    );
     if (validRecords.length === 0) return false;
 
     const seen = new Set<string>();
@@ -399,7 +403,8 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
         if (seen.has(recordId)) continue;
         seen.add(recordId);
         const record = await db.practiceRecords.get(recordId);
-        if (record) {
+        // 记录归属校验：计划可能因历史数据污染含他人 recordIds，不得加载他人错题
+        if (record && record.userId === getUserId()) {
           const q = getQuestionById(record.questionId);
           if (q) {
             const existing = questionMap.get(q.id);

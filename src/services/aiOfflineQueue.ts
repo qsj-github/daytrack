@@ -9,6 +9,8 @@ export interface QueuedAiRequest {
   id: string;
   type: 'explanation' | 'analysis' | 'errorGeneDiagnosis';
   payload: Record<string, unknown>;
+  /** 入队账号。消费时只处理与当前会话匹配的条目，防止跨账号代跑（回写他人记录错因/污染补弱计划）。修复前入库的无戳条目视为遗留数据照常消费，由 handler 做记录归属兜底。 */
+  userId?: string;
   createdAt: number;
   retries: number;
   status: 'pending' | 'processing' | 'done' | 'failed';
@@ -37,10 +39,13 @@ let processing = false;
  * 入队：AI 请求失败/离线时调用。
  * 带 payload.recordId 的类型按 (type, recordId) 去重——同一错题的待重试诊断
  * 只保留一条，避免诊断重试风暴。
+ *
+ * userId 必填：条目归属账号，消费时按当前会话过滤（多账号共用浏览器场景）。
  */
 export async function enqueueAiRequest(
   type: QueuedAiRequest['type'],
   payload: Record<string, unknown>,
+  userId: string,
 ): Promise<string> {
   const queue = getQueue();
   const recordId = typeof payload.recordId === 'string' ? payload.recordId : null;
@@ -59,6 +64,7 @@ export async function enqueueAiRequest(
     id,
     type,
     payload,
+    userId,
     createdAt: Date.now(),
     retries: 0,
     status: 'pending',
@@ -89,15 +95,24 @@ export function getQueueStats(): { pending: number; processing: number; failed: 
  *
  * 并发保护 + 增量合并写入：处理期间新入队的请求不会被旧快照覆盖；
  * 多次触发（如 online 事件连发）不会重复消费同一批请求。
+ *
+ * 账号隔离：opts.userId 传当前会话账号（必传，见 useNetworkStatus）；
+ * 归属他人的带戳条目延迟保留（不消费、不烧重试，等其账号登回再跑）；
+ * 修复前入库的无戳遗留条目照常消费，由 handler 校验记录归属兜底。
  */
 export async function processQueue(
   handler: (type: string, payload: Record<string, unknown>) => Promise<unknown>,
+  opts?: { userId?: string },
 ): Promise<QueuedAiRequest[]> {
   if (processing) return [];
   processing = true;
   try {
     const queue = getQueue();
-    const pending = queue.filter(r => r.status === 'pending');
+    const pending = queue.filter(
+      r =>
+        r.status === 'pending' &&
+        (r.userId === undefined || r.userId === opts?.userId),
+    );
 
     if (pending.length === 0) return [];
 

@@ -512,4 +512,29 @@ describe('startWrongQuestionPracticeByIds', () => {
     expect(result).toBe(true);
     expect(usePracticeStore.getState().subject).toBe('计算机网络');
   });
+
+  // 回归：recordIds 即便因上游污染（如离线队列跨账号条目生成的补弱计划）
+  // 指向他人记录，也必须按当前账号过滤，不得加载他人错题
+  it('他人账号的记录被过滤，全部无效时返回 false', async () => {
+    vi.mocked(db.practiceRecords.bulkGet).mockResolvedValue([
+      { id: 'rec-a', questionId: 'q-1', subject: '数据结构', isCorrect: false, userId: 'someone-else' },
+    ] as unknown as PracticeRecord[]);
+
+    const result = await usePracticeStore.getState().startWrongQuestionPracticeByIds(['rec-a'], '数据结构');
+
+    expect(result).toBe(false);
+    expect(usePracticeStore.getState().mode).toBeNull();
+  });
+
+  it('混合本人与他人记录时仅保留本人记录', async () => {
+    vi.mocked(db.practiceRecords.bulkGet).mockResolvedValue([
+      { id: 'rec-a', questionId: 'q-1', subject: '数据结构', isCorrect: false, userId: 'someone-else' },
+      { id: 'rec-b', questionId: 'q-2', subject: '数据结构', isCorrect: false, userId: 'test-user' },
+    ] as unknown as PracticeRecord[]);
+
+    const result = await usePracticeStore.getState().startWrongQuestionPracticeByIds(['rec-a', 'rec-b'], '数据结构');
+
+    expect(result).toBe(true);
+    expect(usePracticeStore.getState().questions.map((q) => q.id)).toEqual(['q-2']);
+  });
 });
