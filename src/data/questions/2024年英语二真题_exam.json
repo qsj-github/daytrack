@@ -966,8 +966,8 @@
     "type": "translation",
     "question": "将下列文字翻译成中文:\n\nWith the smell of coffee and fresh bread floating in the air, stalls bursting with colourful vegetables and tempting cheeses, and the buzz of friendly chats, farmers' markets are a feast for the senses. They also provide an opportunity to talk to the people responsible for growing or raising your food, support your local economy and pick up fresh seasonal produce—all at the same time.\nFarmers' markets are usually weekly or monthly events, most often with outdoor stalls, which allow farmers or producers to sell their food directly to customers. The size or regularity of markets can vary from season to season, depending on the area's agricultural calendar, and you're likely to find different produce on sale at different times of the year. By cutting out the middleman, the farmers secure more profit for their produce. Shoppers also benefit from seeing exactly where—and to who—their money is going.",
     "options": [],
-    "answer": "",
-    "explanation": "",
+    "answer": "空气中飘散着咖啡和新鲜面包的香味，货摊上摆满了五颜六色的蔬菜和诱人的奶酪，耳畔是友好的谈笑声——农贸市场是一场感官的盛宴。在这里，你还有机会与种植或养殖你所吃食物的人交谈，支持本地经济，并买到新鲜的时令农产品——所有这些可以同时实现。\n\n农贸市场通常每周或每月开市一次，多以露天摊位的形式出现，让农民或生产者把食品直接卖给顾客。市场的规模和开市频率会随季节而变化，取决于当地的农业日历，而且不同时节上市的农产品也各不相同。通过省去中间环节，农民为自己的农产品赢得了更多利润；购物者也能清楚地看到自己的钱花在了哪里、进了谁的口袋，同样从中受益。",
+    "explanation": "采分点：\n① \"a feast for the senses\" 感官的盛宴；\n② \"stalls bursting with colourful vegetables\" 货摊摆满五颜六色的蔬菜；\n③ \"the people responsible for growing or raising your food\" 种植或养殖你所吃食物的人（定语从句前置）；\n④ \"By cutting out the middleman\" 省去中间环节（中间商）；\n⑤ \"where—and to who—their money is going\" 插入语的汉语语序重组：钱花在了哪里、进了谁的口袋。",
     "relatedImages": [],
     "subject": "2024年英语二真题",
     "chapter": "2024年英语二真题",
@@ -977,16 +977,15 @@
     "year": 2024,
     "examType": "英语二",
     "referenceAnswer": "空气中弥漫着咖啡和新鲜面包的香味, 摊位上摆满了色彩缤纷的蔬菜和令人垂涎的奶酪, 友好的交谈声嘈杂而又喧闹着, 农贸市场就是一场感官盛宴。它们还提供了一个机会, 让人们既能与提供食物的种植者或养殖者交谈, 又能(在经济上)支持地方经济, 同时还能买到新鲜便宜的时令农产品。\n\n农贸市场通常是每周或每月举行一次的活动,其中最常见的是户外摊位,这使得农民或生产者能够将他们的食物直接售卖给顾客。农贸市场的规模或规律因季节而异,这取决于当地的农历,你很可能会发现在一年中的不同时间点里会有不同的农产品在出售。通过省去中间商环节,农民可以从自己的农产品中获取更多的利润。顾客也能从中受益,因为他们能够清楚地看到自己的钱花在了哪里、付给了谁。",
-    "passage": "With the smell of coffee and fresh bread floating in the air, stalls bursting with colourful vegetables and tempting cheeses, and the buzz of friendly chats, farmers' markets are a feast for the senses. They also provide an opportunity to talk to the people responsible for growing or raising your food, support your local economy and pick up fresh seasonal produce—all at the same time.\n\nFarmers' markets are usually weekly or monthly events, most often with outdoor stalls, which allow farmers or producers to sell their food directly to customers. The size or regularity of markets can vary from season to season, depending on the area's agricultural calendar, and you're likely to find different produce on sale at different times of the year. By cutting out the middleman, the farmers secure more profit for their produce. Shoppers also benefit from seeing exactly where—and to who—their money is going.",
-    "status": "needs_review"
+    "passage": "With the smell of coffee and fresh bread floating in the air, stalls bursting with colourful vegetables and tempting cheeses, and the buzz of friendly chats, farmers' markets are a feast for the senses. They also provide an opportunity to talk to the people responsible for growing or raising your food, support your local economy and pick up fresh seasonal produce—all at the same time.\n\nFarmers' markets are usually weekly or monthly events, most often with outdoor stalls, which allow farmers or producers to sell their food directly to customers. The size or regularity of markets can vary from season to season, depending on the area's agricultural calendar, and you're likely to find different produce on sale at different times of the year. By cutting out the middleman, the farmers secure more profit for their produce. Shoppers also benefit from seeing exactly where—and to who—their money is going."
   },
   {
     "id": "exam-英语二-2024-047",
     "type": "writing",
     "question": "47. Directions:\nSuppose you and Jack are going to do a survey on the protection of old houses in an ancient town. Write him an email to\n1) put forward your plan, and\n2) ask for his opinion.\nWrite your answer in about 100 words on the ANSWER SHEET.\nDo not use your own name in your email; use \"Li Ming\" instead. (10 points)",
     "options": [],
-    "answer": "",
-    "explanation": "",
+    "answer": "Dear Jack,\n\nAs scheduled, we are going to conduct a survey on the protection of old houses in the ancient town next week. Now I would like to share my plan with you.\n\nMy idea is to spend two days there. On the first day, we will visit the town's protection committee to collect basic information, such as the number and age of the old houses and the funds available. On the second day, we will interview local residents about their opinions and take photos of the houses in urgent need of repair. Afterwards, we can analyze the data together and write a report for the local government.\n\nWhat do you think of the plan? Any suggestion from you will be highly appreciated.\n\nYours,\nLi Ming",
+    "explanation": "写作思路：\n① 点明既定任务并提出计划（两要点之一）；\n② 主体按时间展开：第一天走访保护委员会收集基础数据，第二天访谈居民并拍摄待修缮房屋，事后共同分析写报告；\n③ 征询对方意见（两要点之二）。\n语言点：conduct a survey；in urgent need of repair；be highly appreciated。",
     "relatedImages": [],
     "subject": "2024年英语二真题",
     "chapter": "2024年英语二真题",
@@ -994,16 +993,15 @@
     "imageStatus": "no_image",
     "section": "Writing",
     "year": 2024,
-    "examType": "英语二",
-    "status": "needs_review"
+    "examType": "英语二"
   },
   {
     "id": "exam-英语二-2024-048",
     "type": "writing",
     "question": "48. Directions:\nWrite an essay based on the chart below. In your essay, you should\n1) describe and interpret the chart, and\n2) give your comments.\nWrite your answer in about 150 words on the ANSWER SHEET. (15 points)",
     "options": [],
-    "answer": "",
-    "explanation": "",
+    "answer": "What is demonstrated in the bar chart is the main gains of students from labor practice courses in a certain university. According to the survey, 91.3% of the students say they have learned relevant knowledge, and 84.8% claim that their hands-on ability has been improved. Meanwhile, 54.4% feel relaxed and delighted after the courses, while 32.6% report enhanced cooperation skills.\n\nThe survey results are quite encouraging. In the first place, they prove that labor education is not merely about physical work; instead, it combines knowledge learning with skill training. In the second place, the fact that more than half of the students feel happier indicates that labor practice also contributes to their mental well-being, which is often neglected in traditional classroom teaching.\n\nFrom my perspective, such courses are worth promoting. Universities are supposed to offer more labor practice opportunities, through which students can achieve all-round development.",
+    "explanation": "写作思路：\n① 描述条形图：学习了相关知识 91.3%、提升了动手能力 84.8%、心情舒畅 54.4%、增强了合作能力 32.6%（数据取自题图）；\n② 解读：劳动教育兼顾知识与技能 + 促进心理健康（传统课堂常忽视）；\n③ 建议：值得推广，促进学生全面发展。\n语言点：be demonstrated in；hands-on ability；contribute to mental well-being；all-round development。",
     "relatedImages": [
       "images/cccd7537fea6bb21a35c461ef2c52316d73a5dda7a846d122a754a2e4404c190.jpg"
     ],
@@ -1013,7 +1011,6 @@
     "imageStatus": "has_image",
     "section": "Writing",
     "year": 2024,
-    "examType": "英语二",
-    "status": "needs_review"
+    "examType": "英语二"
   }
 ]

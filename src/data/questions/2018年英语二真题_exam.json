@@ -959,8 +959,8 @@
     "type": "translation",
     "question": "将下列文字翻译成中文:\n\nA fifth grader gets a homework assignment to select his future career path from a list of occupations. He ticks “astronaut” but quickly adds “scientist” to the list and selects it as well. The boy is convinced that if he reads enough, he can explore as many career paths as he likes. And so he reads—everything from encyclopedias to science fiction novels. He reads so passionately that his parents have to institute a “no reading policy” at the dinner table.\nThat boy was Bill Gates, and he hasn't stopped reading yet—not even after becoming one of the most successful people on the planet. Nowadays, his reading material has changed from science fiction and reference books: recently, he revealed that he reads at least 50 nonfiction books a year. Gates chooses nonfiction titles because they explain how the world works. \"Each book opens up new avenues of knowledge,\" Gates says.",
     "options": [],
-    "answer": "",
-    "explanation": "",
+    "answer": "一个五年级的学生得到一份家庭作业：从一份职业清单中选出自己未来的职业道路。他勾选了\"宇航员\"，但很快又把\"科学家\"加进清单，并把它也一并选上。这个男孩相信，只要读的书足够多，他就可以去探索任意多条职业道路。于是他读了起来——从百科全书到科幻小说，无所不读。他读书的热情如此之高，以至于父母不得不立下\"餐桌上禁止读书\"的规矩。\n\n那个男孩就是比尔·盖茨。他从那时起读书不辍——即便后来成为世界上最成功的人士之一，也没有停下。如今，他的阅读材料已经从科幻小说和参考书转向了别处：最近他透露，自己每年至少读五十本非虚构类图书。盖茨选择非虚构类书籍，是因为它们解释了世界运转的规律。盖茨说：\"每一本书都开辟出新的知识通道。\"",
+    "explanation": "采分点：\n① \"ticks... but quickly adds... and selects it as well\" 连续动作的层次要译清；\n② \"institute a 'no reading policy' at the dinner table\" 立下\"餐桌上禁止读书\"的规矩；\n③ \"hasn't stopped reading yet—not even after becoming...\" 让步强调的语气处理；\n④ \"nonfiction titles\" 非虚构类图书；\n⑤ \"open up new avenues of knowledge\" 开辟新的知识途径（avenue 的比喻义）。",
     "relatedImages": [],
     "subject": "2018年英语二真题",
     "chapter": "2018年英语二真题",
@@ -970,16 +970,15 @@
     "year": 2018,
     "examType": "英语二",
     "referenceAnswer": "一个五年级学生拿到一份家庭作业,要求从一份职业列表中选择将来的职业道路。他勾选了“宇航员”,但很快在表上添加了“科学家”,并将它也选上。这个男孩子相信,只要他读得够多,那么他想探索多少职业道路都可以。于是,他就这样读书——从百科全书到科幻小说,什么都看。他如饥似渴地读书,以至于他的父母不得不立下一条吃饭时“不许看书的规矩”。\n\n那个男孩就是比尔·盖茨(Bill Gates),而且,他至今依然没有停止阅读——即便他已经成为这颗星球上最成功的人士之一。如今,他阅读的材料已经不再是科幻小说和参考书:最近,他透露说自己一年至少看50本非虚构作品。盖茨之所以选择非虚构作品,是因为它们解释世界是如何运行的。盖茨说:“每本书都开辟出新的知识途径。”",
-    "passage": "A fifth grader gets a homework assignment to select his future career path from a list of occupations. He ticks “astronaut” but quickly adds “scientist” to the list and selects it as well. The boy is convinced that if he reads enough, he can explore as many career paths as he likes. And so he reads—everything from encyclopedias to science fiction novels. He reads so passionately that his parents have to institute a “no reading policy” at the dinner table.\n\nThat boy was Bill Gates, and he hasn't stopped reading yet—not even after becoming one of the most successful people on the planet. Nowadays, his reading material has changed from science fiction and reference books: recently, he revealed that he reads at least 50 nonfiction books a year. Gates chooses nonfiction titles because they explain how the world works. \"Each book opens up new avenues of knowledge,\" Gates says.",
-    "status": "needs_review"
+    "passage": "A fifth grader gets a homework assignment to select his future career path from a list of occupations. He ticks “astronaut” but quickly adds “scientist” to the list and selects it as well. The boy is convinced that if he reads enough, he can explore as many career paths as he likes. And so he reads—everything from encyclopedias to science fiction novels. He reads so passionately that his parents have to institute a “no reading policy” at the dinner table.\n\nThat boy was Bill Gates, and he hasn't stopped reading yet—not even after becoming one of the most successful people on the planet. Nowadays, his reading material has changed from science fiction and reference books: recently, he revealed that he reads at least 50 nonfiction books a year. Gates chooses nonfiction titles because they explain how the world works. \"Each book opens up new avenues of knowledge,\" Gates says."
   },
   {
     "id": "exam-英语二-2018-047",
     "type": "writing",
     "question": "47. Directions:\nSuppose you have to cancel your travel plan and will not be able to visit Professor Smith. Write him an email to\n1) apologize and explain the situation, and\n2) suggest a future meeting.\nYou should write about 100 words on the ANSWER SHEET.\nDo not use your own name. Use “Li Ming” instead.\nDo not write your address. (10 points)",
     "options": [],
-    "answer": "",
-    "explanation": "",
+    "answer": "Dear Professor Smith,\n\nI am writing to express my sincere apology. An urgent family matter has forced me to cancel my travel plan, and unfortunately I will be unable to visit you next week as scheduled.\n\nI fully understand how inconvenient this change must be, and I am truly sorry for any trouble it may cause you. To make up for it, I was wondering whether we could reschedule our meeting for the weekend after next, or at any other time convenient to you. Besides, I would like to send you the reference materials in advance by email so that we can have a more fruitful discussion when we meet.\n\nThank you for your understanding. I look forward to your reply.\n\nYours sincerely,\nLi Ming",
+    "explanation": "写作思路：\n① 开篇致歉并解释原因（家中有急事取消行程，两要点之一）；\n② 主体提出补救：改期建议（下下周或对方方便的时间）+ 提前邮件发送参考资料；\n③ 感谢理解、期待回复。\n语言点：express my sincere apology；as scheduled；make up for；reschedule；have a fruitful discussion。",
     "relatedImages": [],
     "subject": "2018年英语二真题",
     "chapter": "2018年英语二真题",
@@ -987,16 +986,15 @@
     "imageStatus": "no_image",
     "section": "Writing",
     "year": 2018,
-    "examType": "英语二",
-    "status": "needs_review"
+    "examType": "英语二"
   },
   {
     "id": "exam-英语二-2018-048",
     "type": "writing",
     "question": "48. Directions:\nWrite an essay based on the chart below. In your writing, you should\n1) interpret the chart, and\n2) give your comments.\nYou should write about 150 words on the ANSWER SHEET. (15 points)",
     "options": [],
-    "answer": "",
-    "explanation": "",
+    "answer": "What can be seen from the pie chart is the factors that consumers consider when choosing restaurants in a certain city. Specifically, the distinctive features of a restaurant, which take up 36.3%, rank first among all the factors, followed by service and environment, accounting for 26.8% and 23.8% respectively. By contrast, price and other factors represent merely 8.4% and 4.7%.\n\nWhat contributes to this phenomenon? To begin with, with the improvement of people's living standards, consumers no longer regard price as the most important factor; instead, they pay more attention to the quality of life. Furthermore, unique features and considerate service are what eating out is really about — people dine at restaurants not merely to fill their stomachs, but to enjoy themselves.\n\nFrom my perspective, this tendency reflects the upgrading of consumption in China. Therefore, restaurants should improve their specialties and services so as to meet customers' ever-growing demands.",
+    "explanation": "写作思路：\n① 描述饼图：特色 36.3% 居首，服务 26.8%、环境 23.8% 次之，价格仅 8.4%、其他 4.7%（数据取自题图）；\n② 原因：生活水平提高使价格不再是最重要因素 + 外出就餐追求的是体验；\n③ 评价：反映消费升级，餐厅应提升特色与服务。\n语言点：rank first；take up；consumption upgrading；meet ever-growing demands。",
     "relatedImages": [
       "images/bf9ed5e355136f7297872ab452a75c7d62e8b9389bd6e8cb474d4648a78f61a9.jpg"
     ],
@@ -1006,7 +1004,6 @@
     "imageStatus": "has_image",
     "section": "Writing",
     "year": 2018,
-    "examType": "英语二",
-    "status": "needs_review"
+    "examType": "英语二"
   }
 ]

@@ -972,8 +972,8 @@
     "type": "translation",
     "question": "将下列文字翻译成中文:\n\nIt's almost impossible to go through life without experiencing some kind of failure. But, the wonderful thing about failure is that it's entirely up to us to decide how to look at it.\nWe can choose to see failure as “the end of the world”. Or, we can look at failure as the incredible learning experience that it often is. Every time we fail at something, we can choose to look for the lesson we’re meant to learn. These lessons are very important; they’re how we grow, and how we keep from making that same mistake again. Failures stop us only if we let them.\nFailure can also teach us things about ourselves that we would never have learned otherwise. For instance, failure can help you discover how strong a person you are. Failing at something can help you discover your truest friends, or help you find unexpected motivation to succeed.",
     "options": [],
-    "answer": "",
-    "explanation": "",
+    "answer": "人的一生几乎不可能不经历某种失败。然而，失败的美妙之处在于，如何看待失败完全取决于我们自己。\n\n我们可以选择把失败看作\"世界末日\"，也可以把它看作一种极其宝贵的学习经历——它常常正是如此。每当我们遭遇失败，我们都可以选择去寻找自己应当汲取的教训。这些教训十分重要：它们是我们成长的途径，也是我们避免重蹈覆辙的保障。只有我们自己认输，失败才会把我们击垮。\n\n失败还能教会我们一些别的情况下永远学不到的、关于自身的道理。例如，失败能帮你发现自己究竟有多坚强；在某件事上的失利可以帮你辨别谁是你真正的朋友，或者为你找到意想不到的成功动力。",
+    "explanation": "采分点：\n① \"it's entirely up to us to decide\" 完全取决于我们自己；\n② \"the end of the world\" 世界末日（比喻义，加引号处理）；\n③ \"the lesson we're meant to learn\" 应当汲取的教训；\n④ \"Failures stop us only if we let them\" 只有自己认输，失败才会击垮我们（only if 强调句式）；\n⑤ \"unexpected motivation to succeed\" 意想不到的成功动力。",
     "relatedImages": [],
     "subject": "2020年英语二真题",
     "chapter": "2020年英语二真题",
@@ -983,16 +983,15 @@
     "year": 2020,
     "examType": "英语二",
     "referenceAnswer": "在生活中不经历某种失败几乎是不可能的。然而，失败的美妙之处在于，如何看待它完全取决于我们自己。我们可以选择将失败视为\"世界末日\"。或者，我们可以把失败看作它通常所是的极好的学习经历。每次我们在某件事上失败时，我们可以选择去寻找我们注定要学到的教训。这些教训非常重要；它们是我们成长的方式，也是我们避免再犯同样错误的方式。失败只有在任由其阻止我们时才会阻止我们。失败还能教会我们一些关于自己的事情，这些是我们在其他情况下永远学不到的。例如，失败可以帮助你发现自己是一个多么坚强的人。在某件事上的失败可以帮助你发现你最真正的朋友，或者帮助你找到意想不到的成功动力。",
-    "passage": "It's almost impossible to go through life without experiencing some kind of failure. But, the wonderful thing about failure is that it's entirely up to us to decide how to look at it.\n\nWe can choose to see failure as “the end of the world”. Or, we can look at failure as the incredible learning experience that it often is. Every time we fail at something, we can choose to look for the lesson we’re meant to learn. These lessons are very important; they’re how we grow, and how we keep from making that same mistake again. Failures stop us only if we let them.\n\nFailure can also teach us things about ourselves that we would never have learned otherwise. For instance, failure can help you discover how strong a person you are. Failing at something can help you discover your truest friends, or help you find unexpected motivation to succeed.",
-    "status": "needs_review"
+    "passage": "It's almost impossible to go through life without experiencing some kind of failure. But, the wonderful thing about failure is that it's entirely up to us to decide how to look at it.\n\nWe can choose to see failure as “the end of the world”. Or, we can look at failure as the incredible learning experience that it often is. Every time we fail at something, we can choose to look for the lesson we’re meant to learn. These lessons are very important; they’re how we grow, and how we keep from making that same mistake again. Failures stop us only if we let them.\n\nFailure can also teach us things about ourselves that we would never have learned otherwise. For instance, failure can help you discover how strong a person you are. Failing at something can help you discover your truest friends, or help you find unexpected motivation to succeed."
   },
   {
     "id": "exam-英语二-2020-047",
     "type": "writing",
     "question": "47. Directions:\nSuppose you are planning a tour of a historical site for a group of international students. Write an email to\n1) tell them about the site, and\n2) give them some tips for the tour.\nPlease write your answer on the ANSWER SHEET.\nDo not use your own name, use \"Li Ming\" instead. (10 points)",
     "options": [],
-    "answer": "",
-    "explanation": "",
+    "answer": "Dear international friends,\n\nI am delighted to tell you that a tour of the Forbidden City, a world-famous historical site, is being planned for next Friday, and you are all warmly welcome to join it.\n\nBuilt in the early 15th century, the Forbidden City served as the imperial palace for two dynasties. Its magnificent architecture and countless treasures will offer you a glimpse of ancient Chinese civilization.\n\nHere are some tips for the tour. First, wear comfortable shoes, since we will walk a lot. Second, bring your student ID cards, for discounted tickets are available with them. Finally, a camera is a must, as the breathtaking views there are not to be missed.\n\nFeel free to contact me if you have any questions.\n\nYours,\nLi Ming",
+    "explanation": "写作思路：\n① 介绍景点：故宫——建成于十五世纪初、两朝皇宫（两要点之一）；\n② 主体给出游览提示：穿舒适的鞋、带学生证享折扣、带相机；\n③ 结尾欢迎咨询。\n语言点：serve as the imperial palace；a glimpse of；a must；not to be missed。",
     "relatedImages": [],
     "subject": "2020年英语二真题",
     "chapter": "2020年英语二真题",
@@ -1000,8 +999,7 @@
     "imageStatus": "no_image",
     "section": "Writing",
     "year": 2020,
-    "examType": "英语二",
-    "status": "needs_review"
+    "examType": "英语二"
   },
   {
     "id": "exam-英语二-2020-048",
