@@ -286,3 +286,64 @@ describe('PracticeCard A2 锚点联动', () => {
     expect(onOptionFocus).not.toHaveBeenCalled();
   });
 });
+
+// 主观题答后展示：2019/2020 英语二 046 删除 referenceAnswer 后回退 answer，
+// 标签应与仍带 referenceAnswer 的年份一致（参考译文/参考范文），且不与
+// referenceAnswer 块重复渲染（同一译文出现两个块属于展示缺陷）。
+describe('PracticeCard subjective answer display', () => {
+  const translationQ: PracticeQuestion = {
+    ...baseQuestion,
+    id: 't1',
+    type: 'translation',
+    question: '将下列文字翻译成中文:',
+    options: [],
+    answer: '黄皮书参考译文内容',
+  };
+
+  const answeredProps = {
+    isAnswered: true,
+    userAnswer: '我的作答内容',
+    flowPhase: 'reviewing' as const,
+  };
+
+  it('translation without referenceAnswer shows 参考译文 label (falls back to answer)', () => {
+    renderCard({ question: translationQ, ...answeredProps });
+
+    expect(screen.getByText('参考译文')).toBeInTheDocument();
+    expect(screen.queryByText('正确答案')).toBeNull();
+    expect(screen.getByText('黄皮书参考译文内容')).toBeInTheDocument();
+  });
+
+  it('translation with referenceAnswer shows single 参考译文 block (no duplicate 正确答案)', () => {
+    const q: PracticeQuestion = { ...translationQ, referenceAnswer: '独立参考译文内容' };
+    renderCard({ question: q, ...answeredProps });
+
+    expect(screen.getAllByText('参考译文')).toHaveLength(1);
+    expect(screen.queryByText('正确答案')).toBeNull();
+    expect(screen.getByText('独立参考译文内容')).toBeInTheDocument();
+    expect(screen.queryByText('黄皮书参考译文内容')).toBeNull();
+  });
+
+  it('writing without referenceAnswer shows 参考范文 label', () => {
+    const q: PracticeQuestion = {
+      ...translationQ,
+      id: 'w1',
+      type: 'writing',
+      question: 'Write an essay based on the chart.',
+      answer: '黄皮书范文内容',
+    };
+    renderCard({ question: q, ...answeredProps });
+
+    expect(screen.getByText('参考范文')).toBeInTheDocument();
+    expect(screen.queryByText('正确答案')).toBeNull();
+    expect(screen.getByText('黄皮书范文内容')).toBeInTheDocument();
+  });
+
+  it('choice question keeps 正确答案 label', () => {
+    renderCard({ ...answeredProps, userAnswer: 'A' });
+
+    expect(screen.getByText('正确答案')).toBeInTheDocument();
+    expect(screen.queryByText('参考译文')).toBeNull();
+    expect(screen.queryByText('参考范文')).toBeNull();
+  });
+});

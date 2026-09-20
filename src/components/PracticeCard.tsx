@@ -317,6 +317,12 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
   // 英语翻译/写作：评分结果仅作参考，按钮文案更准确
   const isEnglishWriting = question.type === 'translation' || question.type === 'writing';
 
+  // 主观题（翻译/写作）参考答案块：有 referenceAnswer 时由其渲染「参考译文/参考范文」，
+  // 否则回退 answer 并沿用同一标签。guard 含 userAnswer，与下方展示条件保持一致，
+  // 避免同一译文同时渲染「正确答案」和「参考译文」两个块。
+  const hasReferenceBlock = !!(question.referenceAnswer && isEnglishWriting && userAnswer);
+  const subjectiveAnswerLabel = question.type === 'translation' ? '参考译文' : '参考范文';
+
   const animClass = flowPhase === 'submitted' && !isExamMode
     ? (lastSubmitCorrect ? 'anim-flash-correct' : 'anim-flash-wrong')
     : '';
@@ -680,9 +686,11 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
 
       {isAnswered && flowPhase !== 'submitted' && !isExamMode && (
         <>
-          {question.answer && question.type !== 'fill-blank' && (
+          {question.answer && question.type !== 'fill-blank' && !hasReferenceBlock && (
             <div className="mt-4 p-3 rounded-md" style={{ backgroundColor: 'var(--card-tint-mint)', border: '1px solid var(--card-tint-mint)' }}>
-              <p className="text-caption-bold mb-1" style={{ color: 'var(--color-success)' }}>正确答案</p>
+              <p className="text-caption-bold mb-1" style={{ color: 'var(--color-success)' }}>
+                {isEnglishWriting ? subjectiveAnswerLabel : '正确答案'}
+              </p>
               <div className="text-body-sm leading-relaxed" style={{ color: 'var(--color-ink)' }} dangerouslySetInnerHTML={{ __html: renderMathHtml(question.answer) }} />
             </div>
           )}
@@ -729,10 +737,10 @@ export function PracticeCard({ question, onAnswer, isAnswered, userAnswer, hideP
             </div>
           )}
 
-          {question.referenceAnswer && (question.type === 'translation' || question.type === 'writing') && userAnswer && (
+          {hasReferenceBlock && (
             <div className="mt-4 p-4 rounded-md" style={{ backgroundColor: 'var(--card-tint-mint)', border: '1px solid var(--card-tint-mint)' }}>
               <p className="text-caption-bold mb-1" style={{ color: 'var(--color-success)' }}>
-                {question.type === 'translation' ? '参考译文' : '参考范文'}
+                {subjectiveAnswerLabel}
               </p>
               <div className="text-body-sm leading-relaxed whitespace-pre-wrap" style={{ color: 'var(--color-ink)' }}>
                 {question.referenceAnswer}
