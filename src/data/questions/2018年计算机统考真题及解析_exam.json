@@ -113,7 +113,7 @@
   {
     "id": "exam-2018年计算机统考真题及解析-007",
     "type": "choice",
-    "question": "下列选项中，不是如下有向图的拓扑序列的是（）。",
+    "question": "下列选项中，不是如下有向图的拓扑序列的是（）。\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2018/imgs/img_q7_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": [
       "A. 1, 5, 2, 3, 6, 4",
       "B. 5, 1, 2, 6, 3, 4",
@@ -122,11 +122,13 @@
     ],
     "answer": "D",
     "explanation": "拓扑排序每次选取入度为 0 的结点输出，经观察不难发现拓扑序列前两位一定是 1, 5 或 5, 1（因为只有 1 和 5 的入度均为 0，且其他结点都不满足仅有 1 或仅有 5 作为前驱）。因此 D 显然错误。",
-    "relatedImages": [],
+    "relatedImages": [
+      "/data/exams/exam-408-2018/imgs/img_q7_1.jpg"
+    ],
     "subject": "408计算机统考",
     "chapter": "2018年真题",
     "difficulty": "medium",
-    "imageStatus": "no_image",
+    "imageStatus": "has_image",
     "imageDir": "/data/exams/exam-408-2018/imgs"
   },
   {
@@ -744,12 +746,12 @@
     "type": "essay",
     "question": "（12 分）拟建设一个光通信骨干网络连通 BJ、CS、XA、QD、JN、NJ、TL 和 WH 8 个城市，题 42 图中无向边上的权值表示两个城市间备选光纤的铺设费用。\n题42图\n请回答下列问题。\n（1）仅从铺设费用角度出发，给出所有可能的最经济的光纤铺设方案（用带权图表示），并计算相应方案的总费用。\n(2) 题 42 图可采用图的哪种存储结构？给出求解问题（1）所使用的算法名称。\n（3）假设每个城市采用一个路由器按（1）中得到的最经济方案组网，主机 H1 直接连接在 TL 的路由器上，主机 H2 直接连接在 BJ 的路由器上。若 H1 向 H2 发送一个 TTL = 5 的 IP 分组，则 H2 是否可以收到该 IP 分组？\n\n<div style=\"text-align: center;\"><img src=\"/data/exams/exam-408-2018/imgs/img_q42_1.jpg\" alt=\"Image\" width=\"40%\" /></div>",
     "options": null,
-    "answer": "1）为了求解最经济的方案，可以把问题抽象为求无向带权图的最小生成树。可以采用手动 Prim 算法或 Kruskal 算法作图。注意本题最小生成树有两种构造，如下图所示。 \n\n<img src=\"/data/exams/exam-408-2018/imgs/0c6d89e7e8603d08356fb84d2a47a7ed46e63b5834a63674618a67934e097a9b.jpg\" alt=\"答案配图\">\n\n方案1\n\n<img src=\"/data/exams/exam-408-2018/imgs/73a0b273ac8fae06ed3f91036d47cc0c16ee18d0db5f0ad65d8343c919e7b529.jpg\" alt=\"答案配图\">\n\n方案2\n\n方案的总费用为 16。 \n\n2) 存储题中的图可以采用邻接矩阵(或邻接表)。构造最小生成树采用 Prim 算法(或 Kruskal 算法)。 \n\n3) TTL = 5, 即 IP 分组的生存时间（最大传递距离）为 5, 方案 1 中 TL 和 BJ 的距离过远, TTL = 5 不足以让 IP 分组从 H1 传送到 H2, 因此 H2 不能收到 IP 分组。而方案 2 中 TL 和 BJ 邻近, H2 可以收到 IP 分组。",
-    "explanation": "1）为了求解最经济的方案，可以把问题抽象为求无向带权图的最小生成树。可以采用手动 Prim 算法或 Kruskal 算法作图。注意本题最小生成树有两种构造，如下图所示。 \n\n<img src=\"/data/exams/exam-408-2018/imgs/0c6d89e7e8603d08356fb84d2a47a7ed46e63b5834a63674618a67934e097a9b.jpg\" alt=\"答案配图\">\n\n方案1\n\n<img src=\"/data/exams/exam-408-2018/imgs/73a0b273ac8fae06ed3f91036d47cc0c16ee18d0db5f0ad65d8343c919e7b529.jpg\" alt=\"答案配图\">\n\n方案2\n\n方案的总费用为 16。 \n\n2) 存储题中的图可以采用邻接矩阵(或邻接表)。构造最小生成树采用 Prim 算法(或 Kruskal 算法)。 \n\n3) TTL = 5, 即 IP 分组的生存时间（最大传递距离）为 5, 方案 1 中 TL 和 BJ 的距离过远, TTL = 5 不足以让 IP 分组从 H1 传送到 H2, 因此 H2 不能收到 IP 分组。而方案 2 中 TL 和 BJ 邻近, H2 可以收到 IP 分组。",
+    "answer": "1）为了求解最经济的方案，可以把问题抽象为求无向带权图的最小生成树。可以采用手动 Prim 算法或 Kruskal 算法作图。注意本题最小生成树有两种构造，如下图所示。 \n\n<img src=\"/data/exams/exam-408-2018/imgs/img_q42_2.jpg\" alt=\"答案配图\">\n\n方案1\n\n<img src=\"/data/exams/exam-408-2018/imgs/img_q42_3.jpg\" alt=\"答案配图\">\n\n方案2\n\n方案的总费用为 16。 \n\n2) 存储题中的图可以采用邻接矩阵(或邻接表)。构造最小生成树采用 Prim 算法(或 Kruskal 算法)。 \n\n3) TTL = 5, 即 IP 分组的生存时间（最大传递距离）为 5, 方案 1 中 TL 和 BJ 的距离过远, TTL = 5 不足以让 IP 分组从 H1 传送到 H2, 因此 H2 不能收到 IP 分组。而方案 2 中 TL 和 BJ 邻近, H2 可以收到 IP 分组。",
+    "explanation": "1）为了求解最经济的方案，可以把问题抽象为求无向带权图的最小生成树。可以采用手动 Prim 算法或 Kruskal 算法作图。注意本题最小生成树有两种构造，如下图所示。 \n\n<img src=\"/data/exams/exam-408-2018/imgs/img_q42_2.jpg\" alt=\"答案配图\">\n\n方案1\n\n<img src=\"/data/exams/exam-408-2018/imgs/img_q42_3.jpg\" alt=\"答案配图\">\n\n方案2\n\n方案的总费用为 16。 \n\n2) 存储题中的图可以采用邻接矩阵(或邻接表)。构造最小生成树采用 Prim 算法(或 Kruskal 算法)。 \n\n3) TTL = 5, 即 IP 分组的生存时间（最大传递距离）为 5, 方案 1 中 TL 和 BJ 的距离过远, TTL = 5 不足以让 IP 分组从 H1 传送到 H2, 因此 H2 不能收到 IP 分组。而方案 2 中 TL 和 BJ 邻近, H2 可以收到 IP 分组。",
     "relatedImages": [
       "/data/exams/exam-408-2018/imgs/img_q42_1.jpg",
-      "/data/exams/exam-408-2018/imgs/0c6d89e7e8603d08356fb84d2a47a7ed46e63b5834a63674618a67934e097a9b.jpg",
-      "/data/exams/exam-408-2018/imgs/73a0b273ac8fae06ed3f91036d47cc0c16ee18d0db5f0ad65d8343c919e7b529.jpg"
+      "/data/exams/exam-408-2018/imgs/img_q42_2.jpg",
+      "/data/exams/exam-408-2018/imgs/img_q42_3.jpg"
     ],
     "subject": "408计算机统考",
     "chapter": "2018年真题",
