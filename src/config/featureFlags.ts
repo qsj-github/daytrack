@@ -4,7 +4,7 @@
  */
 
 export const FEATURE_FLAGS = {
-  /** 付费/Pro 功能入口（支付未接入前设置为 false） */
+  /** 付费/Pro 功能入口（暂不做支付功能，保持 false；开启前需先实现后端支付/激活接口） */
   ENABLE_PAYMENT: false,
   /** AI 功能总开关（后端故障时可一键关闭） */
   ENABLE_AI: true,

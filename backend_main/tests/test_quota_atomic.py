@@ -148,3 +148,61 @@ def test_scoring_quota_is_independent(quota_env):
         assert not allowed and usage_id is None
     finally:
         db.close()
+
+
+def test_upgrade_hint_gated_by_payment_flag(quota_env, monkeypatch):
+    """日额度耗尽时：支付关闭（纯免费上线）不出现无法完成的"升级到 PRO"引导。
+
+    触发 L2 日额度分支需绕开 L1 分钟限流（check_rate_limit 先查 L1），
+    因此单独放宽分钟上限、收紧日额度。
+    """
+    import models as models_mod
+    from models import try_consume_quota
+
+    monkeypatch.setattr(models_mod, "FREE_RATE_LIMIT_PER_MINUTE", 100)
+    monkeypatch.setattr(models_mod, "FREE_DAILY_LIMIT", 1)
+
+    db = quota_env()
+    try:
+        allowed, _, _, _ = try_consume_quota(db, 1, "chat", is_paid=False)
+        assert allowed
+
+        # ENABLE_PAYMENT=false（公测默认）：hint 为 None，仅保留额度信息
+        monkeypatch.setattr(models_mod, "ENABLE_PAYMENT", False)
+        allowed, msg, info, _ = try_consume_quota(db, 1, "chat", is_paid=False)
+        assert not allowed and info["limit"] == 1
+        assert info.get("upgrade_hint") is None
+
+        # ENABLE_PAYMENT=true（接入支付后）：hint 恢复
+        monkeypatch.setattr(models_mod, "ENABLE_PAYMENT", True)
+        allowed, msg, info, _ = try_consume_quota(db, 1, "chat", is_paid=False)
+        assert not allowed
+        assert info.get("upgrade_hint") is not None
+    finally:
+        db.close()
+
+
+def test_scoring_upgrade_hint_gated_by_payment_flag(quota_env, monkeypatch):
+    """评分配额同理：支付关闭时 429 明细不含升级引导。"""
+    import models as models_mod
+    from models import try_consume_scoring_quota
+
+    monkeypatch.setattr(models_mod, "SCORING_RATE_LIMIT_PER_MINUTE", 100)
+    monkeypatch.setattr(models_mod, "SCORING_DAILY_LIMIT_FREE", 1)
+
+    db = quota_env()
+    try:
+        allowed, *_ = try_consume_scoring_quota(db, 1, is_paid=False)
+        assert allowed
+
+        monkeypatch.setattr(models_mod, "ENABLE_PAYMENT", False)
+        allowed, msg, info, _ = try_consume_scoring_quota(db, 1, is_paid=False)
+        assert not allowed
+        assert info.get("upgrade_hint") is None
+
+        monkeypatch.setattr(models_mod, "ENABLE_PAYMENT", True)
+        allowed, msg, info, _ = try_consume_scoring_quota(db, 1, is_paid=False)
+        assert not allowed
+        assert info.get("upgrade_hint") is not None
+    finally:
+        db.close()

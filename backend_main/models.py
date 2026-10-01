@@ -7,6 +7,7 @@ from sqlalchemy.orm import sessionmaker, Session
 from datetime import datetime, timedelta, timezone
 from config import (
     DATABASE_URL,
+    ENABLE_PAYMENT,
     FREE_RATE_LIMIT_PER_MINUTE,
     PAID_RATE_LIMIT_PER_MINUTE,
     FREE_DAILY_LIMIT,
@@ -491,7 +492,8 @@ def check_rate_limit(db: Session, user_id: int, endpoint: str, is_paid: bool) ->
             "used": used,
             "limit": daily_limit,
             "reset_at": reset_at,
-            "upgrade_hint": "升级到 PRO 获取 200 次/天额度" if not is_paid else None,
+            # 支付未接入（ENABLE_PAYMENT=false）时不给升级引导：引导了也无法完成
+            "upgrade_hint": "升级到 PRO 获取 200 次/天额度" if (not is_paid and ENABLE_PAYMENT) else None,
         }
 
     return True, "", {"used": used, "limit": daily_limit, "reset_at": reset_at}
@@ -640,7 +642,8 @@ def check_scoring_rate_limit(db: Session, user_id: int, is_paid: bool) -> Tuple[
             "used": daily_used,
             "limit": daily_limit,
             "reset_at": reset_at,
-            "upgrade_hint": "升级到 PRO 获取 50 次/天评分额度" if not is_paid else None,
+            # 同 check_rate_limit：支付关闭时不出现无法完成的升级引导
+            "upgrade_hint": "升级到 PRO 获取 50 次/天评分额度" if (not is_paid and ENABLE_PAYMENT) else None,
         }
 
     return True, "", {"used": daily_used, "limit": daily_limit, "reset_at": reset_at}

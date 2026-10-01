@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Sparkles, Loader2, User, LogIn, LogOut, Crown, Gift, ArrowLeft, Download, Trash2, Coffee } from 'lucide-react';
+import { Sparkles, Loader2, User, LogIn, LogOut, Crown, ArrowLeft, Download, Trash2, Coffee } from 'lucide-react';
 import { DonationDialog } from '@/components/DonationDialog';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -8,14 +8,12 @@ import { FEATURE_FLAGS } from '@/config/featureFlags';
 
 export function SettingsPage() {
   const navigate = useNavigate();
-  const { currentUser, isAuthenticated, isPaid, isLoading: authLoading, syncLogin, syncRegister, logout, checkPaymentStatus } = useAuthStore();
+  const { currentUser, isAuthenticated, isLoading: authLoading, syncLogin, syncRegister, logout } = useAuthStore();
 
   // Auth form state
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [authUsername, setAuthUsername] = useState('');
   const [authPassword, setAuthPassword] = useState('');
-  const [activationCode, setActivationCode] = useState('');
-  const [activationResult, setActivationResult] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState('');
@@ -99,8 +97,8 @@ export function SettingsPage() {
             <User size={20} className="text-amber-600" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">账户 & 付费</h3>
-            <p className="text-xs text-gray-400">云同步与付费功能</p>
+            <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">账户</h3>
+            <p className="text-xs text-gray-400">云同步与账号信息</p>
           </div>
         </div>
 
@@ -111,65 +109,22 @@ export function SettingsPage() {
                 <div className="w-10 h-10 bg-gradient-to-br from-amber-400 to-orange-600 rounded-xl flex items-center justify-center text-white font-bold text-sm">
                   {currentUser?.username?.charAt(0).toUpperCase() || 'U'}
                 </div>
-                <div>
-                  <p className="text-sm font-bold text-gray-900 dark:text-gray-100">{currentUser?.username}</p>
-                  <p className="text-xs text-gray-400">
-                    {isPaid ? '✅ 付费用户' : '🔓 免费用户'}
-                    {isPaid && currentUser?.id && (
-                      <button onClick={checkPaymentStatus} className="ml-2 text-[10px] text-primary-500 underline">刷新状态</button>
-                    )}
-                  </p>
-                </div>
+                <p className="text-sm font-bold text-gray-900 dark:text-gray-100">{currentUser?.username}</p>
               </div>
               <button onClick={logout} className="flex items-center gap-1.5 px-3 py-2 bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400 text-xs font-bold rounded-xl hover:bg-gray-300 dark:hover:bg-gray-600 transition-all">
                 <LogOut size={12} /> 退出
               </button>
             </div>
 
-            {!isPaid && (
-              <div className="p-4 bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-900/20 dark:to-teal-900/20 rounded-2xl border border-emerald-200 dark:border-emerald-800">
-                <div className="flex items-center gap-2 mb-3">
-                  <Crown size={16} className="text-emerald-500" />
-                  <h4 className="text-sm font-bold text-emerald-700 dark:text-emerald-300">🎉 公测进行中</h4>
-                </div>
-                <p className="text-xs text-emerald-600 dark:text-emerald-400 mb-2">
-                  公测期间所有功能免费开放使用，包括 AI 解析、智能出题、错题诊断等全部高级特性
-                </p>
-                {FEATURE_FLAGS.ENABLE_PAYMENT && (
-                  <div className="flex gap-2 mt-3">
-                    <input
-                      type="text"
-                      value={activationCode}
-                      onChange={(e) => setActivationCode(e.target.value)}
-                      placeholder="输入激活码"
-                      className="flex-1 px-3 py-2 bg-white dark:bg-gray-900 border border-emerald-200 dark:border-emerald-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    />
-                    <button
-                      onClick={async () => {
-                        try {
-                          const res = await api.post<{ success: boolean; paid_until: string }>('/api/payment/activate', { code: activationCode });
-                          if (res.success) {
-                            setActivationResult('激活成功！到期日: ' + res.paid_until);
-                            checkPaymentStatus();
-                          }
-                        } catch (err) {
-                          setActivationResult('激活失败: ' + (err instanceof Error ? err.message : '未知错误'));
-                        }
-                      }}
-                      disabled={!activationCode}
-                      className="px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 disabled:from-gray-300 disabled:to-gray-300 text-white text-xs font-bold rounded-xl transition-all disabled:cursor-not-allowed shadow-sm"
-                    >
-                      <Gift size={14} className="inline mr-1" />激活
-                    </button>
-                  </div>
-                )}
-                {activationResult && FEATURE_FLAGS.ENABLE_PAYMENT && (
-                  <p className={`text-xs mt-2 ${activationResult.includes('成功') ? 'text-green-600' : 'text-red-500'}`}>
-                    {activationResult}
-                  </p>
-                )}
+            <div className="p-4 bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-900/20 dark:to-teal-900/20 rounded-2xl border border-emerald-200 dark:border-emerald-800">
+              <div className="flex items-center gap-2 mb-3">
+                <Crown size={16} className="text-emerald-500" />
+                <h4 className="text-sm font-bold text-emerald-700 dark:text-emerald-300">🎉 公测进行中</h4>
               </div>
-            )}
+              <p className="text-xs text-emerald-600 dark:text-emerald-400">
+                公测期间所有功能免费开放使用，包括 AI 解析、智能出题、错题诊断等全部高级特性
+              </p>
+            </div>
 
             {/* 数据管理区域 */}
             {(FEATURE_FLAGS.ENABLE_DATA_EXPORT || FEATURE_FLAGS.ENABLE_ACCOUNT_DELETION) && (
