@@ -2,6 +2,7 @@ import { db } from '@/lib/db';
 import { api } from '@/services/api';
 import { useAuthStore } from '@/store/useAuthStore';
 import { toSyncPayload } from './syncPayload';
+import { purgeDeletedRecordsFromCloud } from './practiceDelete';
 import type { PracticeRecord } from '@/types';
 
 const BATCH_SIZE = 100;         // 服务端 SyncRequest 单次上限
@@ -41,7 +42,13 @@ type PostResult = 'synced' | 'failed' | 'transient';
  */
 async function postRecords(records: PracticeRecord[]): Promise<PostResult> {
   try {
-    await api.post('/api/sync/practice', { records: records.map(toSyncPayload) });
+    // 错因标签随行：查询每条记录的本地 errorGenes 一并上报（服务端仅对既有行补写 genes）
+    const payloads = await Promise.all(
+      records.map(async r =>
+        toSyncPayload(r, await db.errorGenes.where('recordId').equals(r.id).toArray()),
+      ),
+    );
+    await api.post('/api/sync/practice', { records: payloads });
   } catch (err) {
     const status = (err as { status?: number }).status;
     const permanent4xx =
@@ -155,6 +162,8 @@ async function doFlush(
   let synced = 0;
   let failed = 0;
   try {
+    // 顺带重试删除墓碑（本地删除的服务端副本清除），离线失败留待下轮
+    await purgeDeletedRecordsFromCloud(userId);
     for (let i = 0; i < MAX_BATCHES_PER_FLUSH; i++) {
       const batch = await db.practiceRecords
         .where('syncStatus').equals('pending')

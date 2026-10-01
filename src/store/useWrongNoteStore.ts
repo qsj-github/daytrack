@@ -3,6 +3,8 @@ import { db } from '../lib/db';
 import { useAuthStore } from './useAuthStore';
 import { analyzeErrorGenes, createErrorGeneTags, createWeaknessPlan } from '../services/errorGeneService';
 import { enqueueAiRequest } from '../services/aiOfflineQueue';
+import { clearDeletedRecord, purgeDeletedRecordsFromCloud, recordDeletedRecord } from '../services/sync/practiceDelete';
+import { flushPendingSync } from '../services/sync/practiceSync';
 import { calculateNextReview, mapToQuality, type SM2Quality } from '../services/sm2Service';
 import { getCurrentExamDday } from '../services/adaptiveReviewService';
 import { adjustInterval } from '../services/intervalService';
@@ -222,6 +224,13 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
         .filter(p => p.recordIds.length > 0),
       deletedStack: [...state.deletedStack, { record, genes, planPatches }].slice(-5),
     }));
+
+    // 删除传播：写入墓碑并尝试清除服务端副本，否则下行拉取"补缺失"会复活该记录。
+    // 'main'（未登录期）记录不上云，无需墓碑
+    if (record.userId !== 'main') {
+      recordDeletedRecord(record.userId, recordId);
+      void purgeDeletedRecordsFromCloud(record.userId);
+    }
   },
 
   undoDelete: async () => {
@@ -230,8 +239,15 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
 
     const snapshot = deletedStack[deletedStack.length - 1];
     if (!snapshot) return false;
+    // 撤销删除：清除墓碑，避免后续 purge 误删服务端副本；若记录曾已上传（synced），
+    // 置回 pending 重推——purge 可能已抢先删除服务端副本，重推可按原 client_id 重建
+    // （服务端对既存行幂等跳过，重复上传无副作用）
+    const restoredRecord = snapshot.record.syncStatus === 'synced'
+      ? { ...snapshot.record, syncStatus: 'pending' as const }
+      : snapshot.record;
+    if (restoredRecord.userId !== 'main') clearDeletedRecord(restoredRecord.userId, restoredRecord.id);
     await db.transaction('rw', db.practiceRecords, db.errorGenes, db.weakPlans, async () => {
-      await db.practiceRecords.put(snapshot.record);
+      await db.practiceRecords.put(restoredRecord);
       if (snapshot.genes.length > 0) {
         await db.errorGenes.bulkPut(snapshot.genes);
       }
@@ -248,7 +264,7 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     });
 
     set((state) => ({
-      records: [...state.records, snapshot.record].sort((a, b) => b.answeredAt - a.answeredAt),
+      records: [...state.records, restoredRecord].sort((a, b) => b.answeredAt - a.answeredAt),
       genes: [...state.genes, ...snapshot.genes],
       plans: (() => {
         const planMap = new Map(state.plans.map(p => [p.id, p]));
@@ -268,6 +284,7 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
       deletedStack: state.deletedStack.slice(0, -1),
     }));
 
+    if (restoredRecord.syncStatus === 'pending') void flushPendingSync();
     toast.success('已撤销删除');
     return true;
   },
@@ -361,6 +378,14 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     for (const tag of tags) {
       const existing = await db.errorGenes.get(tag.id);
       if (!existing) await db.errorGenes.add(tag);
+    }
+
+    // 错因标签随行：诊断通常晚于记录首次上报（synced），把记录置回 pending 触发重推，
+    // 服务端对既有行只补写 data.errorGenes（insert-only 语义不变），pull 端跨设备可恢复
+    const fresh = await db.practiceRecords.get(record.id);
+    if (fresh?.syncStatus === 'synced') {
+      await db.practiceRecords.update(record.id, { syncStatus: 'pending' });
+      void flushPendingSync();
     }
 
     for (const plan of plans) {

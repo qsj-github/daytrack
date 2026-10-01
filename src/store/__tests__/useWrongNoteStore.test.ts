@@ -1,9 +1,23 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import type { PracticeRecord, WeaknessPlan, MasteryLevel, ErrorGeneTag } from '../../types';
+import type { PracticeRecord, WeaknessPlan, MasteryLevel, ErrorGeneTag, User } from '../../types';
 import type * as ErrorGeneServiceModule from '../../services/errorGeneService';
 import { deriveMasteryLevel, useWrongNoteStore } from '../useWrongNoteStore';
 import { db } from '../../lib/db';
 import { useSettingsStore } from '../useSettingsStore';
+import { useAuthStore } from '../useAuthStore';
+import { getDeletedRecordIds } from '../../services/sync/practiceDelete';
+
+const { mockApiDelete, mockFlushSync } = vi.hoisted(() => ({
+  mockApiDelete: vi.fn(),
+  mockFlushSync: vi.fn(),
+}));
+
+vi.mock('../../services/api', () => ({
+  api: { delete: mockApiDelete, post: vi.fn(), get: vi.fn() },
+}));
+vi.mock('../../services/sync/practiceSync', () => ({
+  flushPendingSync: mockFlushSync,
+}));
 
 vi.mock('../../services/errorGeneService', async (importOriginal) => {
   const actual = await importOriginal<typeof ErrorGeneServiceModule>();
@@ -789,5 +803,117 @@ describe('processWrongAnswer 不覆盖复习进度 (竞态修复)', () => {
     expect(rec!.reviewedCount).toBe(2);
     expect(rec!.errorGene).toBeDefined();
     expect(rec!.errorGene).toBe('concept-misunderstood');
+  });
+});
+
+// ═══════════════════════════════════════════════
+// deleteRecord / undoDelete — 删除传播（墓碑）
+// ═══════════════════════════════════════════════
+
+describe('删除传播（墓碑 + 撤销重推）', () => {
+  beforeEach(async () => {
+    localStorage.clear();
+    mockApiDelete.mockReset();
+    mockFlushSync.mockReset();
+    await db.practiceRecords.clear();
+    await db.errorGenes.clear();
+    await db.weakPlans.clear();
+    useWrongNoteStore.setState({ records: [], genes: [], plans: [], deletedStack: [] });
+    useAuthStore.setState({
+      isAuthenticated: true,
+      currentUser: { id: 'u1' } as unknown as User,
+    });
+  });
+
+  it('登录用户删除写入墓碑并尝试清除服务端副本；撤销后置回 pending 重推', async () => {
+    mockApiDelete.mockResolvedValue({ ok: true, deleted: 1 });
+    const r = makeRecord({ id: 'r-del', userId: 'u1', syncStatus: 'synced' });
+    await db.practiceRecords.add(r);
+    useWrongNoteStore.setState({ records: [r] });
+
+    await useWrongNoteStore.getState().deleteRecord('r-del');
+    // purge 成功清除服务端副本后墓碑随之清空（重试队列消费完毕）
+    await vi.waitFor(() => expect(mockApiDelete).toHaveBeenCalledWith('/api/sync/practice/r-del'));
+    expect(getDeletedRecordIds('u1')).toEqual([]);
+
+    // 撤销：置回 pending（purge 可能已抢先删除服务端副本，重推可按原 client_id 重建）
+    expect(await useWrongNoteStore.getState().undoDelete()).toBe(true);
+    const restored = await db.practiceRecords.get('r-del');
+    expect(restored?.syncStatus).toBe('pending');
+    expect(mockFlushSync).toHaveBeenCalled();
+  });
+
+  it('离线删除：purge 失败墓碑保留；撤销后墓碑清除', async () => {
+    mockApiDelete.mockRejectedValue(new Error('offline'));
+    const r = makeRecord({ id: 'r-off', userId: 'u1', syncStatus: 'synced' });
+    await db.practiceRecords.add(r);
+    useWrongNoteStore.setState({ records: [r] });
+
+    await useWrongNoteStore.getState().deleteRecord('r-off');
+    await vi.waitFor(() => expect(mockApiDelete).toHaveBeenCalled());
+    expect(getDeletedRecordIds('u1')).toEqual(['r-off']); // 保留供下轮重试
+
+    await useWrongNoteStore.getState().undoDelete();
+    expect(getDeletedRecordIds('u1')).toEqual([]);
+  });
+
+  it('未登录（main）记录删除不写墓碑、不发请求', async () => {
+    useAuthStore.setState({ isAuthenticated: false, currentUser: null });
+    const r = makeRecord({ id: 'r-main', userId: 'main' });
+    await db.practiceRecords.add(r);
+    useWrongNoteStore.setState({ records: [r] });
+
+    await useWrongNoteStore.getState().deleteRecord('r-main');
+    expect(getDeletedRecordIds('main')).toEqual([]);
+    expect(mockApiDelete).not.toHaveBeenCalled();
+  });
+});
+
+// ═══════════════════════════════════════════════
+// processWrongAnswer — 诊断晚于上报时重推（错因标签随行）
+// ═══════════════════════════════════════════════
+
+describe('processWrongAnswer — 诊断晚于上报时重推', () => {
+  beforeEach(async () => {
+    mockFlushSync.mockReset();
+    await db.practiceRecords.clear();
+    await db.errorGenes.clear();
+    await db.weakPlans.clear();
+    useWrongNoteStore.setState({ records: [], genes: [], plans: [], deletedStack: [] });
+    useSettingsStore.setState({ settings: { id: 'main' }, isLoading: false });
+    useAuthStore.setState({
+      isAuthenticated: true,
+      currentUser: { id: 'u1' } as unknown as User,
+    });
+    vi.mocked(analyzeErrorGenes).mockResolvedValue({
+      genes: [{
+        category: 'concept-forgotten',
+        knowledgePoint: '二叉树',
+        reason: '概念遗忘',
+        confidence: 0.8,
+        suggestion: '复习二叉树',
+      }],
+      weakPlan: { learningMaterial: '材料', practiceStrategy: '策略' },
+    });
+  });
+
+  it('记录已 synced → 诊断完成后置回 pending 并触发冲刷（服务端补写 genes）', async () => {
+    const record = makeRecord({ id: 'rec-sync', userId: 'u1', syncStatus: 'synced' });
+    await db.practiceRecords.add(record);
+
+    const ok = await useWrongNoteStore.getState().processWrongAnswer(record);
+    expect(ok).toBe(true);
+    expect((await db.practiceRecords.get('rec-sync'))?.syncStatus).toBe('pending');
+    expect(mockFlushSync).toHaveBeenCalled();
+  });
+
+  it('记录仍为 pending → 不重复置位、不额外触发冲刷', async () => {
+    const record = makeRecord({ id: 'rec-pend', userId: 'u1', syncStatus: 'pending' });
+    await db.practiceRecords.add(record);
+
+    const ok = await useWrongNoteStore.getState().processWrongAnswer(record);
+    expect(ok).toBe(true);
+    expect((await db.practiceRecords.get('rec-pend'))?.syncStatus).toBe('pending');
+    expect(mockFlushSync).not.toHaveBeenCalled();
   });
 });

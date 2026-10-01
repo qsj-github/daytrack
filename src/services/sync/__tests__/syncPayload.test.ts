@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { toSyncPayload } from '../syncPayload';
-import type { PracticeRecord } from '@/types';
+import type { ErrorGeneTag, PracticeRecord } from '@/types';
 
 const base: PracticeRecord = {
   id: 'rec-42',
@@ -50,5 +50,33 @@ describe('toSyncPayload 线格式', () => {
   it('subject 为空串时兜底 unknown(后端 min_length=1)', () => {
     const p = toSyncPayload({ ...base, subject: '' });
     expect(p.subject).toBe('unknown');
+  });
+
+  it('携带 genes 时写入 data.errorGenes（仅跨端重建必要字段）', () => {
+    const genes: ErrorGeneTag[] = [{
+      id: 'rec-42-gene-0',
+      recordId: 'rec-42',
+      category: 'concept-forgotten',
+      knowledgePoint: '二叉树遍历',
+      reason: '混淆遍历顺序',
+      confidence: 0.8,
+      suggestion: '对比练习',
+      createdAt: 1700000000000,
+    }];
+    const p = toSyncPayload(base, genes);
+    expect((p.data as Record<string, unknown>).errorGenes).toEqual([{
+      id: 'rec-42-gene-0',
+      category: 'concept-forgotten',
+      knowledgePoint: '二叉树遍历',
+      reason: '混淆遍历顺序',
+      confidence: 0.8,
+      suggestion: '对比练习',
+      createdAt: 1700000000000,
+    }]);
+  });
+
+  it('genes 为空数组或未传时不产生 errorGenes 键', () => {
+    expect((toSyncPayload(base, []).data as Record<string, unknown>).errorGenes).toBeUndefined();
+    expect((toSyncPayload(base).data as Record<string, unknown>).errorGenes).toBeUndefined();
   });
 });

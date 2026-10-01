@@ -158,6 +158,12 @@ def init_db():
             "CREATE INDEX IF NOT EXISTS ix_llm_usage_user_endpoint_created "
             "ON llm_usage (user_id, endpoint, created_at);"
         ))
+        # practice_records 下行拉取索引:GET /api/sync/practice 按 (user_id, id) 游标翻页
+        # (WHERE user_id=? AND id>? ORDER BY id LIMIT n)，无此索引会退化为行扫描过滤
+        conn.execute(text(
+            "CREATE INDEX IF NOT EXISTS ix_practice_user_id_id "
+            "ON practice_records (user_id, id);"
+        ))
         # rate_limits 窗口计数索引:DBRateLimiter.count 按 (scope, key, created_at) 过滤，
         # 复合索引避免只命中单列索引后逐行过滤（限流是每请求热路径）
         conn.execute(text(

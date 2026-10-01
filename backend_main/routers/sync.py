@@ -1,6 +1,6 @@
 import json
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import and_
 from sqlalchemy.exc import IntegrityError
@@ -102,6 +102,17 @@ def sync_practice_records(
             ).first()
 
         if existing:
+            # 错因标签补写：记录首次上报时 AI 诊断可能尚未完成（data 无 errorGenes），
+            # 诊断结束后客户端会把记录重推（syncStatus 置回 pending）；此处仅补写
+            # data.errorGenes，其余字段维持 insert-only 语义（不覆盖本地权威数据）。
+            incoming_genes = record.data.get("errorGenes") if isinstance(record.data, dict) else None
+            if record.client_id and isinstance(incoming_genes, list) and incoming_genes:
+                merged = dict(existing.data or {})
+                if merged.get("errorGenes") != incoming_genes:
+                    merged["errorGenes"] = incoming_genes
+                    existing.data = merged
+                    updated += 1
+                    continue
             skipped += 1
             continue
 
@@ -127,3 +138,85 @@ def sync_practice_records(
 
     db.commit()
     return {"status": "success", "inserted": inserted, "skipped": skipped, "updated": updated}
+
+
+# 下行拉取限流：独立 scope，避免与上行 sync_user（10次/60s）互相挤占额度
+_pull_limiter = DBRateLimiter(scope="sync_pull", window_seconds=60, max_requests=10)
+
+
+@router.delete("/practice/{client_id}")
+def delete_practice_record(
+    client_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """删除单条练习记录（按 user_id + client_id 隔离，不存在时 deleted=0，幂等）。
+
+    前端删除本地记录后写入墓碑队列并重试本端点，清除服务端残留副本，
+    防止下行拉取的"补缺失"逻辑复活已删除的记录（与 mock-exam 删除语义一致）。
+    上行限流 scope 与上报共用（同属写路径）。
+    """
+    if len(client_id) > 128:
+        raise HTTPException(status_code=422, detail="client_id too long")
+    _check_sync_rate_limit(current_user.id)
+    deleted = (
+        db.query(PracticeRecord)
+        .filter(
+            and_(
+                PracticeRecord.user_id == current_user.id,
+                PracticeRecord.client_id == client_id,
+            )
+        )
+        .delete(synchronize_session=False)
+    )
+    db.commit()
+    return {"ok": True, "deleted": deleted}
+
+
+@router.get("/practice")
+def pull_practice_records(
+    after_id: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=200),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """下行拉取当前用户的练习记录（游标增量翻页）。
+
+    practice_records 为纯追加表（无更新/删除），自增 id 直接作游标：
+    客户端携带上次返回的 last_id 续拉，has_more=false 表示已到尽头。
+    仅返回 current_user 自己的记录，越权不可见。
+    """
+    _pull_limiter.check(
+        str(current_user.id),
+        raise_exc=lambda: HTTPException(status_code=429, detail="拉取过于频繁，请稍后再试"),
+    )
+    rows = (
+        db.query(PracticeRecord)
+        .filter(
+            and_(
+                PracticeRecord.user_id == current_user.id,
+                PracticeRecord.id > after_id,
+            )
+        )
+        .order_by(PracticeRecord.id.asc())
+        .limit(limit)
+        .all()
+    )
+    return {
+        "records": [
+            {
+                "id": r.id,
+                "client_id": r.client_id,
+                "question_id": r.question_id,
+                "subject": r.subject,
+                "is_correct": r.is_correct,
+                # 存储为 naive UTC（上行时 fromtimestamp 后 replace(tzinfo=None)），
+                # 此处按 UTC 还原为 epoch ms，与上行线格式对齐
+                "answered_at": int(r.answered_at.replace(tzinfo=timezone.utc).timestamp() * 1000) if r.answered_at else None,
+                "data": r.data or {},
+            }
+            for r in rows
+        ],
+        "has_more": len(rows) == limit,
+        "last_id": rows[-1].id if rows else after_id,
+    }

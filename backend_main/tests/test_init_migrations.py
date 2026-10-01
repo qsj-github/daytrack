@@ -116,6 +116,46 @@ def test_perf_pragmas_applied_on_every_pooled_connection():
                 pass
 
 
+def test_init_db_creates_practice_pull_index():
+    """init_db 应创建 practice_records (user_id, id) 复合索引。
+
+    回归背景：GET /api/sync/practice 下行拉取按 (user_id, id) 游标翻页
+    （WHERE user_id=? AND id>? ORDER BY id LIMIT n），此前仅 user_id 单列索引，
+    大表上 id>? 条件只能逐行过滤。索引若被移除本测试应失败。
+    """
+    from sqlalchemy import text
+
+    import config as config_mod
+    original_db_url = os.environ.get("DATABASE_URL", config_mod.DATABASE_URL)
+    db_path = _fresh_db_path()
+    try:
+        import importlib
+        with patch_dict_env({"DATABASE_URL": f"sqlite:///{db_path}", "ADMIN_PASSWORD": "aB123456"}):
+            import config
+            importlib.reload(config)
+            import models
+            importlib.reload(models)
+            models.init_db()
+        with models.engine.connect() as conn:
+            rows = conn.execute(text(
+                "SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='practice_records'"
+            )).fetchall()
+        index_names = {r[0] for r in rows}
+        assert "ix_practice_user_id_id" in index_names
+    finally:
+        import models
+        try:
+            models.engine.dispose()
+        except Exception:
+            pass
+        _restore_original_modules(original_db_url)
+        for suffix in ("", "-wal", "-shm"):
+            try:
+                os.unlink(db_path + suffix)
+            except (PermissionError, FileNotFoundError):
+                pass
+
+
 def test_init_db_creates_rate_limits_composite_index():
     """init_db 应创建 rate_limits (scope, key, created_at) 复合索引。
 

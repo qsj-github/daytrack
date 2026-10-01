@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { db } from '@/lib/db';
-import type { MockExamResult } from '@/types';
+import { useAuthStore } from '@/store/useAuthStore';
+import type { MockExamResult, User } from '@/types';
 import {
   pushResultsToCloud, pullResultsFromCloud, syncMockExamResultsWithCloud,
-  deleteExamResult,
+  syncMockExamResultsInBackground, deleteExamResult, __resetMockExamSyncForTests,
 } from '../mockExamResultService';
 
 // vi.hoisted 保证 mock 工厂引用已初始化的 vi.fn（hoisting 死区规避）
@@ -35,7 +36,13 @@ function makeResult(overrides: Partial<MockExamResult> = {}): MockExamResult {
 describe('mockExamResultService 云同步', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
+    localStorage.clear();
+    __resetMockExamSyncForTests();
     await db.mockExamResults.clear();
+    useAuthStore.setState({
+      isAuthenticated: true,
+      currentUser: { id: 'u1' } as unknown as User,
+    });
   });
 
   describe('pushResultsToCloud', () => {
@@ -148,6 +155,80 @@ describe('mockExamResultService 云同步', () => {
       expect(added).toBe(0);
       expect(await db.mockExamResults.get('r-off')).toBeUndefined();
       expect(JSON.parse(localStorage.getItem('mockExamDeletedIds:u1')!)).toContain('r-off');
+    });
+  });
+
+  describe('syncMockExamResultsInBackground 登录/启动后台同步', () => {
+    it('首次调用执行同步并写节流戳；24h 内再次调用被拦截', async () => {
+      await db.mockExamResults.put(makeResult({ id: 'local-1' }));
+      mockApi.post.mockResolvedValue({ ok: true });
+      mockApi.get.mockResolvedValue([]);
+
+      expect(await syncMockExamResultsInBackground()).toBe(0);
+      expect(localStorage.getItem('daytrack-mock-exam-sync-at')).toBeTruthy();
+      expect(mockApi.get).toHaveBeenCalledTimes(1);
+
+      // 节流窗口内：不发任何请求
+      expect(await syncMockExamResultsInBackground()).toBeNull();
+      expect(mockApi.get).toHaveBeenCalledTimes(1);
+      expect(mockApi.post).toHaveBeenCalledTimes(1);
+    });
+
+    it('force=true 绕过节流（登录成功场景）', async () => {
+      mockApi.post.mockResolvedValue({ ok: true });
+      mockApi.get.mockResolvedValue([]);
+      localStorage.setItem('daytrack-mock-exam-sync-at', String(Date.now()));
+
+      expect(await syncMockExamResultsInBackground()).toBeNull(); // 被节流
+      expect(await syncMockExamResultsInBackground({ force: true })).toBe(0);
+      expect(mockApi.get).toHaveBeenCalledTimes(1);
+    });
+
+    it('返回远端补缺失的新增记录数', async () => {
+      mockApi.post.mockResolvedValue({ ok: true });
+      mockApi.get.mockResolvedValue([
+        { id: 'remote-1', year: 2021, payload: makeResult({ id: 'remote-1', year: 2021 }) },
+      ]);
+      expect(await syncMockExamResultsInBackground({ force: true })).toBe(1);
+      expect(await db.mockExamResults.get('remote-1')).toBeDefined();
+    });
+
+    it('未登录或 userId=main 时直接返回 null 且不发请求', async () => {
+      mockApi.post.mockResolvedValue({ ok: true });
+      mockApi.get.mockResolvedValue([]);
+
+      useAuthStore.setState({ isAuthenticated: false, currentUser: null });
+      expect(await syncMockExamResultsInBackground({ force: true })).toBeNull();
+
+      useAuthStore.setState({
+        isAuthenticated: true,
+        currentUser: { id: 'main' } as unknown as User,
+      });
+      expect(await syncMockExamResultsInBackground({ force: true })).toBeNull();
+      expect(mockApi.get).not.toHaveBeenCalled();
+    });
+
+    it('同步失败静默容错：不写节流戳，下轮可重试', async () => {
+      mockApi.post.mockResolvedValue({ ok: true });
+      mockApi.get.mockRejectedValue(new Error('offline'));
+
+      expect(await syncMockExamResultsInBackground({ force: true })).toBeNull();
+      expect(localStorage.getItem('daytrack-mock-exam-sync-at')).toBeNull();
+    });
+
+    it('同步进行中再次调用直接返回 null（并发守卫）', async () => {
+      mockApi.post.mockResolvedValue({ ok: true });
+      let release: ((v: unknown) => void) | undefined;
+      mockApi.get.mockImplementation(() => new Promise(resolve => { release = resolve as (v: unknown) => void; }));
+
+      const first = syncMockExamResultsInBackground({ force: true });
+      await vi.waitFor(() => expect(mockApi.get).toHaveBeenCalled());
+
+      expect(await syncMockExamResultsInBackground({ force: true })).toBeNull();
+      expect(mockApi.get).toHaveBeenCalledTimes(1);
+
+      release?.([]);
+      expect(await first).toBe(0);
     });
   });
 });

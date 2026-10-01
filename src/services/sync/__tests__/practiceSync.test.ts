@@ -3,9 +3,10 @@ import { db } from '@/lib/db';
 import { useAuthStore } from '@/store/useAuthStore';
 import type { PracticeRecord, User } from '@/types';
 import { __resetSyncStateForTests, flushPendingSync } from '../practiceSync';
+import { getDeletedRecordIds, recordDeletedRecord } from '../practiceDelete';
 
-const { mockPost } = vi.hoisted(() => ({ mockPost: vi.fn() }));
-vi.mock('@/services/api', () => ({ api: { post: mockPost } }));
+const { mockPost, mockDelete } = vi.hoisted(() => ({ mockPost: vi.fn(), mockDelete: vi.fn() }));
+vi.mock('@/services/api', () => ({ api: { post: mockPost, delete: mockDelete } }));
 
 function makeRecord(i: number): PracticeRecord {
   return {
@@ -49,9 +50,11 @@ function mockPoison(poisonIds: string[], transientIds: string[] = []): void {
 describe('flushPendingSync outbox 冲刷', () => {
   beforeEach(async () => {
     mockPost.mockReset();
+    mockDelete.mockReset();
     __resetSyncStateForTests();
     localStorage.clear();
     await db.practiceRecords.clear();
+    await db.errorGenes.clear();
     useAuthStore.setState({
       isAuthenticated: true,
       currentUser: { id: 'u1' } as unknown as User,
@@ -192,5 +195,42 @@ describe('flushPendingSync outbox 冲刷', () => {
     await seed(2); // bulkPut 覆盖回 pending
     const again = await flushPendingSync({ batchDelayMs: 0 });
     expect(again).toEqual({ synced: 2, failed: 0 });
+  });
+
+  it('上报携带本地 errorGenes；无基因的记录 data 不含 errorGenes', async () => {
+    await seed(2);
+    await db.errorGenes.add({
+      id: 'r1-gene-0', recordId: 'r1', category: 'concept-forgotten',
+      knowledgePoint: '二叉树遍历', reason: '混淆', confidence: 0.7,
+      suggestion: '复习', createdAt: 111,
+    });
+    mockPost.mockResolvedValue({});
+
+    await flushPendingSync({ batchDelayMs: 0 });
+    const body = mockPost.mock.calls.at(0)?.[1] as {
+      records: { client_id: string; data: Record<string, unknown> }[];
+    };
+    const r1 = body.records.find(r => r.client_id === 'r1');
+    const r2 = body.records.find(r => r.client_id === 'r2');
+    expect(r1?.data.errorGenes).toEqual([{
+      id: 'r1-gene-0', category: 'concept-forgotten', knowledgePoint: '二叉树遍历',
+      reason: '混淆', confidence: 0.7, suggestion: '复习', createdAt: 111,
+    }]);
+    expect(r2?.data.errorGenes).toBeUndefined();
+  });
+
+  it('冲刷顺带重试删除墓碑：成功清除，失败保留', async () => {
+    recordDeletedRecord('u1', 'gone');
+    recordDeletedRecord('u1', 'stuck');
+    mockDelete.mockImplementation((path: string) =>
+      path.endsWith('/gone') ? Promise.resolve({ ok: true }) : Promise.reject(new Error('offline')),
+    );
+    await seed(1);
+    mockPost.mockResolvedValue({});
+
+    await flushPendingSync({ batchDelayMs: 0 });
+    expect(mockDelete).toHaveBeenCalledWith('/api/sync/practice/gone');
+    expect(mockDelete).toHaveBeenCalledWith('/api/sync/practice/stuck');
+    expect(getDeletedRecordIds('u1')).toEqual(['stuck']);
   });
 });

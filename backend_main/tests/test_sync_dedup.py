@@ -84,3 +84,57 @@ def test_same_client_id_different_user_both_inserted(client):
         assert count == 2
     finally:
         db.close()
+
+
+def test_error_genes_backfilled_on_repush(client):
+    """记录重推仅补写 data.errorGenes（AI 诊断晚于首次上报），其余字段不覆盖。
+
+    背景：首次上报时错因诊断可能尚未完成（data 无 errorGenes），诊断结束后
+    客户端把记录 syncStatus 置回 pending 重推；服务端 insert-only 语义下需
+    单独放行 genes 补写，否则错因标签永远不随行（换设备恢复时缺失）。
+    """
+    token, _ = _unique_login()
+    headers = {"Authorization": f"Bearer {token}"}
+    client_id = f"c-{uuid.uuid4().hex[:8]}"
+    genes = [{
+        "id": f"{client_id}-gene-0",
+        "category": "concept-forgotten",
+        "knowledgePoint": "二叉树的遍历",
+        "reason": "混淆前中后序遍历顺序",
+        "confidence": 0.8,
+        "createdAt": 1_700_000_000_000,
+    }]
+    base = {
+        "question_id": "q1", "subject": "408", "is_correct": False,
+        "client_id": client_id,
+        "data": {"userAnswer": "A", "correctAnswer": "B"},
+    }
+    r1 = client.post("/api/sync/practice", json={"records": [base]}, headers=headers)
+    assert r1.status_code == 200
+    assert r1.json()["inserted"] == 1
+
+    # 无 genes 的重推：仍走 skipped，updated 不增加
+    r2 = client.post("/api/sync/practice", json={"records": [base]}, headers=headers)
+    assert r2.json()["skipped"] == 1
+    assert r2.json()["updated"] == 0
+
+    # 诊断完成后携带 genes 重推：updated=1，仅补写 genes
+    repush = {**base, "data": {**base["data"], "errorGenes": genes}}
+    r3 = client.post("/api/sync/practice", json={"records": [repush]}, headers=headers)
+    assert r3.status_code == 200
+    assert r3.json()["updated"] == 1
+    assert r3.json()["inserted"] == 0
+
+    # 幂等：相同 genes 再推不重复计 updated
+    r4 = client.post("/api/sync/practice", json={"records": [repush]}, headers=headers)
+    assert r4.json()["updated"] == 0
+    assert r4.json()["skipped"] == 1
+
+    db = SessionLocal()
+    try:
+        row = db.query(PracticeRecord).filter(PracticeRecord.client_id == client_id).first()
+        # 原有字段保留（不覆盖），genes 已补写
+        assert row.data["userAnswer"] == "A"
+        assert row.data["errorGenes"] == genes
+    finally:
+        db.close()

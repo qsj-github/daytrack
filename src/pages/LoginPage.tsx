@@ -4,6 +4,8 @@ import { GraduationCap, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { validatePassword } from '@/services/api';
 import { checkUnclaimedLocalData, mergeLocalDataIntoCurrentUser } from '@/services/localDataMerge';
+import { pullPracticeRecords } from '@/services/sync/practicePull';
+import { syncMockExamResultsInBackground } from '@/services/mockExamResultService';
 
 export function LoginPage() {
   const { login, register, isAuthenticated, isLoading } = useAuthStore();
@@ -40,6 +42,10 @@ export function LoginPage() {
 
     // 登录/注册成功后检查是否存在未登录期间产生的本地数据,由用户决定是否并入
     if (useAuthStore.getState().isAuthenticated) {
+      // 异步拉取云端历史记录（force 绕过 24h 节流；静默容错，不阻塞跳转/合并流程）
+      void pullPracticeRecords({ force: true });
+      // 同步恢复模考整卷成绩（push 本地 + pull 补缺失，换设备恢复续评进度）
+      void syncMockExamResultsInBackground({ force: true });
       try {
         const count = await checkUnclaimedLocalData();
         if (count > 0) {

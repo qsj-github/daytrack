@@ -5,6 +5,7 @@
  */
 import { db } from '@/lib/db';
 import { api } from '@/services/api';
+import { useAuthStore } from '@/store/useAuthStore';
 import type { MockExamResult } from '@/types';
 
 export async function saveExamResult(result: MockExamResult): Promise<void> {
@@ -124,4 +125,44 @@ export async function syncMockExamResultsWithCloud(userId: string): Promise<numb
     }
   }
   return added;
+}
+
+// ==================== 登录/启动后台同步（换设备恢复历史与续评进度） ====================
+
+const AUTO_SYNC_THROTTLE_KEY = 'daytrack-mock-exam-sync-at';
+const AUTO_SYNC_THROTTLE_MS = 24 * 60 * 60 * 1000;
+let autoSyncing = false;
+
+/**
+ * 登录成功 / 启动时的后台云同步：push 本地全量 → pull 远端补缺失，24h 节流
+ * 防止每次启动都全量推送；force=true（登录成功场景）绕过节流。
+ * 静默容错：失败不写节流戳，下一轮重试；未登录 / 'main' 未合并态不执行。
+ * @returns 恢复（新增）的记录数；被前置拦截或失败返回 null
+ */
+export async function syncMockExamResultsInBackground(
+  opts?: { force?: boolean },
+): Promise<number | null> {
+  const { isAuthenticated, currentUser } = useAuthStore.getState();
+  if (!isAuthenticated || !currentUser || autoSyncing) return null;
+  const userId = String(currentUser.id);
+  if (userId === 'main') return null;
+  if (!opts?.force) {
+    const last = Number(localStorage.getItem(AUTO_SYNC_THROTTLE_KEY) ?? 0);
+    if (Date.now() - last < AUTO_SYNC_THROTTLE_MS) return null;
+  }
+  autoSyncing = true;
+  try {
+    const added = await syncMockExamResultsWithCloud(userId);
+    localStorage.setItem(AUTO_SYNC_THROTTLE_KEY, String(Date.now()));
+    return added;
+  } catch {
+    return null; // 静默：离线/服务端错误不阻塞启动；节流戳不写，下轮重试
+  } finally {
+    autoSyncing = false;
+  }
+}
+
+/** 测试专用：重置模块级并发守卫（跨用例隔离） */
+export function __resetMockExamSyncForTests(): void {
+  autoSyncing = false;
 }
