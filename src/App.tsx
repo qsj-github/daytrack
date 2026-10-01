@@ -227,6 +227,14 @@ export default function App() {
     void verifySession();
   }, [verifySession]);
 
+  // 启动时清扫过期的 AI 解析缓存（7 天 TTL，按 expiresAt 索引全库删除）。
+  // 动态导入：避免把 rag 流式服务打进入口 chunk，失败静默不影响启动
+  useEffect(() => {
+    void import('@/services/aiExplanationService')
+      .then((m) => m.sweepExpiredExplanations())
+      .catch(() => undefined);
+  }, []);
+
   return (
     <ErrorBoundary>
     <BrowserRouter>

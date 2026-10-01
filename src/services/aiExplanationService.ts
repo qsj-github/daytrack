@@ -163,6 +163,20 @@ export async function refreshExplanation(question: ExplainQuestion): Promise<Exp
   }
 }
 
+/**
+ * 清扫全库过期的解析缓存（启动时调用一次）。
+ * 原先过期条目只能在同 questionId+userAnswer 命中时被覆盖，冷门题目的过期数据长期占库；
+ * 此处按 expiresAt 索引全库删除，返回删除条数。
+ */
+export async function sweepExpiredExplanations(): Promise<number> {
+  try {
+    return await db.aiExplanations.where('expiresAt').belowOrEqual(Date.now()).delete();
+  } catch (err) {
+    console.error('[aiExplanation] 过期清扫失败:', err);
+    return 0;
+  }
+}
+
 /** 兼容旧调用方：仅查询未过期缓存（取最新一条）。
  * 注意：旧签名不含 userAnswer，无法按作答区分，调用方仅用于判断“是否有缓存”。 */
 export async function getCachedExplanationLegacy(questionId: string): Promise<AiExplanation | undefined> {

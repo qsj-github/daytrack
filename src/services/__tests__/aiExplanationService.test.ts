@@ -16,7 +16,7 @@ vi.mock('../rag/streamService', () => ({
   },
 }));
 
-import { getExplanation, refreshExplanation } from '../aiExplanationService';
+import { getExplanation, refreshExplanation, sweepExpiredExplanations } from '../aiExplanationService';
 import { ragExplainStream } from '../rag/streamService';
 
 const mockQuestion = {
@@ -163,5 +163,31 @@ describe('aiExplanationService', () => {
     const cached = await db.aiExplanations.get('exp-old');
     expect(cached).toBeTruthy();
     expect(cached?.explanation).toBe('旧解析保留');
+  });
+
+  it('sweepExpiredExplanations：全库清除过期缓存，保留未过期，返回删除条数', async () => {
+    const now = Date.now();
+    await db.aiExplanations.bulkPut([
+      {
+        id: 'exp-expired-1', questionId: 'q-a', explanation: 'x', knowledgePoint: '',
+        createdAt: 1, expiresAt: now - 1000,
+      },
+      {
+        id: 'exp-expired-2', questionId: 'q-b', explanation: 'y', knowledgePoint: '',
+        createdAt: 2, expiresAt: now - 1,
+      },
+      {
+        id: 'exp-live', questionId: 'q-c', explanation: 'z', knowledgePoint: '',
+        createdAt: 3, expiresAt: now + 3_600_000,
+      },
+    ]);
+
+    expect(await sweepExpiredExplanations()).toBe(2);
+    expect(await db.aiExplanations.get('exp-expired-1')).toBeUndefined();
+    expect(await db.aiExplanations.get('exp-expired-2')).toBeUndefined();
+    expect(await db.aiExplanations.get('exp-live')).toBeTruthy();
+
+    // 重复清扫幂等：无过期项时返回 0
+    expect(await sweepExpiredExplanations()).toBe(0);
   });
 });
