@@ -685,7 +685,7 @@ class ErrorReport(Base):
     id = Column(Integer, primary_key=True, index=True)
     # nullable：未登录用户也能上报（归因可选），登录则关联 users.id
     user_id = Column(Integer, nullable=True, index=True)
-    kind = Column(String(32), nullable=False)  # 'window-error' | 'unhandledrejection' | 'errorboundary'
+    kind = Column(String(32), nullable=False)  # 'window-error' | 'unhandledrejection' | 'errorboundary' | 'server-error'
     message = Column(String(500), nullable=False)
     stack = Column(Text)  # 上限 4000 字符，前端截断后入库
     page_url = Column(String(500))
@@ -756,6 +756,34 @@ def cleanup_expired_tokens(db: Session) -> int:
     count = db.query(RefreshToken).filter(
         (RefreshToken.expires_at < datetime.utcnow()) |
         ((RefreshToken.revoked == True) & (RefreshToken.created_at < cutoff))
+    ).delete(synchronize_session=False)
+    db.commit()
+    return count
+
+
+def cleanup_old_llm_usage(db: Session, retention_days: int = 30) -> int:
+    """清理超过保留期的 llm_usage 行。返回清理数量。
+
+    该表仅被配额窗口（60s / 北京时间当日）与今日用量统计消费，
+    30 天保留远超任何读取窗口；只增不删会在 4G SQLite 上缓慢膨胀。
+    """
+    cutoff = datetime.utcnow() - timedelta(days=retention_days)
+    count = db.query(LLMUsage).filter(
+        LLMUsage.created_at < cutoff
+    ).delete(synchronize_session=False)
+    db.commit()
+    return count
+
+
+def cleanup_old_error_reports(db: Session, retention_days: int = 90) -> int:
+    """清理超过保留期的 error_reports 行（前端上报 + 服务端异常共用）。返回清理数量。
+
+    90 天覆盖"用户反馈后回查"的窗口；管理台查询均带时间范围（最长 all），
+    只增不删会随前端窗口报错/服务端异常在 4G SQLite 上膨胀。
+    """
+    cutoff = datetime.utcnow() - timedelta(days=retention_days)
+    count = db.query(ErrorReport).filter(
+        ErrorReport.created_at < cutoff
     ).delete(synchronize_session=False)
     db.commit()
     return count

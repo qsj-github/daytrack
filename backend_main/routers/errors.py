@@ -1,12 +1,17 @@
-"""前端错误上报 router。
+"""前端错误上报 router + 服务端异常落库入口。
 
 POST /api/errors：无强制登录（get_optional_user 尽力归因），按 IP 限流，
 字段上限校验后入库。GET /api/admin/errors：管理员查看，时间范围 + 分页。
+record_server_error()：供 main.py 全局异常处理器调用，把后端未处理异常
+以 kind='server-error' 写入同一张表，与管理台查看入口共用。
 
 已知可接受面：无 Origin 的裸客户端（curl 等）可直接打 POST /api/errors，
 防护依赖 IP 限流（DBRateLimiter 10 次/60s）与 Pydantic 字段上限。浏览器
 请求必带 Origin，会被 main.py 的 CSRF origin guard 校验，与 CORS 体系不冲突。
 """
+import logging
+import time
+import traceback
 from datetime import datetime, timedelta
 from typing import Literal, Optional
 
@@ -16,18 +21,73 @@ from sqlalchemy.orm import Session
 
 from auth import get_optional_user, require_admin
 from db_rate_limit import DBRateLimiter
-from models import ErrorReport, User, get_db
+from models import ErrorReport, SessionLocal, User, get_db
+
+logger = logging.getLogger("daytrack.errors")
 
 router = APIRouter(prefix="/api", tags=["errors"])
 
 _error_limiter = DBRateLimiter(scope="error_ip", window_seconds=60, max_requests=10)
 
 VALID_KINDS = ("window-error", "unhandledrejection", "errorboundary")
+SERVER_ERROR_KIND = "server-error"
 MAX_MESSAGE = 500
 MAX_STACK = 4000
 MAX_PAGE_URL = 500
 MAX_USER_AGENT = 300
 MAX_APP_VERSION = 40
+
+# 服务端异常落库的进程内限额：崩溃风暴（如数据库不可用引发连环 500）时
+# 防止刷爆 error_reports 表；超出后仅保留 journald 日志
+_SERVER_ERROR_MAX_PER_MINUTE = 30
+_server_error_timestamps: list[float] = []
+
+
+def reset_server_error_budget() -> None:
+    """测试专用：重置服务端异常落库的进程内限额。"""
+    _server_error_timestamps.clear()
+
+
+def _within_server_error_budget(now: float) -> bool:
+    cutoff = now - 60.0
+    while _server_error_timestamps and _server_error_timestamps[0] < cutoff:
+        _server_error_timestamps.pop(0)
+    if len(_server_error_timestamps) >= _SERVER_ERROR_MAX_PER_MINUTE:
+        return False
+    _server_error_timestamps.append(now)
+    return True
+
+
+def record_server_error(request: Request, exc: Exception) -> None:
+    """把未处理的服务端异常写入 error_reports（kind='server-error'）。
+
+    在全局异常处理器内调用，任何失败都必须静默——此处再抛异常会吞掉原始错误。
+    不做用户归因（异常上下文里再解析会话代价高且易错），page_url 记录请求路径。
+    """
+    try:
+        if not _within_server_error_budget(time.monotonic()):
+            return
+        try:
+            page_url = str(request.url)
+        except Exception:
+            page_url = request.url.path
+        stack = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+        db = SessionLocal()
+        try:
+            db.add(ErrorReport(
+                user_id=None,
+                kind=SERVER_ERROR_KIND,
+                message=f"{request.method} {request.url.path}: {type(exc).__name__}: {exc}"[:MAX_MESSAGE],
+                stack=stack[:MAX_STACK] or None,
+                page_url=(page_url or "")[:MAX_PAGE_URL] or None,
+                user_agent=(request.headers.get("user-agent") or "")[:MAX_USER_AGENT] or None,
+                app_version=None,
+            ))
+            db.commit()
+        finally:
+            db.close()
+    except Exception:
+        logger.warning("record_server_error failed (report dropped)", exc_info=True)
 
 
 class ErrorReportCreate(BaseModel):

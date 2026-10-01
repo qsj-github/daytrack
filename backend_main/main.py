@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
 from dotenv import load_dotenv
-from models import init_db, User, SessionLocal, cleanup_expired_tokens
+from models import init_db, User, SessionLocal, cleanup_expired_tokens, cleanup_old_llm_usage, cleanup_old_error_reports
 from auth import hash_password
 from routers import auth, admin, sync, rag_proxy, scoring, feedback, payment, user, errors, mock_exam
 from routers.rag_proxy import close_rag_http_client
@@ -21,8 +21,8 @@ logger = logging.getLogger("daytrack.main")
 _background_tasks: list[asyncio.Task] = []
 
 
-async def _periodic_token_cleanup():
-    """每小时清理一次过期 RefreshToken。"""
+async def _periodic_cleanup():
+    """每小时清理一次过期 RefreshToken、超期 llm_usage（保留 30 天）与超期错误上报（保留 90 天）。"""
     while True:
         try:
             await asyncio.sleep(3600)
@@ -31,12 +31,18 @@ async def _periodic_token_cleanup():
                 deleted = cleanup_expired_tokens(db)
                 if deleted > 0:
                     logger.info("Cleaned up %d expired/revoked refresh tokens", deleted)
+                purged = cleanup_old_llm_usage(db)
+                if purged > 0:
+                    logger.info("Purged %d llm_usage rows older than retention window", purged)
+                purged_reports = cleanup_old_error_reports(db)
+                if purged_reports > 0:
+                    logger.info("Purged %d error_reports rows older than retention window", purged_reports)
             finally:
                 db.close()
         except asyncio.CancelledError:
             break
         except Exception as e:
-            logger.error("Token cleanup task error: %s", e)
+            logger.error("Cleanup task error: %s", e)
 
 
 @asynccontextmanager
@@ -67,7 +73,7 @@ async def lifespan(app: FastAPI):
             db.commit()
     finally:
         db.close()
-    cleanup_task = asyncio.create_task(_periodic_token_cleanup())
+    cleanup_task = asyncio.create_task(_periodic_cleanup())
     _background_tasks.append(cleanup_task)
     yield
     for task in _background_tasks:
@@ -125,10 +131,13 @@ if _is_production:
             logger.warning("生产环境CORS包含localhost地址: %s，请确认是否为调试遗留", origin)
 
 
-# 全局异常处理：生产环境不暴露内部异常堆栈
+# 全局异常处理：生产环境不暴露内部异常堆栈。
+# 未处理异常同时落库 error_reports（kind='server-error'），管理台错误上报 tab 可见，
+# 不再只能靠 journalctl 翻日志（落库失败静默，见 routers.errors.record_server_error）。
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     logger.error("Unhandled exception on %s %s: %s", request.method, request.url.path, type(exc).__name__, exc_info=True)
+    errors.record_server_error(request, exc)
     if _is_production:
         return JSONResponse(
             status_code=500,

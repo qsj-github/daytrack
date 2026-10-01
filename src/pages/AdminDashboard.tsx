@@ -18,6 +18,7 @@ const KIND_LABELS: Record<string, string> = {
   'window-error': 'JS 异常',
   'unhandledrejection': '未捕获 Promise',
   'errorboundary': '渲染崩溃',
+  'server-error': '服务端异常',
 };
 
 /** 错误上报卡片：message + 可折叠 stack + kind/版本/用户/时间 */

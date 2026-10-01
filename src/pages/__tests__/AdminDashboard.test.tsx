@@ -147,8 +147,20 @@ describe('AdminDashboard', () => {
           app_version: '0.1.0',
           created_at: '2026-08-31T10:00:00Z',
         },
+        {
+          id: 2,
+          user_id: null,
+          username: null,
+          kind: 'server-error',
+          message: 'GET /api/sync/pull: RuntimeError: boom',
+          stack: 'Traceback (most recent call last): ...',
+          page_url: 'http://localhost:3001/api/sync/pull',
+          user_agent: 'test-agent',
+          app_version: null,
+          created_at: '2026-08-31T11:00:00Z',
+        },
       ],
-      total: 1,
+      total: 2,
       page: 1,
       pageSize: 20,
     });
@@ -168,7 +180,12 @@ describe('AdminDashboard', () => {
     expect(screen.getByText('渲染崩溃')).toBeTruthy();
     expect(screen.getByText('v0.1.0')).toBeTruthy();
     expect(screen.getByText(/alice/)).toBeTruthy();
-    fireEvent.click(screen.getByText('展开堆栈'));
+    // 服务端异常卡片：kind 标签 + 无版本 + 匿名归因
+    expect(screen.getByText('服务端异常')).toBeTruthy();
+    expect(screen.getByText(/GET \/api\/sync\/pull/)).toBeTruthy();
+    expect(screen.getByText(/匿名/)).toBeTruthy();
+    // 两张卡片各有折叠入口，全部展开后断言首张卡片堆栈可见
+    screen.getAllByText('展开堆栈').forEach((btn) => fireEvent.click(btn));
     expect(screen.getByText(/at foo \(bar\.tsx:1:1\)/)).toBeTruthy();
   });
 });

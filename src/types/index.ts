@@ -655,7 +655,7 @@ export type FeedbackTimeRange = 'today' | '7d' | '30d' | 'all';
 
 // ==================== 前端错误上报 ====================
 
-export type ErrorReportKind = 'window-error' | 'unhandledrejection' | 'errorboundary';
+export type ErrorReportKind = 'window-error' | 'unhandledrejection' | 'errorboundary' | 'server-error';
 
 export interface AdminErrorReport {
   id: number;
