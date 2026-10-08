@@ -1767,3 +1767,83 @@ export function processExamBatch(
     },
   };
 }
+
+// ========== 图片资产完整性检测 ==========
+// 背景：2013 卷导入时图片整体错位（每题各挂了别人的图，文件名与题号却一致），
+// detectImageMismatch 的"多题共用一图"规则抓不到该模式，这里补三类检测。
+
+export interface ImageAssetAnomaly {
+  /** missing-figure: 题干提及图但无任何图片; orphan-file: 素材目录中无人引用的文件; duplicate-content: 不同文件名内容相同 */
+  type: 'missing-figure' | 'orphan-file' | 'duplicate-content';
+  questionId?: string;
+  detail: string;
+}
+
+/** 题干提及图的常见措辞（含"如下无向图/如下电路图"等"如下 X 图"变体） */
+const FIGURE_MENTION_RE = /如\s*下\s*[^，。；\s]{0,6}图|下\s*图\s*所示|如\s*图|题\s*\d+\s*图/;
+
+/**
+ * 检测题干提及"如下图/下图所示"但既无内嵌 <img> 也无 relatedImages 的题
+ * （图片在导入/清洗时丢失，如 2013-008 的无向图）
+ */
+export function detectMissingFigures(questions: Record<string, unknown>[]): ImageAssetAnomaly[] {
+  const anomalies: ImageAssetAnomaly[] = [];
+  for (const q of questions) {
+    const text = String(q.question ?? '');
+    const relatedImages = (q.relatedImages as string[]) ?? [];
+    const hasImage = text.includes('<img') || relatedImages.length > 0;
+    if (FIGURE_MENTION_RE.test(text) && !hasImage) {
+      anomalies.push({
+        type: 'missing-figure',
+        questionId: String(q.id ?? ''),
+        detail: '题干提及图但无任何图片，疑似导入时图片丢失',
+      });
+    }
+  }
+  return anomalies;
+}
+
+/**
+ * 从题目各文本字段（题干/答案/解析/relatedImages）收集引用的图片文件名（不含路径）
+ */
+export function collectReferencedImageFiles(questions: Record<string, unknown>[]): Set<string> {
+  const referenced = new Set<string>();
+  for (const q of questions) {
+    const texts = [String(q.question ?? ''), String(q.answer ?? ''), String(q.explanation ?? '')];
+    for (const img of (q.relatedImages as string[]) ?? []) texts.push(String(img));
+    for (const text of texts) {
+      for (const m of text.matchAll(/\/data\/exams\/[^/\\]+\/imgs\/([^"')\s<>]+)/g)) {
+        referenced.add(m[1]!);
+      }
+    }
+  }
+  return referenced;
+}
+
+/** 素材目录中无人引用的文件（孤儿文件） */
+export function findOrphanImageFiles(dirFiles: string[], referencedFiles: Set<string>): string[] {
+  return dirFiles.filter(f => !referencedFiles.has(f));
+}
+
+/**
+ * 不同文件名但内容相同（md5 相同）的被引用文件 → 疑似导入错位产生的冗余副本
+ * @param hashes 被引用文件名 → 内容 md5
+ */
+export function detectDuplicateImageContent(hashes: Map<string, string>): ImageAssetAnomaly[] {
+  const byHash = new Map<string, string[]>();
+  for (const [file, hash] of hashes) {
+    const list = byHash.get(hash) ?? [];
+    list.push(file);
+    byHash.set(hash, list);
+  }
+  const anomalies: ImageAssetAnomaly[] = [];
+  for (const [hash, files] of byHash) {
+    if (files.length > 1) {
+      anomalies.push({
+        type: 'duplicate-content',
+        detail: `以下文件内容相同（md5 ${hash.slice(0, 8)}…）：${files.join(', ')}；若均被引用说明导入时图片错位`,
+      });
+    }
+  }
+  return anomalies;
+}

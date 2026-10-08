@@ -74,6 +74,7 @@ module.exports = {
         'src/data/questions/extractAnswersFromMd.ts',
         'src/data/questions/mineruPatternLibrary.ts',
         'src/data/questions/repairExamData.ts',
+        'src/data/questions/scanImageAssets.ts',
         'vite.config.ts',
       ],
       rules: {
