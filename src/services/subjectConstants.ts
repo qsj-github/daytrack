@@ -26,6 +26,15 @@ export const WANGDAO_SUBJECT_IDS = Object.keys(SUBJECT_ID_TO_NAME);
 /** 408计算机统考真题的 subject 字段值 */
 export const EXAM_408_SUBJECT = '408计算机统考';
 
+/**
+ * 闪卡收录科目白名单（question.subject 的实际取值，非科目ID）
+ * 仅背诵记忆类科目：王道 4 门 + 408 真题；数学/英语等理解类科目不进闪卡
+ */
+export const FLASHCARD_SUBJECTS: readonly string[] = [
+  ...Object.values(SUBJECT_ID_TO_NAME),
+  EXAM_408_SUBJECT,
+];
+
 /** 408真题ID前缀（用于过滤真题源） */
 export const EXAM_408_ID_PREFIX = 'exam-408-';
 
