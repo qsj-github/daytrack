@@ -5,6 +5,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { validatePassword } from '@/services/api';
 import { checkUnclaimedLocalData, mergeLocalDataIntoCurrentUser } from '@/services/localDataMerge';
 import { pullPracticeRecords } from '@/services/sync/practicePull';
+import { pullEntities } from '@/services/sync/entitySync';
 import { syncMockExamResultsInBackground } from '@/services/mockExamResultService';
 
 export function LoginPage() {
@@ -44,6 +45,8 @@ export function LoginPage() {
     if (useAuthStore.getState().isAuthenticated) {
       // 异步拉取云端历史记录（force 绕过 24h 节流；静默容错，不阻塞跳转/合并流程）
       void pullPracticeRecords({ force: true });
+      // 同步恢复可变学习实体（补弱计划/笔记/标记，force 绕过 1h 节流）
+      void pullEntities({ force: true });
       // 同步恢复模考整卷成绩（push 本地 + pull 补缺失，换设备恢复续评进度）
       void syncMockExamResultsInBackground({ force: true });
       try {

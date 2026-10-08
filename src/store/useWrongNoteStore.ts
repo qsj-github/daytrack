@@ -4,6 +4,7 @@ import { useAuthStore } from './useAuthStore';
 import { analyzeErrorGenes, createErrorGeneTags, createWeaknessPlan } from '../services/errorGeneService';
 import { enqueueAiRequest } from '../services/aiOfflineQueue';
 import { clearDeletedRecord, purgeDeletedRecordsFromCloud, recordDeletedRecord } from '../services/sync/practiceDelete';
+import { clearQueuedEntityDelete, flushPendingEntities, queueEntityDelete } from '../services/sync/entitySync';
 import { flushPendingSync } from '../services/sync/practiceSync';
 import { calculateNextReview, mapToQuality, type SM2Quality } from '../services/sm2Service';
 import { getCurrentExamDday } from '../services/adaptiveReviewService';
@@ -196,6 +197,7 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     const planPatches = allPlans
       .filter(p => p.recordIds.includes(recordId))
       .map(p => ({ plan: { ...p, recordIds: [...p.recordIds] }, removedRecordId: recordId }));
+    const deletedPlanIds: string[] = [];
 
     await db.transaction('rw', db.practiceRecords, db.errorGenes, db.weakPlans, async () => {
       await db.practiceRecords.delete(recordId);
@@ -206,8 +208,9 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
           const remaining = plan.recordIds.filter(id => id !== recordId);
           if (remaining.length === 0) {
             await db.weakPlans.delete(plan.id);
+            deletedPlanIds.push(plan.id);
           } else {
-            await db.weakPlans.update(plan.id, { recordIds: remaining });
+            await db.weakPlans.update(plan.id, { recordIds: remaining, syncStatus: 'pending', updatedAt: Date.now() });
           }
         }
       }
@@ -226,10 +229,15 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     }));
 
     // 删除传播：写入墓碑并尝试清除服务端副本，否则下行拉取"补缺失"会复活该记录。
-    // 'main'（未登录期）记录不上云，无需墓碑
+    // 'main'（未登录期）记录不上云，无需墓碑。被清空随之整删的计划同样入实体墓碑队列
     if (record.userId !== 'main') {
       recordDeletedRecord(record.userId, recordId);
+      const entityDeletedAt = Date.now();
+      for (const planId of deletedPlanIds) {
+        queueEntityDelete(record.userId, 'weak_plan', planId, entityDeletedAt);
+      }
       void purgeDeletedRecordsFromCloud(record.userId);
+      void flushPendingEntities();
     }
   },
 
@@ -256,9 +264,15 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
         if (existing) {
           await db.weakPlans.update(patch.plan.id, {
             recordIds: [...new Set([...existing.recordIds, patch.removedRecordId])],
+            syncStatus: 'pending',
+            updatedAt: Date.now(),
           });
         } else {
-          await db.weakPlans.put(patch.plan);
+          await db.weakPlans.put({ ...patch.plan, syncStatus: 'pending', updatedAt: Date.now() });
+          // 计划曾被整删入墓碑队列：撤销后清除，避免墓碑重推误删（漏清也有服务端 LWW 兜底）
+          if (restoredRecord.userId !== 'main') {
+            clearQueuedEntityDelete(restoredRecord.userId, 'weak_plan', patch.plan.id);
+          }
         }
       }
     });
@@ -406,11 +420,13 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
         updated.mastery = calcMastery(updated);
         const phaseIdx = ['detected', 'learning', 'practicing', 'reviewing', 'mastered'].indexOf(updated.phase);
         updated.nextReviewAt = Date.now() + (REVIEW_INTERVALS[Math.min(phaseIdx, REVIEW_INTERVALS.length - 1)] ?? 1) * 24 * 60 * 60 * 1000;
-        await db.weakPlans.put(updated);
+        await db.weakPlans.put({ ...updated, syncStatus: 'pending', updatedAt: Date.now() });
       } else {
-        await db.weakPlans.add(plan);
+        await db.weakPlans.add({ ...plan, syncStatus: 'pending', updatedAt: Date.now() });
       }
     }
+    // 计划有变更：立即触发实体同步冲刷（60s 定时器兜底）
+    void flushPendingEntities();
 
     await get().fetchPlans();
     // 保留当前科目过滤：无参调用会把 selectedSubject 重置为 null，导致错题列表丢失筛选
@@ -448,7 +464,7 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     const phaseIdx = ['detected', 'learning', 'practicing', 'reviewing', 'mastered'].indexOf(updated.phase);
     updated.nextReviewAt = Date.now() + (REVIEW_INTERVALS[Math.min(phaseIdx, REVIEW_INTERVALS.length - 1)] || 1) * 24 * 60 * 60 * 1000;
 
-    await db.weakPlans.put(updated);
+    await db.weakPlans.put({ ...updated, syncStatus: 'pending', updatedAt: Date.now() });
     await get().fetchPlans();
   },
 
@@ -460,6 +476,8 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
       phase: newPhase,
       mastery: calcMastery({ ...existing, phase: newPhase }),
       ...(newPhase === 'mastered' ? { masteredAt: Date.now() } : {}),
+      syncStatus: 'pending',
+      updatedAt: Date.now(),
     });
     await get().fetchPlans();
   },

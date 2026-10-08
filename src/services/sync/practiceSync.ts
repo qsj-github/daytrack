@@ -3,6 +3,7 @@ import { api } from '@/services/api';
 import { useAuthStore } from '@/store/useAuthStore';
 import { toSyncPayload } from './syncPayload';
 import { purgeDeletedRecordsFromCloud } from './practiceDelete';
+import { flushPendingEntities, resetEntityFailedToPending } from './entitySync';
 import type { PracticeRecord } from '@/types';
 
 const BATCH_SIZE = 100;         // 服务端 SyncRequest 单次上限
@@ -208,16 +209,19 @@ async function doFlush(
   return { synced, failed };
 }
 
-/** 将 failed 记录重置为 pending(Profile 手动重试入口)。手动重试绕过瞬态退避窗口 */
+/** 将 failed 记录重置为 pending(Profile 手动重试入口)。手动重试绕过瞬态退避窗口;
+ *  可变学习实体(weakPlans/notes/marks)的 failed 一并重置,复用同一入口 */
 export async function retryFailedSync(): Promise<void> {
   const userId = String(useAuthStore.getState().currentUser?.id ?? 'main');
   await db.practiceRecords
     .where('syncStatus').equals('failed')
     .and(r => r.userId === userId)
     .modify({ syncStatus: 'pending' });
+  await resetEntityFailedToPending();
   consecutiveTransient = 0;
   backoffUntil = 0;
   await flushPendingSync();
+  void flushPendingEntities();
 }
 
 /** 仅供测试:重置模块级冲刷/退避状态(测试间状态隔离) */

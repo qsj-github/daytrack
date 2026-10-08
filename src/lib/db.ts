@@ -248,4 +248,26 @@ db.version(25).stores({
   qaHistory: null,
 });
 
+// v26: 三类可变学习实体接入跨端同步 outbox（补弱计划/题目笔记/题目标记）
+db.version(26).stores({
+  weakPlans: 'id, userId, subject, knowledgePoint, errorCategory, phase, nextReviewAt, *linkedTaskIds, syncStatus',
+  questionNotes: 'id, questionId, userId, createdAt, updatedAt, syncStatus',
+  questionMarks: 'id, questionId, userId, type, subject, createdAt, syncStatus',
+}).upgrade(async (tx) => {
+  // 存量行从未同步过，全部标记 pending 交由 entitySync 首次冲刷；
+  // 上行按 client_id 幂等，重复冲刷无副作用（与 v23 practiceRecords 回填同策略）
+  await tx.table('weakPlans').toCollection().modify((record: Partial<WeaknessPlan>) => {
+    if (!record.syncStatus) record.syncStatus = 'pending';
+    // 计划以 updatedAt 作 LWW 版本戳：存量行物化为最后活动时间，避免版本退化为 0
+    if (record.updatedAt === undefined) {
+      record.updatedAt = record.lastPracticedAt ?? record.detectedAt ?? Date.now();
+    }
+  });
+  for (const tableName of ['questionNotes', 'questionMarks']) {
+    await tx.table(tableName).toCollection().modify((record: { syncStatus?: string }) => {
+      if (!record.syncStatus) record.syncStatus = 'pending';
+    });
+  }
+});
+
 export { db };

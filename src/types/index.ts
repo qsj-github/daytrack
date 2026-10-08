@@ -282,6 +282,9 @@ export interface PracticeRecord {
   // —— 同步 outbox 状态 ——
   // undefined 视为 synced;新建记录固定 'pending',由 practiceSync 统一分批上报
   syncStatus?: 'pending' | 'synced' | 'failed';
+
+  // —— 闪卡复习历史（就地追加，仅本地追溯 SM-2 状态演变；非索引字段，无需 schema 版本）——
+  reviewHistory?: { at: number; quality: SM2Quality; interval: number }[];
 }
 
 export interface AnswerBehaviorSignals {
@@ -303,6 +306,8 @@ export interface QuestionMark {
   subject: string;
   chapter?: string;
   createdAt: number;
+  // 跨端同步（entitySync outbox）：标记不可变，版本戳复用 createdAt
+  syncStatus?: 'pending' | 'synced' | 'failed';
 }
 
 export interface SubjectConfig {
@@ -498,6 +503,10 @@ export interface WeaknessPlan {
   // AI 生成的补弱方案
   learningMaterial?: string;  // 推荐学习的知识点内容
   practiceStrategy?: string;  // 练习策略建议
+
+  // 跨端同步（entitySync outbox；缺省视为已同步的存量行）
+  updatedAt?: number;         // 版本戳：LWW 冲突裁决依据（实体级最后修改时间）
+  syncStatus?: 'pending' | 'synced' | 'failed';
 }
 
 // ==================== 练习会话与动态难度 ====================
@@ -529,6 +538,8 @@ export interface QuestionNote {
   pdfPage?: number;
   createdAt: number;
   updatedAt: number;
+  // 跨端同步（entitySync outbox；缺省视为已同步的存量行）
+  syncStatus?: 'pending' | 'synced' | 'failed';
 }
 
 // ==================== 功能关联链接 ====================

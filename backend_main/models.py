@@ -1,7 +1,7 @@
 from typing import Optional, Tuple
 import hashlib
 import re
-from sqlalchemy import create_engine, Column, Integer, String, Boolean, DateTime, Text, JSON, func, text, event, UniqueConstraint
+from sqlalchemy import create_engine, BigInteger, Column, Integer, String, Boolean, DateTime, Text, JSON, func, text, event, UniqueConstraint
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session
 from datetime import datetime, timedelta, timezone
@@ -109,6 +109,32 @@ class LLMUsage(Base):
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
 
 
+class SyncedEntity(Base):
+    """跨端同步的可变学习实体（补弱计划 / 题目笔记 / 题目标记）。
+
+    与 practice_records（纯追加、insert-only）不同，这三类实体会被更新与删除：
+    - client_updated_at（客户端 epoch ms）承载 LWW 冲突裁决：迟到的旧写入按
+      "新者胜"被跳过，晚于墓碑的新写入可复活该行（取消收藏后重新收藏）；
+    - deleted 软删墓碑承载删除传播：下行拉取回传墓碑行，其他设备据此删本地。
+    payload 存前端实体全量 JSON（约定含 updatedAt/createdAt 供拉取端比对版本）。
+    """
+
+    __tablename__ = "sync_entities"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, index=True, nullable=False)
+    entity_type = Column(String(32), nullable=False)  # weak_plan / question_note / question_mark
+    client_id = Column(String(128), nullable=False)   # 前端实体 id，幂等键
+    payload = Column(JSON, default=dict)
+    client_updated_at = Column(BigInteger, nullable=False)
+    deleted = Column(Boolean, default=False, nullable=False)
+    server_updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "entity_type", "client_id", name="uq_sync_entity_user_type_client"),
+    )
+
+
 class RateLimit(Base):
     """限流器 DB 存储（跨 worker 精确一致）。"""
     __tablename__ = "rate_limits"
@@ -170,6 +196,12 @@ def init_db():
         conn.execute(text(
             "CREATE INDEX IF NOT EXISTS ix_rate_limits_scope_key_created "
             "ON rate_limits (scope, key, created_at);"
+        ))
+        # sync_entities 下行拉取索引:GET /api/sync/entities/{type} 按 (user_id, entity_type, id) 游标翻页，
+        # 无此索引会退化为行扫描过滤
+        conn.execute(text(
+            "CREATE INDEX IF NOT EXISTS ix_sync_entities_user_type_id "
+            "ON sync_entities (user_id, entity_type, id);"
         ))
 
 

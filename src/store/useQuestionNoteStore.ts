@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { db } from '../lib/db';
 import { safeId } from '../utils/uuid';
 import { useAuthStore } from './useAuthStore';
+import { queueEntityDelete } from '../services/sync/entitySync';
 import type { QuestionNote } from '../types';
 
 interface QuestionNoteState {
@@ -46,7 +47,7 @@ export const useQuestionNoteStore = create<QuestionNoteState>((set, get) => ({
       .first();
     let note: QuestionNote;
     if (existing) {
-      note = { ...existing, content, ...extra, updatedAt: now };
+      note = { ...existing, content, ...extra, updatedAt: now, syncStatus: 'pending' };
       await db.questionNotes.put(note);
     } else {
       note = {
@@ -57,6 +58,7 @@ export const useQuestionNoteStore = create<QuestionNoteState>((set, get) => ({
         ...extra,
         createdAt: now,
         updatedAt: now,
+        syncStatus: 'pending',
       };
       await db.questionNotes.add(note);
     }
@@ -70,10 +72,16 @@ export const useQuestionNoteStore = create<QuestionNoteState>((set, get) => ({
 
   deleteNote: async (questionId: string) => {
     const userId = getUserId();
-    await db.questionNotes
+    const notes = await db.questionNotes
       .where('questionId').equals(questionId)
       .and(n => n.userId === userId)
-      .delete();
+      .toArray();
+    await db.questionNotes.bulkDelete(notes.map(n => n.id));
+    // 删除传播：'main'（未登录期）笔记不上云，无需墓碑
+    if (userId !== 'main') {
+      const deletedAt = Date.now();
+      for (const n of notes) queueEntityDelete(userId, 'question_note', n.id, deletedAt);
+    }
     set(state => {
       const next = new Map(state.notes);
       next.delete(questionId);

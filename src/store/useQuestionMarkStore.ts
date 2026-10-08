@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { db } from '../lib/db';
 import { useAuthStore } from './useAuthStore';
+import { queueEntityDelete } from '../services/sync/entitySync';
 import type { QuestionMark, QuestionMarkType } from '../types';
 
 function getUserId(): string {
@@ -49,12 +50,14 @@ export const useQuestionMarkStore = create<QuestionMarkState>((set, get) => ({
   toggleMark: async (questionId: string, type: QuestionMarkType, subject: string, chapter?: string) => {
     const userId = getUserId();
     const id = `${userId}-${questionId}-${type}`;
+    let removed = false;
     // 事务保证 get 与 delete/add 的原子性，防止快速双击产生重复标记
     await db.transaction('rw', db.questionMarks, async () => {
       const existing = await db.questionMarks.get(id);
 
       if (existing) {
         await db.questionMarks.delete(id);
+        removed = true;
       } else {
         await db.questionMarks.add({
           id,
@@ -64,9 +67,14 @@ export const useQuestionMarkStore = create<QuestionMarkState>((set, get) => ({
           subject,
           chapter,
           createdAt: Date.now(),
+          syncStatus: 'pending',
         });
       }
     });
+    // 删除传播：'main'（未登录期）标记不上云，无需墓碑
+    if (removed && userId !== 'main') {
+      queueEntityDelete(userId, 'question_mark', id, Date.now());
+    }
 
     await get().fetchAll();
   },

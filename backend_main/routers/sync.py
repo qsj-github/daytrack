@@ -1,13 +1,14 @@
 import json
+import time
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import and_
 from sqlalchemy.exc import IntegrityError
 from pydantic import BaseModel, Field, field_validator
-from typing import List, Optional
+from typing import List, Optional, Tuple
 from datetime import datetime, timezone
-from models import PracticeRecord, get_db
+from models import PracticeRecord, SyncedEntity, get_db
 from auth import get_current_user, User
 from db_rate_limit import DBRateLimiter
 
@@ -214,6 +215,242 @@ def pull_practice_records(
                 # 此处按 UTC 还原为 epoch ms，与上行线格式对齐
                 "answered_at": int(r.answered_at.replace(tzinfo=timezone.utc).timestamp() * 1000) if r.answered_at else None,
                 "data": r.data or {},
+            }
+            for r in rows
+        ],
+        "has_more": len(rows) == limit,
+        "last_id": rows[-1].id if rows else after_id,
+    }
+
+
+# ──────────────────── 可变学习实体同步（weakPlans / questionNotes / questionMarks） ────────────────────
+#
+# 与 practice_records（纯追加、insert-only）不同，这三类实体会被更新与删除：
+# - 冲突裁决走 LWW（client_updated_at 新者胜）：迟到的旧写入按 stale 跳过，
+#   由拉取端按 updated_at 收敛，不回环覆盖其他设备的新版本；
+# - 删除为软墓碑：晚于墓碑的写入可复活该行（典型场景：取消收藏后重新收藏），
+#   对不存在的 client_id 也落墓碑，防并发窗口内的上行写入绕过删除；
+# - 逐条校验、逐条返回结果（invalid 不影响同批其余条目），客户端无需毒丸二分。
+
+ENTITY_TYPES = ("weak_plan", "question_note", "question_mark")
+MAX_ENTITY_PAYLOAD_BYTES = 64 * 1024
+MAX_ENTITY_UPDATED_AT_SKEW_MS = 24 * 60 * 60 * 1000
+
+
+def _entity_type_or_404(entity_type: str) -> str:
+    if entity_type not in ENTITY_TYPES:
+        raise HTTPException(status_code=404, detail=f"unknown entity type: {entity_type}")
+    return entity_type
+
+
+def _validate_entity_item(item: dict) -> Tuple[Optional[Tuple[str, int, dict]], Optional[str]]:
+    """校验单个实体条目，返回 ((client_id, updated_at, payload), None) 或 (None, 错误原因)。"""
+    if not isinstance(item, dict):
+        return None, "item must be an object"
+    client_id = item.get("client_id")
+    if not isinstance(client_id, str) or not (1 <= len(client_id) <= 128):
+        return None, "client_id must be a string of 1-128 chars"
+    updated_at = item.get("updated_at")
+    if not isinstance(updated_at, int) or isinstance(updated_at, bool) or updated_at < 0:
+        return None, "updated_at must be a non-negative integer (epoch ms)"
+    if updated_at > int(time.time() * 1000) + MAX_ENTITY_UPDATED_AT_SKEW_MS:
+        return None, "updated_at is too far in the future"
+    payload = item.get("payload", {})
+    if not isinstance(payload, dict):
+        return None, "payload must be an object"
+    try:
+        serialized = json.dumps(payload, ensure_ascii=False)
+    except (TypeError, ValueError):
+        return None, "payload must be JSON-serializable"
+    if len(serialized.encode("utf-8")) > MAX_ENTITY_PAYLOAD_BYTES:
+        return None, "payload too large (max 64KB per entity)"
+    return (client_id, updated_at, payload), None
+
+
+class EntitySyncRequest(BaseModel):
+    """items 为原始 dict：逐条手工校验并逐条返回结果，避免整批 422
+    （一条非法条目不拖累同批其余条目，客户端按 status 落 synced/failed）。"""
+
+    items: List[dict]
+
+    @field_validator("items")
+    @classmethod
+    def _v_items_count(cls, v: List[dict]) -> List[dict]:
+        if len(v) > 100:
+            raise ValueError("单次最多同步100条实体")
+        return v
+
+
+@router.post("/entities/{entity_type}")
+def upsert_entities(
+    entity_type: str,
+    req: EntitySyncRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    _check_sync_rate_limit(current_user.id)
+    etype = _entity_type_or_404(entity_type)
+    accepted = 0
+    stale = 0
+    invalid = 0
+    results: List[dict] = []
+
+    for item in req.items:
+        parsed, err = _validate_entity_item(item)
+        if parsed is None:
+            invalid += 1
+            bad_id = item.get("client_id") if isinstance(item, dict) else None
+            results.append({
+                "client_id": bad_id[:128] if isinstance(bad_id, str) else "",
+                "status": "invalid",
+                "reason": err,
+            })
+            continue
+        client_id, updated_at, payload = parsed
+        existing = db.query(SyncedEntity).filter(
+            and_(
+                SyncedEntity.user_id == current_user.id,
+                SyncedEntity.entity_type == etype,
+                SyncedEntity.client_id == client_id,
+            )
+        ).first()
+        if existing:
+            if updated_at < existing.client_updated_at:
+                stale += 1
+                results.append({"client_id": client_id, "status": "stale"})
+                continue
+            existing.payload = payload
+            existing.client_updated_at = updated_at
+            existing.deleted = False  # 晚于墓碑的写入复活该行
+        else:
+            row = SyncedEntity(
+                user_id=current_user.id,
+                entity_type=etype,
+                client_id=client_id,
+                payload=payload,
+                client_updated_at=updated_at,
+                deleted=False,
+            )
+            try:
+                # savepoint 兜底并发首写竞争：唯一约束冲突仅回滚本条，
+                # 该 id 的胜出行已由并发请求写入，本条按 stale 处理，拉取端收敛
+                with db.begin_nested():
+                    db.add(row)
+            except IntegrityError:
+                stale += 1
+                results.append({"client_id": client_id, "status": "stale"})
+                continue
+        accepted += 1
+        results.append({"client_id": client_id, "status": "accepted"})
+
+    db.commit()
+    return {"status": "success", "accepted": accepted, "stale": stale, "invalid": invalid, "results": results}
+
+
+@router.post("/entities/{entity_type}/delete")
+def delete_entities(
+    entity_type: str,
+    req: EntitySyncRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """批量打删除墓碑（items 同上行格式，payload 被忽略并清空）。"""
+    _check_sync_rate_limit(current_user.id)
+    etype = _entity_type_or_404(entity_type)
+    accepted = 0
+    stale = 0
+    invalid = 0
+    results: List[dict] = []
+
+    for item in req.items:
+        parsed, err = _validate_entity_item(item)
+        if parsed is None:
+            invalid += 1
+            bad_id = item.get("client_id") if isinstance(item, dict) else None
+            results.append({
+                "client_id": bad_id[:128] if isinstance(bad_id, str) else "",
+                "status": "invalid",
+                "reason": err,
+            })
+            continue
+        client_id, updated_at, _payload = parsed
+        existing = db.query(SyncedEntity).filter(
+            and_(
+                SyncedEntity.user_id == current_user.id,
+                SyncedEntity.entity_type == etype,
+                SyncedEntity.client_id == client_id,
+            )
+        ).first()
+        if existing:
+            if updated_at < existing.client_updated_at:
+                stale += 1
+                results.append({"client_id": client_id, "status": "stale"})
+                continue
+            existing.deleted = True
+            existing.client_updated_at = updated_at
+            existing.payload = {}  # 墓碑行不留载荷，省空间
+        else:
+            row = SyncedEntity(
+                user_id=current_user.id,
+                entity_type=etype,
+                client_id=client_id,
+                payload={},
+                client_updated_at=updated_at,
+                deleted=True,
+            )
+            try:
+                with db.begin_nested():
+                    db.add(row)
+            except IntegrityError:
+                stale += 1
+                results.append({"client_id": client_id, "status": "stale"})
+                continue
+        accepted += 1
+        results.append({"client_id": client_id, "status": "accepted"})
+
+    db.commit()
+    return {"status": "success", "accepted": accepted, "stale": stale, "invalid": invalid, "results": results}
+
+
+@router.get("/entities/{entity_type}")
+def pull_entities(
+    entity_type: str,
+    after_id: int = Query(0, ge=0),
+    limit: int = Query(200, ge=1, le=200),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """下行拉取实体（含墓碑行）。
+
+    墓碑必须回传：其他设备的删除靠 deleted 行传播，拉取端据 deleted 删本地；
+    游标推进覆盖墓碑行，之后不再重放。仅返回 current_user 自己的行。
+    """
+    etype = _entity_type_or_404(entity_type)
+    _pull_limiter.check(
+        str(current_user.id),
+        raise_exc=lambda: HTTPException(status_code=429, detail="拉取过于频繁，请稍后再试"),
+    )
+    rows = (
+        db.query(SyncedEntity)
+        .filter(
+            and_(
+                SyncedEntity.user_id == current_user.id,
+                SyncedEntity.entity_type == etype,
+                SyncedEntity.id > after_id,
+            )
+        )
+        .order_by(SyncedEntity.id.asc())
+        .limit(limit)
+        .all()
+    )
+    return {
+        "items": [
+            {
+                "id": r.id,
+                "client_id": r.client_id,
+                "payload": r.payload or {},
+                "updated_at": r.client_updated_at,
+                "deleted": bool(r.deleted),
             }
             for r in rows
         ],

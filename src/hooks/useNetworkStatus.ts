@@ -8,6 +8,7 @@ import type { PracticeQuestion } from '@/types';
 import { processQueue, getQueueStats } from '@/services/aiOfflineQueue';
 import { flushPendingSync } from '@/services/sync/practiceSync';
 import { pullPracticeRecords } from '@/services/sync/practicePull';
+import { flushPendingEntities, pullEntities } from '@/services/sync/entitySync';
 import { syncMockExamResultsInBackground } from '@/services/mockExamResultService';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -81,13 +82,14 @@ export function useNetworkStatus(): NetworkStatus {
       setIsOnline(true);
       setWasOffline(true);
 
-      // 恢复网络后自动消费队列 + 冲刷同步 outbox
+      // 恢复网络后自动消费队列 + 冲刷同步 outbox（练习记录 + 可变学习实体）
       processQueue(defaultQueueHandler, { userId: currentUserId() })
         .then(() => {
           setQueueStats(getQueueStats());
         })
         .catch(() => undefined); // 队列消费异常不冒泡成 unhandled rejection
       void flushPendingSync();
+      void flushPendingEntities();
     };
 
     const handleOffline = () => {
@@ -103,6 +105,8 @@ export function useNetworkStatus(): NetworkStatus {
     void flushPendingSync();
     // 启动时下行拉取云端历史记录（24h 节流，静默容错；仅启动一次，online/定时器不挂）
     void pullPracticeRecords();
+    // 启动时下行拉取可变学习实体（补弱计划/笔记/标记，1h 节流，同样仅启动一次）
+    void pullEntities();
     // 启动时后台同步模考整卷成绩（独立 24h 节流，同样仅启动一次）
     void syncMockExamResultsInBackground();
     processQueue(defaultQueueHandler, { userId: currentUserId() })
@@ -110,6 +114,7 @@ export function useNetworkStatus(): NetworkStatus {
       .catch(() => undefined);
     const syncIntervalId = window.setInterval(() => {
       void flushPendingSync();
+      void flushPendingEntities();
       processQueue(defaultQueueHandler, { userId: currentUserId() })
         .then(() => setQueueStats(getQueueStats()))
         .catch(() => undefined);

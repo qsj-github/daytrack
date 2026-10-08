@@ -9,7 +9,7 @@ from typing import Dict, Any
 
 from models import (
     User, PracticeRecord, LLMUsage, Feedback, RefreshToken,
-    get_db, AdminAuditLog,
+    SyncedEntity, get_db, AdminAuditLog,
 )
 from auth import get_current_user, verify_password
 from config import ENABLE_DATA_EXPORT, ENABLE_ACCOUNT_DELETION
@@ -37,6 +37,7 @@ def export_user_data(
     records = db.query(PracticeRecord).filter(PracticeRecord.user_id == user_id).all()
     llm_usages = db.query(LLMUsage).filter(LLMUsage.user_id == user_id).all()
     feedbacks = db.query(Feedback).filter(Feedback.user_id == user_id).all()
+    entities = db.query(SyncedEntity).filter(SyncedEntity.user_id == user_id).all()
 
     export_data: Dict[str, Any] = {
         "exported_at": datetime.utcnow().isoformat() + "Z",
@@ -71,6 +72,17 @@ def export_user_data(
                 "created_at": f.created_at.isoformat() if f.created_at else None,
             }
             for f in feedbacks
+        ],
+        # 跨端同步的可变实体（补弱计划/题目笔记/题目标记），含墓碑行以保真导出
+        "synced_entities": [
+            {
+                "entity_type": e.entity_type,
+                "client_id": e.client_id,
+                "payload": e.payload,
+                "updated_at": e.client_updated_at,
+                "deleted": e.deleted,
+            }
+            for e in entities
         ],
     }
 
@@ -122,6 +134,7 @@ def delete_account(
     db.query(LLMUsage).filter(LLMUsage.user_id == user_id).delete(synchronize_session=False)
     db.query(Feedback).filter(Feedback.user_id == user_id).delete(synchronize_session=False)
     db.query(PracticeRecord).filter(PracticeRecord.user_id == user_id).delete(synchronize_session=False)
+    db.query(SyncedEntity).filter(SyncedEntity.user_id == user_id).delete(synchronize_session=False)
     db.delete(current_user)
 
     log = AdminAuditLog(
