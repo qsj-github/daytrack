@@ -1,5 +1,5 @@
 /**
- * 学习资源聚合页 — 整合教材学习、知识图谱、资料库、知识问答入口
+ * 学习资源聚合页 — 整合教材学习、知识图谱、资料库
  */
 import { useNavigate } from 'react-router-dom';
 import { BookOpen, Network, GraduationCap, ArrowLeft, ChevronRight } from 'lucide-react';
@@ -11,7 +11,7 @@ interface HubCardDef {
   icon: typeof BookOpen;
   label: string;
   desc: string;
-  color: 'purple' | 'sky' | 'amber' | 'emerald';
+  color: 'purple' | 'sky' | 'amber';
 }
 
 const HUB_CARDS: HubCardDef[] = [
@@ -60,13 +60,6 @@ const COLOR_MAP: Record<HubCardDef['color'], { bg: string; iconBg: string; iconC
     border: 'border-amber-200/60 dark:border-amber-900/40',
     hoverBorder: 'hover:border-amber-400/80',
   },
-  emerald: {
-    bg: 'bg-emerald-50/60 dark:bg-emerald-950/20',
-    iconBg: 'bg-emerald-500/15',
-    iconColor: 'text-emerald-600 dark:text-emerald-400',
-    border: 'border-emerald-200/60 dark:border-emerald-900/40',
-    hoverBorder: 'hover:border-emerald-400/80',
-  },
 };
 
 export function LearningHubPage() {
@@ -88,7 +81,7 @@ export function LearningHubPage() {
           学习资源
         </h1>
         <p className="text-sm mt-1" style={{ color: 'var(--color-steel)' }}>
-          教材阅读、知识图谱、资料库与智能问答的统一入口
+          教材阅读、知识图谱与资料库的统一入口
         </p>
       </div>
 

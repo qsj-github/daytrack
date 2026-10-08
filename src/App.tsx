@@ -1,6 +1,6 @@
 import { useEffect, Suspense, lazy, Component, useState, useRef, type ReactNode, type ErrorInfo } from 'react';
 import { BrowserRouter, Routes, Route, Outlet, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Calendar, LogOut, Shield, Settings, LayoutDashboard } from 'lucide-react';
+import { Calendar, LogOut, Shield, Settings, LayoutDashboard, User } from 'lucide-react';
 import { format } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
 import { Toaster } from 'react-hot-toast';
@@ -131,10 +131,15 @@ function MasterLayout() {
 
           <div className="flex items-center gap-3">
             {currentUser?.role === 'admin' && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro-upper" style={{ backgroundColor: 'var(--card-tint-yellow-bold)', color: 'var(--color-charcoal)' }}>
+              <button
+                onClick={() => navigate(ROUTES.ADMIN)}
+                title="打开管理后台"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro-upper cursor-pointer transition-opacity hover:opacity-75"
+                style={{ backgroundColor: 'var(--card-tint-yellow-bold)', color: 'var(--color-charcoal)' }}
+              >
                 <Shield size={10} />
                 Admin
-              </span>
+              </button>
             )}
             <div className="relative" ref={userMenuRef}>
               <button
@@ -168,6 +173,15 @@ function MasterLayout() {
                   >
                     <LayoutDashboard size={14} style={{ color: 'var(--color-steel)' }} />
                     我的数据
+                  </button>
+                  <button
+                    role="menuitem"
+                    onClick={() => { navigate(ROUTES.PROFILE); setUserMenuOpen(false); }}
+                    className="w-full flex items-center gap-2 px-3 py-2 text-left text-body-sm transition-colors hover:bg-[var(--color-surface-soft)]"
+                    style={{ color: 'var(--color-ink)' }}
+                  >
+                    <User size={14} style={{ color: 'var(--color-steel)' }} />
+                    个人资料
                   </button>
                   <button
                     role="menuitem"

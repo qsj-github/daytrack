@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   Plus, GraduationCap, Search,
   Brain, Sparkles, LayoutDashboard,
-  BookOpen, Repeat, BarChart3, ListTodo,
+  BookOpen, Repeat, BarChart3, ListTodo, ClipboardList,
   type LucideIcon,
 } from 'lucide-react';
 import { ROUTES } from '@/constants/routes';
@@ -26,6 +26,8 @@ interface NavItemDef {
 const learningItems: NavItemDef[] = [
   { path: ROUTES.DASHBOARD, icon: LayoutDashboard, label: '我的数据' },
   { path: ROUTES.PRACTICE, icon: Brain, label: '刷题中心' },
+  // 模拟考试页此前仅有路由无入口（唯一入口藏在「我的数据」快捷按钮里），补挂到学习分组
+  { path: ROUTES.MOCK_EXAM, icon: ClipboardList, label: '模拟考试' },
   { path: ROUTES.FLASHCARD, icon: Repeat, label: '闪卡复习' },
   { path: ROUTES.WRONG_NOTE_SUMMARY, icon: Sparkles, label: '错题复盘' },
   { path: ROUTES.LEARNING_HUB, icon: BookOpen, label: '学习资源' },

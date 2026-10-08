@@ -99,7 +99,7 @@ export function HomePage() {
               智能刷题中心
             </h1>
             <p className="text-xs text-gray-500 mt-0.5">
-              2025 考研 408 · 每天进步一点点
+              考研 408 · 每天进步一点点
             </p>
           </div>
           <button
