@@ -53,7 +53,6 @@ PDF → MinerU (在线工具) → content_list.json + full.md
 | `main.py` | CLI 调度入口：读 `INPUT_DIR`，分类处理，调用 chunker + uploader |
 | `chunker.py` | `TextChunker`：Markdown 分块、去重隔离（按 source_type）、清理噪音 |
 | `uploader.py` | `RAGUploader`：调 `POST /api/rag/documents`，支持 batch/checkpoint/retry/进度条 |
-| `analyze_chunks.py` | chunk 质量分析 |
 | `tests/` | chunker、uploader 测试 |
 
 ### 关键点
