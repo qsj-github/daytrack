@@ -1,1 +1,0 @@
-export { RelatedKnowledgePanel } from './RelatedKnowledgePanel';
