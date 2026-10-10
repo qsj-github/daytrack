@@ -51,6 +51,8 @@ interface DeletedSnapshot {
   record: PracticeRecord;
   genes: ErrorGeneTag[];
   planPatches: { plan: WeaknessPlan; removedRecordId: string }[];
+  // 删除时被清整的计划在 tasks.linkedWeaknessPlanIds 中的引用快照（undo 还原用）
+  taskLinkSnapshots: { taskId: string; ids: string[] }[];
 }
 
 interface WrongNoteState {
@@ -84,6 +86,9 @@ interface WrongNoteState {
   getGenesByQuestionId: (questionId: string) => Promise<ErrorGeneTag[]>;
   processWrongAnswer: (record: PracticeRecord) => Promise<boolean>;
   processCorrectAnswer: (subject: string, knowledgePoint: string, errorCategory: ErrorGeneCategory) => Promise<void>;
+  /** 判对历史错题后按记录 id 反查关联计划并推进（查库，不依赖内存 plans——
+   *  fetchPlans 仅突破页调用，直接读内存会导致进度静默丢失）。返回推进的计划数 */
+  processCorrectAnswerForRecords: (recordIds: string[]) => Promise<number>;
   advancePhase: (planId: string) => Promise<void>;
   getDueReviews: () => WeaknessPlan[];
   getTodayReviewQueue: () => PracticeRecord[];
@@ -198,23 +203,43 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
       .filter(p => p.recordIds.includes(recordId))
       .map(p => ({ plan: { ...p, recordIds: [...p.recordIds] }, removedRecordId: recordId }));
     const deletedPlanIds: string[] = [];
+    const taskLinkSnapshots: { taskId: string; ids: string[] }[] = [];
 
-    await db.transaction('rw', db.practiceRecords, db.errorGenes, db.weakPlans, async () => {
-      await db.practiceRecords.delete(recordId);
-      await db.errorGenes.where('recordId').equals(recordId).delete();
+    await db.transaction(
+      'rw',
+      db.practiceRecords, db.errorGenes, db.weakPlans, db.tasks,
+      async () => {
+        await db.practiceRecords.delete(recordId);
+        await db.errorGenes.where('recordId').equals(recordId).delete();
 
-      for (const plan of allPlans) {
-        if (plan.recordIds.includes(recordId)) {
-          const remaining = plan.recordIds.filter(id => id !== recordId);
-          if (remaining.length === 0) {
-            await db.weakPlans.delete(plan.id);
-            deletedPlanIds.push(plan.id);
-          } else {
-            await db.weakPlans.update(plan.id, { recordIds: remaining, syncStatus: 'pending', updatedAt: Date.now() });
+        for (const plan of allPlans) {
+          if (plan.recordIds.includes(recordId)) {
+            const remaining = plan.recordIds.filter(id => id !== recordId);
+            if (remaining.length === 0) {
+              await db.weakPlans.delete(plan.id);
+              deletedPlanIds.push(plan.id);
+            } else {
+              await db.weakPlans.update(plan.id, { recordIds: remaining, syncStatus: 'pending', updatedAt: Date.now() });
+            }
           }
         }
-      }
-    });
+
+        // 任务反向引用清理：被整删的计划从 tasks.linkedWeaknessPlanIds 移除（防悬空），
+        // 快照供 undoDelete 还原
+        if (deletedPlanIds.length > 0) {
+          const deletedSet = new Set(deletedPlanIds);
+          const tasks = await db.tasks.toArray();
+          for (const task of tasks) {
+            if (task.linkedWeaknessPlanIds?.some(id => deletedSet.has(id))) {
+              taskLinkSnapshots.push({ taskId: task.id, ids: [...task.linkedWeaknessPlanIds] });
+              await db.tasks.update(task.id, {
+                linkedWeaknessPlanIds: task.linkedWeaknessPlanIds.filter(id => !deletedSet.has(id)),
+              });
+            }
+          }
+        }
+      },
+    );
 
     set((state) => ({
       records: state.records.filter(r => r.id !== recordId),
@@ -225,7 +250,7 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
           ? { ...p, recordIds: p.recordIds.filter(id => id !== recordId) }
           : p)
         .filter(p => p.recordIds.length > 0),
-      deletedStack: [...state.deletedStack, { record, genes, planPatches }].slice(-5),
+      deletedStack: [...state.deletedStack, { record, genes, planPatches, taskLinkSnapshots }].slice(-5),
     }));
 
     // 删除传播：写入墓碑并尝试清除服务端副本，否则下行拉取"补缺失"会复活该记录。
@@ -254,7 +279,7 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
       ? { ...snapshot.record, syncStatus: 'pending' as const }
       : snapshot.record;
     if (restoredRecord.userId !== 'main') clearDeletedRecord(restoredRecord.userId, restoredRecord.id);
-    await db.transaction('rw', db.practiceRecords, db.errorGenes, db.weakPlans, async () => {
+    await db.transaction('rw', db.practiceRecords, db.errorGenes, db.weakPlans, db.tasks, async () => {
       await db.practiceRecords.put(restoredRecord);
       if (snapshot.genes.length > 0) {
         await db.errorGenes.bulkPut(snapshot.genes);
@@ -273,6 +298,13 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
           if (restoredRecord.userId !== 'main') {
             clearQueuedEntityDelete(restoredRecord.userId, 'weak_plan', patch.plan.id);
           }
+        }
+      }
+      // 还原删除时清理掉的任务反向引用（快照即删除前真值，整体覆盖）
+      for (const link of snapshot.taskLinkSnapshots ?? []) {
+        const task = await db.tasks.get(link.taskId);
+        if (task) {
+          await db.tasks.update(link.taskId, { linkedWeaknessPlanIds: [...new Set(link.ids)] });
         }
       }
     });
@@ -465,7 +497,22 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     updated.nextReviewAt = Date.now() + (REVIEW_INTERVALS[Math.min(phaseIdx, REVIEW_INTERVALS.length - 1)] || 1) * 24 * 60 * 60 * 1000;
 
     await db.weakPlans.put({ ...updated, syncStatus: 'pending', updatedAt: Date.now() });
+    // 计划有变更：立即触发实体同步冲刷（60s 定时器兜底）
+    void flushPendingEntities();
     await get().fetchPlans();
+  },
+
+  processCorrectAnswerForRecords: async (recordIds) => {
+    if (recordIds.length === 0) return 0;
+    // 查库反查关联计划：fetchPlans 仅突破页调用，内存 plans 常为空，
+    // 直接读内存会导致判对旧错题时计划进度静默不推进
+    const recordIdSet = new Set(recordIds);
+    const linkedPlans = (await db.weakPlans.toArray())
+      .filter(p => p.recordIds.some(rid => recordIdSet.has(rid)));
+    for (const plan of linkedPlans) {
+      await get().processCorrectAnswer(plan.subject, plan.knowledgePoint, plan.errorCategory);
+    }
+    return linkedPlans.length;
   },
 
   advancePhase: async (planId) => {
@@ -479,6 +526,7 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
       syncStatus: 'pending',
       updatedAt: Date.now(),
     });
+    void flushPendingEntities();
     await get().fetchPlans();
   },
 

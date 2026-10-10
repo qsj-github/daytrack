@@ -551,6 +551,116 @@ describe('deleteRecord', () => {
     expect(state.plans[0]!.id).toBe('p1');
     expect(state.plans[0]!.recordIds.sort()).toEqual(['r1', 'r2']);
   });
+
+  it('删除整删计划时清理任务反向引用，undo 后还原', async () => {
+    await db.tasks.clear();
+    const r1 = makeRecord({ id: 'r1', questionId: 'q-1' });
+    const plan = makePlan({ id: 'p1', recordIds: ['r1'] });
+    const task = {
+      id: 'task-1',
+      title: '补弱任务',
+      status: 'todo' as const,
+      priority: 'medium' as const,
+      dueDate: null,
+      totalFocusTime: 0,
+      tags: [],
+      linkedWeaknessPlanIds: ['p1', 'p-other'],
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+
+    await db.practiceRecords.add(r1);
+    await db.weakPlans.add(plan);
+    await db.tasks.add(task);
+
+    useWrongNoteStore.setState({ records: [r1], plans: [plan], deletedStack: [] });
+
+    await useWrongNoteStore.getState().deleteRecord('r1');
+
+    // 计划被整删，任务引用移除但保留其他计划引用
+    const afterDelete = await db.tasks.get('task-1');
+    expect(afterDelete!.linkedWeaknessPlanIds).toEqual(['p-other']);
+
+    // undo 还原任务引用（快照即删除前真值）
+    await useWrongNoteStore.getState().undoDelete();
+    const afterUndo = await db.tasks.get('task-1');
+    expect(afterUndo!.linkedWeaknessPlanIds).toEqual(['p1', 'p-other']);
+    expect(await db.weakPlans.get('p1')).toBeDefined();
+  });
+
+  it('删除仅部分匹配的计划时不影响任务引用（计划未被整删）', async () => {
+    await db.tasks.clear();
+    const r1 = makeRecord({ id: 'r1', questionId: 'q-1' });
+    const r2 = makeRecord({ id: 'r2', questionId: 'q-2' });
+    const plan = makePlan({ id: 'p1', recordIds: ['r1', 'r2'] });
+    const task = {
+      id: 'task-1',
+      title: '补弱任务',
+      status: 'todo' as const,
+      priority: 'medium' as const,
+      dueDate: null,
+      totalFocusTime: 0,
+      tags: [],
+      linkedWeaknessPlanIds: ['p1'],
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+
+    await db.practiceRecords.bulkAdd([r1, r2]);
+    await db.weakPlans.add(plan);
+    await db.tasks.add(task);
+
+    useWrongNoteStore.setState({ records: [r1], plans: [plan], deletedStack: [] });
+
+    await useWrongNoteStore.getState().deleteRecord('r1');
+
+    // 计划仍在（剩 r2），任务引用不动
+    const afterDelete = await db.tasks.get('task-1');
+    expect(afterDelete!.linkedWeaknessPlanIds).toEqual(['p1']);
+    expect(await db.weakPlans.get('p1')).toBeDefined();
+  });
+});
+
+// ═══════════════════════════════════════════════
+// processCorrectAnswerForRecords — 查库反查计划推进
+// ═══════════════════════════════════════════════
+
+describe('processCorrectAnswerForRecords', () => {
+  beforeEach(async () => {
+    await db.practiceRecords.clear();
+    await db.weakPlans.clear();
+    await db.tasks.clear();
+    useWrongNoteStore.setState({ records: [], plans: [], deletedStack: [] });
+  });
+
+  it('内存 plans 为空时仍按记录 id 查库推进计划进度', async () => {
+    // planId 必须符合 createWeaknessPlan/processCorrectAnswer 的确定性规则
+    const planId = 'main:数据结构-二叉树-concept-forgotten';
+    const plan = makePlan({ id: planId, recordIds: ['rec-1'], practiceCount: 3, correctCount: 1 });
+    await db.weakPlans.add(plan);
+    // 关键：不加载内存 plans（fetchPlans 仅突破页调用的真实场景）
+    useWrongNoteStore.setState({ plans: [] });
+
+    const advanced = await useWrongNoteStore.getState().processCorrectAnswerForRecords(['rec-1']);
+
+    expect(advanced).toBe(1);
+    const updated = await db.weakPlans.get(planId);
+    expect(updated!.practiceCount).toBe(4);
+    expect(updated!.correctCount).toBe(2);
+    expect(updated!.consecutiveCorrect).toBe(1);
+    expect(updated!.syncStatus).toBe('pending');
+    expect(updated!.updatedAt).toBeDefined();
+  });
+
+  it('无关联计划时返回 0 且不创建计划', async () => {
+    const advanced = await useWrongNoteStore.getState().processCorrectAnswerForRecords(['rec-none']);
+    expect(advanced).toBe(0);
+    expect(await db.weakPlans.count()).toBe(0);
+  });
+
+  it('空入参直接返回 0', async () => {
+    expect(await useWrongNoteStore.getState().processCorrectAnswerForRecords([])).toBe(0);
+  });
 });
 
 // ═══════════════════════════════════════════════

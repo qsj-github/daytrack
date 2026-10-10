@@ -141,11 +141,10 @@ async function runObjectiveSideEffects(
         .where('questionId').equals(record.questionId)
         .and(r => r.userId === userId && !r.isCorrect && r.id !== record.id)
         .toArray();
-      const priorIds = new Set(priorWrong.map(r => r.id));
-      for (const plan of wrongStore.plans) {
-        if (plan.recordIds.some(rid => priorIds.has(rid))) {
-          wrongStore.processCorrectAnswer(plan.subject, plan.knowledgePoint, plan.errorCategory);
-        }
+      const priorIds = priorWrong.map(r => r.id);
+      // 查库反查关联计划并推进（内存 plans 仅突破页加载，直接读会静默丢失进度）
+      if (priorIds.length > 0) {
+        await wrongStore.processCorrectAnswerForRecords(priorIds);
       }
     } else {
       // false=诊断失败(已入重试队列),throw=本地异常,同样按失败计数

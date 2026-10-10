@@ -621,14 +621,12 @@ export const usePracticeStore = create<PracticeState>((set, get) => ({
           .where('questionId').equals(question.id)
           .and(r => r.userId === getUserId() && !r.isCorrect && r.id !== record.id)
           .toArray();
-        const priorWrongIds = new Set(priorWrongRecords.map(r => r.id));
-        const plans = useWrongNoteStore.getState().plans;
-        for (const plan of plans) {
-          if (plan.recordIds.some(rid => priorWrongIds.has(rid))) {
-            useWrongNoteStore.getState().processCorrectAnswer(
-              plan.subject, plan.knowledgePoint, plan.errorCategory
-            );
-          }
+        const priorWrongIds = priorWrongRecords.map(r => r.id);
+        // 查库反查关联补弱计划并推进（内存 plans 仅突破页加载，直接读会静默丢失进度）
+        if (priorWrongIds.length > 0) {
+          useWrongNoteStore.getState().processCorrectAnswerForRecords(priorWrongIds).catch(err => {
+            console.error('[processCorrectAnswerForRecords] failed:', err);
+          });
         }
       } else if (!isSubjective && isChoiceLike(question)) {
         useWrongNoteStore.getState().processWrongAnswer(record).catch(err => {
