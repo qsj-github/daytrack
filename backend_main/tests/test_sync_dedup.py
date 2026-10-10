@@ -138,3 +138,89 @@ def test_error_genes_backfilled_on_repush(client):
         assert row.data["errorGenes"] == genes
     finally:
         db.close()
+
+
+def test_sm2_state_merged_on_repush_when_newer(client):
+    """复习状态跨端闭环（上行侧）：同 client_id 重推且 lastReviewedAt 更新时，
+    data 整行以客户端最新为准（LWW）；错因基因"有则随行、无则保留"。"""
+    token, _ = _unique_login()
+    headers = {"Authorization": f"Bearer {token}"}
+    client_id = f"c-{uuid.uuid4().hex[:8]}"
+    genes = [{
+        "id": f"{client_id}-gene-0", "category": "concept-forgotten",
+        "knowledgePoint": "二叉树", "reason": "混淆遍历顺序",
+        "confidence": 0.8, "createdAt": 1_700_000_000_000,
+    }]
+    # 首次上报：无复习状态（lra 缺省），带 genes
+    r1 = client.post("/api/sync/practice", json={"records": [{
+        "question_id": "q1", "subject": "408", "is_correct": False,
+        "client_id": client_id, "data": {"userAnswer": "A", "errorGenes": genes},
+    }]}, headers=headers)
+    assert r1.json()["inserted"] == 1
+
+    # 闪卡评分后重推：lastReviewedAt 更新，SM-2 字段随行（本推不含 genes）
+    sm2_data = {
+        "userAnswer": "A",
+        "lastReviewedAt": 1_800_000_000_000,
+        "sm2EfFactor": 2.6, "sm2Interval": 6, "sm2Repetitions": 2,
+        "sm2LastQuality": 4, "nextReviewAt": 1_800_086_400_000,
+        "reviewedCount": 1,
+    }
+    r2 = client.post("/api/sync/practice", json={"records": [{
+        "question_id": "q1", "subject": "408", "is_correct": False,
+        "client_id": client_id, "data": sm2_data,
+    }]}, headers=headers)
+    assert r2.json()["updated"] == 1
+    assert r2.json()["skipped"] == 0
+
+    db = SessionLocal()
+    try:
+        row = db.query(PracticeRecord).filter(PracticeRecord.client_id == client_id).first()
+        # SM-2 状态已合并，且服务端已有 genes 被保留（本推未携带）
+        assert row.data["sm2EfFactor"] == 2.6
+        assert row.data["lastReviewedAt"] == 1_800_000_000_000
+        assert row.data["errorGenes"] == genes
+    finally:
+        db.close()
+
+    # 幂等：相同 lra 再推不再计 updated
+    r3 = client.post("/api/sync/practice", json={"records": [{
+        "question_id": "q1", "subject": "408", "is_correct": False,
+        "client_id": client_id, "data": sm2_data,
+    }]}, headers=headers)
+    assert r3.json()["updated"] == 0
+    assert r3.json()["skipped"] == 1
+
+
+def test_sm2_older_repush_not_applied(client):
+    """lastReviewedAt 更旧（迟到重推）时不覆盖服务端较新的复习状态。"""
+    token, _ = _unique_login()
+    headers = {"Authorization": f"Bearer {token}"}
+    client_id = f"c-{uuid.uuid4().hex[:8]}"
+    newer = {
+        "userAnswer": "B", "lastReviewedAt": 1_900_000_000_000,
+        "sm2EfFactor": 2.8, "sm2Interval": 15, "sm2Repetitions": 4,
+        "sm2LastQuality": 5, "nextReviewAt": 1_900_129_600_000, "reviewedCount": 4,
+    }
+    r1 = client.post("/api/sync/practice", json={"records": [{
+        "question_id": "q1", "subject": "408", "is_correct": True,
+        "client_id": client_id, "data": newer,
+    }]}, headers=headers)
+    assert r1.json()["inserted"] == 1
+
+    # 迟到的旧复习状态重推：不覆盖
+    older = {**newer, "lastReviewedAt": 1_700_000_000_000, "sm2EfFactor": 2.5}
+    r2 = client.post("/api/sync/practice", json={"records": [{
+        "question_id": "q1", "subject": "408", "is_correct": True,
+        "client_id": client_id, "data": older,
+    }]}, headers=headers)
+    assert r2.json()["updated"] == 0
+    assert r2.json()["skipped"] == 1
+
+    db = SessionLocal()
+    try:
+        row = db.query(PracticeRecord).filter(PracticeRecord.client_id == client_id).first()
+        assert row.data["sm2EfFactor"] == 2.8
+        assert row.data["lastReviewedAt"] == 1_900_000_000_000
+    finally:
+        db.close()

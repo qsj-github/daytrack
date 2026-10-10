@@ -345,4 +345,100 @@ describe('pullPracticeRecords 下行拉取', () => {
     await pullPracticeRecords({ force: true });
     expect(getLastPullAt()).toBeGreaterThan(0);
   });
+
+  it('SM-2 跨端收敛：服务端 lastReviewedAt 更新时合并复习字段，其余字段维持本地权威', async () => {
+    const local = {
+      ...makeLocalRecord('r-sm2'),
+      lastReviewedAt: 1_000,
+      sm2EfFactor: 2.5,
+      sm2Interval: 1,
+      sm2Repetitions: 0,
+      sm2LastQuality: 3,
+      nextReviewAt: 9_000,
+      reviewedCount: 0,
+    };
+    await db.practiceRecords.put(local);
+    mockGet.mockResolvedValue({
+      records: [serverRow(1, 'r-sm2', {
+        data: {
+          userAnswer: '远端作答', // 不应覆盖本地
+          lastReviewedAt: 2_000,
+          sm2EfFactor: 2.8,
+          sm2Interval: 15,
+          sm2Repetitions: 4,
+          sm2LastQuality: 5,
+          nextReviewAt: 99_000,
+          reviewedCount: 4,
+          reviewHistory: [{ at: 2_000, quality: 5, interval: 15 }],
+        },
+      })],
+      has_more: false,
+      last_id: 1,
+    });
+
+    const inserted = await pullPracticeRecords({ force: true });
+    expect(inserted).toBe(0); // 已存在不计数
+
+    const merged = await db.practiceRecords.get('r-sm2');
+    expect(merged!.sm2EfFactor).toBe(2.8);
+    expect(merged!.sm2Interval).toBe(15);
+    expect(merged!.sm2Repetitions).toBe(4);
+    expect(merged!.sm2LastQuality).toBe(5);
+    expect(merged!.nextReviewAt).toBe(99_000);
+    expect(merged!.lastReviewedAt).toBe(2_000);
+    expect(merged!.reviewedCount).toBe(4);
+    expect(merged!.reviewHistory).toEqual([{ at: 2_000, quality: 5, interval: 15 }]);
+    // 本地权威字段不被覆盖；服务端已有该状态，不置 pending
+    expect(merged!.userAnswer).toBe('本地作答');
+    expect(merged!.questionId).toBe('q-local');
+    expect(merged!.syncStatus).toBe('synced');
+  });
+
+  it('SM-2 跨端收敛：本地 lastReviewedAt 更新（离线评分）时本地权威胜出', async () => {
+    await db.practiceRecords.put({
+      ...makeLocalRecord('r-sm2-local-newer'),
+      lastReviewedAt: 5_000,
+      sm2EfFactor: 2.9,
+      sm2Interval: 30,
+      sm2Repetitions: 5,
+      sm2LastQuality: 5,
+      nextReviewAt: 999_000,
+      reviewedCount: 5,
+      syncStatus: 'pending',
+    });
+    mockGet.mockResolvedValue({
+      records: [serverRow(1, 'r-sm2-local-newer', {
+        data: { lastReviewedAt: 2_000, sm2EfFactor: 2.5, nextReviewAt: 1_000, reviewedCount: 1 },
+      })],
+      has_more: false,
+      last_id: 1,
+    });
+
+    await pullPracticeRecords({ force: true });
+    const kept = await db.practiceRecords.get('r-sm2-local-newer');
+    expect(kept!.sm2EfFactor).toBe(2.9);
+    expect(kept!.nextReviewAt).toBe(999_000);
+    expect(kept!.syncStatus).toBe('pending'); // pending 保留，下轮上行 LWW 胜回
+  });
+
+  it('SM-2 跨端收敛：服务端无 lastReviewedAt 的普通记录不触发合并（存量行为）', async () => {
+    await db.practiceRecords.put({
+      ...makeLocalRecord('r-plain'),
+      lastReviewedAt: 5_000,
+      sm2EfFactor: 2.5,
+      nextReviewAt: 8_000,
+      reviewedCount: 1,
+    });
+    mockGet.mockResolvedValue({
+      records: [serverRow(1, 'r-plain', { data: { userAnswer: 'X' } })],
+      has_more: false,
+      last_id: 1,
+    });
+
+    await pullPracticeRecords({ force: true });
+    const kept = await db.practiceRecords.get('r-plain');
+    expect(kept!.sm2EfFactor).toBe(2.5);
+    expect(kept!.lastReviewedAt).toBe(5_000);
+    expect(kept!.userAnswer).toBe('本地作答');
+  });
 });

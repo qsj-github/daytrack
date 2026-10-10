@@ -142,7 +142,8 @@ export default function FlashcardPage() {
         nextReviewAt: newProgress.nextReviewAt,
         lastReviewedAt: Date.now(),
         reviewedCount: (existing.reviewedCount ?? 0) + 1,
-        // 重新进入上行同步 outbox：已同步过的记录评分后也要把新 SM-2 状态推到服务端
+        // 重新进入上行同步 outbox：服务端按 lastReviewedAt LWW 合并复习状态，
+        // 换设备拉取后复习进度恢复（下行同样按该键收敛，见 practicePull）
         syncStatus: 'pending',
         // 就地追加复习历史（保留最近 50 条），SM-2 状态演变可追溯
         reviewHistory: [

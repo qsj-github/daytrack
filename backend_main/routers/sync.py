@@ -103,17 +103,39 @@ def sync_practice_records(
             ).first()
 
         if existing:
-            # 错因标签补写：记录首次上报时 AI 诊断可能尚未完成（data 无 errorGenes），
-            # 诊断结束后客户端会把记录重推（syncStatus 置回 pending）；此处仅补写
-            # data.errorGenes，其余字段维持 insert-only 语义（不覆盖本地权威数据）。
+            # 同一 client_id 行是客户端权威数据。两类增量放行（其余 insert-only）：
+            # 1) 错因标签补写：记录首次上报时 AI 诊断可能尚未完成（data 无 errorGenes），
+            #    诊断结束后客户端会把记录重推（syncStatus 置回 pending）；
+            # 2) SM-2 复习状态跨端合并：闪卡评分/复习后 lastReviewedAt 更新，按 LWW
+            #    新者胜整行替换 data（换设备拉取后复习进度恢复）；基因"有则随行、无则保留"，
+            #    防止晚到诊断因复习重推而丢失。双方均无 lastReviewedAt 的普通记录行为不变。
             incoming_genes = record.data.get("errorGenes") if isinstance(record.data, dict) else None
-            if record.client_id and isinstance(incoming_genes, list) and incoming_genes:
+            existing_genes = existing.data.get("errorGenes") if isinstance(existing.data, dict) else None
+            incoming_lra = record.data.get("lastReviewedAt") if isinstance(record.data, dict) else None
+            existing_lra = existing.data.get("lastReviewedAt") if isinstance(existing.data, dict) else None
+            # 缺失/非法的 lastReviewedAt 视为 0：从未复习的普通作答记录双方均为 0，
+            # 走原 genes/skipped 路径（存量行为不变）
+            incoming_ms = incoming_lra if isinstance(incoming_lra, int) and not isinstance(incoming_lra, bool) else 0
+            existing_ms = existing_lra if isinstance(existing_lra, int) and not isinstance(existing_lra, bool) else 0
+            sm2_newer = incoming_ms > existing_ms
+            genes_changed = (
+                isinstance(incoming_genes, list) and incoming_genes
+                and incoming_genes != existing_genes
+            )
+            if sm2_newer:
+                merged = dict(record.data)
+                if not (isinstance(incoming_genes, list) and incoming_genes) \
+                        and isinstance(existing_genes, list) and existing_genes:
+                    merged["errorGenes"] = existing_genes
+                existing.data = merged
+                updated += 1
+                continue
+            if record.client_id and genes_changed:
                 merged = dict(existing.data or {})
-                if merged.get("errorGenes") != incoming_genes:
-                    merged["errorGenes"] = incoming_genes
-                    existing.data = merged
-                    updated += 1
-                    continue
+                merged["errorGenes"] = incoming_genes
+                existing.data = merged
+                updated += 1
+                continue
             skipped += 1
             continue
 

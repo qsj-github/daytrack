@@ -181,7 +181,28 @@ export async function pullPracticeRecords(opts?: { force?: boolean }): Promise<n
           for (const row of res.records) {
             if (!row.client_id) continue; // 无幂等键的历史行（理论不存在），防御跳过
             if (deletedIds.has(row.client_id)) continue; // 删除墓碑（服务端清除尚未成功），不复活
-            if (await db.practiceRecords.get(row.client_id)) continue; // 本地权威，不覆盖
+            const local = await db.practiceRecords.get(row.client_id);
+            if (local) {
+              // SM-2 复习状态跨端收敛：仅当服务端 lastReviewedAt 更新（远端闪卡评分/复习）
+              // 时合并复习字段，其余字段维持本地权威；服务端已有该状态，不置 pending。
+              // 本地较新（离线评分）则不动，下轮上行按同一 LWW 键胜回，双向收敛
+              const serverLra = typeof row.data?.lastReviewedAt === 'number' ? row.data.lastReviewedAt : 0;
+              const localLra = typeof local.lastReviewedAt === 'number' ? local.lastReviewedAt : 0;
+              if (serverLra > localLra) {
+                const d = row.data ?? {}; // serverLra>0 蕴含 data 非空，兜底空对象
+                await db.practiceRecords.update(local.id, {
+                  sm2EfFactor: d.sm2EfFactor as number | undefined,
+                  sm2Interval: d.sm2Interval as number | undefined,
+                  sm2Repetitions: d.sm2Repetitions as number | undefined,
+                  sm2LastQuality: d.sm2LastQuality as number | undefined,
+                  nextReviewAt: d.nextReviewAt as number | undefined,
+                  lastReviewedAt: serverLra,
+                  reviewedCount: typeof d.reviewedCount === 'number' ? d.reviewedCount : local.reviewedCount,
+                  reviewHistory: Array.isArray(d.reviewHistory) ? d.reviewHistory : local.reviewHistory,
+                });
+              }
+              continue; // 本地权威，不覆盖
+            }
             await db.practiceRecords.put(mapServerRow(row, userId));
             inserted += 1;
             // 错因标签随行落库（已存在同 id 不重插；本地诊断产物优先）
