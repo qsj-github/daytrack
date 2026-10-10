@@ -182,18 +182,15 @@ export const useScoringStore = create<ScoringState>((set, get) => ({
       // 评分后才根据 scoreRate 决定：判对→推进已有 plan；判错→入错题本
       const wrongStore = useWrongNoteStore.getState();
       if (isCorrect) {
-        // 评分判对：查找该题历史错题记录，关联补弱计划并推进阶段
+        // 评分判对：按该题历史错题记录 id 查库反查关联补弱计划并推进阶段
+        // （内存 plans 仅突破页加载，直接读会静默丢失进度）
         const priorWrong = await db.practiceRecords
           .where('questionId').equals(questionId)
           .and(r => r.userId === userId && r.id !== recordId && !r.isCorrect)
           .toArray();
-        const priorIds = new Set(priorWrong.map(r => r.id));
-        for (const plan of wrongStore.plans) {
-          if (plan.recordIds.some(rid => priorIds.has(rid))) {
-            await wrongStore.processCorrectAnswer(
-              plan.subject, plan.knowledgePoint, plan.errorCategory
-            );
-          }
+        const priorIds = priorWrong.map(r => r.id);
+        if (priorIds.length > 0) {
+          await wrongStore.processCorrectAnswerForRecords(priorIds);
         }
       } else {
         // 评分判错：读取更新后的 record 入错题本（触发错因分析 + 补弱计划）
@@ -228,7 +225,12 @@ export const useScoringStore = create<ScoringState>((set, get) => ({
       // 评分失败（网络/AI 服务/缓存写入）— 友好提示，不让错误冒泡成未处理 Promise
       console.error('[scoreEssay] failed', err);
       const message = err instanceof Error ? err.message : 'AI 评分服务暂时不可用';
-      toast.error(`评分失败：${message}，请稍后重试`);
+      // 429：后端 detail 已含"次数已用尽 + 重置时间"，原文案直出，不叠加"请稍后重试"
+      if ((err as { status?: number }).status === 429) {
+        toast.error(message);
+      } else {
+        toast.error(`评分失败：${message}，请稍后重试`);
+      }
     } finally {
       set(s => ({ scoring: { ...s.scoring, [questionId]: false } }));
     }

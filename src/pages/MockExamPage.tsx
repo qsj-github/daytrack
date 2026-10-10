@@ -15,6 +15,7 @@ import {
 import { cn } from '@/utils/cn';
 import { safeId } from '@/utils/uuid';
 import toast from 'react-hot-toast';
+import { QuotaError } from '@/services/rag/streamService';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { useWrongNoteStore } from '@/store/useWrongNoteStore';
@@ -612,7 +613,9 @@ export const MockExamPage: React.FC = () => {
           expiresAt: Date.now() + 7 * 24 * 3600 * 1000,
         }));
       }
-    } catch {
+    } catch (err) {
+      // 配额耗尽给出含重置时间的明确文案（对齐 PracticePage），其余错误仍静默标记失败
+      if (err instanceof QuotaError) toast.error(err.toUserMessage());
       setExplanationErrors((prev) => new Set(prev).add(qid));
     } finally {
       setLoadingExplanations((prev) => { const next = new Set(prev); next.delete(qid); return next; });

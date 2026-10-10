@@ -3,6 +3,12 @@ import { useScoringStore, computeCacheId } from '@/store/useScoringStore';
 import { db } from '@/lib/db';
 import type { PracticeQuestion, AppSettings } from '@/types';
 
+const { mockToast } = vi.hoisted(() => ({
+  mockToast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn(), loading: vi.fn(), dismiss: vi.fn() }),
+}));
+
+vi.mock('react-hot-toast', () => ({ default: mockToast, __esModule: true }));
+
 vi.mock('@/services/api', () => ({
   api: {
     scoreEssay: vi.fn(),
@@ -237,5 +243,23 @@ describe('useScoringStore', () => {
     } finally {
       useAuthStore.setState({ currentUser: null });
     }
+  });
+
+  it('评分 429 时直出后端 detail（含重置时间），不叠加"请稍后重试"', async () => {
+    vi.mocked(api.scoreEssay).mockRejectedValue(
+      Object.assign(new Error('今日评分次数已用尽，将于 14:00 重置'), { status: 429 }),
+    );
+
+    await useScoringStore.getState().scoreEssay(mockQuestion, '答案', 'record-429');
+
+    expect(mockToast.error).toHaveBeenCalledWith('今日评分次数已用尽，将于 14:00 重置');
+  });
+
+  it('评分普通失败时保留通用文案（含"请稍后重试"）', async () => {
+    vi.mocked(api.scoreEssay).mockRejectedValue(new Error('网络超时'));
+
+    await useScoringStore.getState().scoreEssay(mockQuestion, '答案', 'record-net');
+
+    expect(mockToast.error).toHaveBeenCalledWith('评分失败：网络超时，请稍后重试');
   });
 });
