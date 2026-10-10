@@ -7,6 +7,7 @@ import {
   type SyncStats,
 } from '@/services/sync/practiceSync';
 import { getLastPullAt, pullPracticeRecords } from '@/services/sync/practicePull';
+import { flushPendingEntities, getEntitySyncStats, pullEntities } from '@/services/sync/entitySync';
 import { syncMockExamResultsInBackground } from '@/services/mockExamResultService';
 import { useAuthStore } from '@/store/useAuthStore';
 import { cn } from '@/utils/cn';
@@ -22,12 +23,14 @@ function formatRelativeTime(ts: number): string {
 }
 
 /**
- * 数据同步卡片：展示数据新鲜度（上次云端拉取时间）+ outbox 待同步/失败计数。
- * 登录后常驻；「立即同步」= 失败重试 + 冲刷 outbox + 强制拉取云端历史 + 模考成绩同步。
+ * 数据同步卡片：展示数据新鲜度（上次云端拉取时间）+ outbox 待同步/失败计数
+ * （练习记录 + 可变学习实体两类）。登录后常驻；
+ * 「立即同步」= 失败重试 + 冲刷 outbox（记录+实体） + 强制拉取云端（记录+实体） + 模考成绩同步。
  */
 export function SyncStatusCard() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const [stats, setStats] = useState<SyncStats | null>(null);
+  const [entityStats, setEntityStats] = useState<SyncStats | null>(null);
   const [lastPullAt, setLastPullAt] = useState<number | null>(null);
   const [syncing, setSyncing] = useState(false);
 
@@ -36,6 +39,9 @@ export function SyncStatusCard() {
       getSyncStats()
         .then(setStats)
         .catch(() => setStats(null));
+      getEntitySyncStats()
+        .then(setEntityStats)
+        .catch(() => setEntityStats(null));
       setLastPullAt(getLastPullAt());
     }
   }, []);
@@ -53,13 +59,17 @@ export function SyncStatusCard() {
   const handleSyncNow = async () => {
     setSyncing(true);
     try {
-      // failed 重置为 pending 并冲刷（无失败时等价于一次常规冲刷，同时重置退避窗口）
+      // failed 重置为 pending 并冲刷（无失败时等价于一次常规冲刷，同时重置退避窗口；
+      // retryFailedSync 内含练习记录与实体两类 failed 的重置与实体冲刷）
       await retryFailedSync();
       await flushPendingSync();
+      await flushPendingEntities();
       const pulled = await pullPracticeRecords({ force: true });
+      const entityPulled = await pullEntities({ force: true });
       await syncMockExamResultsInBackground({ force: true });
       // pull 为 null 表示拉取未完成（被拦截或请求失败，静默容错），如实提示
-      toast.success(pulled === null ? '同步未完成，请稍后重试' : '同步完成');
+      const ok = pulled !== null && entityPulled !== null;
+      toast.success(ok ? '同步完成' : '同步未完成，请稍后重试');
     } catch {
       toast.error('同步失败，请稍后再试');
     } finally {
@@ -70,6 +80,8 @@ export function SyncStatusCard() {
 
   const pending = stats?.pending ?? 0;
   const failed = stats?.failed ?? 0;
+  const entityPending = entityStats?.pending ?? 0;
+  const entityFailed = entityStats?.failed ?? 0;
 
   return (
     <div
@@ -89,6 +101,14 @@ export function SyncStatusCard() {
         )}
         {failed > 0 && (
           <p className="text-red-500">⚠️ {failed} 条记录同步失败</p>
+        )}
+        {entityPending > 0 && (
+          <p className="text-[var(--color-ink-muted)]">
+            ⏳ {entityPending} 项学习数据待同步（计划/笔记/标记）
+          </p>
+        )}
+        {entityFailed > 0 && (
+          <p className="text-red-500">⚠️ {entityFailed} 项学习数据同步失败</p>
         )}
       </div>
       <button

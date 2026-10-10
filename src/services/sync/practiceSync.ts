@@ -221,7 +221,9 @@ export async function retryFailedSync(): Promise<void> {
   consecutiveTransient = 0;
   backoffUntil = 0;
   await flushPendingSync();
-  void flushPendingEntities();
+  // await 而非 void：调用方（SyncStatusCard「立即同步」）需要在实体冲刷完成后再拉取，
+  // void 触发会因 entitySync 的 flushing 防重入让后续 await 变成 no-op
+  await flushPendingEntities();
 }
 
 /** 仅供测试:重置模块级冲刷/退避状态(测试间状态隔离) */
