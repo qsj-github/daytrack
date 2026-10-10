@@ -8,11 +8,15 @@ interface StreakWidgetProps {
   currentStreak: number;
   maxStreak: number;
   lastSevenDays: boolean[];
+  /** 今日是否已签到（true 时打卡按钮禁用态"已打卡"） */
+  checkedInToday?: boolean;
+  /** 手动打卡回调（无则不渲染按钮） */
+  onCheckin?: () => void;
 }
 
 const DAY_LABELS = ['一', '二', '三', '四', '五', '六', '日'];
 
-export function StreakWidget({ currentStreak, maxStreak, lastSevenDays }: StreakWidgetProps) {
+export function StreakWidget({ currentStreak, maxStreak, lastSevenDays, checkedInToday, onCheckin }: StreakWidgetProps) {
   const isGolden = currentStreak >= 7;
   const todayDay = new Date().getDay();
 
@@ -22,9 +26,18 @@ export function StreakWidget({ currentStreak, maxStreak, lastSevenDays }: Streak
         className="px-3 py-3 rounded-lg text-center"
         style={{ backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-hairline)' }}
       >
-        <p className="text-caption" style={{ color: 'var(--color-steel)' }}>
+        <p className="text-caption mb-2" style={{ color: 'var(--color-steel)' }}>
           开始今天的学习吧
         </p>
+        {onCheckin && (
+          <button
+            onClick={onCheckin}
+            disabled={checkedInToday}
+            className="w-full py-1.5 rounded-md text-caption font-medium transition-colors bg-orange-500 text-white hover:bg-orange-600 disabled:opacity-50"
+          >
+            {checkedInToday ? '已打卡' : '打卡'}
+          </button>
+        )}
       </div>
     );
   }
@@ -88,6 +101,17 @@ export function StreakWidget({ currentStreak, maxStreak, lastSevenDays }: Streak
           </div>
         ))}
       </div>
+
+      {/* 手动打卡（仅提供回调时渲染） */}
+      {onCheckin && (
+        <button
+          onClick={onCheckin}
+          disabled={checkedInToday}
+          className="mt-2 w-full py-1.5 rounded-md text-caption font-medium transition-colors bg-orange-500 text-white hover:bg-orange-600 disabled:opacity-50"
+        >
+          {checkedInToday ? '已打卡' : '打卡'}
+        </button>
+      )}
     </div>
   );
 }

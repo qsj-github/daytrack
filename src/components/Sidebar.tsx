@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import {
   Plus, GraduationCap, Search,
   Brain, Sparkles, LayoutDashboard,
@@ -41,15 +42,25 @@ const toolItems: NavItemDef[] = [
 
 export function Sidebar() {
   const { fetchPages, addPage } = usePageStore();
-  const { currentStreak, maxStreak, loadCheckins, getLastSevenDays } = useCheckinStore();
+  const checkins = useCheckinStore(s => s.checkins);
+  const { currentStreak, maxStreak, loadCheckins, getLastSevenDays, checkin } = useCheckinStore();
   const userId = useAuthStore(s => s.currentUser?.id || 'main');
   const [showSearch, setShowSearch] = useState(false);
   const navigate = useNavigate();
+  // 依赖 checkins map（响应式）：手动打卡后立即重算，按钮翻转"已打卡"；
+  // 仅依赖 currentStreak 会在"断签后续签"场景（天数不变）下漏更新
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const lastSevenDays = useMemo(() => getLastSevenDays(), [currentStreak, getLastSevenDays]);
+  const lastSevenDays = useMemo(() => getLastSevenDays(), [checkins, currentStreak, getLastSevenDays]);
 
   useEffect(() => { fetchPages(); }, [fetchPages]);
   useEffect(() => { loadCheckins(userId); }, [loadCheckins, userId]);
+
+  const handleCheckin = async () => {
+    await checkin(userId);
+    // 已签到时 checkin 幂等跳过，不重复弹 toast
+    if (!useCheckinStore.getState().isCheckedInToday()) return;
+    toast.success(`🔥 已连续打卡 ${useCheckinStore.getState().currentStreak} 天！`);
+  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -149,6 +160,8 @@ export function Sidebar() {
             currentStreak={currentStreak}
             maxStreak={maxStreak}
             lastSevenDays={lastSevenDays}
+            checkedInToday={lastSevenDays[lastSevenDays.length - 1] ?? false}
+            onCheckin={handleCheckin}
           />
         </div>
 
