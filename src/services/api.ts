@@ -1,4 +1,4 @@
-import type { FeedbackTimeRange, FeedbackListResponse, ErrorReportListResponse } from '@/types';
+import type { FeedbackTimeRange, FeedbackListResponse, ErrorReportListResponse, AdminUserListResponse, AdminAuditLogListResponse } from '@/types';
 import { API_BASE, setStoredAuth } from './authStorage';
 
 let refreshPromise: Promise<boolean> | null = null;
@@ -100,6 +100,23 @@ export const api = {
       pageSize: String(params.pageSize ?? 20),
     });
     return request<ErrorReportListResponse>('GET', `/api/admin/errors?${qs.toString()}`);
+  },
+  getAdminUsers: (params: { skip?: number; limit?: number; search?: string } = {}) => {
+    const qs = new URLSearchParams({
+      skip: String(params.skip ?? 0),
+      limit: String(params.limit ?? 20),
+      ...(params.search ? { search: params.search } : {}),
+    });
+    return request<AdminUserListResponse>('GET', `/api/admin/users?${qs.toString()}`);
+  },
+  updateUserStatus: (userId: number, isActive: boolean) =>
+    request<{ status: string }>('PUT', `/api/admin/users/${userId}/status`, { is_active: isActive }),
+  getAuditLogs: (params: { skip?: number; limit?: number } = {}) => {
+    const qs = new URLSearchParams({
+      skip: String(params.skip ?? 0),
+      limit: String(params.limit ?? 50),
+    });
+    return request<AdminAuditLogListResponse>('GET', `/api/admin/audit-logs?${qs.toString()}`);
   },
   // 登出：服务端吊销 Cookie 中的 refresh token 并清除会话 Cookie
   logout: async () => {

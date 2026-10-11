@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Inbox, ChevronDown, ChevronRight, MessageSquare, Bug } from 'lucide-react';
+import { ArrowLeft, Inbox, ChevronDown, ChevronRight, MessageSquare, Bug, Users, ScrollText } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { api } from '@/services/api';
+import { AdminUsersPanel, AdminAuditPanel } from '@/components/admin/AdminPanels';
 import type { BugFeedback, FeedbackTimeRange, AdminErrorReport } from '@/types';
 
 const TIME_RANGES: { key: FeedbackTimeRange; label: string }[] = [
@@ -12,7 +13,7 @@ const TIME_RANGES: { key: FeedbackTimeRange; label: string }[] = [
   { key: 'all', label: '全部' },
 ];
 
-type AdminTab = 'feedback' | 'errors';
+type AdminTab = 'feedback' | 'errors' | 'users' | 'audit';
 
 const KIND_LABELS: Record<string, string> = {
   'window-error': 'JS 异常',
@@ -98,6 +99,8 @@ export function AdminDashboard() {
 
   // useAuthStore 的 User 类型只有 role 字段，没有 isAdmin
   const isAdmin = currentUser?.role === 'admin';
+  // 时间范围筛选仅对反馈/错误两类有意义；用户/审计面板自带分页
+  const showRangeFilter = tab === 'feedback' || tab === 'errors';
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -180,8 +183,8 @@ export function AdminDashboard() {
         </div>
       </header>
 
-      {/* Tab 切换：反馈 / 错误上报 */}
-      <div className="max-w-5xl mx-auto px-6 pt-4 flex items-center gap-2">
+      {/* Tab 切换：反馈 / 错误上报 / 用户管理 / 审计日志 */}
+      <div className="max-w-5xl mx-auto px-6 pt-4 flex items-center gap-2 flex-wrap">
         <button
           onClick={() => setTab('feedback')}
           className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md transition-colors"
@@ -204,31 +207,59 @@ export function AdminDashboard() {
           <Bug size={13} />
           错误上报
         </button>
+        <button
+          onClick={() => setTab('users')}
+          className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md transition-colors"
+          style={{
+            backgroundColor: tab === 'users' ? 'var(--color-primary)' : 'transparent',
+            color: tab === 'users' ? '#fff' : 'var(--color-steel)',
+          }}
+        >
+          <Users size={13} />
+          用户管理
+        </button>
+        <button
+          onClick={() => setTab('audit')}
+          className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md transition-colors"
+          style={{
+            backgroundColor: tab === 'audit' ? 'var(--color-primary)' : 'transparent',
+            color: tab === 'audit' ? '#fff' : 'var(--color-steel)',
+          }}
+        >
+          <ScrollText size={13} />
+          审计日志
+        </button>
       </div>
 
-      {/* 筛选栏 */}
-      <div className="max-w-5xl mx-auto px-6 py-4 flex items-center gap-2">
-        {TIME_RANGES.map((r) => (
-          <button
-            key={r.key}
-            onClick={() => setRange(r.key)}
-            className="px-3 py-1.5 text-sm rounded-md transition-colors"
-            style={{
-              backgroundColor: range === r.key ? 'var(--color-primary)' : 'transparent',
-              color: range === r.key ? '#fff' : 'var(--color-steel)',
-            }}
-          >
-            {r.label}
-          </button>
-        ))}
-        <span className="ml-auto text-sm" style={{ color: 'var(--color-steel)' }}>
-          共 {total} 条
-        </span>
-      </div>
+      {/* 筛选栏（仅反馈/错误两类有时间范围） */}
+      {showRangeFilter && (
+        <div className="max-w-5xl mx-auto px-6 py-4 flex items-center gap-2">
+          {TIME_RANGES.map((r) => (
+            <button
+              key={r.key}
+              onClick={() => setRange(r.key)}
+              className="px-3 py-1.5 text-sm rounded-md transition-colors"
+              style={{
+                backgroundColor: range === r.key ? 'var(--color-primary)' : 'transparent',
+                color: range === r.key ? '#fff' : 'var(--color-steel)',
+              }}
+            >
+              {r.label}
+            </button>
+          ))}
+          <span className="ml-auto text-sm" style={{ color: 'var(--color-steel)' }}>
+            共 {total} 条
+          </span>
+        </div>
+      )}
 
       {/* 列表 */}
       <main className="max-w-5xl mx-auto px-6 pb-8 space-y-3">
-        {loading ? (
+        {tab === 'users' ? (
+          <AdminUsersPanel />
+        ) : tab === 'audit' ? (
+          <AdminAuditPanel />
+        ) : loading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
               <div

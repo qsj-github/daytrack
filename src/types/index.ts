@@ -688,6 +688,38 @@ export interface ErrorReportListResponse {
   pageSize: number;
 }
 
+// ==================== 管理后台：用户管理 / 审计日志 ====================
+
+export interface AdminUserRow {
+  id: number;
+  username: string;
+  nickname: string | null;
+  is_admin: boolean;
+  is_active: boolean;
+  created_at: string | null;  // ISO 8601
+}
+
+export interface AdminUserListResponse {
+  users: AdminUserRow[];
+  total: number;
+}
+
+export interface AdminAuditLogRow {
+  id: number;
+  admin_username: string;
+  action: string;
+  target_type: string;
+  target_id: string;
+  detail: Record<string, unknown> | null;
+  ip_address: string | null;
+  created_at: string | null;  // ISO 8601
+}
+
+export interface AdminAuditLogListResponse {
+  logs: AdminAuditLogRow[];
+  total: number;
+}
+
 // ==================== 阶段二：自适应学习算法类型 ====================
 
 /** 考期上下文 */
