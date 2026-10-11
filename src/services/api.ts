@@ -1,4 +1,4 @@
-import type { FeedbackTimeRange, FeedbackListResponse, ErrorReportListResponse, AdminUserListResponse, AdminAuditLogListResponse } from '@/types';
+import type { FeedbackTimeRange, FeedbackListResponse, ErrorReportListResponse, AdminUserListResponse, AdminAuditLogListResponse, AdminKnowledgeNodeRow } from '@/types';
 import { API_BASE, setStoredAuth } from './authStorage';
 
 let refreshPromise: Promise<boolean> | null = null;
@@ -118,6 +118,23 @@ export const api = {
     });
     return request<AdminAuditLogListResponse>('GET', `/api/admin/audit-logs?${qs.toString()}`);
   },
+  getKnowledgeTree: (params: { subject?: string } = {}) => {
+    const qs = new URLSearchParams(params.subject ? { subject: params.subject } : {});
+    const suffix = qs.toString();
+    return request<AdminKnowledgeNodeRow[]>('GET', `/api/admin/knowledge-tree${suffix ? `?${suffix}` : ''}`);
+  },
+  createKnowledgeNode: (payload: {
+    subject: string;
+    node_id: string;
+    label: string;
+    parent_id?: string | null;
+    level?: number;
+    chapter?: string | null;
+  }) => request<{ status: string; node_id: string }>('POST', '/api/admin/knowledge-tree', payload),
+  renameKnowledgeNode: (nodeId: string, label: string) =>
+    request<{ status: string }>('PUT', `/api/admin/knowledge-tree/${encodeURIComponent(nodeId)}`, { label }),
+  deleteKnowledgeNode: (nodeId: string) =>
+    request<{ status: string }>('DELETE', `/api/admin/knowledge-tree/${encodeURIComponent(nodeId)}`),
   // 登出：服务端吊销 Cookie 中的 refresh token 并清除会话 Cookie
   logout: async () => {
     try {

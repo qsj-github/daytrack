@@ -720,6 +720,16 @@ export interface AdminAuditLogListResponse {
   total: number;
 }
 
+/** 管理后台知识节点（服务端 knowledge_nodes 表；与前端静态知识树 KnowledgeNode 是两套结构） */
+export interface AdminKnowledgeNodeRow {
+  id: string;                 // node_id，全局唯一
+  subject: string;
+  label: string;
+  parent_id: string | null;
+  level: number;
+  chapter: string | null;
+}
+
 // ==================== 阶段二：自适应学习算法类型 ====================
 
 /** 考期上下文 */

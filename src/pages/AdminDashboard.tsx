@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Inbox, ChevronDown, ChevronRight, MessageSquare, Bug, Users, ScrollText } from 'lucide-react';
+import { ArrowLeft, Inbox, ChevronDown, ChevronRight, MessageSquare, Bug, Users, ScrollText, Network } from 'lucide-react';
 import { useAuthStore } from '@/store/useAuthStore';
 import { api } from '@/services/api';
 import { AdminUsersPanel, AdminAuditPanel } from '@/components/admin/AdminPanels';
+import { AdminKnowledgePanel } from '@/components/admin/AdminKnowledgePanel';
 import type { BugFeedback, FeedbackTimeRange, AdminErrorReport } from '@/types';
 
 const TIME_RANGES: { key: FeedbackTimeRange; label: string }[] = [
@@ -13,7 +14,7 @@ const TIME_RANGES: { key: FeedbackTimeRange; label: string }[] = [
   { key: 'all', label: '全部' },
 ];
 
-type AdminTab = 'feedback' | 'errors' | 'users' | 'audit';
+type AdminTab = 'feedback' | 'errors' | 'users' | 'audit' | 'knowledge';
 
 const KIND_LABELS: Record<string, string> = {
   'window-error': 'JS 异常',
@@ -229,6 +230,17 @@ export function AdminDashboard() {
           <ScrollText size={13} />
           审计日志
         </button>
+        <button
+          onClick={() => setTab('knowledge')}
+          className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md transition-colors"
+          style={{
+            backgroundColor: tab === 'knowledge' ? 'var(--color-primary)' : 'transparent',
+            color: tab === 'knowledge' ? '#fff' : 'var(--color-steel)',
+          }}
+        >
+          <Network size={13} />
+          知识节点
+        </button>
       </div>
 
       {/* 筛选栏（仅反馈/错误两类有时间范围） */}
@@ -259,6 +271,8 @@ export function AdminDashboard() {
           <AdminUsersPanel />
         ) : tab === 'audit' ? (
           <AdminAuditPanel />
+        ) : tab === 'knowledge' ? (
+          <AdminKnowledgePanel />
         ) : loading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
