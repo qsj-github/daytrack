@@ -59,6 +59,23 @@ export function TaskItem({ task, onEdit }: TaskItemProps) {
             {task.content.slice(0, 60)}{task.content.length > 60 ? '...' : ''}
           </p>
         )}
+        {(() => {
+          // 关联对象计数行：三者皆空不渲染（名称反查/跳转在编辑弹窗内完成）
+          const qCount = task.linkedQuestionIds?.length ?? 0;
+          const pCount = task.linkedWeaknessPlanIds?.length ?? 0;
+          const mCount = task.linkedMaterialIds?.length ?? 0;
+          if (qCount + pCount + mCount === 0) return null;
+          const parts = [
+            qCount > 0 ? `${qCount} 题` : null,
+            pCount > 0 ? `${pCount} 计划` : null,
+            mCount > 0 ? `${mCount} 资料` : null,
+          ].filter(Boolean);
+          return (
+            <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5">
+              🧩 关联 {parts.join(' · ')}
+            </p>
+          );
+        })()}
       </div>
 
       {/* 标签列表（新增） */}

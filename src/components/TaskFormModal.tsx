@@ -6,6 +6,7 @@ import { type Task, type Page } from '../types';
 import { Link, useNavigate } from 'react-router-dom';
 import { QuestionLinker } from './QuestionLinker';
 import { WeaknessLinker } from './WeaknessLinker';
+import { MaterialLinker } from './MaterialLinker';
 
 interface TaskFormModalProps {
   task: Task | null;
@@ -39,6 +40,7 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
   const [newTagColor, setNewTagColor] = useState<string>('blue');
   const [linkedQuestionIds, setLinkedQuestionIds] = useState<string[]>(task?.linkedQuestionIds || []);
   const [linkedWeaknessPlanIds, setLinkedWeaknessPlanIds] = useState<string[]>(task?.linkedWeaknessPlanIds || []);
+  const [linkedMaterialIds, setLinkedMaterialIds] = useState<string[]>(task?.linkedMaterialIds || []);
 
   useEffect(() => {
     fetchTags();
@@ -54,6 +56,7 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
       setSelectedTagIds(task.tags || []);
       setLinkedQuestionIds(task.linkedQuestionIds || []);
       setLinkedWeaknessPlanIds(task.linkedWeaknessPlanIds || []);
+      setLinkedMaterialIds(task.linkedMaterialIds || []);
     } else {
       setTitle('');
       setContent('');
@@ -63,6 +66,7 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
       setSelectedTagIds([]);
       setLinkedQuestionIds([]);
       setLinkedWeaknessPlanIds([]);
+      setLinkedMaterialIds([]);
     }
   }, [task]);
 
@@ -109,9 +113,21 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
           await useTaskStore.getState().unlinkWeaknessPlan(task.id, pId);
         }
       }
+
+      // 同步关联资料
+      for (const mId of linkedMaterialIds) {
+        if (!task.linkedMaterialIds?.includes(mId)) {
+          await useTaskStore.getState().linkToMaterial(task.id, mId);
+        }
+      }
+      for (const mId of task.linkedMaterialIds || []) {
+        if (!linkedMaterialIds.includes(mId)) {
+          await useTaskStore.getState().unlinkMaterial(task.id, mId);
+        }
+      }
     } else {
       // 新建模式：创建任务（带上 tags 字段）
-      await addTask({ title, content: content || undefined, status, priority, dueDate: dueDate || null, tags: selectedTagIds, linkedQuestionIds, linkedWeaknessPlanIds });
+      await addTask({ title, content: content || undefined, status, priority, dueDate: dueDate || null, tags: selectedTagIds, linkedQuestionIds, linkedWeaknessPlanIds, linkedMaterialIds });
     }
 
     onClose();
@@ -320,6 +336,14 @@ export function TaskFormModal({ task, onClose }: TaskFormModalProps) {
               linkedIds={linkedWeaknessPlanIds}
               onLink={(id) => setLinkedWeaknessPlanIds([...linkedWeaknessPlanIds, id])}
               onUnlink={(id) => setLinkedWeaknessPlanIds(linkedWeaknessPlanIds.filter(p => p !== id))}
+            />
+          </div>
+
+          <div className="space-y-2 pt-2" style={{ borderTop: '1px solid var(--color-hairline)' }}>
+            <MaterialLinker
+              linkedIds={linkedMaterialIds}
+              onLink={(id) => setLinkedMaterialIds([...linkedMaterialIds, id])}
+              onUnlink={(id) => setLinkedMaterialIds(linkedMaterialIds.filter(m => m !== id))}
             />
           </div>
 

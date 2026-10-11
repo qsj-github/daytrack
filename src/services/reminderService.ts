@@ -6,12 +6,13 @@ import { db } from '@/lib/db';
 
 export interface Reminder {
   id: string;
-  type: 'review' | 'weakness';
+  type: 'review' | 'weakness' | 'task';
   title: string;
   body: string;
   date: string;       // YYYY-MM-DD
   questionId?: string;
   planId?: string;
+  taskId?: string;
 }
 
 /**
@@ -96,6 +97,27 @@ export async function getTodayReminders(userId: string): Promise<Reminder[]> {
     });
   }
 
+  // 任务到期提醒（dueDate 为 YYYY-MM-DD 字符串，直接字典序比较）
+  const dueTasks = await db.tasks
+    .filter(t => {
+      if (!t.dueDate || t.status === 'done') return false;
+      return t.dueDate <= tomorrowStr;
+    })
+    .limit(20)
+    .toArray();
+
+  for (const t of dueTasks) {
+    if (!t.dueDate) continue; // 守卫仅为类型收窄
+    reminders.push({
+      id: `task-${t.id}`,
+      type: 'task',
+      title: '任务到期提醒',
+      body: `"${t.title}" 已到期，记得处理`,
+      date: t.dueDate,
+      taskId: t.id,
+    });
+  }
+
   // 按日期排序
   reminders.sort((a, b) => a.date.localeCompare(b.date));
 
@@ -112,9 +134,16 @@ export async function checkAndNotify(userId: string): Promise<Reminder[]> {
     const todayStr = formatDate(new Date());
     const todayReminders = reminders.filter(r => r.date <= todayStr);
     if (todayReminders.length > 0) {
+      const dueTaskCount = todayReminders.filter(r => r.type === 'task').length;
+      const reviewCount = todayReminders.length - dueTaskCount;
+      const body = reviewCount > 0 && dueTaskCount > 0
+        ? `你有 ${reviewCount} 项待复习内容与 ${dueTaskCount} 项到期任务`
+        : dueTaskCount > 0
+          ? `你有 ${dueTaskCount} 项到期任务`
+          : `你有 ${reviewCount} 项待复习内容`;
       sendBrowserNotification(
         'DayTrack 复习提醒',
-        `你有 ${todayReminders.length} 项待复习内容`,
+        body,
         'daytrack-daily-review',
       );
     }
