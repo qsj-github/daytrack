@@ -2,7 +2,7 @@
 // 移除前端 callAI 调用，改为通过 RAG 后端 /api/rag/explain 生成解析
 // 带 TTL 缓存（7 天）+ 手动刷新
 import { db } from '../lib/db';
-import type { AiExplanation, PracticeQuestion } from '../types';
+import type { AiExplanation } from '../types';
 import { ragExplainStream, QuotaError, type RAGSource, type ExplainQuestion } from './rag/streamService';
 
 const TTL_MS = 7 * 24 * 3600 * 1000; // 7 天
@@ -187,33 +187,4 @@ export async function getCachedExplanationLegacy(questionId: string): Promise<Ai
     .toArray();
   rows.sort((a, b) => b.createdAt - a.createdAt);
   return rows[0];
-}
-
-/**
- * 兼容旧调用方：接受 PracticeQuestion + settings，返回 AiExplanation 格式。
- * settings 参数已不再使用（RAG 后端自行读取配置），保留形参以兼容旧签名。
- */
-export async function getOrGenerateExplanationCompat(
-  question: PracticeQuestion,
-  _settings?: unknown,
-): Promise<AiExplanation> {
-  const result = await getExplanation({
-    questionId: question.id,
-    text: question.question,
-    options: question.options,
-    answer: question.answer,
-    subject: question.subject,
-    chapter: question.chapter,
-  });
-  const now = Date.now();
-  return {
-    id: `exp-${question.id}-${now}`,
-    questionId: question.id,
-    explanation: result.explanation,
-    knowledgePoint: '',
-    sources: result.sources,
-    rawSources: result.rawSources,
-    createdAt: now,
-    expiresAt: now + TTL_MS,
-  };
 }

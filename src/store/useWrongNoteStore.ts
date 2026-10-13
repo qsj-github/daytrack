@@ -6,9 +6,6 @@ import { enqueueAiRequest } from '../services/aiOfflineQueue';
 import { clearDeletedRecord, purgeDeletedRecordsFromCloud, recordDeletedRecord } from '../services/sync/practiceDelete';
 import { clearQueuedEntityDelete, flushPendingEntities, queueEntityDelete } from '../services/sync/entitySync';
 import { flushPendingSync } from '../services/sync/practiceSync';
-import { calculateNextReview, mapToQuality, type SM2Quality } from '../services/sm2Service';
-import { getCurrentExamDday } from '../services/adaptiveReviewService';
-import { adjustInterval } from '../services/intervalService';
 import toast from 'react-hot-toast';
 import { getQuestionById } from '../data/questions';
 import { safeId } from '../utils/uuid';
@@ -74,11 +71,8 @@ interface WrongNoteState {
 
   // 错题方法
   fetchRecords: (subject?: string) => Promise<void>;
-  markAsReviewed: (recordId: string, quality?: SM2Quality) => Promise<void>;
   deleteRecord: (recordId: string) => Promise<void>;
   undoDelete: () => Promise<boolean>;
-  recordExplanationViewed: (recordId: string) => Promise<void>;
-  getStats: () => { total: number; due: number; thisWeek: number };
 
   // 补弱方法
   fetchPlans: () => Promise<void>;
@@ -139,58 +133,6 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
       }
     }
     set({ records: [...deduped.values()].sort((a, b) => b.answeredAt - a.answeredAt), isLoading: false });
-  },
-
-  markAsReviewed: async (recordId, quality?: SM2Quality) => {
-    const record = get().records.find(r => r.id === recordId);
-    if (!record) return;
-    const now = Date.now();
-
-    const currentProgress = record.sm2EfFactor != null
-      ? {
-          questionId: record.questionId,
-          efFactor: record.sm2EfFactor,
-          interval: record.sm2Interval ?? 1,
-          repetitions: record.sm2Repetitions ?? 0,
-          nextReviewAt: record.nextReviewAt ?? now,
-          lastReviewAt: record.lastReviewedAt ?? record.answeredAt,
-          lastQuality: (record.sm2LastQuality ?? 3) as SM2Quality,
-        }
-      : null;
-
-    const q: SM2Quality = quality ?? mapToQuality(
-      record.isCorrect,
-      record.userAnswer,
-      record.correctAnswer,
-    );
-
-    const sm2 = calculateNextReview(currentProgress, record.questionId, q);
-
-    const examDday = getCurrentExamDday();
-    const isCorrectReview = q >= 3;
-    const intervalResult = adjustInterval({
-      sm2IntervalDays: sm2.interval,
-      isCorrect: isCorrectReview,
-      examDday,
-      errorGene: isCorrectReview ? undefined : record.errorGene,
-      isColdStart: false,
-    });
-    const finalNextReviewAt = now + intervalResult.finalIntervalDays * 24 * 60 * 60 * 1000;
-
-    await db.practiceRecords.update(recordId, {
-      reviewedCount: record.reviewedCount + 1,
-      lastReviewedAt: now,
-      nextReviewAt: finalNextReviewAt,
-      sm2EfFactor: sm2.efFactor,
-      sm2Interval: intervalResult.finalIntervalDays,
-      sm2Repetitions: sm2.repetitions,
-      sm2LastQuality: sm2.lastQuality,
-      intervalBase: intervalResult.baseInterval,
-      intervalFinal: intervalResult.finalIntervalDays,
-      urgencyMultiplier: intervalResult.urgencyMultiplier,
-      errorCompression: intervalResult.errorCompression,
-    });
-    await get().fetchRecords(get().selectedSubject || undefined);
   },
 
   deleteRecord: async (recordId) => {
@@ -335,26 +277,6 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     return true;
   },
 
-  recordExplanationViewed: async (recordId) => {
-    const record = get().records.find(r => r.id === recordId);
-    if (!record) return;
-
-    await db.practiceRecords.update(recordId, {
-      explanationViewedAt: Date.now(),
-      explanationViewedCount: (record.explanationViewedCount ?? 0) + 1,
-    });
-  },
-
-  getStats: () => {
-    const { records } = get();
-    const total = records.length;
-    const now = Date.now();
-    const due = records.filter(r => !r.nextReviewAt || r.nextReviewAt <= now).length;
-    const weekAgo = now - 7 * 24 * 60 * 60 * 1000;
-    const thisWeek = records.filter(r => r.answeredAt >= weekAgo).length;
-    return { total, due, thisWeek };
-  },
-
   // ==================== 补弱方法 ====================
 
   fetchPlans: async () => {
@@ -408,7 +330,7 @@ export const useWrongNoteStore = create<WrongNoteState>((set, get) => ({
     const primaryGene = result.genes[0];
     if (primaryGene) {
       try {
-        // 只回写诊断字段，绝不覆盖 sm2 复习进度字段（避免与 markAsReviewed 竞态）
+        // 只回写诊断字段，绝不覆盖 sm2 复习进度字段（避免覆盖复习/评分回写的进度）
         await db.practiceRecords.update(record.id, {
           errorGene: primaryGene.category,
           errorGeneConfidence: primaryGene.confidence,

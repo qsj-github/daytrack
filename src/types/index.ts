@@ -244,9 +244,6 @@ export interface PracticeRecord {
   // 掌握度扩展
   masteryLevel?: MasteryLevel;
   isStubborn?: boolean;        // 纠错顽固: 3+ 次重练仍错
-  // 学习行为埋点
-  explanationViewedAt?: number;
-  explanationViewedCount?: number;
   // —— 简答题评分字段（仅 essay/short-answer/translation/writing 填写）——
   score?: number;                  // 实际得分
   maxScore?: number;               // 题目满分
