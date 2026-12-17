@@ -18,7 +18,6 @@ import { PracticeCard } from '@/components/PracticeCard';
 import { PassagePane } from '@/components/PassagePane';
 import { EXAM_SUBJECTS } from '@/data/questions/subjectsConfig';
 import { ROUTES } from '@/constants/routes';
-import { getExplanation, getCachedExplanationLegacy, refreshExplanation } from '@/services/aiExplanationService';
 import { getNextHint } from '@/services/aiHintService';
 import { renderMathHtml } from '@/utils/mathHtml';
 import { splitParagraphs } from '@/utils/passage';
@@ -36,6 +35,16 @@ function formatTime(seconds: number): string {
 }
 
 interface QuestionTypeGroup { key: string; label: string }
+
+// aiExplanationService 按需加载的单例 promise：挂载期缓存预取与手动触发解析可能并发发起，
+// 共享同一次 import()（避免重复网络加载，也规避测试环境并发动态导入的 mock 竞态）。
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports -- 动态导入模块的类型只能用 import() type query 表达；静态 import type 会破坏按需分包
+type AiExplanationServiceModule = typeof import('@/services/aiExplanationService');
+let aiExplanationServicePromise: Promise<AiExplanationServiceModule> | null = null;
+function loadAiExplanationService() {
+  aiExplanationServicePromise ??= import('@/services/aiExplanationService');
+  return aiExplanationServicePromise;
+}
 
 const TYPE_GROUP_MAP: Record<string, QuestionTypeGroup> = {
   'choice': { key: 'single', label: '单选题' },
@@ -286,6 +295,9 @@ export function PracticePage() {
     setIsExplanationLoading(true);
     setAiExplanation(null);
     try {
+      // 按需加载：aiExplanationService 不进入口 chunk（与 App.tsx 启动清扫同策略）。
+      // 并发触发（挂载期缓存预取 + 手动点解析）共享同一 import promise，避免重复加载
+      const { getExplanation } = await loadAiExplanationService();
       const result = await getExplanation({
         questionId: question.id,
         text: question.question,
@@ -330,6 +342,7 @@ export function PracticePage() {
     setIsExplanationLoading(true);
     setAiExplanation(null);
     try {
+      const { refreshExplanation } = await loadAiExplanationService();
       const result = await refreshExplanation({
         questionId: question.id,
         text: question.question,
@@ -483,7 +496,9 @@ export function PracticePage() {
 
     const result = store.results[q.id];
     if (result && !result.isCorrect) {
-      getCachedExplanationLegacy(q.id).then((cached) => {
+      loadAiExplanationService().then(({ getCachedExplanationLegacy }) => {
+        return getCachedExplanationLegacy(q.id);
+      }).then((cached) => {
         // 竞态守卫：缓存读取期间用户可能已切题，迟到结果不得挂到新题上（错解析展示）
         if (cached && usePracticeStore.getState().currentQuestion?.id === q.id) {
           setAiExplanation(cached);

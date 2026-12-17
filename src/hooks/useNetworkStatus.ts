@@ -12,6 +12,9 @@ import { flushPendingEntities, pullEntities } from '@/services/sync/entitySync';
 import { syncMockExamResultsInBackground } from '@/services/mockExamResultService';
 import { useSettingsStore } from '@/store/useSettingsStore';
 import { useAuthStore } from '@/store/useAuthStore';
+// 该 store 已被 PracticePage/MockExamPage 等静态页面钉在主包，
+// 动态 import 无分包效果（INEFFECTIVE_DYNAMIC_IMPORT），静态导入即可
+import { useWrongNoteStore } from '@/store/useWrongNoteStore';
 
 export interface NetworkStatus {
   isOnline: boolean;
@@ -30,7 +33,6 @@ export async function defaultQueueHandler(type: string, payload: Record<string, 
   if (type === 'errorGeneDiagnosis') {
     const recordId = payload.recordId as string;
     const { db } = await import('@/lib/db');
-    const { useWrongNoteStore } = await import('@/store/useWrongNoteStore');
     const record = await db.practiceRecords.get(recordId);
     if (!record) return null;
     // 记录归属兜底校验：修复前入库的遗留条目无 userId 戳，队列级过滤拦不住。

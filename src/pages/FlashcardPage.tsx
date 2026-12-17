@@ -12,7 +12,6 @@ import { ArrowLeft, Brain, CheckCircle2, Sparkles } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { useAuthStore } from '@/store/useAuthStore';
 import { db } from '@/lib/db';
-import { getExplanation } from '@/services/aiExplanationService';
 import { calculateNextReview, getDueReviews } from '@/services/sm2Service';
 import { FLASHCARD_SUBJECTS } from '@/services/subjectConstants';
 import type { PracticeQuestion, SM2Quality, SM2Progress } from '@/types';
@@ -163,6 +162,8 @@ export default function FlashcardPage() {
     const question = currentCard.question;
     setIsLoadingExplanation(true);
     try {
+      // 按需加载：aiExplanationService 不进入口 chunk（与 App.tsx 启动清扫同策略）
+      const { getExplanation } = await import('@/services/aiExplanationService');
       const result = await getExplanation({
         questionId: question.id,
         text: question.question,

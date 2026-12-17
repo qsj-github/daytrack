@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { Play, ChevronLeft, ChevronRight, BookOpen, ChevronDown, List, FileWarning } from 'lucide-react';
 import { useTextbookStore } from '@/store/useTextbookStore';
+import { textbookService } from '@/services/textbookService';
 import { useAuthStore } from '@/store/useAuthStore';
 import { getSectionNodes, getChapterTitle, findChapterById, getNodePdfLocation, getSectionPageRange, computeSectionScrollProgress, getPdfUrl, getPdfFileName } from '@/data/textbook/chapterTree';
 import { toSubjectName } from '@/services/subjectConstants';
@@ -296,12 +297,12 @@ export function TextbookReader({ subject, nodeId, onPractice, onSubjectChange, o
       return;
     }
     let cancelled = false;
-    import('@/services/textbookService').then(({ textbookService }) => {
-      textbookService.getQuestionIdsByNode(nodeId).then((ids) => {
-        if (!cancelled) setQuestionIds(ids);
-      }).catch(() => {
-        if (!cancelled) setQuestionIds([]);
-      });
+    // textbookService 已被 useTextbookStore←静态 TextbookPage 钉在主包，
+    // 动态 import 无分包效果，直接静态调用
+    textbookService.getQuestionIdsByNode(nodeId).then((ids) => {
+      if (!cancelled) setQuestionIds(ids);
+    }).catch(() => {
+      if (!cancelled) setQuestionIds([]);
     });
     return () => { cancelled = true; };
   }, [nodeId]);

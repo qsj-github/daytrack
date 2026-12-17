@@ -141,8 +141,11 @@ describe('PracticePage 异步响应与切题竞态', () => {
     );
 
     // Q1 已答错：点"解析"触发 AI 生成（挂起中），面板保持展开
+    // aiExplanationService 已改为按需动态加载，调用发生在 import 完成后的微任务中
     fireEvent.click(screen.getByRole('button', { name: /^解析/ }));
-    expect(mockGetExplanation).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(mockGetExplanation).toHaveBeenCalledTimes(1);
+    });
 
     // 生成期间切到 Q2
     fireEvent.click(screen.getByRole('button', { name: /下一题/ }));

@@ -39,7 +39,6 @@ import {
   type ExamConfig, type ExamResult,
 } from '@/services/mockExamService';
 import { getExamHistory, saveExamResult, deleteExamResult, syncMockExamResultsWithCloud } from '@/services/mockExamResultService';
-import { getExplanation, getCachedExplanationLegacy } from '@/services/aiExplanationService';
 import { db } from '@/lib/db';
 import { checkAnswer, isChoiceLike } from '@/utils/answerCheck';
 import { computeAdaptiveReviewForQuestion } from '@/services/adaptiveReviewService';
@@ -553,6 +552,8 @@ export const MockExamPage: React.FC = () => {
     if (phase !== 'result' || examMode !== 'smart' || questions.length === 0) return;
     let cancelled = false;
     (async () => {
+      // 按需加载：aiExplanationService 不进入口 chunk（与 App.tsx 启动清扫同策略）
+      const { getCachedExplanationLegacy } = await import('@/services/aiExplanationService');
       const cached = new Map<string, AiExplanation>();
       await Promise.all(
         questions.map(async (q) => {
@@ -592,6 +593,7 @@ export const MockExamPage: React.FC = () => {
     setLoadingExplanations((prev) => new Set(prev).add(qid));
     setExplanationErrors((prev) => { const next = new Set(prev); next.delete(qid); return next; });
     try {
+      const { getExplanation } = await import('@/services/aiExplanationService');
       const result = await getExplanation({
         questionId: question.id,
         text: question.question,

@@ -3,13 +3,19 @@
  * Ebbinghaus 遗忘曲线 + 掌握度评分 + 图谱数据生成
  */
 import { db } from '@/lib/db';
-import { getTextbookQuestions } from '@/data/questions';
+// questions/knowledge/knowledgeMappingService 均被启动链静态钉在主包
+// （HomePage/usePracticeStore、AITutorDrawer←静态页面、ragService←AITutorDrawer），
+// 此处动态 import 不产生任何分包效果（rolldown INEFFECTIVE_DYNAMIC_IMPORT），一律静态
+import { getTextbookQuestions, initQuestionBank, getExamSources, loadExamQuestionsById } from '@/data/questions';
+import { KNOWLEDGE_TREES } from '@/data/knowledge';
+import { batchMapQuestions, countExamFrequency, type QuestionKnowledgeMapping } from './knowledgeMappingService';
 import type { PracticeRecord, PracticeQuestion } from '@/types';
 import {
   WANGDAO_SUBJECT_IDS,
   isExam408Id,
   toSubjectName,
 } from './subjectConstants';
+import { TEXTBOOK_SUBJECTS } from '@/data/questions/subjectsConfig';
 
 // ==================== 类型 ====================
 
@@ -252,7 +258,6 @@ export async function getAllChapterMastery(userId: string): Promise<ChapterMaste
   const records = await db.practiceRecords.where('userId').equals(userId).toArray();
 
   // 获取所有有题目的 subject+chapter 组合
-  const { TEXTBOOK_SUBJECTS } = await import('@/data/questions/subjectsConfig');
   const results: ChapterMastery[] = [];
 
   for (const cfg of TEXTBOOK_SUBJECTS) {
@@ -298,8 +303,6 @@ export interface NodeMastery {
   recommendedQuestionIds: string[];  // 推荐题目
 }
 
-import type { QuestionKnowledgeMapping } from './knowledgeMappingService';
-
 let _mappingCache: QuestionKnowledgeMapping[] | null = null;
 let _mappingCacheTime = 0;
 
@@ -310,8 +313,6 @@ async function getAllMappings(): Promise<QuestionKnowledgeMapping[]> {
   const now = Date.now();
   if (_mappingCache && now - _mappingCacheTime < 60_000) return _mappingCache;
 
-  const { initQuestionBank, getTextbookQuestions, getExamSources, loadExamQuestionsById } = await import('@/data/questions');
-  const { batchMapQuestions } = await import('./knowledgeMappingService');
   await initQuestionBank();
 
   const allQuestions: PracticeQuestion[] = [];
@@ -344,7 +345,6 @@ async function getAllMappings(): Promise<QuestionKnowledgeMapping[]> {
  * 获取考频Map
  */
 export async function getExamFrequencyMap(): Promise<Map<string, number>> {
-  const { countExamFrequency } = await import('./knowledgeMappingService');
   const mappings = await getAllMappings();
   return countExamFrequency(mappings);
 }
@@ -358,8 +358,6 @@ export async function getAllNodeMastery(userId: string): Promise<NodeMastery[]> 
     db.practiceRecords.where('userId').equals(userId).toArray(),
     getExamFrequencyMap(),
   ]);
-
-  const { KNOWLEDGE_TREES } = await import('@/data/knowledge');
 
   // 按nodeId聚合映射
   const nodeQuestionMap = new Map<string, string[]>();
