@@ -61,3 +61,15 @@ playwright-report/
 /_backup/
 .playwright-browsers/
 .superpowers/
+
+# 禁止入库的本地文件（2026-12 清理补充）
+# 所有 PDF（教材/真题原件，体积大且版权受限）
+*.pdf
+# 个人简历/面试材料
+resume-project.md
+# 本地工具产物
+.zcodeignore
+cxbt-client
+cxbt-launcher
+# MinerU 原始中间产物（content_list.json / full.md / origin_file.html；运行只需 *_exam.json）
+src/data/questions/*.pdf-*/
