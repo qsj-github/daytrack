@@ -15,7 +15,8 @@ from db_rate_limit import DBRateLimiter
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
-# 通用 IP 限流：每分钟 5 次
+# 通用认证限流：账号+IP 双键，每分钟 5 次。
+# 校园 NAT 下不同账号各自分桶互不挤占；单账号暴力破解由下方 10 分钟 5 次失败锁定承担。
 _rate_limiter = DBRateLimiter(scope="auth_ip", window_seconds=60, max_requests=5)
 
 # 账户级登录失败限流：同一用户名 10 分钟内失败 5 次后锁定
@@ -110,7 +111,7 @@ def _clear_auth_cookies(response: Response) -> None:
 @router.post("/register", response_model=AuthResponse)
 def register(req: RegisterRequest, request: Request, response: Response, db: Session = Depends(get_db)):
     client_ip = request.client.host if request.client else "unknown"
-    _check_rate_limit(f"register:{client_ip}")
+    _check_rate_limit(f"register:{client_ip}:{req.username}")
 
     # 密码强度校验（Pydantic已校验，这里防御性重复检查）
     pwd_err = _validate_password_strength(req.password)
@@ -146,7 +147,7 @@ def register(req: RegisterRequest, request: Request, response: Response, db: Ses
 @router.post("/login", response_model=AuthResponse)
 def login(req: LoginRequest, request: Request, response: Response, db: Session = Depends(get_db)):
     client_ip = request.client.host if request.client else "unknown"
-    _check_rate_limit(f"login:{client_ip}")
+    _check_rate_limit(f"login:{client_ip}:{req.username}")
     _check_login_fail_limit(req.username)
 
     user = db.query(User).filter(User.username == req.username).first()

@@ -1,5 +1,6 @@
 import { ragCache } from './ragCache';
 import { getApiBase } from '../authStorage';
+import { fetchWithAuthRetry } from '../api';
 import { mapWithRAG } from '@/services/ragKnowledgeMapper';
 import type { PracticeQuestion } from '@/types';
 import type {
@@ -63,7 +64,7 @@ class RAGService {
         ...(init.headers as Record<string, string>),
       };
 
-      const res = await fetch(url, {
+      const res = await fetchWithAuthRetry(url, {
         ...init,
         // 会话凭证在 HttpOnly Cookie 中；生产前端与 API 跨站部署，需显式携带
         credentials: 'include',

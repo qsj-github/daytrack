@@ -2,6 +2,7 @@
 // 后端编排模式下，前端不再直接调用 AI 提供商，而是通过后端统一处理 RAG 检索与生成
 
 import { API_BASE, getStoredAuth } from '../authStorage';
+import { fetchWithAuthRetry } from '../api';
 
 /** 确保处于登录态（会话凭证在 HttpOnly Cookie 中，此处仅校验前端登录 UI 态） */
 function requireSession(): void {
@@ -164,7 +165,7 @@ export async function streamChat(
 ): Promise<void> {
   try {
     requireSession();
-    const response = await fetch(`${API_BASE}/api/rag/chat`, {
+    const response = await fetchWithAuthRetry(`${API_BASE}/api/rag/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
@@ -199,7 +200,7 @@ export async function streamExplain(
 ): Promise<void> {
   try {
     requireSession();
-    const response = await fetch(`${API_BASE}/api/rag/explain`, {
+    const response = await fetchWithAuthRetry(`${API_BASE}/api/rag/explain`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
@@ -239,7 +240,7 @@ export async function ragChat(
   history: ChatMessage[],
 ): Promise<{ answer: string; sources: RAGSource[] }> {
   requireSession();
-  const response = await fetch(`${API_BASE}/api/rag/chat`, {
+  const response = await fetchWithAuthRetry(`${API_BASE}/api/rag/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
@@ -267,7 +268,7 @@ export async function ragExplain(
   subject: string | undefined,
 ): Promise<{ answer: string; sources: RAGSource[] }> {
   requireSession();
-  const response = await fetch(`${API_BASE}/api/rag/explain`, {
+  const response = await fetchWithAuthRetry(`${API_BASE}/api/rag/explain`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
@@ -364,7 +365,7 @@ export async function ragExplainDiagnose(question: ExplainQuestion): Promise<{
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), DIAGNOSE_TIMEOUT_MS);
   try {
-    const response = await fetch(`${API_BASE}/api/rag/explain`, {
+    const response = await fetchWithAuthRetry(`${API_BASE}/api/rag/explain`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',

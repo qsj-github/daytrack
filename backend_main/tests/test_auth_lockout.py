@@ -54,7 +54,7 @@ def _register(client: TestClient, username: str):
 
 
 def _login(client: TestClient, username: str, password: str):
-    # login 共用 IP 级限流（5/min），测试内多次登录需重置避免干扰
+    # login 使用账号+IP 双键限流（5/min），测试内多次登录需重置避免干扰
     _rate_limiter.reset()
     return client.post("/api/auth/login", json={"username": username, "password": password})
 
@@ -105,31 +105,36 @@ def test_success_resets_failure_counter(client):
 
 
 def test_ip_rate_limit_enforced(client):
-    """IP 级限流生效：同一 IP 第 6 次注册请求被 429。
+    """账号+IP 双键限流生效：同 IP 同用户名第 6 次 429；同 IP 不同用户名不受影响。
 
     bug fix：限流迁移 SQLite 时 DBRateLimiter.check 曾只读不写，
-    auth_ip scope 无任何 record_hit 调用 → count 恒为 0 → IP 限流完全失效，
-    攻击者可对 login/register 无限速爆破（bcrypt CPU 消耗）。
+    auth_ip scope 无任何 record_hit 调用 → count 恒为 0 → 认证限流完全失效。
+    校园 NAT 场景改为账号+IP 双键：不同学生各自分桶，单账号爆破由账号锁定承担。
     """
-    import uuid
-
     _rate_limiter.reset()
+    _login_fail_limiter.reset()
     try:
-        # 5 次注册（不同用户名）全部放行，每次记录一条 IP 命中
+        # 同 IP + 同用户名：前 5 次失败放行（401），第 6 次触发账号+IP 限流 429
         for i in range(5):
-            username = f"iplim_{uuid.uuid4().hex[:8]}"
             resp = client.post(
-                "/api/auth/register",
-                json={"username": username, "password": _PASSWORD},
+                "/api/auth/login",
+                json={"username": "nat_limit_user", "password": "Wrong123"},
             )
-            assert resp.status_code == 200, f"attempt {i + 1}: {resp.text}"
+            assert resp.status_code == 401, f"attempt {i + 1}: {resp.text}"
 
-        # 第 6 次（仍为不同用户名，排除账户锁定干扰）→ IP 限流 429
         resp = client.post(
-            "/api/auth/register",
-            json={"username": f"iplim_{uuid.uuid4().hex[:8]}", "password": _PASSWORD},
+            "/api/auth/login",
+            json={"username": "nat_limit_user", "password": "Wrong123"},
         )
         assert resp.status_code == 429
         assert resp.json()["detail"] == "请求过于频繁，请稍后再试"
+
+        # 同出口 IP 的另一用户名（校园 NAT 其他学生）不共享限流桶，仍可正常尝试
+        other = client.post(
+            "/api/auth/login",
+            json={"username": "nat_other_user", "password": "Wrong123"},
+        )
+        assert other.status_code == 401, other.text
     finally:
         _rate_limiter.reset()
+        _login_fail_limiter.reset()

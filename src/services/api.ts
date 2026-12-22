@@ -3,7 +3,7 @@ import { API_BASE, setStoredAuth } from './authStorage';
 
 let refreshPromise: Promise<boolean> | null = null;
 
-async function tryRefreshSession(): Promise<boolean> {
+export async function tryRefreshSession(): Promise<boolean> {
   if (refreshPromise) return refreshPromise;
 
   refreshPromise = (async () => {
@@ -30,6 +30,31 @@ async function tryRefreshSession(): Promise<boolean> {
   })();
 
   return refreshPromise;
+}
+
+function isAuthEndpoint(url: string): boolean {
+  return (
+    url.includes('/api/auth/refresh') ||
+    url.includes('/api/auth/login') ||
+    url.includes('/api/auth/register')
+  );
+}
+
+/**
+ * 带 401→refresh→重试一次的 fetch 封装，供 RAG/流式等裸 fetch 调用复用。
+ * 注意：init.body 必须是可重放的（当前调用点均为 JSON 字符串）。
+ */
+export async function fetchWithAuthRetry(url: string, init?: RequestInit): Promise<Response> {
+  const doFetch = () => fetch(url, { credentials: 'include', ...init });
+  const res = await doFetch();
+  if (res.status !== 401 || isAuthEndpoint(url)) {
+    return res;
+  }
+  const refreshed = await tryRefreshSession();
+  if (!refreshed) {
+    return res;
+  }
+  return doFetch();
 }
 
 interface RequestOptions {
