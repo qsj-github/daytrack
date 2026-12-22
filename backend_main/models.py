@@ -153,8 +153,14 @@ ENDPOINT_COST = {
     "chat": 1,
     "explain": 1,
     "questions": 2,
+    "search": 1,
+    "batch-search": 1,
+    "textbook": 1,
     "scoring": 1,  # 简答题评分
 }
+
+# 共享 RAG 限流/日额度窗口的端点（chat/explain 与纯检索/教材读取共用同一口径）
+RAG_QUOTA_ENDPOINTS = ("chat", "explain", "questions", "search", "batch-search", "textbook")
 
 
 def init_db():
@@ -331,7 +337,8 @@ def _migrate_user_id_columns():
 
         pk_clause = ""
         if len(pk_cols) > 1:
-            pk_clause = f', PRIMARY KEY ({", ".join(f'"{c}"' for c in pk_cols)})'
+            pk_cols_sql = ", ".join(f'"{c}"' for c in pk_cols)
+            pk_clause = f", PRIMARY KEY ({pk_cols_sql})"
 
         idx_sqls: list[str] = []
         for idx in inds:
@@ -475,7 +482,8 @@ def get_usage_stats(db: Session, user_id: int) -> dict:
         LLMUsage.user_id == user_id,
         LLMUsage.created_at >= today_start,
     ).all()
-    counts = {"chat": 0, "explain": 0, "questions": 0, "scoring": 0}
+    counts = {ep: 0 for ep in RAG_QUOTA_ENDPOINTS}
+    counts["scoring"] = 0
     for r in rows:
         if r.endpoint in counts:
             counts[r.endpoint] += 1
@@ -498,7 +506,7 @@ def check_rate_limit(db: Session, user_id: int, endpoint: str, is_paid: bool) ->
     recent_count = db.query(func.count(LLMUsage.id)).filter(
         LLMUsage.user_id == user_id,
         LLMUsage.created_at >= one_min_ago,
-        LLMUsage.endpoint.in_(["chat", "explain", "questions"]),
+        LLMUsage.endpoint.in_(RAG_QUOTA_ENDPOINTS),
     ).scalar() or 0
     if recent_count + 1 > rate_limit:
         reset_at = (datetime.now(timezone.utc) + timedelta(seconds=60)).isoformat()
@@ -515,7 +523,7 @@ def check_rate_limit(db: Session, user_id: int, endpoint: str, is_paid: bool) ->
     rows = db.query(LLMUsage).filter(
         LLMUsage.user_id == user_id,
         LLMUsage.created_at >= today_start,
-        LLMUsage.endpoint.in_(["chat", "explain", "questions"]),
+        LLMUsage.endpoint.in_(RAG_QUOTA_ENDPOINTS),
     ).all()
     used = sum(ENDPOINT_COST.get(r.endpoint, 1) for r in rows)
     reset_at = _beijing_tomorrow_start().isoformat()
@@ -556,12 +564,12 @@ def try_consume_quota(
             WHERE
               (SELECT COUNT(*) FROM llm_usage
                 WHERE user_id = :user_id
-                  AND endpoint IN ('chat', 'explain', 'questions')
+                  AND endpoint IN ('chat', 'explain', 'questions', 'search', 'batch-search', 'textbook')
                   AND created_at >= :one_min_ago) < :rate_limit
               AND COALESCE((SELECT SUM(CASE WHEN endpoint = 'questions' THEN 2 ELSE 1 END)
                               FROM llm_usage
                              WHERE user_id = :user_id
-                               AND endpoint IN ('chat', 'explain', 'questions')
+                               AND endpoint IN ('chat', 'explain', 'questions', 'search', 'batch-search', 'textbook')
                                AND created_at >= :today_start), 0) + :cost <= :daily_limit
             """
         ),

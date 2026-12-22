@@ -202,12 +202,13 @@ def refresh_token(
 def logout(
     request: Request,
     response: Response,
-    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     req: LogoutRequest | None = None,
 ):
     """用户登出：吊销 refresh token（Cookie 或 body 提供）并清除会话 Cookie。
 
+    不依赖 access token 有效性：即使 access token 已过期/缺失（get_current_user
+    会 401），也必须清理 HttpOnly Cookie 并吊销 refresh token，返回成功（幂等）。
     body 为可选：前端登出不携带 body（缺失时 FastAPI 不可返回 422，否则 Cookie 无法清除）。
     """
     token = request.cookies.get(REFRESH_COOKIE) or (req.refresh_token if req else None)

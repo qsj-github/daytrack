@@ -9,7 +9,7 @@ from typing import Dict, Any
 
 from models import (
     User, PracticeRecord, LLMUsage, Feedback, RefreshToken,
-    SyncedEntity, get_db, AdminAuditLog,
+    SyncedEntity, MockExamResult, ErrorReport, get_db, AdminAuditLog,
 )
 from auth import get_current_user, verify_password
 from config import ENABLE_DATA_EXPORT, ENABLE_ACCOUNT_DELETION
@@ -135,6 +135,8 @@ def delete_account(
     db.query(Feedback).filter(Feedback.user_id == user_id).delete(synchronize_session=False)
     db.query(PracticeRecord).filter(PracticeRecord.user_id == user_id).delete(synchronize_session=False)
     db.query(SyncedEntity).filter(SyncedEntity.user_id == user_id).delete(synchronize_session=False)
+    db.query(MockExamResult).filter(MockExamResult.user_id == user_id).delete(synchronize_session=False)
+    db.query(ErrorReport).filter(ErrorReport.user_id == user_id).delete(synchronize_session=False)
     db.delete(current_user)
 
     log = AdminAuditLog(

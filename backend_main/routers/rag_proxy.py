@@ -244,9 +244,11 @@ def _safe_refund(db: Session, usage_id) -> None:
 
 @router.post("/search")
 async def rag_search(request: Request, user=Depends(get_current_user), db: Session = Depends(get_db)):
-    """代理 RAG 向量搜索请求。仅做向量检索，不调用 LLM，不消耗 LLM 配额。"""
+    """代理 RAG 向量搜索请求。仅做向量检索，不调用 LLM，但复用 RAG 限流/配额口径。"""
     body = _validate_body(ProxySearchRequest, await request.body())
-    # search 是纯向量检索，不消耗 LLM 配额，不做 LLM 限流检查
+    allowed, err_resp, usage = _check_quota("search", user, db)
+    if not allowed:
+        return err_resp
     try:
         client = _get_rag_client()
         resp = await client.post(
@@ -256,17 +258,21 @@ async def rag_search(request: Request, user=Depends(get_current_user), db: Sessi
             timeout=30.0,
         )
     except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPError) as e:
+        _safe_refund(db, usage)
         raise HTTPException(status_code=503, detail=_rag_error_message(e, "检索服务暂时不可用"))
     if resp.status_code != 200:
+        _safe_refund(db, usage)
         raise HTTPException(status_code=resp.status_code, detail=resp.text if not _IS_PRODUCTION else "检索服务错误")
     return resp.json()
 
 
 @router.post("/batch-search")
 async def rag_batch_search(request: Request, user=Depends(get_current_user), db: Session = Depends(get_db)):
-    """代理 RAG 批量向量搜索请求。仅做向量检索，不调用 LLM，不消耗 LLM 配额。"""
+    """代理 RAG 批量向量搜索请求。仅做向量检索，不调用 LLM，但复用 RAG 限流/配额口径。"""
     body = _validate_body(ProxyBatchSearchRequest, await request.body())
-    # batch-search 是纯向量检索，不消耗 LLM 配额
+    allowed, err_resp, usage = _check_quota("batch-search", user, db)
+    if not allowed:
+        return err_resp
     try:
         client = _get_rag_client()
         resp = await client.post(
@@ -276,8 +282,10 @@ async def rag_batch_search(request: Request, user=Depends(get_current_user), db:
             timeout=60.0,
         )
     except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPError) as e:
+        _safe_refund(db, usage)
         raise HTTPException(status_code=503, detail=_rag_error_message(e, "检索服务暂时不可用"))
     if resp.status_code != 200:
+        _safe_refund(db, usage)
         raise HTTPException(status_code=resp.status_code, detail=resp.text if not _IS_PRODUCTION else "检索服务错误")
     return resp.json()
 
@@ -406,12 +414,13 @@ async def rag_explain(request: Request, user=Depends(get_current_user), db: Sess
 async def textbook_by_node(
     request: Request,
     user=Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
-    """代理教材章节拉取（不消耗 LLM 配额，仅做 JWT 鉴权）。
-
-    教材阅读是基础学习行为，不应计入 LLM 限流。仅做 JWT 鉴权后透传到 RAG 后端。
-    """
+    """代理教材章节拉取（不调用 LLM，但复用 chat/explain 的 RAG 限流/配额口径）。"""
     body = _validate_body(ProxyTextbookByNodeRequest, await request.body())
+    allowed, err_resp, usage = _check_quota("textbook", user, db)
+    if not allowed:
+        return err_resp
     try:
         client = _get_rag_client()
         resp = await client.post(
@@ -421,12 +430,15 @@ async def textbook_by_node(
             timeout=30.0,
         )
     except (httpx.TimeoutException, httpx.ConnectError, httpx.HTTPError) as e:
+        _safe_refund(db, usage)
         raise HTTPException(status_code=503, detail=_rag_error_message(e, "教材服务暂时不可用"))
 
     if resp.status_code != 200:
+        _safe_refund(db, usage)
         raise HTTPException(status_code=resp.status_code, detail=resp.text if not _IS_PRODUCTION else "教材服务错误")
 
     try:
         return resp.json()
     except (json.JSONDecodeError, ValueError):
+        _safe_refund(db, usage)
         raise HTTPException(status_code=502, detail="教材服务返回无效响应")

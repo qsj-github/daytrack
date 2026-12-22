@@ -11,6 +11,7 @@ import pytest
 os.environ.setdefault("ADMIN_PASSWORD", "test-admin-password-123")
 os.environ.setdefault("SECRET_KEY", "test-secret-key-for-scoring-tests")
 os.environ.setdefault("LLM_API_KEY", "test-key-placeholder")
+os.environ.setdefault("RAG_API_KEY", "test-rag-api-key-placeholder")
 
 
 @pytest.fixture(autouse=True)
