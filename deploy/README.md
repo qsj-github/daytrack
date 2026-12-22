@@ -227,12 +227,20 @@ sudo systemctl restart daytrack-main daytrack-rag
    bash /opt/daytrack/deploy/backup.sh
    ```
 
-4. 异地备份（可选）：在 `backup.sh` 顶部取消注释 `RCLONE_REMOTE` 并配置 rclone remote（阿里云 OSS / 腾讯 COS / S3 均可）：
-
-   ```bash
-   rclone config   # 配置一次 remote，如: oss:daytrack-backups
-   # 编辑 backup.sh: RCLONE_REMOTE="oss:daytrack-backups"
-   ```
+4. 备份保留策略（100 人档基线）：
+   - **本地保留 7 天**：`backup.sh` 已设置 `RETENTION_DAYS=7`，每日 03:00 备份后自动清理 7 天前的 `daytrack_main_*.db.gz` 与 `chromadb_*.tar.gz`；无需额外配置。
+   - **异地保留 30 天**：在 `backup.sh` 顶部取消注释 `RCLONE_REMOTE` 并配置 rclone remote（阿里云 OSS / 腾讯 COS / S3 均可），每日备份完成后自动同步到对象存储：
+     ```bash
+     rclone config   # 配置一次 remote，如: oss:daytrack-backups
+     # 编辑 backup.sh: RCLONE_REMOTE="oss:daytrack-backups"
+     ```
+     异地 30 天保留由对象存储侧生命周期规则实现（推荐：对 `daytrack_main_*.db.gz` / `chromadb_*.tar.gz` 配置 30 天过期删除），或在每日备份后执行一次远端清理：
+     ```bash
+     # 示例：删除远端 30 天前的备份文件（按实际 remote/bucket 路径调整）
+     rclone delete "oss:daytrack-backups" --min-age 30d \
+       --include "daytrack_main_*.db.gz" --include "chromadb_*.tar.gz"
+     ```
+     这样本地保留 7 天（快速恢复）、异地保留 30 天（防本机磁盘/机房故障），RPO ≤24 小时、RTO 目标 <1 小时。
 
 5. 备份失败告警（可选）：在 `backup.sh` 顶部取消注释 `ALERT_WEBHOOK`，填入企业微信/钉钉/飞书机器人 Webhook 地址，备份失败时会 POST 文本告警
 

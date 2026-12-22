@@ -31,7 +31,8 @@ APP_ROUTE_RE = re.compile(
 )
 LOCATION_RE = re.compile(r'^location\s+(.+?)\s*\{\s*$')
 PROXY_PASS_RE = re.compile(r'^proxy_pass\s+([^;]+);')
-EXPECTED_PROXY_RE = re.compile(r'^http://127\.0\.0\.1:3001/?$')
+EXPECTED_PROXY_RE = re.compile(r'^http://daytrack_main/?$')
+EXPECTED_UPSTREAM = "127.0.0.1:3001"
 STATIC_DIRECTIVE_RE = re.compile(r'^(alias|root)\s')
 
 
@@ -277,6 +278,7 @@ def main() -> int:
         "ai_limit": 1200,
         "score_limit": 600,
         "report_limit": 300,
+        "textbook_limit": 3000,
     }
     expected_bursts = {
         "auth_limit": 200,
@@ -285,6 +287,7 @@ def main() -> int:
         "ai_limit": 240,
         "score_limit": 100,
         "report_limit": 100,
+        "textbook_limit": 600,
     }
     zone_re = re.compile(
         r"^limit_req_zone\s+\S+\s+zone=([A-Za-z0-9_]+):\S+\s+rate=(\d+)(r/m|r/s)\s*;"
@@ -314,7 +317,7 @@ def main() -> int:
         failures.append(f"zone 未被任何 location 使用: {uncovered_zones}")
         print(f"FAIL  zones not used by any location: {uncovered_zones}")
     else:
-        print(f"PASS  all 6 zones are used by locations: {sorted(expected_zones)}")
+        print(f"PASS  all {len(expected_zones)} zones are used by locations: {sorted(expected_zones)}")
     burst_re = re.compile(r"limit_req\s+zone=([A-Za-z0-9_]+)\s+burst=(\d+)")
     bursts_by_zone: dict[str, set[int]] = {}
     for line in clean_lines:
@@ -336,6 +339,33 @@ def main() -> int:
         print(f"FAIL  whitelist mechanism still referenced: {whitelist_refs[:3]}")
     else:
         print("PASS  no geo/map IP whitelist mechanism left in config")
+
+    # upstream 块与单机目标校验
+    upstream_match = re.search(
+        r"upstream\s+daytrack_main\s*\{([^}]*)\}", "\n".join(clean_lines), re.S
+    )
+    upstream_ok = bool(
+        upstream_match
+        and re.search(rf"server\s+{re.escape(EXPECTED_UPSTREAM)}\s*;", upstream_match.group(1))
+    )
+    if upstream_ok:
+        print(f"PASS  upstream daytrack_main contains server {EXPECTED_UPSTREAM}")
+    else:
+        failures.append(f"缺少 upstream daytrack_main 或未包含 server {EXPECTED_UPSTREAM};")
+        print(f"FAIL  upstream daytrack_main missing/incorrect (expected server {EXPECTED_UPSTREAM};)")
+
+    # 教材目录独立限流校验
+    textbook_block = next(
+        (b for b in blocks if parse_location_spec(b["spec"])[1] == "/textbooks/"), None
+    )
+    if textbook_block is None:
+        failures.append("缺少 location /textbooks/")
+        print("FAIL  location /textbooks/ 缺失")
+    elif any(l.startswith("limit_req zone=textbook_limit burst=600") for l in textbook_block["own"]):
+        print("PASS  location /textbooks/ has limit_req zone=textbook_limit burst=600")
+    else:
+        failures.append("location /textbooks/ 缺少 limit_req zone=textbook_limit burst=600")
+        print("FAIL  location /textbooks/ missing limit_req zone=textbook_limit burst=600")
 
     has_limit_status = any(line == "limit_req_status 429;" for line in clean_lines)
     if not has_limit_status:
@@ -388,6 +418,54 @@ def main() -> int:
             else:
                 failures.append(f"@rate_limited_json 缺少/不正确: {label}")
                 print(f"FAIL  @rate_limited_json missing/incorrect: {label}")
+
+    # 413 JSON 命名 location 校验
+    error_page_413_ok = any(
+        re.match(r"^error_page\s+413\s*=\s*@payload_too_large_json\s*;", line)
+        for line in clean_lines
+    )
+    if error_page_413_ok:
+        print("PASS  error_page 413 = @payload_too_large_json")
+    else:
+        failures.append("缺少 error_page 413 = @payload_too_large_json;")
+        print("FAIL  error_page 413 = @payload_too_large_json 缺失")
+
+    named_413 = next(
+        (b for b in blocks if b["spec"].strip() == "@payload_too_large_json"), None
+    )
+    if named_413 is None:
+        failures.append("缺少 location @payload_too_large_json")
+        print("FAIL  location @payload_too_large_json 缺失")
+    else:
+        own = named_413["own"]
+        checks_413 = {
+            "default_type application/json": any(l.startswith("default_type application/json") for l in own),
+            "return 413 JSON": any(
+                l.startswith("return 413") and "{" in l and '"error"' in l and '"detail"' in l for l in own
+            ),
+            "Strict-Transport-Security": any(l.startswith("add_header Strict-Transport-Security") for l in own),
+            "X-Frame-Options": any(l.startswith("add_header X-Frame-Options") for l in own),
+            "X-Content-Type-Options": any(l.startswith("add_header X-Content-Type-Options") for l in own),
+            "Referrer-Policy": any(l.startswith("add_header Referrer-Policy") for l in own),
+            "Content-Security-Policy": any(l.startswith("add_header Content-Security-Policy") for l in own),
+            "Access-Control-Allow-Origin": any(
+                l.startswith("add_header Access-Control-Allow-Origin") and "$textbook_cors_origin" in l
+                for l in own
+            ),
+            "Access-Control-Allow-Credentials": any(
+                l.startswith("add_header Access-Control-Allow-Credentials") for l in own
+            ),
+            "Access-Control-Expose-Headers": any(
+                l.startswith("add_header Access-Control-Expose-Headers") for l in own
+            ),
+            "Vary: Origin": any(l.startswith("add_header Vary") and "Origin" in l for l in own),
+        }
+        for label, ok in checks_413.items():
+            if ok:
+                print(f"PASS  @payload_too_large_json has {label}")
+            else:
+                failures.append(f"@payload_too_large_json 缺少/不正确: {label}")
+                print(f"FAIL  @payload_too_large_json missing/incorrect: {label}")
 
     print(
         f"SUMMARY: api_locations={api_location_count}, checked_proxy_locations={checked_proxy_count}, "

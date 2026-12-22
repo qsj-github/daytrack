@@ -22,6 +22,8 @@ SyslogIdentifier=daytrack-main
 
 # 数据库/WAL 等新建文件仅属主可读写
 UMask=0077
+# 100 人档基线：提高文件描述符上限（SQLite WAL/httpx/日志等）
+LimitNOFILE=65536
 
 # 安全限制
 NoNewPrivileges=true

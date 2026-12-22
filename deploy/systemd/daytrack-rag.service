@@ -17,6 +17,8 @@ SyslogIdentifier=daytrack-rag
 
 # ChromaDB 数据、模型缓存等新建文件仅属主可读写
 UMask=0077
+# 100 人档基线：提高文件描述符上限（ChromaDB/ONNX/模型文件等）
+LimitNOFILE=65536
 
 # 安全限制
 NoNewPrivileges=true

@@ -145,8 +145,15 @@ class ErrorReportCreate(BaseModel):
 
 
 def _client_ip(request: Request) -> str:
-    """取客户端 IP（无代理部署时直接 remote_addr）。"""
-    return request.client.host if request.client else "unknown"
+    """取客户端 IP（无代理部署时直接 remote_addr）。
+
+    uvicorn 信任代理场景下（如客户端与代理同为 127.0.0.1）可能解析出
+    client=(None, 0)：此时确定性回落为 "unknown"，避免 None 写入
+    rate_limits.key 触发 NOT NULL 500；仍只信任 request.client，不读取
+    可被客户端伪造的 X-Forwarded-For。
+    """
+    host = request.client.host if request.client else None
+    return host or "unknown"
 
 
 @router.post("/errors")

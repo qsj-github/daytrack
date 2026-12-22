@@ -26,15 +26,17 @@ Base = declarative_base()
 def _apply_sqlite_pragmas(dbapi_conn, connection_record):
     """每个新建连接都应用性能相关 PRAGMA。
 
-    WAL 模式是持久化的（写入库文件），由 init_db 设置一次即可；
-    synchronous / cache_size / temp_store 是连接级设置，必须在新连接上重放，
-    否则连接池扩容/回收后回落到默认 synchronous=FULL——每次 commit 都 fsync，
-    练习同步等写路径明显变慢（小服务器 4G 内存下收益显著）。
-    busy_timeout 已由 create_engine 的 connect_args timeout=30 覆盖。
+    WAL 模式是持久化的（写入库文件），但仍在每个新连接初始化时显式设置，
+    保证新库/新连接首次即处于 WAL；synchronous / busy_timeout / cache_size /
+    temp_store 是连接级设置，必须在新连接上重放，否则连接池扩容/回收后会
+    回落到默认值（如 synchronous=FULL、busy_timeout=0）。
+    100 人档基线：WAL + synchronous=NORMAL + busy_timeout=30000 + cache_size=-16000（16MB）。
     """
     cursor = dbapi_conn.cursor()
     try:
+        cursor.execute("PRAGMA journal_mode=WAL")
         cursor.execute("PRAGMA synchronous=NORMAL")
+        cursor.execute("PRAGMA busy_timeout=30000")
         cursor.execute("PRAGMA cache_size=-16000")  # 16MB page cache
         cursor.execute("PRAGMA temp_store=MEMORY")
     finally:

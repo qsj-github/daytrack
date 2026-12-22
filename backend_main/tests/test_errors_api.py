@@ -77,6 +77,26 @@ def _valid_payload(**overrides) -> dict:
     return base
 
 
+def test_client_ip_falls_back_when_client_host_none():
+    """client.host 为 None/缺失时确定性回落为 unknown（不抛异常、不读 XFF）。"""
+    from starlette.requests import Request
+
+    from routers.errors import _client_ip
+
+    base_scope = {
+        "type": "http",
+        "method": "POST",
+        "path": "/api/errors",
+        "headers": [],
+        "query_string": b"",
+        "server": ("testserver", 80),
+        "scheme": "http",
+    }
+    assert _client_ip(Request({**base_scope, "client": (None, 0)})) == "unknown"
+    assert _client_ip(Request(base_scope)) == "unknown"
+    assert _client_ip(Request({**base_scope, "client": ("203.0.113.9", 12345)})) == "203.0.113.9"
+
+
 def test_submit_error_logged_in_attributed(client, auth_headers, auth_token):
     """登录用户上报，user_id 归因入库。"""
     resp = client.post("/api/errors", json=_valid_payload(), headers=auth_headers)
