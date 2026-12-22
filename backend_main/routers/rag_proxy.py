@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from auth import get_current_user, is_paid_or_admin
 from models import get_db, refund_usage, try_consume_quota
 from config import ENABLE_AI
+from rate_limit_headers import quota_exceeded_response
 
 logger = logging.getLogger("daytrack.rag")
 
@@ -229,10 +230,7 @@ def _check_quota(endpoint: str, user, db: Session):
         db, user.id, endpoint, is_paid_or_admin(user)
     )
     if not allowed:
-        return False, JSONResponse(
-            status_code=429,
-            content={"error": msg, "detail": info},
-        ), None
+        return False, quota_exceeded_response(msg, info), None
     return True, None, usage_id
 
 
@@ -263,7 +261,11 @@ async def rag_search(request: Request, user=Depends(get_current_user), db: Sessi
     if resp.status_code != 200:
         _safe_refund(db, usage)
         raise HTTPException(status_code=resp.status_code, detail=resp.text if not _IS_PRODUCTION else "检索服务错误")
-    return resp.json()
+    try:
+        return resp.json()
+    except (json.JSONDecodeError, ValueError):
+        _safe_refund(db, usage)
+        raise HTTPException(status_code=502, detail="检索服务返回无效响应")
 
 
 @router.post("/batch-search")
@@ -287,7 +289,11 @@ async def rag_batch_search(request: Request, user=Depends(get_current_user), db:
     if resp.status_code != 200:
         _safe_refund(db, usage)
         raise HTTPException(status_code=resp.status_code, detail=resp.text if not _IS_PRODUCTION else "检索服务错误")
-    return resp.json()
+    try:
+        return resp.json()
+    except (json.JSONDecodeError, ValueError):
+        _safe_refund(db, usage)
+        raise HTTPException(status_code=502, detail="批量检索服务返回无效响应")
 
 
 async def _proxy_non_stream(endpoint: str, body: bytes, user_id: int, db: Session, usage=None):

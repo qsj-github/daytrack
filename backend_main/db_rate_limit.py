@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 import time
 from sqlalchemy import func
 import models
+from rate_limit_headers import rate_limit_exception
 
 
 class DBRateLimiter:
@@ -61,6 +62,57 @@ class DBRateLimiter:
                 raise raise_exc()
             raise ValueError(f"Rate limit exceeded for key: {key}")
         self.record_hit(key)
+
+    def _oldest_in_window(self, key: str):
+        """返回窗口内最早一次命中时间（naive UTC），无记录时返回 None。"""
+        db = models.SessionLocal()
+        try:
+            self._maybe_cleanup(db)
+            cutoff = self._cutoff()
+            row = (
+                db.query(models.RateLimit.created_at)
+                .filter(
+                    models.RateLimit.scope == self.scope,
+                    models.RateLimit.key == key,
+                    models.RateLimit.created_at >= cutoff,
+                )
+                .order_by(models.RateLimit.created_at.asc())
+                .first()
+            )
+            return row[0] if row else None
+        finally:
+            db.close()
+
+    def _reset_at(self, oldest):
+        if oldest is not None:
+            return oldest + timedelta(seconds=self.window)
+        return datetime.utcnow() + timedelta(seconds=self.window)
+
+    def check_with_headers(self, key: str, detail: str) -> None:
+        """检查并计数；超限抛出带 Retry-After / X-RateLimit-* 头的 429。"""
+        count = self.count(key)
+        if count < self.max_requests:
+            self.record_hit(key)
+            return
+        reset_at = self._reset_at(self._oldest_in_window(key))
+        raise rate_limit_exception(
+            detail,
+            self.max_requests,
+            max(0, self.max_requests - count),
+            reset_at,
+        )
+
+    def rate_limit_exception_for(self, key: str, detail: str, count: int | None = None):
+        """为已超限的只读检查（如登录失败锁定）构造带限流响应头的 429 异常。"""
+        if count is None:
+            count = self.count(key)
+        reset_at = self._reset_at(self._oldest_in_window(key))
+        return rate_limit_exception(
+            detail,
+            self.max_requests,
+            max(0, self.max_requests - count),
+            reset_at,
+        )
 
     def record_hit(self, key: str) -> None:
         db = models.SessionLocal()

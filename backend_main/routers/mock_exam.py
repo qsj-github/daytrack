@@ -104,10 +104,7 @@ def upsert_results(
     db: Session = Depends(get_db),
 ):
     """批量 upsert：客户端幂等键 result_id 已存在则整行覆盖 payload。"""
-    _mock_exam_limiter.check(
-        str(user.id),
-        raise_exc=lambda: HTTPException(status_code=429, detail="同步请求过于频繁，请稍后再试"),
-    )
+    _mock_exam_limiter.check_with_headers(str(user.id), "同步请求过于频繁，请稍后再试")
     for item in request.results:
         _upsert_one(db, user.id, item)
     db.commit()

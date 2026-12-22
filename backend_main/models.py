@@ -509,7 +509,23 @@ def check_rate_limit(db: Session, user_id: int, endpoint: str, is_paid: bool) ->
         LLMUsage.endpoint.in_(RAG_QUOTA_ENDPOINTS),
     ).scalar() or 0
     if recent_count + 1 > rate_limit:
-        reset_at = (datetime.now(timezone.utc) + timedelta(seconds=60)).isoformat()
+        oldest = (
+            db.query(LLMUsage.created_at)
+            .filter(
+                LLMUsage.user_id == user_id,
+                LLMUsage.created_at >= one_min_ago,
+                LLMUsage.endpoint.in_(RAG_QUOTA_ENDPOINTS),
+            )
+            .order_by(LLMUsage.created_at.asc())
+            .limit(1)
+            .scalar()
+        )
+        reset_dt = (
+            oldest.replace(tzinfo=timezone.utc) + timedelta(seconds=60)
+            if oldest is not None
+            else datetime.now(timezone.utc) + timedelta(seconds=60)
+        )
+        reset_at = reset_dt.isoformat()
         return False, "请求过于频繁，请稍后再试", {
             "used": recent_count,
             "limit": rate_limit,
@@ -661,7 +677,23 @@ def check_scoring_rate_limit(db: Session, user_id: int, is_paid: bool) -> Tuple[
         LLMUsage.created_at >= one_min_ago,
     ).scalar() or 0
     if recent_count + 1 > rate_limit:
-        reset_at = (datetime.now(timezone.utc) + timedelta(seconds=60)).isoformat()
+        oldest = (
+            db.query(LLMUsage.created_at)
+            .filter(
+                LLMUsage.user_id == user_id,
+                LLMUsage.endpoint == "scoring",
+                LLMUsage.created_at >= one_min_ago,
+            )
+            .order_by(LLMUsage.created_at.asc())
+            .limit(1)
+            .scalar()
+        )
+        reset_dt = (
+            oldest.replace(tzinfo=timezone.utc) + timedelta(seconds=60)
+            if oldest is not None
+            else datetime.now(timezone.utc) + timedelta(seconds=60)
+        )
+        reset_at = reset_dt.isoformat()
         return False, "评分请求过于频繁，请稍后再试", {
             "used": recent_count,
             "limit": rate_limit,

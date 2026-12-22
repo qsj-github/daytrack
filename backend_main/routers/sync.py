@@ -24,10 +24,7 @@ MAX_ANSWERED_AT_SKEW_MS = 24 * 60 * 60 * 1000
 
 
 def _check_sync_rate_limit(user_id: int) -> None:
-    _sync_limiter.check(
-        str(user_id),
-        raise_exc=lambda: HTTPException(status_code=429, detail="同步请求过于频繁，请稍后再试"),
-    )
+    _sync_limiter.check_with_headers(str(user_id), "同步请求过于频繁，请稍后再试")
 
 
 class PracticeRecordSync(BaseModel):
@@ -209,10 +206,7 @@ def pull_practice_records(
     客户端携带上次返回的 last_id 续拉，has_more=false 表示已到尽头。
     仅返回 current_user 自己的记录，越权不可见。
     """
-    _pull_limiter.check(
-        str(current_user.id),
-        raise_exc=lambda: HTTPException(status_code=429, detail="拉取过于频繁，请稍后再试"),
-    )
+    _pull_limiter.check_with_headers(str(current_user.id), "拉取过于频繁，请稍后再试")
     rows = (
         db.query(PracticeRecord)
         .filter(
@@ -448,10 +442,7 @@ def pull_entities(
     游标推进覆盖墓碑行，之后不再重放。仅返回 current_user 自己的行。
     """
     etype = _entity_type_or_404(entity_type)
-    _pull_limiter.check(
-        str(current_user.id),
-        raise_exc=lambda: HTTPException(status_code=429, detail="拉取过于频繁，请稍后再试"),
-    )
+    _pull_limiter.check_with_headers(str(current_user.id), "拉取过于频繁，请稍后再试")
     rows = (
         db.query(SyncedEntity)
         .filter(

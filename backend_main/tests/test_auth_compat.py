@@ -62,6 +62,9 @@ def test_tampered_token_rejected_401():
         assert token
         # 篡改签名段最后一个字符
         tampered = token[:-1] + ("A" if token[-1] != "A" else "B")
+        # 先清空 Cookie jar，避免同时携带原有效 Cookie 与篡改 Cookie；
+        # 同名 Cookie 重复时服务端取最后一个值，而 jar 遍历顺序在 Python 3.10/3.11 不同
+        client.cookies.clear()
         client.cookies.set(ACCESS_COOKIE, tampered)
         assert client.get("/api/auth/me").status_code == 401
 

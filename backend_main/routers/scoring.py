@@ -11,6 +11,7 @@ from auth import get_current_user, User, is_paid_or_admin
 from models import get_db, refund_usage, try_consume_scoring_quota
 from services.llm_scorer import LLMScorer, ScoringRequest, ScoringResult, ScoringParseError
 from config import LLM_API_KEY, LLM_MODEL, ENABLE_AI
+from rate_limit_headers import quota_exceeded_response
 
 logger = logging.getLogger("daytrack.scoring")
 
@@ -84,10 +85,7 @@ async def score_essay(
         db, user.id, is_paid_or_admin(user)
     )
     if not allowed:
-        return JSONResponse(
-            status_code=429,
-            content={"error": err_msg, "detail": info},
-        )
+        return quota_exceeded_response(err_msg, info)
 
     req = ScoringRequest(
         questionId=body.questionId,

@@ -9,7 +9,7 @@ from auth import (
     hash_password, verify_password, create_access_token, create_refresh_token,
     verify_refresh_token, revoke_refresh_token, _is_paid_active, get_current_user
 )
-from config import COOKIE_SAMESITE, COOKIE_SECURE
+from config import COOKIE_SAMESITE, COOKIE_SECURE, ACCESS_TOKEN_EXPIRE_MINUTES
 # 【M-1】使用公共限流器（DB 存储跨 worker 精确一致）
 from db_rate_limit import DBRateLimiter
 
@@ -39,10 +39,7 @@ def _validate_password_strength(password: str) -> str | None:
 
 
 def _check_rate_limit(key: str) -> None:
-    _rate_limiter.check(
-        key,
-        raise_exc=lambda: HTTPException(status_code=429, detail="请求过于频繁，请稍后再试"),
-    )
+    _rate_limiter.check_with_headers(key, "请求过于频繁，请稍后再试")
 
 
 def _check_login_fail_limit(username: str) -> None:
@@ -51,8 +48,11 @@ def _check_login_fail_limit(username: str) -> None:
     只读检查（count），不写入时间戳——写入由 _record_login_failure 在
     验证失败后单独完成，成功登录则 reset 清零。
     """
-    if _login_fail_limiter.count(username) >= 5:
-        raise HTTPException(status_code=429, detail="登录失败次数过多，请10分钟后再试")
+    count = _login_fail_limiter.count(username)
+    if count >= 5:
+        raise _login_fail_limiter.rate_limit_exception_for(
+            username, "登录失败次数过多，请10分钟后再试", count=count
+        )
 
 
 def _record_login_failure(username: str) -> None:
@@ -91,13 +91,13 @@ class LogoutRequest(BaseModel):
 class AuthResponse(BaseModel):
     # token 改由 HttpOnly Cookie 携带，body 只回业务字段（缩小 XSS 窃取面）
     user: dict
-    expires_in: int = 24 * 60 * 60  # 24 hours in seconds
+    expires_in: int = ACCESS_TOKEN_EXPIRE_MINUTES * 60  # 与 access token TTL 对齐
 
 
 def _set_auth_cookies(response: Response, access_token: str, refresh_token: str) -> None:
     """签发会话 Cookie。max_age 与 config.ACCESS_TOKEN_EXPIRE_MINUTES / REFRESH_TOKEN_EXPIRE_DAYS 对齐。"""
     common = {"httponly": True, "secure": COOKIE_SECURE, "samesite": COOKIE_SAMESITE, "path": "/"}
-    response.set_cookie(key=ACCESS_COOKIE, value=access_token, max_age=24 * 60 * 60, **common)
+    response.set_cookie(key=ACCESS_COOKIE, value=access_token, max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60, **common)
     response.set_cookie(key=REFRESH_COOKIE, value=refresh_token, max_age=7 * 24 * 60 * 60, **common)
 
 

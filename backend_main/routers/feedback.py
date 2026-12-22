@@ -2,12 +2,13 @@
 from datetime import datetime, timedelta
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, field_validator
 from sqlalchemy.orm import Session
 
 from auth import get_current_user, require_admin
 from models import Feedback, User, get_db
+from rate_limit_headers import rate_limit_exception
 
 router = APIRouter(prefix="/api", tags=["feedback"])
 
@@ -35,9 +36,23 @@ def _check_rate_limit(user_id: int, db: Session) -> None:
         .count()
     )
     if recent_count >= 2:
-        raise HTTPException(
-            status_code=429,
-            detail="提交过于频繁，请1小时后再试",
+        oldest = (
+            db.query(Feedback.created_at)
+            .filter(Feedback.user_id == user_id, Feedback.created_at >= one_hour_ago)
+            .order_by(Feedback.created_at.asc())
+            .limit(1)
+            .scalar()
+        )
+        reset_at = (
+            oldest + timedelta(hours=1)
+            if oldest is not None
+            else datetime.utcnow() + timedelta(hours=1)
+        )
+        raise rate_limit_exception(
+            "提交过于频繁，请1小时后再试",
+            2,
+            max(0, 2 - recent_count),
+            reset_at,
         )
 
 

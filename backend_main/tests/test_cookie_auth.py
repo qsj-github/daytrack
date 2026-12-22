@@ -83,11 +83,15 @@ def test_refresh_rotates_and_revokes_old_token(client):
     old_rt = _cookie_value(login_resp, "daytrack_rt")
 
     # 用旧 rt 显式刷新 → 成功并下发新 Cookie
+    # 清空 jar 确保本次请求只携带显式传入的旧 rt，不产生同名重复 Cookie
+    client.cookies.clear()
     resp = client.post("/api/auth/refresh", cookies={"daytrack_rt": old_rt})
     assert resp.status_code == 200, resp.text
     assert "token" not in resp.json()
 
     # 旧 rt 已被轮换吊销 → 再次使用应 401
+    # 上次刷新已向 jar 写入新 rt，先清空再显式携带旧 rt（避免版本相关的 Cookie 顺序差异）
+    client.cookies.clear()
     resp2 = client.post("/api/auth/refresh", cookies={"daytrack_rt": old_rt})
     assert resp2.status_code == 401
 

@@ -22,8 +22,9 @@ if not SECRET_KEY:
     warnings.warn("SECRET_KEY not set! Using random key (tokens will be invalid after restart)")
 
 ALGORITHM = "HS256"
-# Access Token: 24 hours (reduced from 7 days for better security)
-ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 1440 minutes = 24 hours
+# Access Token: 15 minutes（缩短登出后旧 access token 的自然失效窗口；
+# refresh token 仍为 7 天，由前端/客户端按需刷新，不改变 refresh 轮换逻辑）
+ACCESS_TOKEN_EXPIRE_MINUTES = 15
 # Refresh Token: 7 days (longer-lived, used to get new access tokens)
 REFRESH_TOKEN_EXPIRE_DAYS = 7
 

@@ -15,7 +15,7 @@ import traceback
 from datetime import datetime, timedelta
 from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, field_validator
 from sqlalchemy.orm import Session
 
@@ -157,10 +157,7 @@ def submit_error_report(
     db: Session = Depends(get_db),
 ):
     # 无 Origin 的裸客户端可打此接口，防护靠 IP 限流 + 字段上限（见模块 docstring）
-    _error_limiter.check(
-        _client_ip(request),
-        raise_exc=lambda: HTTPException(status_code=429, detail="错误上报过于频繁"),
-    )
+    _error_limiter.check_with_headers(_client_ip(request), "错误上报过于频繁")
 
     report = ErrorReport(
         user_id=user.id if user else None,
