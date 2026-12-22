@@ -2,6 +2,7 @@ import re
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm.exc import StaleDataError
 from pydantic import BaseModel, Field, field_validator
 from models import User, get_db
 from auth import (
@@ -189,8 +190,16 @@ def refresh_token(
     if not user:
         raise HTTPException(status_code=401, detail="Refresh token 无效或已过期")
 
-    # 轮换：吊销旧 refresh token，签发新的
-    revoke_refresh_token(db, token)
+    # 轮换：吊销旧 refresh token，签发新的。
+    # 并发刷新/注销时若旧 token 已被其他请求吊销或行被清理，按无效 refresh 返回 401，
+    # 避免重复签发新 token 或把 StaleDataError 暴露为 500。
+    try:
+        revoked = revoke_refresh_token(db, token)
+    except StaleDataError:
+        db.rollback()
+        raise HTTPException(status_code=401, detail="Refresh token 无效或已过期")
+    if not revoked:
+        raise HTTPException(status_code=401, detail="Refresh token 无效或已过期")
     new_access = create_access_token({"sub": user.id})
     new_refresh = create_refresh_token(db, user.id)
     _set_auth_cookies(response, new_access, new_refresh)
@@ -213,8 +222,18 @@ def logout(
     body 为可选：前端登出不携带 body（缺失时 FastAPI 不可返回 422，否则 Cookie 无法清除）。
     """
     token = request.cookies.get(REFRESH_COOKIE) or (req.refresh_token if req else None)
+    stale_error = False
     if token:
-        revoke_refresh_token(db, token)
+        try:
+            revoke_refresh_token(db, token)
+        except StaleDataError:
+            # 并发注销/清理导致 ORM 更新目标行已不存在：幂等收敛为 204，仍清理 Cookie。
+            db.rollback()
+            stale_error = True
+    if stale_error:
+        resp = Response(status_code=204)
+        _clear_auth_cookies(resp)
+        return resp
     _clear_auth_cookies(response)
     return {"success": True}
 

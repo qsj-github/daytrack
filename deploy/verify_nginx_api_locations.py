@@ -49,6 +49,24 @@ def strip_comment(line: str) -> str:
     return line
 
 
+def count_braces_outside_quotes(line: str) -> tuple[int, int]:
+    """统计单双引号外的 { / } 数量（避免 JSON 字符串内的花括号干扰块解析）。"""
+    opens = closes = 0
+    in_single = False
+    in_double = False
+    for ch in line:
+        if ch == "'" and not in_double:
+            in_single = not in_single
+        elif ch == '"' and not in_single:
+            in_double = not in_double
+        elif not in_single and not in_double:
+            if ch == "{":
+                opens += 1
+            elif ch == "}":
+                closes += 1
+    return opens, closes
+
+
 def parse_locations(text: str) -> list[dict]:
     """按块栈解析 location 块，只收集该 location 自身层级的指令（不含子 location）。"""
     blocks: list[dict] = []
@@ -63,14 +81,13 @@ def parse_locations(text: str) -> list[dict]:
             blocks.append(block)
             stack.append(block)
             continue
-        opens = line.count("{")
-        closes = line.count("}")
-        if opens:
+        opens, closes = count_braces_outside_quotes(line)
+        if opens > closes:
             # server / map / geo / http 等非 location 块，占位保持括号栈平衡
             stack.append(None)
             continue
-        if closes:
-            for _ in range(closes):
+        if closes > opens:
+            for _ in range(closes - opens):
                 if stack:
                     stack.pop()
             continue
@@ -186,6 +203,10 @@ def main() -> int:
         is_static = any(STATIC_DIRECTIVE_RE.match(line) for line in own)
         is_api = path.startswith("/api")
 
+        if spec.startswith("@"):
+            print(f"SKIP  location {spec} (命名 location，由 429 JSON 检查单独校验)")
+            continue
+
         if is_api:
             api_location_count += 1
             checked_proxy_count += 1
@@ -246,9 +267,131 @@ def main() -> int:
     else:
         print(f"PASS  route coverage: {len(api_routes)}/{len(api_routes)} backend_main /api 路由均被 Nginx location 覆盖")
 
+    # ---------- 六 zone 阈值（第三批口径）+ 429 JSON 映射检查 ----------
+    print("-" * 100)
+    clean_lines = [strip_comment(raw).strip() for raw in config_text.splitlines()]
+    expected_rates = {
+        "auth_limit": 300,
+        "api_limit": 1200,
+        "sync_limit": 2400,
+        "ai_limit": 1200,
+        "score_limit": 600,
+        "report_limit": 300,
+    }
+    expected_bursts = {
+        "auth_limit": 200,
+        "api_limit": 320,
+        "sync_limit": 480,
+        "ai_limit": 240,
+        "score_limit": 100,
+        "report_limit": 100,
+    }
+    zone_re = re.compile(
+        r"^limit_req_zone\s+\S+\s+zone=([A-Za-z0-9_]+):\S+\s+rate=(\d+)(r/m|r/s)\s*;"
+    )
+    zones: dict[str, int] = {}
+    for line in clean_lines:
+        m = zone_re.match(line)
+        if not m:
+            continue
+        name, rate_val, unit = m.group(1), int(m.group(2)), m.group(3)
+        per_minute = rate_val if unit == "r/m" else rate_val * 60
+        zones[name] = per_minute
+        expected = expected_rates.get(name)
+        if expected is not None and per_minute != expected:
+            failures.append(f"zone {name} rate={per_minute}r/m，期望第三批值 {expected}r/m")
+            print(f"FAIL  zone {name}: rate={rate_val}{unit} ({per_minute}r/m) != expected {expected}r/m")
+        else:
+            print(f"PASS  zone {name}: rate={rate_val}{unit} ({per_minute}r/m)")
+    expected_zones = set(expected_rates)
+    missing_zones = sorted(expected_zones - set(zones))
+    if missing_zones:
+        failures.append(f"缺少 limit_req_zone: {missing_zones}")
+        print(f"FAIL  missing zones: {missing_zones}")
+    used_zones = set(re.findall(r"limit_req\s+zone=([A-Za-z0-9_]+)", "\n".join(clean_lines)))
+    uncovered_zones = sorted(expected_zones - used_zones)
+    if uncovered_zones:
+        failures.append(f"zone 未被任何 location 使用: {uncovered_zones}")
+        print(f"FAIL  zones not used by any location: {uncovered_zones}")
+    else:
+        print(f"PASS  all 6 zones are used by locations: {sorted(expected_zones)}")
+    burst_re = re.compile(r"limit_req\s+zone=([A-Za-z0-9_]+)\s+burst=(\d+)")
+    bursts_by_zone: dict[str, set[int]] = {}
+    for line in clean_lines:
+        m = burst_re.search(line)
+        if m:
+            bursts_by_zone.setdefault(m.group(1), set()).add(int(m.group(2)))
+    for zone, expected_burst in expected_bursts.items():
+        actual = bursts_by_zone.get(zone, set())
+        if actual != {expected_burst}:
+            failures.append(f"zone {zone} burst={sorted(actual)}，期望第三批值 {expected_burst}")
+            print(f"FAIL  zone {zone}: bursts={sorted(actual)} != expected {expected_burst}")
+        else:
+            print(f"PASS  zone {zone}: bursts={sorted(actual)}")
+    whitelist_refs = [
+        l for l in clean_lines if "daytrack-whitelist" in l or "$rate_limit_key" in l or "rate_limit_whitelist" in l
+    ]
+    if whitelist_refs:
+        failures.append("仍残留 IP 白名单机制引用（应已移除）")
+        print(f"FAIL  whitelist mechanism still referenced: {whitelist_refs[:3]}")
+    else:
+        print("PASS  no geo/map IP whitelist mechanism left in config")
+
+    has_limit_status = any(line == "limit_req_status 429;" for line in clean_lines)
+    if not has_limit_status:
+        failures.append("缺少 limit_req_status 429;")
+        print("FAIL  limit_req_status 429 缺失")
+    else:
+        print("PASS  limit_req_status 429")
+
+    error_page_ok = any(
+        re.match(r"^error_page\s+429\s*=\s*@rate_limited_json\s*;", line) for line in clean_lines
+    )
+    if not error_page_ok:
+        failures.append("缺少 error_page 429 = @rate_limited_json;")
+        print("FAIL  error_page 429 = @rate_limited_json 缺失")
+    else:
+        print("PASS  error_page 429 = @rate_limited_json")
+
+    named = next((b for b in blocks if b["spec"].strip() == "@rate_limited_json"), None)
+    if named is None:
+        failures.append("缺少 location @rate_limited_json")
+        print("FAIL  location @rate_limited_json 缺失")
+    else:
+        own = named["own"]
+        checks = {
+            "default_type application/json": any(l.startswith("default_type application/json") for l in own),
+            "return 429 JSON": any(
+                l.startswith("return 429") and "{" in l and '"error"' in l and '"detail"' in l for l in own
+            ),
+            "Strict-Transport-Security": any(l.startswith("add_header Strict-Transport-Security") for l in own),
+            "X-Frame-Options": any(l.startswith("add_header X-Frame-Options") for l in own),
+            "X-Content-Type-Options": any(l.startswith("add_header X-Content-Type-Options") for l in own),
+            "Referrer-Policy": any(l.startswith("add_header Referrer-Policy") for l in own),
+            "Content-Security-Policy": any(l.startswith("add_header Content-Security-Policy") for l in own),
+            "Access-Control-Allow-Origin": any(
+                l.startswith("add_header Access-Control-Allow-Origin") and "$textbook_cors_origin" in l
+                for l in own
+            ),
+            "Access-Control-Allow-Credentials": any(
+                l.startswith("add_header Access-Control-Allow-Credentials") for l in own
+            ),
+            "Access-Control-Expose-Headers": any(
+                l.startswith("add_header Access-Control-Expose-Headers") for l in own
+            ),
+            "Retry-After": any(l.startswith("add_header Retry-After") for l in own),
+            "Vary: Origin": any(l.startswith("add_header Vary") and "Origin" in l for l in own),
+        }
+        for label, ok in checks.items():
+            if ok:
+                print(f"PASS  @rate_limited_json has {label}")
+            else:
+                failures.append(f"@rate_limited_json 缺少/不正确: {label}")
+                print(f"FAIL  @rate_limited_json missing/incorrect: {label}")
+
     print(
         f"SUMMARY: api_locations={api_location_count}, checked_proxy_locations={checked_proxy_count}, "
-        f"failures={len(failures)}"
+        f"zones={len(zones)}, failures={len(failures)}"
     )
     if failures:
         print("FAILURES:")

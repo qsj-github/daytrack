@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { db } from '@/lib/db';
+import { db, getDbForUser } from '@/lib/db';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useQuestionNoteStore } from '@/store/useQuestionNoteStore';
 import { useQuestionMarkStore } from '@/store/useQuestionMarkStore';
@@ -195,22 +195,34 @@ describe('localDataMerge 实体合并', () => {
     const merged = await mergeLocalDataIntoCurrentUser('u1');
     expect(merged).toBe(1);
 
-    expect((await db.practiceRecords.get('r-main'))?.userId).toBe('u1');
+    // D5：合并目标是独立用户库 DayTrackDB__user_u1；游客库中已迁移行被清理
+    const userDb = getDbForUser('u1');
+    try {
+      expect((await userDb.practiceRecords.get('r-main'))?.userId).toBe('u1');
 
-    const plan = await db.weakPlans.get('u1:数据结构-二叉树-concept-forgotten');
-    expect(plan?.userId).toBe('u1');
-    expect(plan?.syncStatus).toBe('pending');
-    expect(plan?.updatedAt).toBeGreaterThan(0);
-    expect(await db.weakPlans.get('main:ds-二叉树-concept-forgotten')).toBeUndefined();
+      const plan = await userDb.weakPlans.get('u1:数据结构-二叉树-concept-forgotten');
+      expect(plan?.userId).toBe('u1');
+      expect(plan?.syncStatus).toBe('pending');
+      expect(plan?.updatedAt).toBeGreaterThan(0);
+      expect(await userDb.weakPlans.get('main:ds-二叉树-concept-forgotten')).toBeUndefined();
 
-    const note = await db.questionNotes.get('n-main');
-    expect(note?.userId).toBe('u1');
-    expect(note?.syncStatus).toBe('pending');
+      const note = await userDb.questionNotes.get('n-main');
+      expect(note?.userId).toBe('u1');
+      expect(note?.syncStatus).toBe('pending');
 
-    const mark = await db.questionMarks.get('u1-q1-bookmark');
-    expect(mark?.userId).toBe('u1');
-    expect(mark?.syncStatus).toBe('pending');
-    expect(await db.questionMarks.get('main-q1-bookmark')).toBeUndefined();
+      const mark = await userDb.questionMarks.get('u1-q1-bookmark');
+      expect(mark?.userId).toBe('u1');
+      expect(mark?.syncStatus).toBe('pending');
+      expect(await userDb.questionMarks.get('main-q1-bookmark')).toBeUndefined();
+
+      // 游客库旧行已删除，避免下次登录重复合并
+      expect(await db.practiceRecords.get('r-main')).toBeUndefined();
+      expect(await db.weakPlans.get('main:ds-二叉树-concept-forgotten')).toBeUndefined();
+      expect(await db.questionNotes.get('n-main')).toBeUndefined();
+      expect(await db.questionMarks.get('main-q1-bookmark')).toBeUndefined();
+    } finally {
+      await userDb.delete();
+    }
 
     __clearQueuedEntityDeletesForTests('u1');
   });

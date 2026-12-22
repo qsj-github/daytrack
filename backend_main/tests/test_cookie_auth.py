@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from main import app
-from models import User, SessionLocal, init_db
+from models import User, RefreshToken, SessionLocal, init_db
 from auth import create_access_token, hash_password
 from routers.auth import _rate_limiter, _login_fail_limiter
 
@@ -128,6 +128,86 @@ def test_logout_clears_cookies(client):
     # 清理后的 Cookie 不再能通过 /me
     me = client.get("/api/auth/me")
     assert me.status_code == 401
+
+
+def test_concurrent_logout_idempotent_and_stale_returns_204(monkeypatch):
+    """并发注销幂等（D4）：同一 refresh token 并发注销不 500，StaleDataError 收敛为 204。
+
+    用 asyncio + ASGITransport 同时发出两个 logout 请求，并将其中一个吊销调用模拟为
+    并发事务导致的 StaleDataError：期望状态码为 200 + 204（无 500），两个响应都清理
+    Cookie，且 refresh token 最终为 revoked=True。
+    """
+    import asyncio
+    import threading
+    import uuid
+
+    import httpx
+    from sqlalchemy.orm.exc import StaleDataError
+
+    from auth import create_refresh_token
+    from routers import auth as auth_router
+
+    init_db()
+    db = SessionLocal()
+    try:
+        user = User(
+            username=f"logout_race_{uuid.uuid4().hex[:8]}",
+            password_hash="x",
+            is_active=True,
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+        user_id = user.id
+        refresh_token = create_refresh_token(db, user_id)
+    finally:
+        db.close()
+
+    real_revoke = auth_router.revoke_refresh_token
+    calls = {"n": 0}
+    lock = threading.Lock()
+
+    def flaky_revoke(db_session, token):
+        with lock:
+            calls["n"] += 1
+            n = calls["n"]
+        if n == 1:
+            raise StaleDataError("simulated concurrent refresh_tokens update")
+        return real_revoke(db_session, token)
+
+    monkeypatch.setattr(auth_router, "revoke_refresh_token", flaky_revoke)
+
+    async def one_logout():
+        # 每次请求独立 AsyncClient：避免第一个响应的清 Cookie Set-Cookie 影响第二个并发请求
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as ac:
+            return await ac.post(
+                "/api/auth/logout", headers={"Cookie": f"daytrack_rt={refresh_token}"}
+            )
+
+    async def run_concurrent():
+        return await asyncio.gather(one_logout(), one_logout())
+
+    responses = asyncio.run(run_concurrent())
+    statuses = sorted(r.status_code for r in responses)
+    assert statuses == [200, 204], statuses
+    for resp in responses:
+        cookies = "\n".join(resp.headers.get_list("set-cookie")).lower()
+        assert "daytrack_at=" in cookies and "daytrack_rt=" in cookies
+
+    from auth import _token_hash
+
+    db = SessionLocal()
+    try:
+        # 按 token 摘要精确查询：SQLite 复用被删除用户的最大 id，仅按 user_id 会查到历史残留行
+        token_row = (
+            db.query(RefreshToken)
+            .filter(RefreshToken.token == _token_hash(refresh_token))
+            .first()
+        )
+        assert token_row is not None and token_row.revoked is True
+    finally:
+        db.close()
 
 
 def test_authorization_header_still_supported(client):

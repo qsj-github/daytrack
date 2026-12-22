@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { db } from '../lib/db';
+import { db, setActiveDbUser } from '../lib/db';
+import { migrateLegacyDbToUser } from '../services/legacyDbMigration';
 import { type User, type UserRole, type UserProfile } from '../types';
 import { api, type LoginResult, type PaymentStatus } from '../services/api';
 import { getStoredAuth, AUTH_STORAGE_CHANGED_EVENT } from '../services/authStorage';
@@ -57,6 +58,14 @@ export const useAuthStore = create<AuthState>()(
             avatar: avatars[Math.floor(Math.random() * avatars.length)] ?? '',
             createdAt: Date.now(),
           };
+          // 切换到当前用户的独立 IndexedDB 命名空间（D5）；登出不清空，切回游客库。
+          setActiveDbUser(String(localUser.id));
+          // 老用户一次性迁移：旧单库 DayTrackDB 中属于本账号的数据 → 当前用户命名空间
+          try {
+            await migrateLegacyDbToUser(String(localUser.id));
+          } catch (err) {
+            console.warn('[db] 旧版本地数据迁移失败（不阻塞登录）:', err);
+          }
           // 本地缓存写入失败不应吞掉已成功的后端认证（否则走 catch 报"登录失败"）
           try {
             await db.users.put(localUser);
@@ -92,6 +101,14 @@ export const useAuthStore = create<AuthState>()(
             avatar: avatars[Math.floor(Math.random() * avatars.length)] ?? '',
             createdAt: Date.now(),
           };
+          // 切换到当前用户的独立 IndexedDB 命名空间（D5）
+          setActiveDbUser(String(localUser.id));
+          // 老用户一次性迁移：旧单库 DayTrackDB → 当前用户命名空间（新注册用户通常无旧数据）
+          try {
+            await migrateLegacyDbToUser(String(localUser.id));
+          } catch (err) {
+            console.warn('[db] 旧版本地数据迁移失败（不阻塞注册）:', err);
+          }
           // 本地缓存写入失败不应吞掉已成功的后端认证（否则走 catch 报"注册失败"）
           try {
             await db.users.put(localUser);
@@ -115,6 +132,8 @@ export const useAuthStore = create<AuthState>()(
 
       logout: async () => {
         // 先清除本地状态，确保 UI 立即响应（即使服务器吊销失败也不阻塞登出）
+        // D5：登出只切回游客命名空间，不删除/不清空用户库，保留未同步进度。
+        setActiveDbUser('main');
         set({
           currentUser: null,
           isAuthenticated: false,
@@ -132,8 +151,18 @@ export const useAuthStore = create<AuthState>()(
         if (!get().isAuthenticated) return;
         try {
           await api.me();
+          // 已持久化登录态刷新页面时也触发一次旧库迁移（幂等；无旧数据则直接返回）
+          const uid = get().currentUser?.id;
+          if (uid !== undefined && uid !== null && String(uid) !== '') {
+            try {
+              await migrateLegacyDbToUser(String(uid));
+            } catch (err) {
+              console.warn('[db] 旧版本地数据迁移失败（不阻塞会话恢复）:', err);
+            }
+          }
         } catch {
           // Cookie 会话已失效（过期/服务端无会话）：静默清态，消除"假登录"
+          setActiveDbUser('main');
           set({ currentUser: null, isAuthenticated: false, isPaid: false, paidUntil: null });
         }
       },
@@ -161,6 +190,12 @@ export const useAuthStore = create<AuthState>()(
             avatar: avatars[Math.floor(Math.random() * avatars.length)] ?? '',
             createdAt: Date.now(),
           };
+          setActiveDbUser(String(localUser.id));
+          try {
+            await migrateLegacyDbToUser(String(localUser.id));
+          } catch (err) {
+            console.warn('[db] 旧版本地数据迁移失败（不阻塞登录）:', err);
+          }
           set({
             currentUser: localUser,
             isAuthenticated: true,
@@ -190,6 +225,12 @@ export const useAuthStore = create<AuthState>()(
             avatar: avatars[Math.floor(Math.random() * avatars.length)] ?? '',
             createdAt: Date.now(),
           };
+          setActiveDbUser(String(localUser.id));
+          try {
+            await migrateLegacyDbToUser(String(localUser.id));
+          } catch (err) {
+            console.warn('[db] 旧版本地数据迁移失败（不阻塞注册）:', err);
+          }
           set({
             currentUser: localUser,
             isAuthenticated: true,
@@ -249,6 +290,7 @@ if (typeof window !== 'undefined') {
     const { isAuthenticated } = getStoredAuth();
     const s = useAuthStore.getState();
     if (s.isAuthenticated !== isAuthenticated) {
+      if (!isAuthenticated) setActiveDbUser('main');
       useAuthStore.setState({ isAuthenticated });
     }
   });

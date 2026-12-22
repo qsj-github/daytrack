@@ -4,6 +4,7 @@ import { DonationDialog } from '@/components/DonationDialog';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/store/useAuthStore';
 import { api } from '@/services/api';
+import { deleteUserNamespace } from '@/lib/db';
 import { FEATURE_FLAGS } from '@/config/featureFlags';
 
 export function SettingsPage() {
@@ -43,9 +44,18 @@ export function SettingsPage() {
   const handleDeleteAccount = async () => {
     if (!deleteConfirm) return;
     setDeleting(true);
+    const deletedUserId = currentUser ? String(currentUser.id) : null;
     try {
       await api.delete('/api/user', { password: deleteConfirm });
-      logout();
+      // D5：注销账号成功后删除该用户的 IndexedDB 命名空间（登出本身不清空）
+      if (deletedUserId) {
+        try {
+          await deleteUserNamespace(deletedUserId);
+        } catch (err) {
+          console.warn('[db] 删除用户本地命名空间失败:', err);
+        }
+      }
+      await logout();
       navigate('/');
     } catch (err) {
       alert('删除失败: ' + (err instanceof Error ? err.message : '未知错误'));

@@ -92,13 +92,19 @@ def verify_refresh_token(db: Session, token: str) -> Optional[User]:
 
 
 def revoke_refresh_token(db: Session, token: str) -> bool:
-    """Revoke a refresh token (for logout)."""
-    db_token = db.query(RefreshToken).filter(RefreshToken.token == _token_hash(token)).first()
-    if db_token:
-        db_token.revoked = True
-        db.commit()
-        return True
-    return False
+    """幂等吊销 refresh token（供登出/轮换使用）。
+
+    使用单条原子 UPDATE（WHERE revoked = False）而不是 ORM 实例赋值：
+    并发注销、清理任务删除行等场景不会触发 SQLAlchemy StaleDataError；
+    行不存在或已吊销时返回 False，由调用方按幂等成功处理。
+    """
+    updated = (
+        db.query(RefreshToken)
+        .filter(RefreshToken.token == _token_hash(token), RefreshToken.revoked == False)
+        .update({RefreshToken.revoked: True}, synchronize_session=False)
+    )
+    db.commit()
+    return updated > 0
 
 
 def _is_paid_active(user: User) -> bool:
