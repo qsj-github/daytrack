@@ -15,6 +15,9 @@ StandardOutput=journal
 StandardError=journal
 SyslogIdentifier=daytrack-rag
 
+# ChromaDB 数据、模型缓存等新建文件仅属主可读写
+UMask=0077
+
 # 安全限制
 NoNewPrivileges=true
 PrivateTmp=true
