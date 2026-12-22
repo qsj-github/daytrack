@@ -1,6 +1,9 @@
 fastapi==0.109.0
 uvicorn==0.27.0
 chromadb==0.4.22
+# 锁定 numpy<2：chromadb 0.4.22 依赖 numpy 2.0 已移除的 np.float_，全新安装解析到 numpy 2.x 会导入失败
+# numpy 1.26.4 支持 Python 3.9-3.12，与 CI/部署的 Python 3.10 匹配
+numpy==1.26.4
 python-dotenv==1.0.1
 pydantic==2.5.3
 httpx==0.27.0
