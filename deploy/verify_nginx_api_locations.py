@@ -391,6 +391,7 @@ def main() -> int:
         own = named["own"]
         checks = {
             "default_type application/json": any(l.startswith("default_type application/json") for l in own),
+            "types {} clears inherited MIME mapping": any(l.replace(" ", "") == "types{}" for l in own),
             "return 429 JSON": any(
                 l.startswith("return 429") and "{" in l and '"error"' in l and '"detail"' in l for l in own
             ),
@@ -440,6 +441,7 @@ def main() -> int:
         own = named_413["own"]
         checks_413 = {
             "default_type application/json": any(l.startswith("default_type application/json") for l in own),
+            "types {} clears inherited MIME mapping": any(l.replace(" ", "") == "types{}" for l in own),
             "return 413 JSON": any(
                 l.startswith("return 413") and "{" in l and '"error"' in l and '"detail"' in l for l in own
             ),
