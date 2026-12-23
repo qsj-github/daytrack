@@ -1,75 +1,85 @@
-node_modules
+# Dependencies
+node_modules/
 .worktrees
 .vscode/
+
+# Build outputs
 dist/
-docs/
-scripts/
-pp_struct.py
+tsconfig.tsbuildinfo
+*.tsbuildinfo
+.vite/
+
+# Python caches & environments
 __pycache__/
 *.pyc
-src/data/questions/MinerU*
-src/data/questions/*_test_output.json
+venv/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage/
+htmlcov/
+
+# Databases & runtime data
+*.db
+*.db-wal
+*.db-shm
+daytrack.db
+daytrack.db-wal
+daytrack.db-shm
+backend_main/daytrack.db
+backend_rag/data/
+chroma_db/
+chroma/
+
+# Logs & local runtime files
+*.log
+logs/
+*.pid
+*.out
+*.tmp
+*.bak
+*.orig
+*.rej
+
+# Environment files
+.env
+.env.*
+!.env.example
+!.env.development
+!.env.production.example
+
+# Local tools & IDE state
 .agents/
 .claude/
 .mimocode/
 .trae/
-
-# 日志文件（防止误提交本地调试日志）
-*.log
-
-# Environment files with secrets
-.env
-.env.local
-.env.*.local
-.env.production
-.env.production.local
-# 允许提交：.env.example（模板）、.env.development（开发默认值，无敏感信息）
-!.env.example
-!.env.development
-
-# RAG pipeline dry-run outputs
-data_pipeline/rag_embed/all_textbook_chunks.json
-data_pipeline/rag_embed/dry_run_output.json
-data_pipeline/rag_embed/.upload_checkpoint.json
-
-# 教材 PDF 文件（体积大，用户自行放置到 public/data/textbooks/）
-public/data/textbooks/*.pdf
-
-# Backend runtime data
-backend_main/daytrack.db
-backend_rag/data/
-
-# PDF.js viewer 资源（体积大，部署时由 CI 或手动放置）
-public/pdfjs-viewer/
-
-# 本地工具与构建缓存
 .coderabbit-cli/
-tsconfig.tsbuildinfo
-daytrack.db
-daytrack.db-wal
-daytrack.db-shm
 .zcode/
-
-# 题库修复快照（修复前的 JSON 副本，git 历史已含原版本，无需入库）
-src/data/questions/_backup/
-
-# Playwright E2E 产物（失败 trace 与报告）
-test-results/
-playwright-report/
-
-# 本地工具状态与一次性产物（2026-09 清理补充；题库快照规则见上方 src/data/questions/_backup/）
-/_backup/
-.playwright-browsers/
-.superpowers/
-
-# 禁止入库的本地文件（2026-12 清理补充）
-# 所有 PDF（教材/真题原件，体积大且版权受限）
-*.pdf
-# 个人简历/面试材料
-resume-project.md
-# 本地工具产物
 .zcodeignore
 cxbt-client
 cxbt-launcher
-# MinerU 原始中间产物（content_list.json / full.md / origin_file.html；运行只需 *_exam.json）
+.playwright-browsers/
+.superpowers/
+
+# Project-specific generated data
+pp_struct.py
+docs/
+scripts/
+src/data/questions/MinerU*
+src/data/questions/*_test_output.json
+src/data/questions/_backup/
 src/data/questions/*.pdf-*/
+data_pipeline/rag_embed/all_textbook_chunks.json
+data_pipeline/rag_embed/dry_run_output.json
+data_pipeline/rag_embed/.upload_checkpoint.json
+public/data/textbooks/*.pdf
+*.pdf
+public/pdfjs-viewer/
+/_backup/
+resume-project.md
+
+# Test & E2E artifacts
+test-results/
+playwright-report/
