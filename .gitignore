@@ -65,8 +65,6 @@ cxbt-launcher
 
 # Project-specific generated data
 pp_struct.py
-docs/
-scripts/
 src/data/questions/MinerU*
 src/data/questions/*_test_output.json
 src/data/questions/_backup/
