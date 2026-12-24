@@ -1,16 +1,20 @@
 import pytest
-import shutil
-import os
+
+import chroma_service as chroma_service_mod
 from chroma_service import ChromaService
+from chromadb.api.client import SharedSystemClient
 
 
 @pytest.fixture
-def chroma_service():
-    os.environ["CHROMA_PERSIST_DIR"] = "./test_data"
+def chroma_service(tmp_path):
+    # 直接改模块常量：config 在测试收集阶段已被其他测试导入，
+    # 只设环境变量不会生效，会误连本地生产向量库 ./data（schema 不兼容）
+    chroma_service_mod.CHROMA_PERSIST_DIR = str(tmp_path)
     service = ChromaService()
     yield service
-    if os.path.exists("./test_data"):
-        shutil.rmtree("./test_data")
+    # 关闭 Chroma 系统释放 sqlite/hnsw 文件句柄，避免 Windows 文件占用
+    service.client._system.stop()
+    SharedSystemClient.clear_system_cache()
 
 
 def test_create_and_delete_collection(chroma_service):
